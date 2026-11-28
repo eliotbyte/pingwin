@@ -29,3 +29,11 @@ experimental/
 build
 repos
 manifest
+
+# Local project notes, not published
+VISION.md
+/research/
+tools/win-research/.vssym32.h.cache
+tools/win-research/.vsstyle.h.cache
+.claude/
+__pycache__/
