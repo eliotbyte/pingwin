@@ -72,7 +72,7 @@ export const M = {
   explorer: {
     // Rebar bands, measured from the client top (y=30 in the window):
     menu: 22, toolbar: 40, address: 22,  // incl. the 2px etched line under the first two
-    taskPane: 210,                       // markup: 186px header bitmap + 12px padding each side
+    taskPane: 207,                       // measured (11.png); 12px padding each side
     folders: 203,                        // measured: Folders pane 5..207
   },
 };
@@ -164,6 +164,20 @@ export const textWidth = width;
 const imgCache = {};
 export function imgOf(R, src) {
   return imgCache[src] ??= new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null); i.src = `${src}?r=${RUN}`; });
+}
+
+// Bitmap with a colour key made transparent (as GDI TransparentBlt does).
+const keyedCache = {};
+function keyed(R, src, [kr, kg, kb]) {
+  return keyedCache[src] ??= imgOf(R, src).then(im => {
+    if (!im) return null;
+    const cv = document.createElement('canvas'); cv.width = im.width; cv.height = im.height;
+    const g = cv.getContext('2d'); g.drawImage(im, 0, 0);
+    const d = g.getImageData(0, 0, cv.width, cv.height), px = d.data;
+    for (let i = 0; i < px.length; i += 4) if (px[i] === kr && px[i + 1] === kg && px[i + 2] === kb) px[i + 3] = 0;
+    g.putImageData(d, 0, 0);
+    return cv;
+  });
 }
 
 // Small black drop-down triangle of toolbar buttons (5x3).
@@ -330,33 +344,39 @@ async function explorerChrome(R, x, y, w, h, o) {
   // measured: a light 1px line runs inside the frame around the client area.
   R.rect(L, y + M.window.caption, cw, h - M.window.caption - B, null, p.clientEdge);
   const cx = L + 1, cr = Rr - 1, top = y + M.window.caption + 1;
-  const rebarH = E.menu + E.toolbar + E.address;
+  // Rebar bands: menu, 1px gap, toolbar, address (measured 31..115).
+  const rebarH = E.menu + 1 + E.toolbar + E.address;
   if (R.dark) R.rect(cx, top, cr - cx, rebarH, p.face);
   else await R.themed('Rebar', 0, 0, cx, top, cr - cx, rebarH);
   const etched = (yy, x0 = cx, x1 = cr) => { R.rect(x0, yy, x1 - x0, 1, p.edge); R.rect(x0, yy + 1, x1 - x0, 1, R.dark ? '#46474c' : '#fff'); };
   // Menu band (measured: item text starts at x=14, items 18px apart past
   // their text; underlined access keys) and the Windows flag band (shell32
   // bitmap 240, first frame, on white, measured at 690,30).
-  const flagX = x + w - 44;
+  const flagX = x + w - 34;  // measured: flag at 690, band edge at 680 in a 724px window
   // GDI places menu items 16px apart past their advance width (measured: File 14, Edit 46, View 80…).
   let mx = x + 14;
   for (const [m, u] of [['File', 0], ['Edit', 0], ['View', 0], ['Favorites', 1], ['Tools', 0], ['Help', 0]]) {
-    text(R, m, mx, top + 14, {baseline: 'alphabetic', color: p.text, underline: u});
+    // An inactive window greys its menu bar (GRAYTEXT #aca899).
+    text(R, m, mx, top + 14, {baseline: 'alphabetic', color: o.active === false ? '#aca899' : p.text, underline: o.active === false ? null : u});
     mx += width(R, m) + 16;
   }
-  R.rect(flagX - 9, top, 1, E.menu - 1, p.edge);
-  R.rect(flagX - 8, top, cr - flagX + 8, E.menu - 1, R.dark ? p.face : '#fff');
+  R.rect(flagX - 10, top, 1, E.menu - 1, p.edge);
+  R.rect(flagX - 9, top, cr - flagX + 9, E.menu - 1, R.dark ? p.face : '#fff');
   const flag = await imgOf(R, `${A}/shell32bmp/240.png`);
   if (flag) R.ctx.drawImage(flag, 0, 0, 22, 22, flagX, top - 1, 22, 22);
-  etched(top + E.menu - 1, cx, flagX - 9);
+  etched(top + E.menu - 1, cx, flagX - 10);
   // Standard buttons (measured positions; shell32 214 icons).
   const ty = top + E.menu + 1;
   const tb = `${A}/shell32bmp/214.png`;
+  // Back/Forward with no history are disabled: greyed icon and text.
+  const off = !!o.noHistory, dis = off ? '#aca899' : p.text;
+  if (off) R.ctx.filter = 'grayscale(1) opacity(0.45)';
   await cell(R, tb, TB.back, 24, x + 13, ty + 7);
-  text(R, 'Back', x + 41, ty + 23, {baseline: 'alphabetic', color: p.text});
-  arrow(R, x + 73, ty + 17, p.text);
   await cell(R, tb, TB.forward, 24, x + 91, ty + 7);
-  arrow(R, x + 124, ty + 17, p.text);
+  R.ctx.filter = 'none';
+  text(R, 'Back', x + 41, ty + 23, {baseline: 'alphabetic', color: dis});
+  arrow(R, x + 73, ty + 17, dis);
+  arrow(R, x + 124, ty + 17, dis);
   await cell(R, tb, TB.up, 24, x + 138, ty + 7);
   await R.themed('Toolbar', 5, 0, x + 165, ty + 2, 8, 34);
   await cell(R, tb, TB.search, 24, x + 175, ty + 7);
@@ -506,17 +526,15 @@ export async function explorer(R, x, y, w, h, o = {}) {
   g.addColorStop(0, R.dark ? '#25324a' : TP.pane[0]);
   g.addColorStop(1, R.dark ? '#1a2234' : TP.pane[1]);
   R.rect(cx, cy, E.taskPane, ch, g);
-  const groups = o.groups || [
-    {title: 'File and Folder Tasks', items: [['Make a new folder', 46], ['Publish this folder to the Web', 14], ['Share this folder', 147]]},
-    {title: 'Other Places', items: [['Desktop', 35], ['Shared Documents', 4], ['My Computer', 16], ['My Network Places', 18]]},
-    {title: 'Details', collapsed: true, items: []},
-  ];
+  const groups = o.groups || MY_DOCS_GROUPS;
+  // markup: sectionlist padding 12, 15px between groups (checked on 11.png).
   let gy = cy + 12;
   const gx = cx + 12, gw = E.taskPane - 24;
   for (const grp of groups) {
     await taskGroup(R, gx, gy, gw, grp);
     gy += taskGroupHeight(R, gw, grp) + 15;
   }
+  if (o.categories) return categoryTiles(R, cx + E.taskPane, cy, cw - E.taskPane, ch, o.categories);
   // Content: Tiles view.
   const vx = cx + E.taskPane, vw = cw - E.taskPane;
   R.rect(vx, cy, vw, ch, p.window);
@@ -537,43 +555,97 @@ export async function explorer(R, x, y, w, h, o = {}) {
 // title Tahoma 8pt bold rgb(33,93,198) (white on the main group), padding 10;
 // task list rgb(214,223,247) with a white border (left, right, bottom),
 // padding 12/10, tasks 16px + 4px apart, 16px icon, text 6px after it.
-const HEAD = 23;
+const HEAD = 25;  // measured (11.png): header bitmap 21px stretched to 25
 // markup per colour scheme: blue_ss.dll, home_ss.dll (olive), metal_ss.dll (silver).
 const TASKPANE = {
   BLUE: {dll: 'blue_ss', pane: ['rgb(123,162,231)', 'rgb(99,117,214)'], head: 'rgb(33,93,198)', list: 'rgb(214,223,247)', mainList: 'rgb(239,243,255)', task: 'rgb(33,93,198)'},
   HOMESTEAD: {dll: 'home_ss', pane: ['rgb(204,217,173)', 'rgb(165,189,132)'], head: 'rgb(86,102,45)', list: 'rgb(246,246,236)', mainList: 'rgb(246,246,236)', task: 'rgb(86,102,45)'},
   METALLIC: {dll: 'metal_ss', pane: ['rgb(196,200,212)', 'rgb(177,179,200)'], head: 'rgb(63,61,61)', list: 'rgb(240,241,245)', mainList: 'rgb(240,241,245)', task: 'rgb(63,61,61)'},
 };
+// markup NameSpaceItemInfo: name (bold) and type, 5px above the name.
 function taskGroupHeight(R, w, grp) {
-  return HEAD + (grp.collapsed || !grp.items.length ? 0 : 10 + grp.items.length * 20 + 10);
+  if (grp.collapsed) return HEAD;
+  // measured: list 8px above the first task, 20px per task, 7px below;
+  // details: name and type baselines 21 and 34px down, 44px in all.
+  if (grp.info) return HEAD + 18 + grp.info.length * 13;
+  return HEAD + (grp.items.length ? 8 + grp.items.length * 20 + 7 : 0);
 }
 async function taskGroup(R, x, y, w, grp) {
   const p = P(R), main = !!grp.main, TP = TASKPANE[schemeName(R)];
-  const head = await imgOf(R, `${A}/${TP.dll}/${main ? 110 : 112}.png`);
+  // markup: rcbmp(112, …, #FF00FF, …) — magenta is transparent.
+  const head = await keyed(R, `${A}/${TP.dll}/${main ? 110 : 112}.png`, [255, 0, 255]);
   if (head) {
     const c = R.ctx, hw = head.width, hh = head.height;
     if (R.dark) c.filter = 'brightness(0.35) saturate(1.4)';
-    // Stretch the middle, keep 2px on each side (borderthickness 2,2,2,0).
-    c.drawImage(head, 0, 0, 2, hh, x, y, 2, HEAD);
-    c.drawImage(head, 2, 0, hw - 4, hh, x + 2, y, w - 4, HEAD);
-    c.drawImage(head, hw - 2, 0, 2, hh, x + w - 2, y, 2, HEAD);
+    // Stretch the middle, keep 2px at the left, right and top (borderthickness
+    // 2,2,2,0): the rounded corners stay as drawn.
+    for (const [sy, sh, dy, dh] of [[0, 2, 0, 2], [2, hh - 2, 2, HEAD - 2]]) {
+      c.drawImage(head, 0, sy, 2, sh, x, y + dy, 2, dh);
+      c.drawImage(head, 2, sy, hw - 4, sh, x + 2, y + dy, w - 4, dh);
+      c.drawImage(head, hw - 2, sy, 2, sh, x + w - 2, y + dy, 2, dh);
+    }
     c.filter = 'none';
   }
   text(R, grp.title, x + 10, y + HEAD / 2, {font: FONTS.bold, color: main ? '#fff' : (R.dark ? '#9cc0ff' : TP.head)});
   const arrowId = (main ? 104 : 100) + (grp.collapsed ? 2 : 0) + (grp.hot ? 1 : 0);
-  await R.picture(`${A}/${TP.dll}/${arrowId}.png`, x + w - 22, y, 21, 23);
-  if (grp.collapsed || !grp.items.length) return;
+  await R.picture(`${A}/${TP.dll}/${arrowId}.png`, x + w - 22, y + 1, 21, 23);
+  if (grp.collapsed || (!grp.items?.length && !grp.info)) return;
   const ly = y + HEAD, lh = taskGroupHeight(R, w, grp) - HEAD;
   R.rect(x, ly, w, lh, R.dark ? '#2a3550' : (main ? TP.mainList : TP.list));
   R.rect(x, ly, 1, lh, '#fff'); R.rect(x + w - 1, ly, 1, lh, '#fff'); R.rect(x, ly + lh - 1, w, 1, '#fff');
-  let iy = ly + 10;
+  if (grp.info) {
+    grp.info.forEach((t, k) => text(R, t, x + 12, ly + 21 + k * 13, {baseline: 'alphabetic', font: k === 0 ? FONTS.bold : FONTS.ui, color: R.dark ? p.text : '#000'}));
+    return;
+  }
+  let iy = ly + 8;
   for (const [t, icon] of grp.items) {
-    iy += 4;
     await ic(R, icon, 16, x + 12, iy);
     text(R, t, x + 12 + 16 + 6, iy + 8, {color: R.dark ? p.link : TP.task});
-    iy += 16;
+    iy += 20;
   }
 }
+
+// Tiles grouped by category, as My Computer shows them (layout from 11.png):
+// bold heading with a fading underline, 48px icons, two columns.
+async function categoryTiles(R, x, y, w, h, cats) {
+  // measured (11.png, scaled back): heading baseline 13px below the group
+  // top, 1px underline at 17, 48px icons from 34 on a 216x56 grid, label
+  // 68px from the left, next group 8px below the last row.
+  const p = P(R), c = R.ctx;
+  R.rect(x, y, w, h, p.window);
+  let gy = y;
+  for (const cat of cats) {
+    text(R, cat.title, x + 13, gy + 13, {baseline: 'alphabetic', font: FONTS.bold, color: R.dark ? p.text : '#000'});
+    const g = c.createLinearGradient(x, 0, x + w * 0.6, 0);
+    g.addColorStop(0, R.dark ? '#5a7bd0' : 'rgb(112,140,215)'); g.addColorStop(1, R.dark ? 'rgba(90,123,208,0)' : 'rgba(112,140,215,0)');
+    R.rect(x, gy + 17, w * 0.6, 1, g);
+    for (const [i, [name, icon]] of cat.items.entries()) {
+      const tx = x + 16 + (i % 2) * 216, ty = gy + 34 + Math.floor(i / 2) * 56;
+      await ic(R, icon, 48, tx, ty);
+      text(R, name, tx + 52, ty + 27, {baseline: 'alphabetic', color: p.text});
+    }
+    gy += 34 + Math.ceil(cat.items.length / 2) * 56 + 8;
+  }
+}
+
+// Task pane groups. My Computer is checked against 11.png; the My Documents
+// task icons (new folder 319, publish 257, share 172) are chosen from
+// shell32 by meaning — no screenshot to check them yet.
+export const MY_DOCS_GROUPS = [
+  {title: 'File and Folder Tasks', items: [['Make a new folder', 319], ['Publish this folder to the Web', 257], ['Share this folder', 172]]},
+  {title: 'Other Places', items: [['Desktop', 35], ['Shared Documents', 4], ['My Computer', 16], ['My Network Places', 18]]},
+  {title: 'Details', collapsed: true},
+];
+export const MY_COMPUTER_GROUPS = [
+  {title: 'System Tasks', items: [['View system information', 1007], ['Add or remove programs', 271], ['Change a setting', 22]]},
+  {title: 'Other Places', items: [['My Network Places', 18], ['My Documents', 235], ['Shared Documents', 4], ['Control Panel', 22]]},
+  {title: 'Details', info: ['My Computer', 'System Folder']},
+];
+const MY_COMPUTER = [
+  {title: 'Files Stored on This Computer', items: [['Shared Documents', 4], ["Administrator's Documents", 4]]},
+  {title: 'Hard Disk Drives', items: [['Local Disk (C:)', 8]]},
+  {title: 'Devices with Removable Storage', items: [['3½ Floppy (A:)', 7], ['CD Drive (D:)', 11]]},
+];
 
 export async function contextMenu(R, x, y, items, o = {}) {
   await fontsReady();
@@ -652,12 +724,12 @@ export const scenes = [
         await explorerFolders(R, 150, 60, 724, 547, {tree: TREE, treeScroll: 0.8, items: ITEMS, status: ['9 objects selected', '6.53 MB', 'My Computer']});
         await taskbar(R, {tasks: myDocsTask});
       }},
-    {id: 'explorer-tasks', title: 'Проводник: панель задач',
-      notes: '<b>Проводник XP с панелью задач</b> — по разметке из blue_ss.dll / home_ss.dll / metal_ss.dll (у каждой схемы свои цвета и картинки): отступы 12 и 15, заголовки групп — картинка 112, стрелки: 100 (развёрнуто, шевроны вверх), 102 (свёрнуто, шевроны вниз).',
+    {id: 'explorer-tasks', title: 'Мой компьютер',
+      notes: '<b>«Мой компьютер» с панелью задач</b> — повторяет 11.png (уменьшенный скриншот, сверены раскладка и иконки). Панель — по разметке blue_ss.dll / home_ss.dll / metal_ss.dll (у каждой схемы свои цвета и картинки): отступы 12 и 15, заголовок группы 25 px (картинка 112, пурпурный цвет прозрачный), стрелки 100 (развёрнуто) и 102 (свёрнуто). Иконки задач: 1007, 271, 22; мест: 18, 235, 4, 22.',
       async draw(R) {
         await desktop(R);
-        await explorer(R, 90, 40, 840, 600, {tiles: docs, selected: 3});
-        await taskbar(R, {tasks: myDocsTask});
+        await explorer(R, 120, 40, 794, 594, {title: 'My Computer', icon: 16, addressIcon: 16, groups: MY_COMPUTER_GROUPS, categories: MY_COMPUTER, active: false, noHistory: true});
+        await taskbar(R, {tasks: [{title: 'My Computer', icon: 16}]});
       }},
     {id: 'explorer-menu', title: 'Меню файла',
       notes: 'Контекстное меню файла в Проводнике XP: плоское белое меню с синей подсветкой (FlatMenus = true в теме).',
