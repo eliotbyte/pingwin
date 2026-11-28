@@ -20,6 +20,12 @@
 @font-face { font-family: "Segoe MDL2 Assets"; src: url(fonts/segmdl2.ttf); }
 @font-face { font-family: "Segoe Fluent Icons"; src: url(fonts/SegoeIcons.ttf); }
 @font-face { font-family: "Segoe UI Variable"; src: url(fonts/SegUIVar.ttf); font-weight: 100 900; }
+@font-face { font-family: "XP Tahoma"; src: url(fonts/xp/tahoma.ttf); }
+@font-face { font-family: "XP Tahoma"; src: url(fonts/xp/tahomabd.ttf); font-weight: bold; }
+@font-face { font-family: "XP Trebuchet MS"; src: url(fonts/xp/trebuc.ttf); }
+@font-face { font-family: "XP Trebuchet MS"; src: url(fonts/xp/trebucbd.ttf); font-weight: bold; }
+@font-face { font-family: "XP Franklin Gothic Medium"; src: url(fonts/xp/framd.ttf); }
+@font-face { font-family: "XP Franklin Gothic Medium"; src: url(fonts/xp/framdit.ttf); font-style: italic; }
 :root { --bg: #f4f6f9; --panel: #fff; --text: #1d2430; --muted: #687387; --line: #dde2ea; --accent: #2f6fd6; }
 @media (prefers-color-scheme: dark) {
   :root:not([data-theme="light"]) { --bg: #15181d; --panel: #1d2128; --text: #e3e7ee; --muted: #8e98a8; --line: #2c323c; --accent: #6ea2ff; }
@@ -100,6 +106,41 @@ function nineInner(ctx, im, sx, sy, fw, fh, [l, r, t, b], x, y, w, h, stretch) {
     if (cw > 0 && ch > 0 && dw > 0 && dh > 0) ctx.drawImage(im, sx + cx, sy + cy, cw, ch, x + dx, y + dy, dw, dh);
 }
 
+// Pixel-exact window corners, as DWM draws them (no antialiasing). `map` is
+// the top-left corner, one string per row: '.' outside the window, 'D' the
+// dark outline, 'L' the light inner line, 'l' the light line at half
+// strength; anything else is glass. The other corners are mirrored, and the
+// outline and light line continue along the edges past the map.
+function cornerPath(c, x, y, w, h, map) {
+  const n = map.length;
+  for (let j = 0; j < n; j++) {
+    const s = map[j].match(/^\.*/)[0].length;
+    c.rect(x + s, y + j, w - 2 * s, 1); c.rect(x + s, y + h - 1 - j, w - 2 * s, 1);
+  }
+  c.rect(x, y + n, w, h - 2 * n);
+}
+
+function cornerEdges(c, x, y, w, h, map, dark, light) {
+  const n = map.length, px = (i, j, col, a = 1) => {
+    c.globalAlpha = a; c.fillStyle = col;
+    c.fillRect(x + i, y + j, 1, 1); c.fillRect(x + w - 1 - i, y + j, 1, 1);
+    c.fillRect(x + i, y + h - 1 - j, 1, 1); c.fillRect(x + w - 1 - i, y + h - 1 - j, 1, 1);
+  };
+  c.save();
+  for (let j = 0; j < n; j++) for (let i = 0; i < map[j].length; i++) {
+    const k = map[j][i];
+    if (k === 'D') px(i, j, dark); else if (k === 'L') px(i, j, light); else if (k === 'l') px(i, j, light, 0.5);
+  }
+  c.globalAlpha = 1;
+  c.fillStyle = dark;
+  c.fillRect(x + n, y, w - 2 * n, 1); c.fillRect(x + n, y + h - 1, w - 2 * n, 1);
+  c.fillRect(x, y + n, 1, h - 2 * n); c.fillRect(x + w - 1, y + n, 1, h - 2 * n);
+  c.fillStyle = light;
+  c.fillRect(x + n, y + 1, w - 2 * n, 1); c.fillRect(x + n, y + h - 2, w - 2 * n, 1);
+  c.fillRect(x + 1, y + n, 1, h - 2 * n); c.fillRect(x + w - 2, y + n, 1, h - 2 * n);
+  c.restore();
+}
+
 function frameOf(p, n, idx, W, H) {
   const horiz = p.IMAGELAYOUT === 1;
   const fw = horiz ? W / n : W, fh = horiz ? H : H / n;
@@ -129,7 +170,9 @@ const R = {
     const snap = document.createElement('canvas'); snap.width = this.W; snap.height = this.H;
     snap.getContext('2d').drawImage(c.canvas, 0, 0);
     c.save();
-    c.beginPath(); c.roundRect(x, y, w, h, o.radiusList || r); c.clip();
+    c.beginPath();
+    if (o.corner) cornerPath(c, x, y, w, h, o.corner); else c.roundRect(x, y, w, h, o.radiusList || r);
+    c.clip();
     c.filter = `blur(${o.blur ?? 6}px)`; c.drawImage(snap, 0, 0); c.filter = 'none';
     const col = this.T.colorization;
     c.fillStyle = `rgba(${col.r},${col.g},${col.b},${(o.tint ?? 1) * col.a * 0.55})`; c.fillRect(x, y, w, h);
@@ -145,6 +188,7 @@ const R = {
       }
     }
     c.restore();
+    if (o.corner) { cornerEdges(c, x, y, w, h, o.corner, o.outer || 'rgba(0,0,0,0.85)', o.inner || 'rgba(255,255,255,0.8)'); return; }
     c.save();
     c.beginPath(); c.roundRect(x + .5, y + .5, w - 1, h - 1, o.radiusList || r);
     c.strokeStyle = o.outer || 'rgba(0,0,0,0.55)'; c.lineWidth = 1; c.stroke();
@@ -185,9 +229,13 @@ const R = {
     const p = eff(this.T, 'DWMWindow', part, 0), im = await img(`${this.base}/assets/dwm-atlas.png`);
     if (!im || !p.ATLASRECT) return;
     const [l, t, r, b] = p.ATLASRECT, n = p.IMAGECOUNT || 1;
-    const [sx, sy, fw, fh] = frameOf(p, n, Math.min(frame, n - 1), r - l, b - t);
+    const [sx, sy, gw, gh] = frameOf(p, n, Math.min(frame, n - 1), r - l, b - t);
+    // Every atlas frame carries a 1px gutter: its outer rows and columns
+    // repeat their neighbours so that filtered scaling never pulls in the next
+    // frame. DWM draws the frame without it, and the sizing margins count it.
+    const fw = gw - 2, fh = gh - 2, m = p.SIZINGMARGINS && p.SIZINGMARGINS.map(v => Math.max(0, v - 1));
     this.ctx.globalAlpha = o.alpha ?? 1;
-    nine(this.ctx, im, l + sx, t + sy, fw, fh, p.SIZINGMARGINS, x, y, w ?? fw, h ?? fh, !!p.SIZINGMARGINS);
+    nine(this.ctx, im, l + sx + 1, t + sy + 1, fw, fh, m, x, y, w ?? fw, h ?? fh, !!m);
     this.ctx.globalAlpha = 1;
   },
 

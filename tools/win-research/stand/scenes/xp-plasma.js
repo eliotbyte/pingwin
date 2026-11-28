@@ -8,7 +8,7 @@ import * as X from './xp.js';
 import {wrap, splitPreview, STYLES, NOTIFICATIONS, PLASMA_SCREEN, plasmaScenes} from './common.js';
 
 const {BASE, M, P, ic, text} = X;
-const FONT = '11px Tahoma', BOLD = 'bold 11px Tahoma';
+const FONT = X.FONTS.ui, BOLD = X.FONTS.bold;
 
 // ---------- notifications ----------
 const APP_ICON = {Telegram: 279, Discover: 47, Dolphin: 4, Power: 200, Spectacle: 226};
@@ -136,7 +136,7 @@ async function volumeOsd(R, value) {
   const w = 240, h = 54, x = (R.W - w) / 2, y = R.H - M.taskbar.height - h - 70;
   await R.themed('Window', 1, 0, x, y, w, 26, {frame: 1, chrome: true});
   R.rect(x, y + 22, w, h - 22, R.dark ? '#2b2c30' : '#ece9d8', '#0831d9');
-  text(R, 'Volume', x + 10, y + 13, {font: 'bold 13px "Trebuchet MS"', color: '#fff', shadow: '#0a1883'});
+  text(R, 'Volume', x + 10, y + 13, {font: X.FONTS.caption, color: '#fff', shadow: '#0a1883'});
   await ic(R, 277, 16, x + 10, y + 30);
   await progressBar(R, x + 34, y + 30, w - 90, 16, value);
   text(R, `${value}%`, x + w - 12, y + 38, {align: 'right', color: R.dark ? '#e6e6e6' : '#000'});
@@ -252,7 +252,7 @@ async function thumbnail(R, i, title, icon, draw, size) {
   R.rect(x, y, w, h, P(R).face); R.ctx.restore();
   await R.themed('Window', 2, 0, x, y, w, 22, {frame: 1, chrome: true});
   await ic(R, icon, 16, x + 4, y + 3);
-  text(R, title, x + 24, y + 11, {font: 'bold 11px Tahoma', color: '#fff', shadow: '#0a1883'});
+  text(R, title, x + 24, y + 11, {font: BOLD, color: '#fff', shadow: '#0a1883'});
   await R.themed('Window', 18, 0, x + w - 20, y + 3, 16, 16, {frame: 2, chrome: true});
   R.rect(x, y, w, h, null, '#0831d9');
   const shot = await R.offscreen(size[0], size[1], draw);
@@ -265,20 +265,20 @@ async function clock(R) {
   R.ctx.save(); R.ctx.shadowColor = 'rgba(0,0,0,0.35)'; R.ctx.shadowBlur = 5; R.ctx.shadowOffsetX = 2; R.ctx.shadowOffsetY = 2;
   R.rect(x, y, w, h, p.face); R.ctx.restore();
   await R.themed('Window', 2, 0, x, y, w, 22, {frame: 1, chrome: true});
-  text(R, 'Date and Time', x + 8, y + 11, {font: 'bold 11px Tahoma', color: '#fff', shadow: '#0a1883'});
+  text(R, 'Date and Time', x + 8, y + 11, {font: BOLD, color: '#fff', shadow: '#0a1883'});
   R.rect(x, y, w, h, null, '#0831d9');
   text(R, 'Saturday, November 28, 2026', x + 12, y + 38, {color: p.link});
   const gx = x + 12, gy = y + 54, cw = 28;
   R.rect(gx, gy, cw * 7 + 2, 162, p.window, p.border);
   R.rect(gx + 1, gy + 1, cw * 7, 20, R.dark ? '#2f5fb3' : '#316ac5');
-  text(R, 'November 2026', gx + cw * 3.5, gy + 11, {align: 'center', color: '#fff', font: 'bold 11px Tahoma'});
+  text(R, 'November 2026', gx + cw * 3.5, gy + 11, {align: 'center', color: '#fff', font: BOLD});
   ['S', 'M', 'T', 'W', 'T', 'F', 'S'].forEach((d, k) => text(R, d, gx + 14 + k * cw, gy + 32, {align: 'center', color: p.subtext}));
   for (let k = 0; k < 35; k++) {
     const d = k + 1, cx = gx + 14 + (k % 7) * cw, cy = gy + 52 + Math.floor(k / 7) * 22;
     if (d === 28) R.rect(cx - 12, cy - 9, 24, 18, R.dark ? '#2f5fb3' : '#316ac5');
     text(R, String(d <= 30 ? d : d - 30), cx, cy, {align: 'center', color: d === 28 ? '#fff' : d <= 30 ? p.text : p.subtext});
   }
-  text(R, '3:42:07 PM', x + w - 52, y + 120, {align: 'center', color: p.text, font: 'bold 13px Tahoma'});
+  text(R, '3:42:07 PM', x + w - 52, y + 120, {align: 'center', color: p.text, font: 'bold 13px "XP Tahoma"'});
   text(R, 'Time zone: Moscow', x + w - 52, y + 140, {align: 'center', color: p.subtext});
 }
 

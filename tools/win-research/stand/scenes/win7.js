@@ -39,7 +39,7 @@ export const M = {
     // at the bottom). Left button "min" = part 5 (light outer rim on the
     // left), middle "max" = part 3 (dark separator on the left), "close" =
     // part 7 (light rim on the right). Drawn side by side without gaps.
-    buttons: {min: 30, max: 28, close: 50, h: 22, right: 5},
+    buttons: {min: 29, max: 27, close: 49, h: 20, right: 6, top: 1},
   },
   explorer: {
     navBar: 40,            // ~ glass row: back/forward, address, search
@@ -107,6 +107,18 @@ export async function desktop(R, o = {}) {
   await desktopIcon(R, 55, 'Recycle Bin', 12, 96);
 }
 
+// Top-left corner of a window as DWM draws it, measured on a real screenshot
+// (see cornerPath in scenes.html for the codes).
+export const WINDOW_CORNER = [
+  '.....DD',
+  '...DDlL',
+  '..DlL',
+  '.DlL',
+  '.DL',
+  'Dl',
+  'DL',
+];
+
 export async function glassPanel(R, x, y, w, h, o = {}) {
   const p = P(R);
   await R.glass(x, y, w, h, {tint: p.glassTint * (o.tint ?? 1), dark: p.glassDark + (o.dark || 0), ...o});
@@ -169,9 +181,10 @@ export async function popupMenu(R, x, y, items, o = {}) {
 
 export async function windowFrame(R, x, y, w, h, o = {}) {
   const B = M.window;
-  await glassPanel(R, x, y, w, h, {radius: B.radius, tint: o.active === false ? 0.6 : 1, reflectOffset: x});
-  // Caption buttons: a joined group flush with the top edge of the window.
-  const bw = B.buttons, by = y, right = x + w - bw.right;
+  await glassPanel(R, x, y, w, h, {corner: WINDOW_CORNER, tint: o.active === false ? 0.6 : 1, reflectOffset: x});
+  // Caption buttons: a joined group under the window's top outline, 6px from
+  // the right edge (measured: min 29, max 27, close 49, all 20px high).
+  const bw = B.buttons, by = y + bw.top, right = x + w - bw.right;
   const st = o.active === false ? 1 : 0;
   const closeX = right - bw.close, maxX = closeX - bw.max, minX = maxX - bw.min;
   if (!o.closeOnly) {
@@ -180,21 +193,32 @@ export async function windowFrame(R, x, y, w, h, o = {}) {
   }
   await R.atlas(o.active === false ? 8 : 7, o.hot === 'close' ? 1 : 0, closeX, by, bw.close, bw.h);
   if (o.hot === 'close') await R.atlas(11, 0, closeX - 8, by - 9, bw.close + 16, bw.h + 18);
-  // Glyphs centred on the visible part of each button (without the 2px
-  // separator/rim), vertically on its 20px body.
-  await R.atlas(12, st, Math.round(closeX + 24 - 13 / 2), by + 3);
+  // Glyphs at their natural size, offsets measured from each button's left edge.
+  await R.atlas(12, st, closeX + 19, by + 3);
   if (!o.closeOnly) {
-    await R.atlas(21, st, Math.round(maxX + 14 - 16 / 2), by + 3);
-    await R.atlas(25, st, Math.round(minX + 16 - 14 / 2), by + 3);
+    await R.atlas(21, st, maxX + 6, by + 3);
+    await R.atlas(25, st, minX + 10, by + 3);
   }
   if (o.title) R.text(o.title, x + (o.titleIcon ? 30 : 10), y + 15, {color: '#000', size: 12, glow: 14});
   if (o.titleIcon) await R.picture(icon16(o.titleIcon), x + 9, y + 7, 16, 16);
 }
 
-// Client area edge: light line outside, dark line inside (measured).
+// Client area edge, outside the content: a dark line, then a light one, both
+// with the corner pixel at half strength (measured).
 export function clientBox(R, cx, cy, cw, ch, fill) {
-  R.rect(cx - 1, cy - 1, cw + 2, ch + 2, null, 'rgba(255,255,255,0.75)');
-  R.rect(cx, cy, cw, ch, fill, R.dark ? 'rgba(0,0,0,0.85)' : 'rgba(30,45,70,0.75)');
+  const c = R.ctx;
+  if (fill) R.rect(cx, cy, cw, ch, fill);
+  const ring = (d, col) => {
+    const x0 = cx - d, y0 = cy - d, w = cw + 2 * d, h = ch + 2 * d;
+    c.fillStyle = col;
+    c.fillRect(x0 + 1, y0, w - 2, 1); c.fillRect(x0 + 1, y0 + h - 1, w - 2, 1);
+    c.fillRect(x0, y0 + 1, 1, h - 2); c.fillRect(x0 + w - 1, y0 + 1, 1, h - 2);
+    c.globalAlpha = 0.5;
+    for (const [px, py] of [[x0, y0], [x0 + w - 1, y0], [x0, y0 + h - 1], [x0 + w - 1, y0 + h - 1]]) c.fillRect(px, py, 1, 1);
+    c.globalAlpha = 1;
+  };
+  ring(2, 'rgba(255,255,255,0.55)');
+  ring(1, R.dark ? 'rgba(0,0,0,0.85)' : 'rgba(0,0,0,0.45)');
 }
 
 // Glass row with back/forward, breadcrumb address bar and search box.
