@@ -1,0 +1,414 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Theme Stand</title>
+<style>
+/* Load the real Windows fonts instead of whatever the system substitutes. */
+@font-face { font-family: "Franklin Gothic Medium"; src: url(fonts/framd.ttf); }
+@font-face { font-family: "Franklin Gothic Medium"; src: url(fonts/framdit.ttf); font-style: italic; }
+@font-face { font-family: "Tahoma"; src: url(fonts/tahoma.ttf); }
+@font-face { font-family: "Tahoma"; src: url(fonts/tahomabd.ttf); font-weight: bold; }
+@font-face { font-family: "Trebuchet MS"; src: url(fonts/trebuc.ttf); }
+@font-face { font-family: "Trebuchet MS"; src: url(fonts/trebucbd.ttf); font-weight: bold; }
+@font-face { font-family: "Segoe UI"; src: url(fonts/segoeui.ttf); }
+@font-face { font-family: "Segoe UI"; src: url(fonts/segoeuib.ttf); font-weight: 600 700; }
+@font-face { font-family: "Lucida Console"; src: url(fonts/lucon.ttf); }
+@font-face { font-family: "Segoe UI"; src: url(fonts/segoeuisl.ttf); font-weight: 350; }
+@font-face { font-family: "Segoe UI"; src: url(fonts/segoeuil.ttf); font-weight: 300; }
+@font-face { font-family: "Segoe MDL2 Assets"; src: url(fonts/segmdl2.ttf); }
+@font-face { font-family: "Segoe Fluent Icons"; src: url(fonts/SegoeIcons.ttf); }
+@font-face { font-family: "Segoe UI Variable"; src: url(fonts/SegUIVar.ttf); font-weight: 100 900; }
+:root {
+  --bg: #f4f6f9; --panel: #ffffff; --text: #1d2430; --muted: #687387;
+  --line: #dde2ea; --accent: #2f6fd6; --accent-bg: #e6efff; --check1: #ffffff; --check2: #e9edf2;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #15181d; --panel: #1d2128; --text: #e3e7ee; --muted: #8e98a8;
+    --line: #2c323c; --accent: #6ea2ff; --accent-bg: #22324d; --check1: #2a2f37; --check2: #22262d;
+  }
+}
+:root[data-theme="dark"] {
+  --bg: #15181d; --panel: #1d2128; --text: #e3e7ee; --muted: #8e98a8;
+  --line: #2c323c; --accent: #6ea2ff; --accent-bg: #22324d; --check1: #2a2f37; --check2: #22262d;
+}
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+header { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); position: sticky; top: 0; z-index: 2; flex-wrap: wrap; }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+select, input { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+label { color: var(--muted); display: flex; gap: 6px; align-items: center; }
+main { display: grid; grid-template-columns: 260px 1fr; min-height: calc(100vh - 52px); }
+nav { border-right: 1px solid var(--line); overflow: auto; max-height: calc(100vh - 52px); position: sticky; top: 52px; background: var(--panel); }
+nav input { width: calc(100% - 16px); margin: 8px; }
+nav a { display: flex; justify-content: space-between; padding: 4px 12px; color: var(--text); text-decoration: none; font-size: 13px; }
+nav a:hover { background: var(--accent-bg); }
+nav a.active { background: var(--accent); color: #fff; }
+nav a small { color: var(--muted); }
+nav a.active small { color: #dfe8ff; }
+section { padding: 16px; overflow: auto; }
+h2 { margin: 0 0 4px; font-size: 20px; }
+.sub { color: var(--muted); margin-bottom: 16px; }
+.part { background: var(--panel); border: 1px solid var(--line); border-radius: 10px; padding: 12px; margin-bottom: 14px; }
+.part h3 { margin: 0 0 8px; font-size: 15px; }
+.part h3 small { color: var(--muted); font-weight: normal; }
+.states { display: flex; flex-wrap: wrap; gap: 14px; }
+.state { display: flex; flex-direction: column; gap: 4px; align-items: flex-start; }
+.state .name { font-size: 12px; color: var(--muted); }
+.checker { padding: 8px; border-radius: 6px; background: repeating-conic-gradient(var(--check1) 0 25%, var(--check2) 0 50%) 0 0/16px 16px; }
+.checker.dark { background: repeating-conic-gradient(#3a3f47 0 25%, #30343b 0 50%) 0 0/16px 16px; }
+canvas { display: block; image-rendering: pixelated; }
+details { margin-top: 10px; }
+summary { cursor: pointer; color: var(--accent); }
+table { border-collapse: collapse; font-size: 12px; margin-top: 6px; }
+th, td { border: 1px solid var(--line); padding: 3px 6px; text-align: left; vertical-align: top; }
+th { background: var(--bg); }
+.swatch { display: inline-block; width: 12px; height: 12px; border: 1px solid var(--line); vertical-align: middle; margin-right: 4px; border-radius: 2px; }
+.matrix td { text-align: right; min-width: 44px; }
+.matrix td.z { color: var(--muted); }
+.empty { color: var(--muted); padding: 40px; text-align: center; }
+.sheet { max-width: 100%; }
+.tree { font: 12px/1.5 ui-monospace, monospace; }
+.tree details { margin: 0 0 0 14px; }
+.tree summary { color: var(--text); }
+.tag { color: var(--accent); font-weight: 600; }
+.attr { margin-left: 14px; color: var(--muted); }
+.attr b { color: var(--text); font-weight: 500; }
+.chip { display: inline-flex; gap: 4px; align-items: center; border: 1px solid var(--line); border-radius: 4px; padding: 0 4px; margin: 1px 4px 1px 0; background: var(--panel); color: var(--text); font: 11px system-ui, sans-serif; }
+.chip canvas, .chip img { vertical-align: middle; max-height: 32px; }
+.chip a { color: var(--accent); }
+.layoutbox { position: relative; border: 1px solid var(--line); background: #fff; overflow: hidden; margin: 8px 0 16px; }
+.lb { position: absolute; border: 1px dashed rgba(60,90,140,.6); overflow: hidden; }
+.lb canvas { position: absolute; inset: 0; width: 100%; height: 100%; }
+.lb span { position: relative; z-index: 1; font: 10px system-ui, sans-serif; color: #1d2a40; background: rgba(255,255,255,.75); padding: 0 3px; border-radius: 2px; }
+@media (max-width: 720px) {
+  main { grid-template-columns: 1fr; }
+  nav { position: static; max-height: 240px; border-right: 0; border-bottom: 1px solid var(--line); }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1>Theme Stand</h1>
+  <a href="scenes.html" style="color:var(--accent)">сцены →</a>
+  <label>Тема <select id="dataset"></select></label>
+  <label class="theme-only">Ширина <input id="w" type="number" value="120" min="8" max="600" style="width:70px"></label>
+  <label class="theme-only">Высота <input id="h" type="number" value="28" min="8" max="400" style="width:70px"></label>
+  <label>Масштаб <select id="zoom"><option>1</option><option selected>2</option><option>3</option></select></label>
+  <label class="theme-only"><input id="darkbg" type="checkbox"> тёмный фон</label>
+</header>
+<main>
+  <nav><input id="filter" placeholder="Фильтр классов"><div id="classes"></div></nav>
+  <section id="view"><div class="empty">Загрузка…</div></section>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+let DATA = [], BASE = '', CUR = null, SNAMES = {}, SETS = [], MODE = 'theme';
+const imgCache = {};
+const RUN = Date.now();  // bypass the browser cache after re-extraction
+
+function loadImg(id, base = BASE) {
+  const key = `${base}/${id}`;
+  if (!imgCache[key]) imgCache[key] = new Promise(res => {
+    const i = new Image(); i.onload = () => res(i); i.onerror = () => res(null);
+    i.src = `${base}/images/${id}.png?r=${RUN}`;
+  });
+  return imgCache[key];
+}
+
+function group(props) {
+  // class -> part -> state -> {prop: value}
+  const g = {};
+  for (const p of props) {
+    const c = g[p.class] ??= {}, pt = c[p.part] ??= {name: p.partName, states: {}};
+    if (p.partName && !/^\d+$/.test(p.partName)) pt.name = p.partName;
+    const st = pt.states[p.state] ??= {name: p.stateName, props: {}};
+    st.props[p.prop] = p.value;
+  }
+  return g;
+}
+
+function effective(cls, part, state, data = DATA) {
+  const c = data[cls] || {}, base = c[0]?.states[0]?.props || {};
+  const p = c[part]?.states[0]?.props || {}, s = c[part]?.states[state]?.props || {};
+  return {...base, ...p, ...s};
+}
+
+// Main image of a part: IMAGEFILE, or the first DPI variant IMAGEFILE1..7.
+function imageRef(p) {
+  for (const k of ['IMAGEFILE', 'IMAGEFILE1', 'IMAGEFILE2', 'IMAGEFILE3', 'IMAGEFILE4', 'IMAGEFILE5'])
+    if (p[k]?.image) return p[k].image;
+  return null;
+}
+
+function fmt(v) {
+  if (typeof v === 'string' && /^#[0-9a-f]{6}$/.test(v)) return `<span class="swatch" style="background:${v}"></span>${v}`;
+  if (Array.isArray(v)) return v.join(', ');
+  if (v && typeof v === 'object') return Object.entries(v).map(([k, x]) => `${k}: ${x}`).join(', ');
+  return String(v);
+}
+
+// Draw frame `idx` of image using 9-slice sizing margins [l, r, t, b].
+function drawSliced(ctx, img, props, idx, W, H) {
+  const n = props.IMAGECOUNT || 1, horiz = props.IMAGELAYOUT === 1;
+  const fw = horiz ? img.width / n : img.width, fh = horiz ? img.height : img.height / n;
+  const sx = horiz ? fw * idx : 0, sy = horiz ? 0 : fh * idx;
+  const [l, r, t, b] = props.SIZINGMARGINS || [0, 0, 0, 0];
+  if (props.SIZINGTYPE === 0 || (!l && !r && !t && !b && props.SIZINGTYPE !== 1)) {
+    ctx.drawImage(img, sx, sy, fw, fh, Math.round((W - fw) / 2), Math.round((H - fh) / 2), fw, fh);
+    return;
+  }
+  const cols = [[0, l, 0, l], [l, fw - l - r, l, W - l - r], [fw - r, r, W - r, r]];
+  const rows = [[0, t, 0, t], [t, fh - t - b, t, H - t - b], [fh - b, b, H - b, b]];
+  for (const [cx, cw, dx, dw] of cols) for (const [cy, ch, dy, dh] of rows)
+    if (cw > 0 && ch > 0 && dw > 0 && dh > 0) ctx.drawImage(img, sx + cx, sy + cy, cw, ch, dx, dy, dw, dh);
+}
+
+function transitionTable(v) {
+  const n = v[0], m = v.slice(1);
+  let h = '<table class="matrix"><tr><th>из \\ в</th>' + [...Array(n).keys()].map(i => `<th>${i + 1}</th>`).join('') + '</tr>';
+  for (let i = 0; i < n; i++) {
+    h += `<tr><th>${i + 1}</th>` + [...Array(n).keys()].map(j => { const x = m[i * n + j] ?? 0; return `<td class="${x ? '' : 'z'}">${x}</td>`; }).join('') + '</tr>';
+  }
+  return h + '</table><div class="sub">мс; строка — исходное состояние, столбец — новое</div>';
+}
+
+async function renderClass(cls) {
+  CUR = cls;
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.dataset.c === cls));
+  const c = DATA[cls], v = $('#view');
+  const W = +$('#w').value, H = +$('#h').value, Z = +$('#zoom').value, dark = $('#darkbg').checked;
+  let html = `<h2>${cls}</h2><div class="sub">${Object.keys(c).length} частей</div>`;
+  const jobs = [];
+  for (const [pid, part] of Object.entries(c).sort((a, b) => a[0] - b[0])) {
+    const label = +pid ? `${part.name || pid} <small>часть ${pid}</small>` : 'Свойства класса <small>часть 0</small>';
+    html += `<div class="part"><h3>${label}</h3><div class="states">`;
+    const stateIds = Object.keys(part.states).map(Number).filter(s => s > 0);
+    const p0 = effective(cls, +pid, 0);
+    const count = p0.IMAGECOUNT || 1;
+    const img0 = imageRef(p0);
+    const ids = [...new Set([...stateIds, ...(img0 && count > 1 ? [...Array(count).keys()].map(i => i + 1) : [])])].sort((a, b) => a - b);
+    if (img0 || ids.some(s => imageRef(effective(cls, +pid, s)))) {
+      for (const s of (ids.length ? ids : [0])) {
+        const id = `cv-${pid}-${s}`;
+        const known = SNAMES[`${cls}|${pid}`]?.[s];
+        const sname = (part.states[s]?.name && !/^\d+$/.test(part.states[s].name)) ? part.states[s].name
+          : (known && !/^\d+$/.test(known) ? known : (s ? `состояние ${s}` : ''));
+        html += `<div class="state"><div class="checker ${dark ? 'dark' : ''}"><canvas id="${id}" width="${W}" height="${H}" style="width:${W * Z}px;height:${H * Z}px"></canvas></div><div class="name">${sname}</div></div>`;
+        jobs.push([id, +pid, s]);
+      }
+    }
+    html += '</div>';
+    const rows = [];
+    for (const [sid, st] of Object.entries(part.states).sort((a, b) => a[0] - b[0]))
+      for (const [k, val] of Object.entries(st.props))
+        rows.push(`<tr><td>${+sid ? (st.name || sid) : '—'}</td><td>${k}</td><td>${k === 'TRANSITIONDURATIONS' ? transitionTable(val) : fmt(val)}</td></tr>`);
+    if (img0) rows.push(`<tr><td>—</td><td>исходная картинка</td><td><img class="sheet" src="${BASE}/images/${img0}.png" style="zoom:${Z}"></td></tr>`);
+    html += `<details${+pid ? '' : ' open'}><summary>Свойства (${rows.length})</summary><table><tr><th>Состояние</th><th>Свойство</th><th>Значение</th></tr>${rows.join('')}</table></details></div>`;
+  }
+  v.innerHTML = html;
+  for (const [id, pid, s] of jobs) {
+    const props = effective(cls, pid, s), ref = imageRef(props);
+    if (!ref) continue;
+    const img = await loadImg(ref);
+    const cv = document.getElementById(id); if (!img || !cv) continue;
+    const ctx = cv.getContext('2d'); ctx.imageSmoothingEnabled = false;
+    const n = props.IMAGECOUNT || 1;
+    drawSliced(ctx, img, props, Math.min(Math.max(s - 1, 0), n - 1), W, H);
+  }
+  history.replaceState(null, '', `#${encodeURIComponent($('#dataset').value)}/${encodeURIComponent(cls)}`);
+}
+
+// ---------- Markup (DirectUI UIFILE) mode ----------
+let MARKUP = {base: '', index: [], theme: null};
+
+async function loadMarkup(ds, file) {
+  MODE = 'markup';
+  for (const el of document.querySelectorAll('.theme-only')) el.style.display = 'none';
+  $('#filter').placeholder = 'Фильтр файлов разметки';
+  MARKUP.base = ds.name;
+  MARKUP.index = await (await fetch(`${ds.name}/index.json`)).json();
+  const th = SETS.find(d => d.kind === 'theme' && d.name.split('/')[0] === ds.name.split('/')[0]);
+  if (th) {
+    MARKUP.theme = {base: th.name, data: group(await (await fetch(`${th.name}/properties.json`)).json())};
+  }
+  BASE = ds.name;
+  renderMarkupNav();
+  const first = MARKUP.index.find(x => x.file === file) || MARKUP.index.find(x => x.resid === 'FolderLayout') || MARKUP.index[0];
+  renderMarkup(first.file);
+}
+
+function renderMarkupNav() {
+  const f = $('#filter').value.toLowerCase();
+  $('#classes').innerHTML = MARKUP.index
+    .filter(x => (x.file + ' ' + (x.resid || '')).toLowerCase().includes(f))
+    .map(x => `<a href="#" data-c="${x.file}">${x.resid || '(стили)'}<small>${x.file.replace('.dll', '')}</small></a>`).join('');
+}
+
+const esc = t => String(t).replace(/[&<>"]/g, c => ({'&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;'}[c]));
+const THEMED = [];
+
+function themedCanvas(cls, part, state, w, h) {
+  const id = 'tc' + THEMED.length;
+  THEMED.push({id, cls, part, state, w, h});
+  return `<canvas id="${id}" width="${w}" height="${h}"></canvas>`;
+}
+
+function findClass(name) {
+  const d = MARKUP.theme?.data || {};
+  if (d[name]) return name;
+  const low = name.toLowerCase();
+  return Object.keys(d).find(k => k.toLowerCase() === low) || Object.keys(d).find(k => k.toLowerCase().endsWith('::' + low.split('::').pop())) || null;
+}
+
+async function paintThemed() {
+  const th = MARKUP.theme; if (!th) return;
+  for (const t of THEMED.splice(0)) {
+    const cv = document.getElementById(t.id); if (!cv) continue;
+    const cls = findClass(t.cls); if (!cls) continue;
+    const props = effective(cls, t.part, t.state, th.data), ref = imageRef(props);
+    if (!ref) continue;
+    const img = await loadImg(ref, th.base); if (!img) continue;
+    const ctx = cv.getContext('2d');
+    drawSliced(ctx, img, props, Math.min(Math.max(t.state - 1, 0), (props.IMAGECOUNT || 1) - 1), cv.width, cv.height);
+  }
+}
+
+function chips(v) {
+  return (v.refs || []).map(r => {
+    if (r.kind === 'color') return r.value ? `<span class="chip"><span class="swatch" style="background:${esc(r.value)}"></span>${esc(r.value)}${r.class ? ` <small>${esc(r.class)} ${r.part},${r.state}</small>` : ''}</span>` : '';
+    if (r.kind === 'font') return r.value ? `<span class="chip">шрифт: ${esc(r.value.font || JSON.stringify(r.value))}</span>` : '';
+    if (r.kind === 'string') return r.value ? `<span class="chip">«${esc(r.value)}»</span>` : '';
+    if (r.kind === 'bitmap') return r.file ? `<span class="chip"><img src="${MARKUP.base}/${r.file}"></span>` : '';
+    if (r.kind === 'themed') {
+      const cls = findClass(r.class);
+      const link = cls && MARKUP.theme ? `<a href="#${encodeURIComponent(MARKUP.theme.base)}/${encodeURIComponent(cls)}">${esc(r.class)} ${r.part},${r.state}</a>` : `${esc(r.class)} ${r.part},${r.state}`;
+      return `<span class="chip">${themedCanvas(r.class, r.part, r.state, 48, 20)} ${link}</span>`;
+    }
+    return '';
+  }).join('');
+}
+
+function treeHtml(n, depth = 0) {
+  const id = n.attrs.id?.raw?.replace(/^atom\((.*)\)$/i, '$1');
+  const title = `<span class="tag">&lt;${esc(n.tag)}&gt;</span>${n.attrs.resid ? ' resid=' + esc(n.attrs.resid.raw) : ''}${id ? ' #' + esc(id) : ''}`;
+  const attrs = Object.entries(n.attrs).filter(([k]) => k !== 'resid')
+    .map(([k, v]) => `<div class="attr"><b>${esc(k)}</b> = ${esc(v.raw)} ${chips(v)}</div>`).join('');
+  const kids = n.children.map(c => treeHtml(c, depth + 1)).join('');
+  return `<details${depth < 3 ? ' open' : ''}><summary>${title}</summary>${attrs}${kids}</details>`;
+}
+
+// Very small approximation of DirectUI layouts, enough for a schematic.
+function num(v) { const m = /(-?\d+(?:\.\d+)?)/.exec(v?.raw || ''); return m ? +m[1] : null; }
+const SKIP = new Set(['stylesheets', 'style', 'if']);
+
+function layoutBoxes(n, x, y, w, h, out, depth = 0) {
+  if (SKIP.has(n.tag.toLowerCase()) || w <= 0 || h <= 0) return;
+  out.push({n, x, y, w, h, depth});
+  const kind = (n.attrs.layout?.raw || '').toLowerCase().replace(/\(.*/, '');
+  const kids = n.children.filter(c => !SKIP.has(c.tag.toLowerCase()));
+  let rx = x, ry = y, rw = w, rh = h;
+  if (kind.includes('borderlayout')) {
+    const client = [];
+    for (const c of kids) {
+      const pos = (c.attrs.layoutpos?.raw || 'none').toLowerCase();
+      const cw = num(c.attrs.width) ?? 160, ch = num(c.attrs.height) ?? (c.tag === 'Sizer' ? 5 : 32);
+      const sw = c.tag === 'Sizer' ? 5 : cw;
+      if (pos === 'top') { layoutBoxes(c, rx, ry, rw, ch, out, depth + 1); ry += ch; rh -= ch; }
+      else if (pos === 'bottom') { layoutBoxes(c, rx, ry + rh - ch, rw, ch, out, depth + 1); rh -= ch; }
+      else if (pos === 'left') { layoutBoxes(c, rx, ry, sw, rh, out, depth + 1); rx += sw; rw -= sw; }
+      else if (pos === 'right') { layoutBoxes(c, rx + rw - sw, ry, sw, rh, out, depth + 1); rw -= sw; }
+      else if (pos === 'client') client.push(c);
+    }
+    for (const c of client) layoutBoxes(c, rx, ry, rw, rh, out, depth + 1);
+  } else if (kind.includes('verticalflow')) {
+    for (const c of kids) { const ch = num(c.attrs.height) ?? 24; layoutBoxes(c, rx, ry, rw, ch, out, depth + 1); ry += ch; }
+  } else if (kind.includes('flow')) {
+    for (const c of kids) { const cw = num(c.attrs.width) ?? 80; layoutBoxes(c, rx, ry, cw, rh, out, depth + 1); rx += cw; }
+  } else {
+    for (const c of kids) layoutBoxes(c, rx, ry, rw, rh, out, depth + 1);
+  }
+}
+
+function boxBackground(n, w, h) {
+  const bg = n.attrs.background; if (!bg) return '';
+  const r = (bg.refs || []);
+  const t = r.find(x => x.kind === 'themed');
+  if (t) return themedCanvas(t.class, t.part, t.state, Math.max(1, Math.round(w)), Math.max(1, Math.round(h)));
+  return '';
+}
+
+function boxColor(n) {
+  const c = (n.attrs.background?.refs || []).find(x => x.kind === 'color' && x.value);
+  return c && !/rgba\(0,0,0,0\.000\)/.test(c.value) ? c.value : '';
+}
+
+async function renderMarkup(file) {
+  CUR = file;
+  document.querySelectorAll('nav a').forEach(a => a.classList.toggle('active', a.dataset.c === file));
+  const meta = MARKUP.index.find(x => x.file === file);
+  const tree = await (await fetch(`${MARKUP.base}/${file}.json`)).json();
+  const Z = +$('#zoom').value;
+  let html = `<h2>${esc(meta.resid || 'Таблица стилей')}</h2><div class="sub">${esc(meta.lib)}, ресурс ${meta.id} · <a href="${MARKUP.base}/${file}.xml" target="_blank">исходная разметка</a></div>`;
+  const roots = tree.children.filter(c => !SKIP.has(c.tag.toLowerCase()) && c.tag.toLowerCase() !== 'stylesheets');
+  if (roots.length && roots[0].attrs.layout) {
+    const W = 760, H = 480, out = [];
+    layoutBoxes(roots[0], 0, 0, W, H, out);
+    html += `<div class="part"><h3>Схема раскладки <small>примерная: размеры без явной ширины/высоты условные</small></h3>`;
+    const fit = Math.min(Z / 2, (($('#view').clientWidth || W) - 60) / W);
+    html += `<div class="layoutbox" style="width:${W}px;height:${H}px;zoom:${fit.toFixed(3)}">` + out.map(b => {
+      const id = b.n.attrs.id?.raw?.replace(/^atom\((.*)\)$/i, '$1');
+      const color = boxColor(b.n);
+      return `<div class="lb" title="${esc(b.n.tag)}" style="left:${b.x}px;top:${b.y}px;width:${b.w}px;height:${b.h}px;${color ? 'background:' + color : ''}">${boxBackground(b.n, b.w, b.h)}<span>${esc(id || b.n.tag)}</span></div>`;
+    }).join('') + '</div></div>';
+  }
+  html += `<div class="part"><h3>Дерево элементов</h3><div class="tree">${tree.children.map(c => treeHtml(c)).join('')}</div></div>`;
+  $('#view').innerHTML = html;
+  history.replaceState(null, '', `#${encodeURIComponent(MARKUP.base)}/${encodeURIComponent(file)}`);
+  paintThemed();
+}
+
+function renderNav() {
+  if (MODE === 'markup') return renderMarkupNav();
+  const f = $('#filter').value.toLowerCase();
+  $('#classes').innerHTML = Object.keys(DATA).sort((a, b) => a.localeCompare(b))
+    .filter(c => c.toLowerCase().includes(f))
+    .map(c => `<a href="#" data-c="${c}">${c}<small>${Object.keys(DATA[c]).length}</small></a>`).join('');
+}
+
+async function loadDataset(name, cls) {
+  const ds = SETS.find(d => d.name === name);
+  if (ds?.kind === 'markup') return loadMarkup(ds, cls);
+  $('#filter').placeholder = 'Фильтр классов';
+  for (const el of document.querySelectorAll('.theme-only')) el.style.display = '';
+  BASE = name; MODE = 'theme';
+  const props = await (await fetch(`${name}/properties.json`)).json();
+  DATA = group(props);
+  try { SNAMES = await (await fetch(`${name}/statenames.json`)).json(); } catch { SNAMES = {}; }
+  renderNav();
+  renderClass(cls && DATA[cls] ? cls : (DATA.Button ? 'Button' : Object.keys(DATA)[0]));
+}
+
+(async () => {
+  SETS = await (await fetch('datasets.json')).json();
+  const sets = SETS.map(d => d.name);
+  $('#dataset').innerHTML = SETS.map(d => `<option value="${d.name}">${d.name}${d.kind === 'markup' ? ' (разметка)' : ''}</option>`).join('');
+  const [hs, hc] = location.hash.slice(1).split('/').map(decodeURIComponent);
+  if (sets.includes(hs)) $('#dataset').value = hs;
+  await loadDataset($('#dataset').value, hc);
+  $('#dataset').onchange = () => loadDataset($('#dataset').value);
+  $('#filter').oninput = renderNav;
+  $('#classes').onclick = e => { const a = e.target.closest('a'); if (a) { e.preventDefault(); MODE === 'markup' ? renderMarkup(a.dataset.c) : renderClass(a.dataset.c); } };
+  for (const id of ['#w', '#h', '#zoom', '#darkbg']) $(id).onchange = () => MODE === 'markup' ? renderMarkup(CUR) : renderClass(CUR);
+  window.addEventListener('hashchange', () => {
+    const [ds, c] = location.hash.slice(1).split('/').map(decodeURIComponent);
+    if (ds && ds !== BASE && sets.includes(ds)) { $('#dataset').value = ds; loadDataset(ds, c); }
+    else if (c && c !== CUR && MODE === 'markup') renderMarkup(c);
+    else if (c && c !== CUR && DATA[c]) renderClass(c);
+  });
+})();
+</script>
+</body>
+</html>

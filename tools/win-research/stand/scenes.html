@@ -1,0 +1,307 @@
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Scene Stand</title>
+<style>
+/* Load the real Windows fonts instead of whatever the system substitutes. */
+@font-face { font-family: "Franklin Gothic Medium"; src: url(fonts/framd.ttf); }
+@font-face { font-family: "Franklin Gothic Medium"; src: url(fonts/framdit.ttf); font-style: italic; }
+@font-face { font-family: "Tahoma"; src: url(fonts/tahoma.ttf); }
+@font-face { font-family: "Tahoma"; src: url(fonts/tahomabd.ttf); font-weight: bold; }
+@font-face { font-family: "Trebuchet MS"; src: url(fonts/trebuc.ttf); }
+@font-face { font-family: "Trebuchet MS"; src: url(fonts/trebucbd.ttf); font-weight: bold; }
+@font-face { font-family: "Segoe UI"; src: url(fonts/segoeui.ttf); }
+@font-face { font-family: "Segoe UI"; src: url(fonts/segoeuib.ttf); font-weight: 600 700; }
+@font-face { font-family: "Lucida Console"; src: url(fonts/lucon.ttf); }
+@font-face { font-family: "Segoe UI"; src: url(fonts/segoeuisl.ttf); font-weight: 350; }
+@font-face { font-family: "Segoe UI"; src: url(fonts/segoeuil.ttf); font-weight: 300; }
+@font-face { font-family: "Segoe MDL2 Assets"; src: url(fonts/segmdl2.ttf); }
+@font-face { font-family: "Segoe Fluent Icons"; src: url(fonts/SegoeIcons.ttf); }
+@font-face { font-family: "Segoe UI Variable"; src: url(fonts/SegUIVar.ttf); font-weight: 100 900; }
+:root { --bg: #f4f6f9; --panel: #fff; --text: #1d2430; --muted: #687387; --line: #dde2ea; --accent: #2f6fd6; }
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) { --bg: #15181d; --panel: #1d2128; --text: #e3e7ee; --muted: #8e98a8; --line: #2c323c; --accent: #6ea2ff; }
+}
+:root[data-theme="dark"] { --bg: #15181d; --panel: #1d2128; --text: #e3e7ee; --muted: #8e98a8; --line: #2c323c; --accent: #6ea2ff; }
+* { box-sizing: border-box; }
+body { margin: 0; background: var(--bg); color: var(--text); font: 14px/1.4 system-ui, sans-serif; }
+header { display: flex; gap: 12px; align-items: center; padding: 10px 16px; border-bottom: 1px solid var(--line); background: var(--panel); flex-wrap: wrap; position: sticky; top: 0; z-index: 2; }
+header h1 { font-size: 16px; margin: 0 8px 0 0; }
+header a { color: var(--accent); }
+select { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
+label { color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; }
+.tabs button { font: inherit; padding: 4px 10px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); cursor: pointer; }
+.tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+main { padding: 16px; }
+.screen { display: block; margin: 0 auto; box-shadow: 0 4px 24px rgba(0,0,0,.25); max-width: 100%; height: auto; }
+.notes { max-width: 1100px; margin: 14px auto; color: var(--muted); font-size: 13px; }
+.notes b { color: var(--text); }
+.tabs button { font-size: 13px; }
+</style>
+</head>
+<body>
+<header>
+  <h1>Scene Stand</h1>
+  <a href="index.html">← элементы и разметка</a>
+  <label>Стенд <select id="stand"><option value="vanilla">ванильный</option><option value="plasma">Plasma</option></select></label>
+  <label>Набор <select id="set"></select></label>
+  <label>Вариант <select id="variant"><option value="light">светлый</option><option value="dark">тёмный</option></select></label>
+  <label>Масштаб <select id="zoom"><option value="fit" selected>по ширине</option><option value="1">1:1</option></select></label>
+  <div class="tabs" id="tabs"></div>
+</header>
+<main>
+  <canvas id="screen" class="screen"></canvas>
+  <div class="notes" id="notes"></div>
+</main>
+<script>
+const $ = s => document.querySelector(s);
+
+// ---------- data loading ----------
+const IMG = {};
+const RUN = Date.now();  // bypass the browser cache after re-extraction
+function img(src) {
+  return IMG[src] ??= new Promise(res => { const i = new Image(); i.onload = () => res(i); i.onerror = () => { console.warn('missing', src); res(null); }; i.src = `${src}?r=${RUN}`; });
+}
+function group(props) {
+  const g = {};
+  for (const p of props) {
+    const c = g[p.class] ??= {}, pt = c[p.part] ??= {}, st = pt[p.state] ??= {};
+    st[p.prop] = p.value;
+  }
+  return g;
+}
+function eff(T, cls, part, state) {
+  const c = T.data[cls] || {};
+  return {...(c[0]?.[0] || {}), ...(c[part]?.[0] || {}), ...(c[part]?.[state] || {})};
+}
+function imageRef(p) {
+  for (const k of ['IMAGEFILE', 'IMAGEFILE1']) if (p[k]?.image) return p[k].image;
+  return null;
+}
+
+// ---------- drawing primitives ----------
+function nine(ctx, im, sx, sy, fw, fh, margins, x, y, w, h, stretch = true) {
+  const [l, r, t, b] = margins || [0, 0, 0, 0];
+  // Windows stretches slices without filtering; smoothing would bleed
+  // neighbouring rows into a 1px slice stretched over hundreds of pixels.
+  const smooth = ctx.imageSmoothingEnabled; ctx.imageSmoothingEnabled = false;
+  try { return nineInner(ctx, im, sx, sy, fw, fh, [l, r, t, b], x, y, w, h, stretch); }
+  finally { ctx.imageSmoothingEnabled = smooth; }
+}
+
+function nineInner(ctx, im, sx, sy, fw, fh, [l, r, t, b], x, y, w, h, stretch) {
+  if (!stretch) { ctx.drawImage(im, sx, sy, fw, fh, x + Math.round((w - fw) / 2), y + Math.round((h - fh) / 2), fw, fh); return; }
+  const cols = [[0, l, 0, l], [l, fw - l - r, l, w - l - r], [fw - r, r, w - r, r]];
+  const rows = [[0, t, 0, t], [t, fh - t - b, t, h - t - b], [fh - b, b, h - b, b]];
+  for (const [cx, cw, dx, dw] of cols) for (const [cy, ch, dy, dh] of rows)
+    if (cw > 0 && ch > 0 && dw > 0 && dh > 0) ctx.drawImage(im, sx + cx, sy + cy, cw, ch, x + dx, y + dy, dw, dh);
+}
+
+function frameOf(p, n, idx, W, H) {
+  const horiz = p.IMAGELAYOUT === 1;
+  const fw = horiz ? W / n : W, fh = horiz ? H : H / n;
+  return [horiz ? fw * idx : 0, horiz ? 0 : fh * idx, fw, fh];
+}
+
+const R = {
+  T: null, base: '', themeDir: '', iconDir: '', variant: '', ctx: null, W: 0, H: 0, dark: false,
+
+  async wallpaper(src) {
+    const im = await img(src); if (!im) return;
+    const s = Math.max(this.W / im.width, this.H / im.height);
+    const w = im.width * s, h = im.height * s;
+    this.ctx.drawImage(im, (this.W - w) / 2, (this.H - h) / 2, w, h);
+  },
+
+  rect(x, y, w, h, fill, stroke) {
+    const c = this.ctx;
+    if (fill) { c.fillStyle = fill; c.fillRect(x, y, w, h); }
+    if (stroke) { c.strokeStyle = stroke; c.lineWidth = 1; c.strokeRect(x + .5, y + .5, w - 1, h - 1); }
+  },
+
+  // Aero glass: blur what is behind, tint with the colorization colour,
+  // add the reflection streaks and 1px light/dark edges.
+  async glass(x, y, w, h, o = {}) {
+    const c = this.ctx, r = o.radius ?? 6;
+    const snap = document.createElement('canvas'); snap.width = this.W; snap.height = this.H;
+    snap.getContext('2d').drawImage(c.canvas, 0, 0);
+    c.save();
+    c.beginPath(); c.roundRect(x, y, w, h, o.radiusList || r); c.clip();
+    c.filter = `blur(${o.blur ?? 6}px)`; c.drawImage(snap, 0, 0); c.filter = 'none';
+    const col = this.T.colorization;
+    c.fillStyle = `rgba(${col.r},${col.g},${col.b},${(o.tint ?? 1) * col.a * 0.55})`; c.fillRect(x, y, w, h);
+    if (o.dark) { c.fillStyle = `rgba(10,20,35,${o.dark})`; c.fillRect(x, y, w, h); }
+    c.fillStyle = 'rgba(255,255,255,0.06)'; c.fillRect(x, y, w, h);
+    if (o.reflect !== false) {
+      const p = eff(this.T, 'DWMWindow', 40, 0), atlas = await img(`${this.base}/assets/dwm-atlas.png`);
+      if (atlas && p.ATLASRECT) {
+        const [l, t, rr, b] = p.ATLASRECT;
+        c.globalAlpha = o.reflectAlpha ?? 0.5;
+        c.drawImage(atlas, l, t, rr - l, b - t, x - (o.reflectOffset || 0), y, Math.max(w, rr - l), Math.max(h, b - t));
+        c.globalAlpha = 1;
+      }
+    }
+    c.restore();
+    c.save();
+    c.beginPath(); c.roundRect(x + .5, y + .5, w - 1, h - 1, o.radiusList || r);
+    c.strokeStyle = o.outer || 'rgba(0,0,0,0.55)'; c.lineWidth = 1; c.stroke();
+    c.beginPath(); c.roundRect(x + 1.5, y + 1.5, w - 3, h - 3, Math.max(0, r - 1));
+    c.strokeStyle = o.inner || 'rgba(255,255,255,0.45)'; c.stroke();
+    c.restore();
+  },
+
+  // Element from the .msstyles theme: class/part/state stretched to w x h.
+  async themed(cls, part, state, x, y, w, h, o = {}) {
+    const p = eff(this.T, cls, part, state), ref = imageRef(p);
+    if (!ref) { console.warn('no image', cls, part, state); return; }
+    const im = await img(`${this.themeDir}/images/${ref}.png`); if (!im) return;
+    const n = p.IMAGECOUNT || 1, idx = Math.min(Math.max((o.frame ?? state) - 1, 0), n - 1);
+    const [sx, sy, fw, fh] = frameOf(p, n, idx, im.width, im.height);
+    this.ctx.globalAlpha = o.alpha ?? 1;
+    // Dark variant: light bitmaps (headers, selections, command bar) are
+    // inverted and hue-rotated back, which keeps their tint but darkens them.
+    if (o.adapt && this.dark) this.ctx.filter = 'invert(1) hue-rotate(180deg) brightness(1.15)';
+    // Variant-wide recolouring of the "chrome" (taskbar, captions, Start).
+    if (o.chrome && this.chromeFilter) this.ctx.filter = this.chromeFilter;
+    nine(this.ctx, im, sx, sy, fw, fh, p.SIZINGMARGINS, x, y, w, h, p.SIZINGTYPE !== 0);
+    this.ctx.filter = 'none';
+    this.ctx.globalAlpha = 1;
+  },
+
+  // Draw a whole sub-scene into an offscreen canvas (window thumbnails).
+  async offscreen(w, h, fn) {
+    const cv = document.createElement('canvas'); cv.width = w; cv.height = h;
+    const saved = {ctx: this.ctx, W: this.W, H: this.H};
+    this.ctx = cv.getContext('2d'); this.W = w; this.H = h;
+    try { await fn(this); } finally { Object.assign(this, saved); }
+    return cv;
+  },
+
+  // Part of the DWM atlas (window frame pieces, caption buttons, glyphs).
+  async atlas(part, frame, x, y, w, h, o = {}) {
+    const p = eff(this.T, 'DWMWindow', part, 0), im = await img(`${this.base}/assets/dwm-atlas.png`);
+    if (!im || !p.ATLASRECT) return;
+    const [l, t, r, b] = p.ATLASRECT, n = p.IMAGECOUNT || 1;
+    const [sx, sy, fw, fh] = frameOf(p, n, Math.min(frame, n - 1), r - l, b - t);
+    this.ctx.globalAlpha = o.alpha ?? 1;
+    nine(this.ctx, im, l + sx, t + sy, fw, fh, p.SIZINGMARGINS, x, y, w ?? fw, h ?? fh, !!p.SIZINGMARGINS);
+    this.ctx.globalAlpha = 1;
+  },
+
+  async picture(src, x, y, w, h, frame, frames) {
+    const im = await img(src); if (!im) return;
+    if (frames) { const fh = im.height / frames; this.ctx.drawImage(im, 0, fh * frame, im.width, fh, x, y, w ?? im.width, h ?? fh); }
+    else this.ctx.drawImage(im, x, y, w ?? im.width, h ?? im.height);
+  },
+
+  icon(id, size, x, y) { return this.picture(`${this.iconDir}/icon_${id}_${size}.png`, x, y, size, size); },
+
+  text(t, x, y, o = {}) {
+    const c = this.ctx;
+    c.save();
+    const family = o.family || (o.mono ? '"Lucida Console", Consolas, monospace' : '"Segoe UI", sans-serif');
+    c.font = `${o.italic ? 'italic ' : ''}${o.weight || 400} ${o.size || 12}px ${family}`;
+    c.textBaseline = 'middle'; c.textAlign = o.align || 'left';
+    if (o.glow) {
+      // Text on glass is drawn over a soft white glow.
+      c.shadowColor = 'rgba(255,255,255,0.9)'; c.shadowBlur = o.glow;
+      c.fillStyle = 'rgba(255,255,255,0.01)';
+      for (let i = 0; i < 3; i++) c.fillText(t, x, y);
+      c.shadowBlur = 0;
+    }
+    if (o.shadow) { c.shadowColor = o.shadow; c.shadowBlur = 3; c.shadowOffsetY = 1; }
+    c.fillStyle = o.color || '#000';
+    if (o.width) { let s = t; while (s.length > 1 && c.measureText(s).width > o.width) s = s.slice(0, -2) + '…'; c.fillText(s, x, y); }
+    else c.fillText(t, x, y);
+    c.restore();
+  },
+
+  line(x1, y1, x2, y2, color) {
+    const c = this.ctx; c.strokeStyle = color; c.lineWidth = 1;
+    c.beginPath(); c.moveTo(x1 + .5, y1 + .5); c.lineTo(x2 + .5, y2 + .5); c.stroke();
+  },
+};
+
+// ---------- page ----------
+let SET = null, SCENE = null;
+
+const THEMES = {};
+async function useTheme(dir) {
+  THEMES[dir] ??= group(await (await fetch(`${dir}/properties.json`)).json());
+  R.T = {data: THEMES[dir], colorization: SET.colorization};
+  R.themeDir = dir;
+}
+
+function variants() {
+  return SET.variants || [
+    {id: 'light', label: 'светлый', theme: `${SET.base}/aero`},
+    {id: 'dark', label: 'тёмный', theme: `${SET.base}/aero`, dark: true},
+  ];
+}
+
+async function loadSet(name) {
+  const mod = await import(`./scenes/${name}.js?${Date.now()}`);
+  SET = mod.default;
+  R.base = SET.base;
+  R.iconDir = SET.iconDir || `${SET.base}/assets/imageres`;
+  const wantVariant = location.hash.split('/')[2];
+  $('#variant').innerHTML = variants().map(v => `<option value="${v.id}">${v.label}</option>`).join('');
+  // Keep the light/dark mode when switching systems: "olive-dark" -> "dark".
+  const ids = variants().map(v => v.id);
+  const match = ids.includes(wantVariant) ? wantVariant : ids.find(id => id === (wantVariant || '').split('-').pop());
+  if (match) $('#variant').value = match;
+  $('#tabs').innerHTML = SET.scenes.map((s, i) => `<button data-i="${i}">${s.title}</button>`).join('');
+  const want = decodeURIComponent(location.hash.slice(1).split('/')[1] || '');
+  const i = Math.max(0, SET.scenes.findIndex(s => s.id === want));
+  await show(i);
+}
+
+async function show(i) {
+  SCENE = SET.scenes[i];
+  document.querySelectorAll('#tabs button').forEach(b => b.classList.toggle('active', +b.dataset.i === i));
+  const cv = $('#screen'), [W, H] = SET.screen;
+  cv.width = W; cv.height = H; R.W = W; R.H = H; R.ctx = cv.getContext('2d');
+  R.ctx.clearRect(0, 0, W, H);
+  const v = variants().find(x => x.id === $('#variant').value) || variants()[0];
+  await useTheme(v.theme);
+  R.dark = !!v.dark; R.variant = v.id; R.chromeFilter = v.chromeFilter || '';
+  await SCENE.draw(R);
+  $('#notes').innerHTML = SCENE.notes || '';
+  cv.style.width = $('#zoom').value === 'fit' ? '' : W + 'px';
+  history.replaceState(null, '', `#${$('#set').value}/${SCENE.id}/${$('#variant').value}`);
+}
+
+(async () => {
+  // Vanilla: Windows as it was. Plasma: our design for the Plasma shell.
+  const STANDS = {
+    vanilla: [['xp', 'Windows XP'], ['win7', 'Windows 7'], ['win10', 'Windows 10'], ['win11', 'Windows 11']],
+    plasma: [['xp-plasma', 'Windows XP'], ['win7-plasma', 'Windows 7'], ['win10-plasma', 'Windows 10'], ['win11-plasma', 'Windows 11']],
+  };
+  const wantSet = location.hash.slice(1).split('/')[0];
+  $('#stand').value = wantSet.endsWith('-plasma') ? 'plasma' : 'vanilla';
+  const fillSets = () => {
+    const list = STANDS[$('#stand').value];
+    $('#set').innerHTML = list.map(([id, label]) => `<option value="${id}">${label}</option>`).join('');
+    return list.map(x => x[0]);
+  };
+  let sets = fillSets();
+  $('#stand').onchange = () => {
+    const prev = $('#set').value.replace('-plasma', '');
+    sets = fillSets();
+    $('#set').value = sets.find(x => x.replace('-plasma', '') === prev) || sets[0];
+    loadSet($('#set').value);
+  };
+  $('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) show(+b.dataset.i); };
+  $('#zoom').onchange = () => show(SET.scenes.indexOf(SCENE));
+  $('#variant').onchange = () => show(SET.scenes.indexOf(SCENE));
+  $('#set').onchange = () => loadSet($('#set').value);
+  await Promise.all(['12px "Segoe UI"', '11px Tahoma', 'bold 13px "Trebuchet MS"', 'italic 19px "Franklin Gothic Medium"', '16px "Segoe MDL2 Assets"', '300 40px "Segoe UI"', '16px "Segoe Fluent Icons"', '600 14px "Segoe UI Variable"'].map(f => document.fonts.load(f)));
+  if (sets.includes(wantSet)) $('#set').value = wantSet;
+  await loadSet($('#set').value);
+})();
+</script>
+</body>
+</html>
