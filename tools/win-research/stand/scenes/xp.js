@@ -307,7 +307,7 @@ export async function windowFrame(R, x, y, w, h, o = {}) {
   // Caption buttons: 21x21, frames 1-4 active (normal/hot/pressed/disabled), 5-8 inactive.
   const Bt = W.buttons, base = o.active === false ? 4 : 0;
   const parts = o.closeOnly ? [[18, Bt.close, 'CLOSEGLYPH']] : [[15, Bt.min, 'MINIMIZEGLYPH'], [17, Bt.max, 'MAXIMIZEGLYPH'], [18, Bt.close, 'CLOSEGLYPH']];
-  const scheme = R.themeDir.endsWith('olive') ? 'HOMESTEAD' : R.themeDir.endsWith('silver') ? 'METALLIC' : 'BLUE';
+  const scheme = schemeName(R);
   for (const [part, off, glyph] of parts) {
     const bx = x + w + off, by = y + Bt.top;
     const state = (o.hot === part ? 2 : 1) + base;
@@ -376,7 +376,7 @@ async function explorerChrome(R, x, y, w, h, o) {
   await ic(R, o.addressIcon ?? 235, 16, fx + 3, ay + 3);
   text(R, o.title || 'My Documents', fx + 23, ay + 14, {baseline: 'alphabetic', color: p.text});
   await R.themed('ComboBox', 1, 0, fx + fw - 17, ay + 1, 16, 20, {frame: 1});
-  const glyph = await imgOf(R, `${R.themeDir}/images/${R.themeDir.endsWith('olive') ? 'HOMESTEAD' : R.themeDir.endsWith('silver') ? 'METALLIC' : 'BLUE'}_COMBOBUTTONGLYPH_BMP.png`);
+  const glyph = await imgOf(R, `${R.themeDir}/images/${schemeName(R)}_COMBOBUTTONGLYPH_BMP.png`);
   if (glyph) R.ctx.drawImage(glyph, 0, 0, 10, 7, fx + fw - 14, ay + 8, 10, 7);
   await R.picture(`${A}/shell32bmp/230.png`, x + w - 56, ay + 1, 20, 20);
   text(R, 'Go', x + w - 32, ay + 15, {baseline: 'alphabetic', color: p.text});
@@ -457,7 +457,8 @@ async function hScroll(R, x, y, w, thumb = 0.7) {
   const g = await imgOf(R, `${R.themeDir}/images/${schemeName(R)}_SCROLLTHUMBGRIPPERHORIZONTAL_BMP.png`);
   if (g) { const gh = g.height / 4; R.ctx.drawImage(g, 0, 0, g.width, gh, Math.round(x + 17 + (tw - g.width) / 2), Math.round(y + (17 - gh) / 2), g.width, gh); }
 }
-const schemeName = R => R.themeDir.endsWith('olive') ? 'HOMESTEAD' : R.themeDir.endsWith('silver') ? 'METALLIC' : 'BLUE';
+// Image prefix of the colour scheme in luna.msstyles.
+function schemeName(R) { return R.themeDir.endsWith('olive') ? 'HOMESTEAD' : R.themeDir.endsWith('silver') ? 'METALLIC' : 'BLUE'; }
 
 // The Folders band close button: a plain 8x7 cross (measured).
 function closeGlyph(R, x, y, color) {
@@ -501,8 +502,9 @@ export async function explorer(R, x, y, w, h, o = {}) {
   const [cx, cy, cw, ch] = await explorerChrome(R, x, y, w, h, {...o, status: false});
   // markup: sectionlist gradient rgb(123,162,231) -> rgb(99,117,214), padding 12.
   const g = R.ctx.createLinearGradient(0, cy, 0, cy + ch);
-  g.addColorStop(0, R.dark ? '#25324a' : 'rgb(123,162,231)');
-  g.addColorStop(1, R.dark ? '#1a2234' : 'rgb(99,117,214)');
+  const TP = TASKPANE[schemeName(R)];
+  g.addColorStop(0, R.dark ? '#25324a' : TP.pane[0]);
+  g.addColorStop(1, R.dark ? '#1a2234' : TP.pane[1]);
   R.rect(cx, cy, E.taskPane, ch, g);
   const groups = o.groups || [
     {title: 'File and Folder Tasks', items: [['Make a new folder', 46], ['Publish this folder to the Web', 14], ['Share this folder', 147]]},
@@ -536,12 +538,18 @@ export async function explorer(R, x, y, w, h, o = {}) {
 // task list rgb(214,223,247) with a white border (left, right, bottom),
 // padding 12/10, tasks 16px + 4px apart, 16px icon, text 6px after it.
 const HEAD = 23;
+// markup per colour scheme: blue_ss.dll, home_ss.dll (olive), metal_ss.dll (silver).
+const TASKPANE = {
+  BLUE: {dll: 'blue_ss', pane: ['rgb(123,162,231)', 'rgb(99,117,214)'], head: 'rgb(33,93,198)', list: 'rgb(214,223,247)', mainList: 'rgb(239,243,255)', task: 'rgb(33,93,198)'},
+  HOMESTEAD: {dll: 'home_ss', pane: ['rgb(204,217,173)', 'rgb(165,189,132)'], head: 'rgb(86,102,45)', list: 'rgb(246,246,236)', mainList: 'rgb(246,246,236)', task: 'rgb(86,102,45)'},
+  METALLIC: {dll: 'metal_ss', pane: ['rgb(196,200,212)', 'rgb(177,179,200)'], head: 'rgb(63,61,61)', list: 'rgb(240,241,245)', mainList: 'rgb(240,241,245)', task: 'rgb(63,61,61)'},
+};
 function taskGroupHeight(R, w, grp) {
   return HEAD + (grp.collapsed || !grp.items.length ? 0 : 10 + grp.items.length * 20 + 10);
 }
 async function taskGroup(R, x, y, w, grp) {
-  const p = P(R), main = !!grp.main;
-  const head = await imgOf(R, `${A}/blue_ss/${main ? 110 : 112}.png`);
+  const p = P(R), main = !!grp.main, TP = TASKPANE[schemeName(R)];
+  const head = await imgOf(R, `${A}/${TP.dll}/${main ? 110 : 112}.png`);
   if (head) {
     const c = R.ctx, hw = head.width, hh = head.height;
     if (R.dark) c.filter = 'brightness(0.35) saturate(1.4)';
@@ -551,18 +559,18 @@ async function taskGroup(R, x, y, w, grp) {
     c.drawImage(head, hw - 2, 0, 2, hh, x + w - 2, y, 2, HEAD);
     c.filter = 'none';
   }
-  text(R, grp.title, x + 10, y + HEAD / 2, {font: FONTS.bold, color: main ? '#fff' : (R.dark ? '#9cc0ff' : 'rgb(33,93,198)')});
+  text(R, grp.title, x + 10, y + HEAD / 2, {font: FONTS.bold, color: main ? '#fff' : (R.dark ? '#9cc0ff' : TP.head)});
   const arrowId = (main ? 104 : 100) + (grp.collapsed ? 2 : 0) + (grp.hot ? 1 : 0);
-  await R.picture(`${A}/blue_ss/${arrowId}.png`, x + w - 22, y, 21, 23);
+  await R.picture(`${A}/${TP.dll}/${arrowId}.png`, x + w - 22, y, 21, 23);
   if (grp.collapsed || !grp.items.length) return;
   const ly = y + HEAD, lh = taskGroupHeight(R, w, grp) - HEAD;
-  R.rect(x, ly, w, lh, R.dark ? '#2a3550' : (main ? 'rgb(239,243,255)' : 'rgb(214,223,247)'));
+  R.rect(x, ly, w, lh, R.dark ? '#2a3550' : (main ? TP.mainList : TP.list));
   R.rect(x, ly, 1, lh, '#fff'); R.rect(x + w - 1, ly, 1, lh, '#fff'); R.rect(x, ly + lh - 1, w, 1, '#fff');
   let iy = ly + 10;
   for (const [t, icon] of grp.items) {
     iy += 4;
     await ic(R, icon, 16, x + 12, iy);
-    text(R, t, x + 12 + 16 + 6, iy + 8, {color: R.dark ? p.link : 'rgb(33,93,198)'});
+    text(R, t, x + 12 + 16 + 6, iy + 8, {color: R.dark ? p.link : TP.task});
     iy += 16;
   }
 }
@@ -645,7 +653,7 @@ export const scenes = [
         await taskbar(R, {tasks: myDocsTask});
       }},
     {id: 'explorer-tasks', title: 'Проводник: панель задач',
-      notes: '<b>Проводник XP с панелью задач</b> — по разметке blue_ss.dll: градиент rgb(123,162,231)→rgb(99,117,214), отступы 12 и 15, заголовки групп — картинка 112, стрелки: 100 (развёрнуто, шевроны вверх), 102 (свёрнуто, шевроны вниз).',
+      notes: '<b>Проводник XP с панелью задач</b> — по разметке из blue_ss.dll / home_ss.dll / metal_ss.dll (у каждой схемы свои цвета и картинки): отступы 12 и 15, заголовки групп — картинка 112, стрелки: 100 (развёрнуто, шевроны вверх), 102 (свёрнуто, шевроны вниз).',
       async draw(R) {
         await desktop(R);
         await explorer(R, 90, 40, 840, 600, {tiles: docs, selected: 3});
