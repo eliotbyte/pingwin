@@ -31,10 +31,15 @@ export const M = {
     userPic: {size: 64},   // frame bitmap 7013
   },
   window: {
-    border: 8,             // ~ glass frame on sides and bottom
+    border: 8,             // measured: 8px frame, client starts 30px from the top
     caption: 22,           // ~
-    radius: 6,             // ~
-    buttons: {min: 27, max: 27, close: 49, h: 20, right: 6},  // ~
+    radius: 6,             // measured: all four corners, not only the top ones
+    // Measured on a real Windows 7 screenshot and the atlas edges: one joined
+    // group at the top edge. Atlas frames are 22px tall (2px light highlight
+    // at the bottom). Left button "min" = part 5 (light outer rim on the
+    // left), middle "max" = part 3 (dark separator on the left), "close" =
+    // part 7 (light rim on the right). Drawn side by side without gaps.
+    buttons: {min: 30, max: 28, close: 50, h: 22, right: 5},
   },
   explorer: {
     navBar: 40,            // ~ glass row: back/forward, address, search
@@ -164,23 +169,32 @@ export async function popupMenu(R, x, y, items, o = {}) {
 
 export async function windowFrame(R, x, y, w, h, o = {}) {
   const B = M.window;
-  await glassPanel(R, x, y, w, h, {radius: B.radius, radiusList: [B.radius, B.radius, 0, 0], tint: o.active === false ? 0.6 : 1, reflectOffset: x});
-  const bw = B.buttons, by = y + 1, right = x + w - bw.right;
+  await glassPanel(R, x, y, w, h, {radius: B.radius, tint: o.active === false ? 0.6 : 1, reflectOffset: x});
+  // Caption buttons: a joined group flush with the top edge of the window.
+  const bw = B.buttons, by = y, right = x + w - bw.right;
   const st = o.active === false ? 1 : 0;
   const closeX = right - bw.close, maxX = closeX - bw.max, minX = maxX - bw.min;
   if (!o.closeOnly) {
-    await R.atlas(o.active === false ? 4 : 3, o.hot === 'min' ? 1 : 0, minX, by, bw.min, bw.h);
-    await R.atlas(o.active === false ? 6 : 5, o.hot === 'max' ? 1 : 0, maxX, by, bw.max, bw.h);
+    await R.atlas(o.active === false ? 6 : 5, o.hot === 'min' ? 1 : 0, minX, by, bw.min, bw.h);
+    await R.atlas(o.active === false ? 4 : 3, o.hot === 'max' ? 1 : 0, maxX, by, bw.max, bw.h);
   }
   await R.atlas(o.active === false ? 8 : 7, o.hot === 'close' ? 1 : 0, closeX, by, bw.close, bw.h);
   if (o.hot === 'close') await R.atlas(11, 0, closeX - 8, by - 9, bw.close + 16, bw.h + 18);
-  await R.atlas(12, st, closeX + (bw.close - 13) / 2, by + 3);
+  // Glyphs centred on the visible part of each button (without the 2px
+  // separator/rim), vertically on its 20px body.
+  await R.atlas(12, st, Math.round(closeX + 24 - 13 / 2), by + 3);
   if (!o.closeOnly) {
-    await R.atlas(21, st, maxX + (bw.max - 16) / 2, by + 3);
-    await R.atlas(25, st, minX + (bw.min - 14) / 2, by + 3);
+    await R.atlas(21, st, Math.round(maxX + 14 - 16 / 2), by + 3);
+    await R.atlas(25, st, Math.round(minX + 16 - 14 / 2), by + 3);
   }
   if (o.title) R.text(o.title, x + (o.titleIcon ? 30 : 10), y + 15, {color: '#000', size: 12, glow: 14});
   if (o.titleIcon) await R.picture(icon16(o.titleIcon), x + 9, y + 7, 16, 16);
+}
+
+// Client area edge: light line outside, dark line inside (measured).
+export function clientBox(R, cx, cy, cw, ch, fill) {
+  R.rect(cx - 1, cy - 1, cw + 2, ch + 2, null, 'rgba(255,255,255,0.75)');
+  R.rect(cx, cy, cw, ch, fill, R.dark ? 'rgba(0,0,0,0.85)' : 'rgba(30,45,70,0.75)');
 }
 
 // Glass row with back/forward, breadcrumb address bar and search box.
@@ -216,7 +230,7 @@ export async function explorer(R, x, y, w, h, o = {}) {
   await windowFrame(R, x, y, w, h, o);
   await navRow(R, x, y, w, o);
   const [cx, cy, cw, ch] = clientRect(x, y, w, h);
-  R.rect(cx, cy, cw, ch, p.window, p.frameLine);
+  clientBox(R, cx, cy, cw, ch, p.window);
   // Command bar.
   await R.themed('CommandModule', 1, 0, cx, cy, cw, E.commandBar, {adapt: true});
   const cmds = o.commands || ['Organize ▾', 'Share with ▾', 'Burn', 'New folder'];
@@ -411,7 +425,7 @@ export async function deleteDialog(R, x, y, o = {}) {
   const D = M.dialog, p = P(R), B = M.window;
   await windowFrame(R, x, y, D.w, D.h, {title: 'Delete File', closeOnly: true});
   const cx = x + B.border, cy = y + B.caption + 6, cw = D.w - 2 * B.border, ch = D.h - (cy - y) - B.border;
-  R.rect(cx, cy, cw, ch, p.window, p.frameLine);
+  clientBox(R, cx, cy, cw, ch, p.window);
   R.text('Are you sure you want to move this file to the Recycle Bin?', cx + 16, cy + 24, {color: p.cpTitle, size: 13});
   await R.picture(`${BASE}/assets/imageres/icon_2_48.png`, cx + 24, cy + 46, 48, 48);
   R.text('report.docx', cx + 90, cy + 54, {color: p.text, size: 12});
@@ -434,7 +448,7 @@ export async function controlPanel(R, x, y, w, h, o = {}) {
   await windowFrame(R, x, y, w, h, o);
   await navRow(R, x, y, w, {path: ['Control Panel'], folderIcon: 27, searchHint: 'Search Control Panel', ...o});
   const [cx, cy, cw, ch] = clientRect(x, y, w, h);
-  R.rect(cx, cy, cw, ch, p.window, p.frameLine);
+  clientBox(R, cx, cy, cw, ch, p.window);
   R.text("Adjust your computer's settings", cx + 30, cy + 30, {color: p.cpTitle, size: 17});
   R.text('View by:', cx + cw - 150, cy + 30, {color: p.text, size: 12});
   R.text('Category ▾', cx + cw - 100, cy + 30, {color: p.cpLink, size: 12});
@@ -467,7 +481,7 @@ export async function cplPage(R, x, y, w, h, o = {}) {
   await windowFrame(R, x, y, w, h, o);
   await navRow(R, x, y, w, {folderIcon: 27, ...o});
   const [cx, cy, cw, ch] = clientRect(x, y, w, h);
-  R.rect(cx, cy, cw, ch, p.window, p.frameLine);
+  clientBox(R, cx, cy, cw, ch, p.window);
   const navW = 200;
   if (R.dark) R.rect(cx + 1, cy + 1, navW, ch - 2, '#1a2330');
   else await R.picture(`${BASE}/assets/cp_navpane.png`, cx + 1, cy + 1, navW, ch - 2);

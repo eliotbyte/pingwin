@@ -186,7 +186,7 @@ async function appWindow(R, x, y, w, h, o) {
 
 async function terminal(R, x, y, w, h, o = {}) {
   const [cx, cy, cw, ch] = await appWindow(R, x, y, w, h, {title: 'C:\\home\\eliotbyte — Konsole', icon: 100, ...o});
-  R.rect(cx, cy, cw, ch, '#000000', 'rgba(0,0,0,0.6)');
+  W.clientBox(R, cx, cy, cw, ch, '#000000');
   const lines = ['Microsoft Windows [Version 6.1.7601]', 'Copyright (c) 2009 Microsoft Corporation.  All rights reserved.', '',
     'C:\\home\\eliotbyte> ls', 'aerothemeplasma  Desktop  Documents  Downloads  Music  Pictures  Projects', '',
     'C:\\home\\eliotbyte> git -C Projects/aerothemeplasma status -s', ' M .gitignore', '?? docs/research/', '?? tools/', '', 'C:\\home\\eliotbyte> _'];
@@ -201,6 +201,7 @@ async function editor(R, x, y, w, h, o = {}) {
   for (const m of ['File', 'Edit', 'View', 'Selection', 'Go', 'Tools', 'Settings', 'Help']) {
     R.text(m, mx, cy + 11, {color: p.text, size: 12}); R.ctx.font = FONT; mx += R.ctx.measureText(m).width + 16;
   }
+  W.clientBox(R, cx, cy, cw, ch, R.dark ? '#2b2b2b' : '#f0f0f0');
   R.rect(cx, cy + 22, cw, ch - 22 - 22, R.dark ? '#1e1f22' : '#ffffff', R.dark ? '#3a3d44' : '#a0a0a0');
   const text = ['Список дел', '', '- разобрать тему XP ✔', '- стенд: ванильный и Plasma', '- уведомления во всех стилях', '- тёмные обои для XP и 7', '- Windows 10 и 11'];
   text.forEach((l, i) => R.text(l, cx + 10, cy + 36 + i * 17, {color: p.text, size: 13, mono: true}));
