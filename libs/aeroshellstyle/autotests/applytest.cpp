@@ -147,6 +147,13 @@ private Q_SLOTS:
         QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
         QCOMPARE(plan.actions.at(plan.actions.size() - 2).kind, ApplyAction::Kind::DBusCall);
 
+        // 40 px taskbar, set after KWin is reconfigured
+        const ApplyAction &resize = plan.actions.at(plan.actions.size() - 2);
+        QCOMPARE(resize.service, u"org.kde.plasmashell"_s);
+        QCOMPARE(resize.method, u"evaluateScript"_s);
+        QCOMPARE(resize.dbusArguments.size(), 1);
+        QVERIFY(resize.dbusArguments.first().contains(u"p.height = 40;"_s));
+
         // fonts as atpootb wrote them
         const auto *font = findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s);
         QVERIFY(font);
@@ -205,9 +212,20 @@ private Q_SLOTS:
         QCOMPARE(programs, QStringList{u"plasma-apply-lookandfeel"_s});
 
         // still reconfigured and remembered: the look-and-feel package carries the theme
-        QCOMPARE(ofKind(plan, ApplyAction::Kind::DBusCall).size(), 1);
+        const auto calls = ofKind(plan, ApplyAction::Kind::DBusCall);
+        QCOMPARE(calls.size(), 2);
+        QCOMPARE(calls.last().service, u"org.kde.plasmashell"_s);
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"p.height = 30;"_s));
         QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
         QCOMPARE(plan.actions.last().family, u"xp"_s);
+    }
+
+    void planBadPanelHeight()
+    {
+        const QJsonObject apply{{u"panel"_s, QJsonObject{{u"height"_s, u"tall"_s}}}};
+        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
+        QCOMPARE(plan.warnings.size(), 1);
+        QCOMPARE(plan.actions.size(), 3); // no script with a made-up height
     }
 
     void planWarnings()

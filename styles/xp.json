@@ -8,6 +8,7 @@
     "website": "https://gitgud.io/wackyideas/aerothemeplasma",
 
     "apply": {
+        "panel": { "height": 30 },
         "fonts": {
             "general": ["Tahoma", 8],
             "small": ["Tahoma", 8],

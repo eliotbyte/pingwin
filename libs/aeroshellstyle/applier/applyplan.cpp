@@ -49,6 +49,7 @@ const QStringList knownApplyKeys = {
     u"fonts"_s,
     u"windowRules"_s,
     u"effects"_s,
+    u"panel"_s,
 };
 
 // "fonts" key -> kdeglobals group/key
@@ -82,7 +83,8 @@ QString ApplyAction::describe() const
     case Kind::WriteConfig:
         return u"write %1 [%2] %3=%4"_s.arg(file, group, key, value);
     case Kind::DBusCall:
-        return u"dbus %1 %2 %3.%4"_s.arg(service, path, interface, method);
+        return u"dbus %1 %2 %3.%4"_s.arg(service, path, interface, method)
+            + (dbusArguments.isEmpty() ? QString() : u" "_s + dbusArguments.join(u' '));
     case Kind::SaveLastApplied:
         return u"remember style %1 %2 %3"_s.arg(family, variant, mode);
     }
@@ -158,7 +160,27 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     reconfigure.method = u"reconfigure"_s;
     plan.actions << reconfigure;
 
-    // 8. Remember it for when a foreign look-and-feel is applied later
+    // 8. Taskbar height. Only plasmashell can resize a live panel, through its
+    // scripting interface. Side panels are left alone: their size is a width.
+    const QJsonObject panel = apply.value(u"panel").toObject();
+    if (panel.contains(u"height")) {
+        const int height = panel.value(u"height").toInt();
+        if (height > 0) {
+            ApplyAction resize;
+            resize.kind = ApplyAction::Kind::DBusCall;
+            resize.service = u"org.kde.plasmashell"_s;
+            resize.path = u"/PlasmaShell"_s;
+            resize.interface = u"org.kde.PlasmaShell"_s;
+            resize.method = u"evaluateScript"_s;
+            resize.dbusArguments = {
+                u"panels().forEach(function (p) { if (p.location == 'top' || p.location == 'bottom') p.height = %1; });"_s.arg(height)};
+            plan.actions << resize;
+        } else {
+            plan.warnings << u"apply.panel.height must be a positive number of pixels"_s;
+        }
+    }
+
+    // 9. Remember it for when a foreign look-and-feel is applied later
     ApplyAction save;
     save.kind = ApplyAction::Kind::SaveLastApplied;
     save.family = family;
@@ -214,7 +236,10 @@ ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
         }
         case ApplyAction::Kind::DBusCall: {
             flush();
-            const auto message = QDBusMessage::createMethodCall(action.service, action.path, action.interface, action.method);
+            auto message = QDBusMessage::createMethodCall(action.service, action.path, action.interface, action.method);
+            for (const QString &argument : action.dbusArguments) {
+                message << argument;
+            }
             if (!QDBusConnection::sessionBus().send(message)) {
                 result.messages << u"D-Bus call %1.%2 failed"_s.arg(action.interface, action.method);
             }

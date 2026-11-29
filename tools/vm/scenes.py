@@ -15,8 +15,8 @@ in stand/scenes/common.js; scenes that cannot be played automatically yet are
 listed in the manifest as missing. The style that was active is restored at
 the end.
 
-The VM should run at the stand's screen size (run.sh does 1366x768); click
-positions are taken from the screen's edges, so other sizes work too.
+Start and the clock are clicked where the panel says they are. The VM should
+run at the stand's screen size (run.sh does 1366x768).
 """
 import argparse
 import json
@@ -34,9 +34,33 @@ REPO = os.path.realpath(os.path.join(HERE, "..", ".."))
 SESSION_ENV = ("export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus "
                "WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/$(id -u);")
 
-# Panel geometry on the VM's screen: a bottom panel; Start at the left edge,
-# our clock (digitalclocklite) the last widget at the right edge.
-PANEL = 54
+# Widgets of the VM's bottom panel the scenes click on: Start and our clock.
+START = "org.kde.plasma.kickoff"
+CLOCK = "io.gitgud.wackyideas.digitalclocklite"
+WIDGETS = {}  # type -> (x, y, width, height) inside the panel
+PANEL = {"height": 40}
+
+
+def plasma(name, script):
+    """Run a Plasma desktop script in the VM, return what it prints."""
+    return ssh(name, "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
+                     + shlex.quote(script))
+
+
+def read_panel(name):
+    """Where the widgets are now; aeroshell-style has set the panel height."""
+    height = int(plasma(name, "print(panels()[0].height)").strip())
+    out = plasma(name, 'panels()[0].widgets().forEach(function (w) { var g = w.geometry; '
+                       'print(w.type + " " + [g.x, g.y, g.width, g.height].join(" ") + "\\n") })')
+    WIDGETS.clear()
+    for line in out.split("\n"):
+        parts = line.split()
+        if len(parts) == 5:
+            WIDGETS[parts[0]] = tuple(float(v) for v in parts[1:])
+    missing = [w for w in (START, CLOCK) if w not in WIDGETS]
+    if missing:
+        sys.exit(f"{name}: the panel has no {', '.join(missing)}")
+    PANEL["height"] = height
 
 
 def ssh(name, script, check=True):
@@ -70,17 +94,15 @@ def apply(name, s):
     ssh(name, f"aeroshell-style apply --family {shlex.quote(s['family'])} "
               f"--variant {shlex.quote(s['variant'])} --mode {shlex.quote(s['mode'])}")
     time.sleep(6)  # plasmashell reloads the theme, KWin the decoration
+    read_panel(name)
 
 
 # ---------- scenes ----------
 # Each takes (qmp, (W, H)) and leaves the screen in the state to shoot.
 
-def start_xy(scr):
-    return 28, scr[1] - PANEL // 2
-
-
-def clock_xy(scr):
-    return scr[0] - 36, scr[1] - PANEL // 2
+def widget_xy(widget, scr):
+    x, y, w, h = WIDGETS[widget]
+    return round(x + w / 2), round(scr[1] - PANEL["height"] + y + h / 2)
 
 
 def desktop(q, scr):
@@ -88,11 +110,11 @@ def desktop(q, scr):
 
 
 def start_hover(q, scr):
-    q.move(*start_xy(scr), scr)
+    q.move(*widget_xy(START, scr), scr)
 
 
 def start(q, scr):
-    q.click(*start_xy(scr), scr)
+    q.click(*widget_xy(START, scr), scr)
 
 
 def desktop_menu(q, scr):
@@ -100,7 +122,7 @@ def desktop_menu(q, scr):
 
 
 def clock(q, scr):
-    q.click(*clock_xy(scr), scr)
+    q.click(*widget_xy(CLOCK, scr), scr)
     time.sleep(0.4)
     q.move(scr[0] // 2, scr[1] // 3, scr)  # keep the pointer off the popup
 

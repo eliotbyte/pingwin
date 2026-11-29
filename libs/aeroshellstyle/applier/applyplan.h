@@ -17,7 +17,7 @@ struct ApplyAction {
     enum class Kind {
         Run, ///< run a program
         WriteConfig, ///< write one config entry (with change notification)
-        DBusCall, ///< call a D-Bus method without arguments on the session bus
+        DBusCall, ///< call a D-Bus method on the session bus
         SaveLastApplied, ///< remember the style in aeroshellrc
     };
 
@@ -38,6 +38,7 @@ struct ApplyAction {
     QString path;
     QString interface;
     QString method;
+    QStringList dbusArguments; ///< string arguments, if the method takes any
     // SaveLastApplied
     QString family;
     QString variant;

@@ -33,6 +33,7 @@
     },
 
     "apply": {
+        "panel": { "height": 40 },
         "kvantum": "Windows7Aero",
         "cursor": { "theme": "aero-drop", "size": 32 },
         "sounds": "Windows 7",
