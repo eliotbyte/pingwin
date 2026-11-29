@@ -32,6 +32,7 @@ manifest
 
 # Local project notes, not published
 VISION.md
+/docs/experience/
 /research/
 tools/win-research/.vssym32.h.cache
 tools/win-research/.vsstyle.h.cache
