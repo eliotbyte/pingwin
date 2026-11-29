@@ -15,7 +15,10 @@
   `qmltyperegistrar` runs, no plugin metadata is generated, and
   `aeroshellstyle-test::qmlSingleton` fails with "module org.aeroshell.style is not installed".
   `QT_QML_OUTPUT_DIRECTORY` then defaults to `${CMAKE_BINARY_DIR}/bin`, which is what
-  `QML_IMPORT_DIR` in `autotests/CMakeLists.txt` expects. Tests: 12 (StyleTest) + 9 (apply).
+  `QML_IMPORT_DIR` in `autotests/CMakeLists.txt` expects. Tests: 13 (StyleTest) + 10 (apply). `StyleTest::stylePalette` loads the clock plasmoid's
+  `StylePalette.qml` from `plasma/plasmoids/`, so the harness needs `plasma/` next to `libs/` and `styles/`.
+- The clock plasmoid (`io.gitgud.wackyideas.digitalclocklite`) now imports `org.aeroshell.style`:
+  without `libs/aeroshellstyle` installed it fails to load. Install that first.
 
 ## Repository
 

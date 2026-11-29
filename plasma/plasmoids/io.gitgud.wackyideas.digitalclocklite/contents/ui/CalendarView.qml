@@ -33,6 +33,9 @@ import Qt5Compat.GraphicalEffects
 PlasmaCore.Dialog {
     id: calendar
     objectName: "popupWindow"
+
+    // Colours and layout choices that depend on the style (xp / 7, light / dark).
+    property QtObject stylePalette: StylePalette {}
     flags: Qt.WindowStaysOnTopHint
     location: PlasmaCore.Types.Floating //To make the dialog float in the corner of the screen
     hideOnWindowDeactivate: !Plasmoid.configuration.pin
@@ -156,7 +159,7 @@ PlasmaCore.Dialog {
 
 				text: agenda.todayDateString("dddd") + ", " + Qt.locale().standaloneMonthName(monthView.today.getMonth()) + agenda.todayDateString(" dd") + ", " + agenda.todayDateString("yyyy")
 
-				color: "#0066cc" //heading_ma.containsPress ? "#90e7ff" : (heading_ma.containsMouse ? "#b6ffff" : Kirigami.Theme.textColor)
+				color: stylePalette.linkColor //heading_ma.containsPress ? "#90e7ff" : (heading_ma.containsMouse ? "#b6ffff" : Kirigami.Theme.textColor)
 				font.underline: heading_ma.containsMouse
 				level: 5
 				MouseArea {
@@ -198,6 +201,7 @@ PlasmaCore.Dialog {
 					Layout.fillHeight: true
 					Layout.bottomMargin: Kirigami.Units.mediumSpacing
 					Clock {
+						visible: stylePalette.analogClock
 						id: clockWidget
 						//anchors.fill: parent
 						anchors.horizontalCenter: parent.horizontalCenter
@@ -212,6 +216,7 @@ PlasmaCore.Dialog {
 					}
 
 					DropShadow {
+						visible: stylePalette.analogClock
 						anchors.fill: clockWidget
 						horizontalOffset: 2
 						verticalOffset: 2
@@ -510,7 +515,7 @@ PlasmaCore.Dialog {
 
 			}
 			height: 40 + Kirigami.Units.smallSpacing / 2
-			color: "#f1f5fb"
+			color: stylePalette.footerColor
 			Rectangle {
 				id: plasmoidFooterBorder
 				anchors {
@@ -519,8 +524,8 @@ PlasmaCore.Dialog {
 					right: parent.right
 				}
 				gradient: Gradient {
-					GradientStop { position: 0.0; color: "#ccd9ea" }
-					GradientStop { position: 1.0; color: "#f1f5fb" }
+					GradientStop { position: 0.0; color: stylePalette.footerBorderTop }
+					GradientStop { position: 1.0; color: stylePalette.footerBorderBottom }
 				}
 				height: Kirigami.Units.smallSpacing
 			}
@@ -535,7 +540,7 @@ PlasmaCore.Dialog {
 
 				horizontalAlignment: Text.AlignHCenter
 				text: i18n("Change date and time settings...")
-				color: "#0066cc"
+				color: stylePalette.linkColor
 				font.underline: link_ma.containsMouse
 				level: 5
 				MouseArea {

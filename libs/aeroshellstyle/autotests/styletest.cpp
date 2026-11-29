@@ -232,6 +232,64 @@ private Q_SLOTS:
         QCOMPARE(object->property("variant").toString(), u"aero"_s);
         QCOMPARE(object->property("dark").toBool(), false);
     }
+    void stylePalette()
+    {
+        // The calendar popup's palette, loaded from the plasmoid itself.
+        auto globals = KSharedConfig::openConfig(u"kdeglobals"_s, KConfig::NoGlobals);
+        const QString lookAndFeel = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/plasma/look-and-feel"_s;
+        for (const auto &[id, mode] : {std::pair{u"org.aeroshell.xp.blue.light"_s, u"light"_s}, std::pair{u"org.aeroshell.xp.blue.dark"_s, u"dark"_s}}) {
+            QVERIFY(QDir().mkpath(lookAndFeel + u'/' + id));
+            QFile meta(lookAndFeel + u'/' + id + u"/metadata.json"_s);
+            QVERIFY(meta.open(QIODevice::WriteOnly));
+            meta.write(QJsonDocument(QJsonObject{{u"X-Aeroshell-Style"_s,
+                                                  QJsonObject{{u"Family"_s, u"xp"_s},
+                                                              {u"Variant"_s, u"blue"_s},
+                                                              {u"Mode"_s, mode},
+                                                              {u"Light"_s, u"org.aeroshell.xp.blue.light"_s},
+                                                              {u"Dark"_s, u"org.aeroshell.xp.blue.dark"_s}}}})
+                           .toJson());
+        }
+
+        setPackage(globals, u"authui7"_s);
+        globals->sync();
+        Style::self()->reload();
+
+        QQmlEngine engine;
+        engine.addImportPath(QStringLiteral(QML_IMPORT_DIR));
+        QQmlComponent component(&engine, QUrl::fromLocalFile(QStringLiteral(STYLE_PALETTE_QML)));
+        std::unique_ptr<QObject> palette(component.create());
+        QVERIFY2(palette, qPrintable(component.errorString()));
+
+        // QColor lives in QtGui, which the test does not link: QVariant converts it to "#rrggbb"
+        auto color = [&palette](const char *name) {
+            return palette->property(name).toString();
+        };
+
+        // 7, light: what the popup always looked like
+        QCOMPARE(palette->property("family").toString(), u"7"_s);
+        QVERIFY(palette->property("analogClock").toBool());
+        QCOMPARE(color("linkColor"), u"#0066cc"_s);
+        QCOMPARE(color("footerColor"), u"#f1f5fb"_s);
+        QCOMPARE(color("footerBorderTop"), u"#ccd9ea"_s);
+
+        // XP, light: no analogue clock, Luna colours
+        setPackage(globals, u"org.aeroshell.xp.blue.light"_s);
+        globals->sync();
+        Style::self()->reload();
+        QCOMPARE(palette->property("family").toString(), u"xp"_s);
+        QVERIFY(!palette->property("analogClock").toBool());
+        QCOMPARE(color("linkColor"), u"#215dc6"_s);
+        QCOMPARE(color("footerColor"), u"#ece9d8"_s);
+
+        // XP, dark: the bindings follow the live style change
+        setPackage(globals, u"org.aeroshell.xp.blue.dark"_s);
+        globals->sync();
+        Style::self()->reload();
+        QVERIFY(palette->property("dark").toBool());
+        QVERIFY(!palette->property("analogClock").toBool());
+        QCOMPARE(color("linkColor"), u"#7fb2ff"_s);
+        QCOMPARE(color("footerColor"), u"#2b2c30"_s);
+    }
 };
 
 QTEST_GUILESS_MAIN(StyleTest)

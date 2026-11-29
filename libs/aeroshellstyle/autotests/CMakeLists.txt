@@ -6,7 +6,9 @@ ecm_add_test(styletest.cpp
     LINK_LIBRARIES Qt6::Test Qt6::Qml KF6::ConfigCore AeroshellStyle
 )
 # Where the org.aeroshell.style module lands in the build tree.
-target_compile_definitions(aeroshellstyle-test PRIVATE QML_IMPORT_DIR="${CMAKE_BINARY_DIR}/bin")
+target_compile_definitions(aeroshellstyle-test PRIVATE
+    QML_IMPORT_DIR="${CMAKE_BINARY_DIR}/bin"
+    STYLE_PALETTE_QML="${CMAKE_SOURCE_DIR}/plasma/plasmoids/io.gitgud.wackyideas.digitalclocklite/contents/ui/StylePalette.qml")
 
 ecm_add_test(applytest.cpp
     TEST_NAME aeroshellstyle-applytest
