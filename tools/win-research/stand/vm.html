@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Live VM Screen</title>
+<title>VM Screen</title>
 <style>
 :root { --bg: #f4f6f9; --panel: #fff; --text: #1d2430; --muted: #687387; --line: #dde2ea; --accent: #2f6fd6; --ok: #1f8a4c; --warn: #b26a00; --bad: #c0392b; }
 @media (prefers-color-scheme: dark) {
@@ -18,16 +18,35 @@ header a { color: var(--accent); }
 select, button { font: inherit; padding: 4px 8px; border: 1px solid var(--line); border-radius: 6px; background: var(--bg); color: var(--text); }
 button { cursor: pointer; }
 label { color: var(--muted); display: flex; gap: 6px; align-items: center; }
+.seg { display: inline-flex; border: 1px solid var(--line); border-radius: 6px; overflow: hidden; }
+.seg button { border: 0; border-radius: 0; }
+.seg button.active, .tabs button.active { background: var(--accent); color: #fff; border-color: var(--accent); }
+.tabs { display: flex; gap: 6px; flex-wrap: wrap; padding: 10px 16px 0; }
+.tabs button { font-size: 13px; padding: 4px 10px; }
+.tabs button.none { color: var(--muted); border-style: dashed; }
 #status { display: flex; gap: 6px; align-items: center; color: var(--muted); }
 #status::before { content: ""; width: 9px; height: 9px; border-radius: 50%; background: var(--dot, var(--muted)); }
 main { padding: 16px; }
-#screen { display: block; margin: 0 auto; box-shadow: 0 4px 24px rgba(0,0,0,.25); image-rendering: auto; }
-#screen.fit { max-width: 100%; height: auto; }
-#screen.one { image-rendering: pixelated; }
+[hidden] { display: none !important; }
+#screen { display: block; margin: 0 auto; box-shadow: 0 4px 24px rgba(0,0,0,.25); }
+.fit { max-width: 100%; height: auto; }
+.one { image-rendering: pixelated; }
 .empty { max-width: 640px; margin: 40px auto; padding: 16px 20px; border: 1px dashed var(--line); border-radius: 8px; background: var(--panel); }
-.empty code, .empty pre { font: 13px/1.5 ui-monospace, monospace; }
+.empty code, .empty pre, .hint code { font: 13px/1.5 ui-monospace, monospace; }
 .empty pre { background: var(--bg); padding: 8px 10px; border-radius: 6px; overflow-x: auto; }
 .hint { max-width: 1100px; margin: 10px auto 0; color: var(--warn); font-size: 13px; }
+/* scenes */
+.compare { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; }
+.compare.overlay { grid-template-columns: 1fr; max-width: 1366px; margin: 0 auto; }
+@media (max-width: 900px) { .compare { grid-template-columns: 1fr; } }
+.pane h2 { font-size: 13px; font-weight: 600; color: var(--muted); margin: 0 0 6px; }
+.pane h2 span { font-weight: 400; }
+.frame { position: relative; width: 100%; aspect-ratio: var(--ratio, 1366 / 768); background: #000; box-shadow: 0 4px 24px rgba(0,0,0,.25); overflow: hidden; }
+.frame iframe, .frame img { position: absolute; inset: 0; width: 100%; height: 100%; border: 0; display: block; }
+.frame .missing { position: absolute; inset: 0; display: grid; place-items: center; color: #aab; text-align: center; padding: 20px; background: #222; font-size: 13px; }
+.overlay .vmpane { display: none; }
+.overlay #vmOver { opacity: var(--mix, .5); }
+.notes { max-width: 1366px; margin: 12px auto 0; color: var(--muted); font-size: 13px; }
 </style>
 </head>
 <body>
@@ -35,41 +54,92 @@ main { padding: 16px; }
   <h1>Экран ВМ</h1>
   <a href="index.html">элементы</a>
   <a href="scenes.html">сцены</a>
+  <div class="seg" id="mode"><button data-m="live">Вживую</button><button data-m="scenes">Сцены</button></div>
   <label>ВМ <select id="vm"></select></label>
-  <label>Масштаб <select id="zoom"><option value="fit" selected>по ширине</option><option value="1">1:1</option></select></label>
-  <button id="pause">Пауза</button>
-  <span id="status">ищу ВМ…</span>
+  <span class="live-only"><label>Масштаб <select id="zoom"><option value="fit" selected>по ширине</option><option value="1">1:1</option></select></label></span>
+  <button class="live-only" id="pause">Пауза</button>
+  <span class="live-only" id="status">ищу ВМ…</span>
+  <label class="scenes-only">Стиль <select id="style"></select></label>
+  <div class="seg scenes-only" id="view"><button data-v="side">рядом</button><button data-v="overlay">наложение</button></div>
+  <label class="scenes-only" id="mixLabel">ВМ <input id="mix" type="range" min="0" max="100" value="50"></label>
 </header>
+<div class="tabs scenes-only" id="tabs"></div>
 <main>
-  <img id="screen" class="fit" alt="" hidden>
-  <div class="hint" id="hint" hidden>Гостевая система погасила экран (на кадре «Display output is not active»). Перезапустите <code>tools/vm/live.sh</code>: он отключает гашение и будит экран.</div>
-  <div class="empty" id="empty" hidden>
-    <p><b>Нет кадров с ВМ.</b> Кадры кладёт в <code>research/vm/</code> скрипт, запущенный рядом с ВМ:</p>
-    <pre>tools/vm/run.sh kubuntu-26.04 --headless   # если ВМ ещё не запущена
+  <section class="live-only">
+    <img id="screen" class="fit" alt="" hidden>
+    <div class="hint" id="hint" hidden>Гостевая система погасила экран (на кадре «Display output is not active»). Перезапустите <code>tools/vm/live.sh</code>: он отключает гашение и будит экран.</div>
+    <div class="empty" id="empty" hidden>
+      <p><b>Нет кадров с ВМ.</b> Кадры кладёт в <code>research/vm/</code> скрипт, запущенный рядом с ВМ:</p>
+      <pre>tools/vm/run.sh kubuntu-26.04 --headless   # если ВМ ещё не запущена
 tools/vm/live.sh kubuntu-26.04</pre>
-    <p>Страница сама подхватит кадры, как только они появятся.</p>
-  </div>
+      <p>Страница сама подхватит кадры, как только они появятся.</p>
+    </div>
+  </section>
+  <section class="scenes-only">
+    <div class="empty" id="noScenes" hidden>
+      <p><b>Сцены в этой ВМ ещё не сняты.</b> Скрипт применяет в ВМ каждый стиль по очереди и разыгрывает сцены стенда:</p>
+      <pre>tools/vm/scenes.py kubuntu-26.04
+tools/vm/scenes.py kubuntu-26.04 --style xp/blue/light --scene clock</pre>
+    </div>
+    <div class="compare" id="compare">
+      <div class="pane">
+        <h2>Стенд <span id="standLabel"></span></h2>
+        <div class="frame"><iframe id="stand" title="Сцена стенда"></iframe><img id="vmOver" alt=""></div>
+      </div>
+      <div class="pane vmpane">
+        <h2>ВМ <span id="vmLabel"></span></h2>
+        <div class="frame"><img id="vmShot" alt=""><div class="missing" id="vmMissing" hidden></div></div>
+      </div>
+    </div>
+    <div class="notes" id="notes"></div>
+  </section>
 </main>
-<script>
+<script type="module">
+import {PLASMA_SCENES, PLASMA_SCREEN} from './scenes/common.js';
+
 const $ = s => document.querySelector(s);
-const STALE = 5;          // seconds without a new frame before we call the feed stopped
-const POLL = 1000;
-let paused = false, shownTime = 0, loading = false;
+const STALE = 5;          // seconds without a new frame before the feed counts as stopped
+let paused = false, shownTime = 0, loading = false, manifest = null, scene = null;
 
-function store(k, v) { try { v === undefined ? (v = localStorage.getItem(k)) : localStorage.setItem(k, v); return v; } catch { return null; } }
+function store(k, v) { try { if (v === undefined) return localStorage.getItem(k); localStorage.setItem(k, v); } catch {} return null; }
+function setSeg(id, value, attr) { document.querySelectorAll(`#${id} button`).forEach(b => b.classList.toggle('active', b.dataset[attr] === value)); }
 
+// ---------- state in the URL: #mode/vm/style/scene ----------
+function readHash() { const [m, vm, style, sc] = location.hash.slice(1).split('/').map(decodeURIComponent); return {m, vm, style, sc}; }
+function writeHash() {
+  const parts = [mode(), $('#vm').value, $('#style').value, scene].map(x => encodeURIComponent(x || ''));
+  history.replaceState(null, '', '#' + parts.join('/').replace(/\/+$/, ''));
+}
+const mode = () => document.querySelector('#mode .active')?.dataset.m || 'live';
+const INIT = readHash();  // writeHash() runs before the scenes load, so keep what the link asked for
+
+function setMode(m) {
+  setSeg('mode', m, 'm');
+  document.querySelectorAll('.live-only').forEach(e => e.hidden = m !== 'live');
+  document.querySelectorAll('.scenes-only').forEach(e => e.hidden = m !== 'scenes');
+  store('vm.mode', m);
+  if (m === 'scenes') loadScenes(); else tick();
+  setView(store('vm.view') || 'side');
+  writeHash();
+}
+
+// ---------- VM list (python -m http.server lists the directory as HTML) ----------
 async function listVMs() {
-  // python -m http.server lists the directory as HTML; take NAME.json links.
   try {
     const r = await fetch('vm/', {cache: 'no-store'});
     if (!r.ok) return [];
     const html = await r.text();
-    return [...html.matchAll(/href="([^"/]+)\.json"/g)].map(m => decodeURIComponent(m[1])).filter(n => !n.startsWith('.')).sort();
+    const names = new Set();
+    for (const m of html.matchAll(/href="([^"?]+?)(\.json|\/)"/g)) {
+      const n = decodeURIComponent(m[1]);
+      if (!n.startsWith('.')) names.add(n);
+    }
+    return [...names].sort();
   } catch { return []; }
 }
 
-async function refreshList() {
-  const names = await listVMs(), sel = $('#vm'), cur = sel.value || store('vm.name') || location.hash.slice(1);
+async function refreshList(want) {
+  const names = await listVMs(), sel = $('#vm'), cur = want || sel.value || store('vm.name');
   if (names.join() !== [...sel.options].map(o => o.value).join()) {
     sel.replaceChildren(...names.map(n => new Option(n, n)));
     if (names.includes(cur)) sel.value = cur;
@@ -79,21 +149,20 @@ async function refreshList() {
   return names;
 }
 
+// ---------- live ----------
 function setStatus(text, color) { const s = $('#status'); s.textContent = text; s.style.setProperty('--dot', color); }
-
 function ago(sec) { return sec < 60 ? `${Math.round(sec)} с` : sec < 3600 ? `${Math.round(sec / 60)} мин` : `${Math.round(sec / 3600)} ч`; }
 
 async function tick() {
   const name = $('#vm').value;
-  if (!name) return;
+  if (!name || mode() !== 'live') return;
   let meta;
   try {
     const r = await fetch(`vm/${encodeURIComponent(name)}.json`, {cache: 'no-store'});
     if (!r.ok) throw 0;
     meta = await r.json();
-  } catch { setStatus('нет данных', 'var(--bad)'); return; }
-  const age = Date.now() / 1000 - meta.time;
-  const live = age < STALE;
+  } catch { setStatus('съёмка не запущена', 'var(--bad)'); $('#screen').hidden = true; return; }
+  const age = Date.now() / 1000 - meta.time, live = age < STALE;
   setStatus(`${meta.width}×${meta.height} · ${live ? 'вживую' : 'съёмка остановлена'} · кадр ${ago(age)} назад${paused ? ' · пауза' : ''}`,
             live ? (meta.active === false ? 'var(--warn)' : 'var(--ok)') : 'var(--bad)');
   $('#hint').hidden = meta.active !== false;
@@ -106,17 +175,91 @@ async function tick() {
   next.src = `vm/${encodeURIComponent(name)}.png?t=${meta.time}`;
 }
 
-$('#vm').onchange = () => { store('vm.name', $('#vm').value); location.hash = $('#vm').value; shownTime = 0; tick(); };
-$('#zoom').onchange = () => { const one = $('#zoom').value === '1'; $('#screen').className = one ? 'one' : 'fit'; store('vm.zoom', $('#zoom').value); };
+// ---------- scenes ----------
+// Style family in the VM -> the stand's Plasma scene set.
+const SETS = {xp: 'xp-plasma', 7: 'win7-plasma', 10: 'win10-plasma', 11: 'win11-plasma'};
+
+async function loadScenes() {
+  const name = $('#vm').value;
+  manifest = null;
+  if (name) {
+    try { const r = await fetch(`vm/${encodeURIComponent(name)}/scenes.json`, {cache: 'no-store'}); if (r.ok) manifest = await r.json(); } catch {}
+  }
+  const styles = Object.entries(manifest?.styles || {});
+  $('#noScenes').hidden = styles.length > 0;
+  $('#compare').hidden = !styles.length;
+  const sel = $('#style'), cur = sel.value || INIT.style || store('vm.style');
+  sel.replaceChildren(...styles.map(([id, s]) => new Option(`${s.label} (${s.mode === 'dark' ? 'тёмный' : 'светлый'})`, id)));
+  if (styles.some(([id]) => id === cur)) sel.value = cur;
+  const [w, h] = manifest?.screen || PLASMA_SCREEN;
+  document.documentElement.style.setProperty('--ratio', `${w} / ${h}`);
+  if (styles.length) showScene(scene || INIT.sc || store('vm.scene') || PLASMA_SCENES[0].id);
+}
+
+function showScene(id) {
+  const style = manifest.styles[$('#style').value];
+  if (!PLASMA_SCENES.some(s => s.id === id)) id = PLASMA_SCENES[0].id;
+  scene = id;
+  store('vm.scene', id); store('vm.style', $('#style').value);
+  $('#tabs').replaceChildren(...PLASMA_SCENES.map(s => {
+    const b = document.createElement('button');
+    b.textContent = s.title; b.dataset.id = s.id;
+    b.classList.toggle('active', s.id === id);
+    b.classList.toggle('none', !style.scenes?.[s.id]);
+    b.title = style.scenes?.[s.id] ? '' : 'в ВМ эта сцена пока не снимается';
+    return b;
+  }));
+  // The stand: same scene, matching set and light/dark variant.
+  const set = SETS[style.family];
+  $('#standLabel').textContent = set ? `· ${set}` : '· нет набора для этого стиля';
+  $('#stand').src = set ? `scenes.html?embed=${Date.now()}#${set}/${id}/${style.variant}-${style.mode}` : 'about:blank';
+  // The VM shot.
+  const shot = style.scenes?.[id];
+  const url = shot ? `${shot.file}?t=${shot.time}` : '';
+  $('#vmShot').hidden = !shot; $('#vmOver').hidden = !shot || view() !== 'overlay';
+  if (shot) { $('#vmShot').src = url; $('#vmOver').src = url; }
+  $('#vmMissing').hidden = !!shot;
+  $('#vmMissing').textContent = (style.missing || []).includes(id) ? 'Эту сцену tools/vm/scenes.py пока не разыгрывает: нужно разложить окна как на стенде.' : 'Сцена ещё не снята: запустите tools/vm/scenes.py.';
+  $('#vmLabel').textContent = shot ? `· ${style.label} · снято ${new Date(shot.time * 1000).toLocaleString()}` : '';
+  $('#notes').textContent = shot ? '' : (view() === 'overlay' ? 'Снимка ВМ для этой сцены нет — показан только стенд.' : '');
+  writeHash();
+}
+
+const view = () => document.querySelector('#view .active')?.dataset.v || 'side';
+function setView(v) {
+  setSeg('view', v, 'v');
+  $('#compare').classList.toggle('overlay', v === 'overlay');
+  $('#mixLabel').hidden = mode() !== 'scenes' || v !== 'overlay';
+  store('vm.view', v);
+  if (manifest && scene) $('#vmOver').hidden = v !== 'overlay' || !manifest.styles[$('#style').value]?.scenes?.[scene];
+}
+
+// ---------- events ----------
+$('#mode').onclick = e => { const b = e.target.closest('button'); if (b) setMode(b.dataset.m); };
+$('#view').onclick = e => { const b = e.target.closest('button'); if (b) setView(b.dataset.v); };
+$('#tabs').onclick = e => { const b = e.target.closest('button'); if (b) showScene(b.dataset.id); };
+$('#style').onchange = () => showScene(scene);
+$('#mix').oninput = () => { document.documentElement.style.setProperty('--mix', $('#mix').value / 100); store('vm.mix', $('#mix').value); };
+$('#vm').onchange = () => { store('vm.name', $('#vm').value); shownTime = 0; mode() === 'scenes' ? loadScenes() : tick(); writeHash(); };
+$('#zoom').onchange = () => { $('#screen').className = $('#zoom').value === '1' ? 'one' : 'fit'; store('vm.zoom', $('#zoom').value); };
 $('#pause').onclick = () => { paused = !paused; $('#pause').textContent = paused ? 'Продолжить' : 'Пауза'; tick(); };
-document.addEventListener('keydown', e => { if (e.key === ' ' && e.target === document.body) { e.preventDefault(); $('#pause').click(); } });
+document.addEventListener('keydown', e => {
+  if (e.target !== document.body) return;
+  if (e.key === ' ' && mode() === 'live') { e.preventDefault(); $('#pause').click(); }
+  // In overlay, hold Shift to see only the VM.
+  if (e.key === 'Shift' && view() === 'overlay') document.documentElement.style.setProperty('--mix', 1);
+});
+document.addEventListener('keyup', e => { if (e.key === 'Shift') $('#mix').oninput(); });
 
 (async () => {
+  const h = INIT;
   const z = store('vm.zoom'); if (z) { $('#zoom').value = z; $('#zoom').onchange(); }
-  await refreshList();
-  tick();
-  setInterval(tick, POLL);
-  setInterval(refreshList, 5000);
+  const mix = store('vm.mix'); if (mix) $('#mix').value = mix;
+  $('#mix').oninput();
+  await refreshList(h.vm);
+  setMode(h.m === 'scenes' || h.m === 'live' ? h.m : store('vm.mode') || 'live');
+  setInterval(tick, 1000);
+  setInterval(() => refreshList(), 5000);
 })();
 </script>
 </body>

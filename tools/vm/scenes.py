@@ -1,0 +1,204 @@
+#!/usr/bin/env python3
+"""Shoot the stand's Plasma scenes in a running test VM, once per style.
+
+    tools/vm/scenes.py NAME [--style FAMILY/VARIANT/MODE ...] [--scene ID ...]
+
+For every style (default: every installed one, from `aeroshell-style list`)
+it applies the style in the VM, plays each scene with the mouse and keyboard
+over QMP and saves the screen to
+
+    research/vm/NAME/scenes/FAMILY-VARIANT-MODE/SCENE.png
+
+plus research/vm/NAME/scenes.json, which stand/vm.html reads to put each shot
+next to the stand's drawing of the same scene. Scene ids match PLASMA_SCENES
+in stand/scenes/common.js; scenes that cannot be played automatically yet are
+listed in the manifest as missing. The style that was active is restored at
+the end.
+
+The VM should run at the stand's screen size (run.sh does 1366x768); click
+positions are taken from the screen's edges, so other sizes work too.
+"""
+import argparse
+import json
+import os
+import shlex
+import subprocess
+import sys
+import time
+
+HERE = os.path.dirname(os.path.realpath(__file__))
+sys.path.insert(0, HERE)
+from qmp import QMP, png_size  # noqa: E402
+
+REPO = os.path.realpath(os.path.join(HERE, "..", ".."))
+SESSION_ENV = ("export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus "
+               "WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/$(id -u);")
+
+# Panel geometry on the VM's screen: a bottom panel; Start at the left edge,
+# our clock (digitalclocklite) the last widget at the right edge.
+PANEL = 54
+
+
+def ssh(name, script, check=True):
+    r = subprocess.run([os.path.join(HERE, "ssh.sh"), name, SESSION_ENV + script],
+                       capture_output=True, text=True)
+    if check and r.returncode:
+        sys.exit(f"ssh {name}: {script}\n{r.stdout}{r.stderr}")
+    return r.stdout
+
+
+def styles_installed(name):
+    """Parse `aeroshell-style list`: family lines, then indented variant lines."""
+    out, family, active = [], None, None
+    for line in ssh(name, "aeroshell-style list").splitlines():
+        if not line.strip():
+            continue
+        if not line.startswith(" "):
+            family, label = line.split(None, 1)
+            continue
+        star = line.lstrip().startswith("*")
+        variant, mode, label = line.replace("*", " ").split(None, 2)
+        style = {"family": family, "variant": variant, "mode": mode, "label": f"{family} {label.rsplit(None, 1)[0]}"}
+        out.append(style)
+        if star:
+            active = style
+    return out, active
+
+
+def apply(name, s):
+    print(f"== {s['family']}/{s['variant']}/{s['mode']}", flush=True)
+    ssh(name, f"aeroshell-style apply --family {shlex.quote(s['family'])} "
+              f"--variant {shlex.quote(s['variant'])} --mode {shlex.quote(s['mode'])}")
+    time.sleep(6)  # plasmashell reloads the theme, KWin the decoration
+
+
+# ---------- scenes ----------
+# Each takes (qmp, (W, H)) and leaves the screen in the state to shoot.
+
+def start_xy(scr):
+    return 28, scr[1] - PANEL // 2
+
+
+def clock_xy(scr):
+    return scr[0] - 36, scr[1] - PANEL // 2
+
+
+def desktop(q, scr):
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+
+
+def start_hover(q, scr):
+    q.move(*start_xy(scr), scr)
+
+
+def start(q, scr):
+    q.click(*start_xy(scr), scr)
+
+
+def desktop_menu(q, scr):
+    q.click(560, 240, scr, button="right")
+
+
+def clock(q, scr):
+    q.click(*clock_xy(scr), scr)
+    time.sleep(0.4)
+    q.move(scr[0] // 2, scr[1] // 3, scr)  # keep the pointer off the popup
+
+
+SCENES = {
+    "desktop": desktop,
+    "start-hover": start_hover,
+    "start": start,
+    "desktop-menu": desktop_menu,
+    "clock": clock,
+}
+# The rest of PLASMA_SCENES need windows placed like the stand's (explorer,
+# two-windows, thumbnail, jumplist, dialog, settings, style-picker): not yet.
+NOT_YET = ["explorer", "explorer-hover", "explorer-menu", "two-windows", "thumbnail",
+           "jumplist", "dialog", "settings", "style-picker"]
+
+
+def reset(q, scr):
+    for _ in range(2):
+        q.key("esc")
+        time.sleep(0.15)
+    # A click on the empty desktop closes whatever Esc did not.
+    q.click(scr[0] // 2, scr[1] // 3, scr)
+    time.sleep(0.6)
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("name")
+    ap.add_argument("--style", action="append", help="FAMILY/VARIANT/MODE, e.g. 7/aero/light; repeatable")
+    ap.add_argument("--scene", action="append", choices=list(SCENES), help="repeatable; default: all")
+    ap.add_argument("--settle", type=float, default=1.2, help="seconds to wait before each shot")
+    a = ap.parse_args()
+
+    installed, active = styles_installed(a.name)
+    if a.style:
+        want = []
+        for spec in a.style:
+            f, v, m = (spec.split("/") + ["", ""])[:3]
+            s = next((x for x in installed if x["family"] == f and (not v or x["variant"] == v)), None)
+            if not s:
+                sys.exit(f"style {spec} is not installed in {a.name}")
+            want.append({**s, "mode": m or s["mode"]})
+    else:
+        want = installed
+    scenes = a.scene or list(SCENES)
+
+    root = os.path.join(REPO, "research", "vm", a.name)
+    manifest_path = os.path.join(root, "scenes.json")
+    try:
+        with open(manifest_path) as f:
+            manifest = json.load(f)
+    except (OSError, ValueError):
+        manifest = {"vm": a.name, "styles": {}}
+
+    try:
+        for s in want:
+            sid = f"{s['family']}-{s['variant']}-{s['mode']}"
+            apply(a.name, s)
+            out = os.path.join(root, "scenes", sid)
+            os.makedirs(out, exist_ok=True)
+            entry = manifest["styles"].setdefault(sid, {})
+            entry.update({k: s[k] for k in ("family", "variant", "mode", "label")})
+            shots = entry.setdefault("scenes", {})
+            for scene in scenes:
+                with QMP(a.name) as q:
+                    scr = q_screen(q, out)
+                    reset(q, scr)
+                    SCENES[scene](q, scr)
+                time.sleep(a.settle)
+                path = os.path.join(out, scene + ".png")
+                with QMP(a.name) as q:
+                    q.screendump(path + ".tmp")
+                os.replace(path + ".tmp", path)
+                shots[scene] = {"file": os.path.relpath(path, os.path.join(REPO, "research")),
+                                "time": time.time(), "size": list(png_size(path))}
+                print(f"   {scene}", flush=True)
+            entry["missing"] = NOT_YET
+            manifest["screen"] = list(scr)
+            with open(manifest_path + ".tmp", "w") as f:
+                json.dump(manifest, f, ensure_ascii=False, indent=1)
+            os.replace(manifest_path + ".tmp", manifest_path)
+        with QMP(a.name) as q:
+            reset(q, q_screen(q, root))
+    finally:
+        if active and (len(want) > 1 or want[0] != active):
+            apply(a.name, active)
+    print(f"== {manifest_path}")
+
+
+def q_screen(q, tmpdir):
+    """The screen size, from a throwaway screenshot."""
+    path = os.path.join(tmpdir, ".size.png")
+    q.screendump(path)
+    size = png_size(path)
+    os.remove(path)
+    return size
+
+
+if __name__ == "__main__":
+    main()

@@ -46,6 +46,11 @@ main { padding: 16px; }
 .notes { max-width: 1100px; margin: 14px auto; color: var(--muted); font-size: 13px; }
 .notes b { color: var(--text); }
 .tabs button { font-size: 13px; }
+/* scenes.html?embed: only the picture, for vm.html's side-by-side view. */
+.embed body { background: transparent; }
+.embed header, .embed .notes { display: none; }
+.embed main { padding: 0; }
+.embed .screen { box-shadow: none; width: 100% !important; }
 </style>
 </head>
 <body>
@@ -65,6 +70,7 @@ main { padding: 16px; }
 </main>
 <script>
 const $ = s => document.querySelector(s);
+if (new URLSearchParams(location.search).has('embed')) document.documentElement.classList.add('embed');
 
 // ---------- data loading ----------
 const IMG = {};

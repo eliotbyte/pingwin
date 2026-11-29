@@ -11,13 +11,15 @@
 # VM's Plasma session (over SSH, best effort) and moves the mouse once to wake
 # a screen that is already off: KWin powers the output down when idle, and
 # QEMU then shows "Display output is not active".
+#
+# It connects to QMP once per frame, so tools/vm/scenes.py can run meanwhile.
 set -euo pipefail
 
 NAME=${1:?name}
 INTERVAL=${2:-1}
 VM_ROOT=${VM_ROOT:-$HOME/VMs}
 DIR=$VM_ROOT/$NAME
-HERE=$(dirname "$0")
+HERE=$(realpath "$(dirname "$0")")
 REPO=$(realpath "$HERE/../..")
 OUT=$REPO/research/vm
 mkdir -p "$OUT"
@@ -37,62 +39,26 @@ echo "== keeping the screen on in $NAME"
 ' || echo "   (could not reach $NAME over SSH; the screen may still go dark when idle)"
 
 echo "== $NAME -> $OUT/$NAME.png every ${INTERVAL}s (Ctrl+C to stop)"
-exec python3 -I - "$DIR/qmp.sock" "$OUT" "$NAME" "$INTERVAL" <<'EOF'
-import json, os, socket, struct, sys, time, zlib
+exec python3 - "$HERE" "$OUT" "$NAME" "$INTERVAL" <<'PY'
+import json, os, sys, time
+sys.path.insert(0, sys.argv[1])
+from qmp import QMP, png_size, output_off
 
-sock_path, out, name, interval = sys.argv[1], sys.argv[2], sys.argv[3], float(sys.argv[4])
+out, name, interval = sys.argv[2], sys.argv[3], float(sys.argv[4])
 png, meta = os.path.join(out, name + ".png"), os.path.join(out, name + ".json")
-tmp_png = os.path.join(out, "." + name + ".tmp.png")
+tmp = os.path.join(out, "." + name + ".tmp.png")
 
-s = socket.socket(socket.AF_UNIX)
-s.connect(sock_path)
-f = s.makefile("rw")
-
-def cmd(c, **args):
-    f.write(json.dumps({"execute": c, "arguments": args} if args else {"execute": c}) + "\n")
-    f.flush()
-    while True:
-        r = json.loads(f.readline())
-        if "return" in r or "error" in r:
-            return r
-
-def mouse(x, y):
-    cmd("input-send-event", events=[{"type": "abs", "data": {"axis": "x", "value": x}},
-                                    {"type": "abs", "data": {"axis": "y", "value": y}}])
-
-def png_size(path):
-    with open(path, "rb") as p:
-        head = p.read(24)
-    return struct.unpack(">II", head[16:24])
-
-def inactive(path):
-    # QEMU draws a black frame with one line of text when the guest has
-    # switched its output off. Tell it apart by the share of non-black pixels
-    # being tiny; cheap enough to check from the raw IDAT stream.
-    with open(path, "rb") as p:
-        data = p.read()
-    i, idat = 8, b""
-    while i < len(data):
-        n, kind = struct.unpack(">I4s", data[i:i + 8])
-        if kind == b"IDAT":
-            idat += data[i + 8:i + 8 + n]
-        i += 12 + n
-    raw = zlib.decompress(idat)
-    return raw.count(0) > len(raw) * 0.99
-
-f.readline()  # greeting
-cmd("qmp_capabilities")
-mouse(16000, 16000); time.sleep(0.2); mouse(16100, 16000)
+with QMP(name) as q:  # wake a screen that is already off
+    q.cmd("input-send-event", events=[{"type": "rel", "data": {"axis": "x", "value": 1}}])
 
 frames = 0
 try:
     while True:
-        r = cmd("screendump", filename=tmp_png, format="png")
-        if "error" in r:
-            sys.exit(r["error"]["desc"])
-        w, h = png_size(tmp_png)
-        active = not inactive(tmp_png)
-        os.replace(tmp_png, png)
+        with QMP(name) as q:
+            q.screendump(tmp)
+        w, h = png_size(tmp)
+        active = not output_off(tmp)
+        os.replace(tmp, png)
         with open(meta + ".tmp", "w") as m:
             json.dump({"name": name, "time": time.time(), "width": w, "height": h, "active": active}, m)
         os.replace(meta + ".tmp", meta)
@@ -102,4 +68,4 @@ try:
         time.sleep(interval)
 except KeyboardInterrupt:
     pass
-EOF
+PY
