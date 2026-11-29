@@ -118,7 +118,15 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
         plan.actions << write(u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s, sounds);
     }
 
-    // 4. KWin effects
+    // 4. Kvantum theme. Written directly rather than with
+    // `kvantummanager --set`: that is a GUI program, and for a theme that is
+    // not installed it opens its window and waits for the user.
+    const QString kvantum = apply.value(u"kvantum").toString();
+    if (!kvantum.isEmpty()) {
+        plan.actions << write(u"Kvantum/kvantum.kvconfig"_s, u"General"_s, u"theme"_s, kvantum);
+    }
+
+    // 5. KWin effects
     const QJsonObject effects = apply.value(u"effects").toObject();
     for (const auto &[listName, enabled] : {std::pair{u"enable"_s, true}, std::pair{u"disable"_s, false}}) {
         for (const QJsonValue &effect : effects.value(listName).toArray()) {
@@ -126,7 +134,7 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
         }
     }
 
-    // 5. Programs for the rest
+    // 6. Programs for the rest
     const QJsonObject cursor = apply.value(u"cursor").toObject();
     const QString cursorTheme = cursor.value(u"theme").toString();
     if (!cursorTheme.isEmpty()) {
@@ -136,16 +144,12 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
         }
         plan.actions << run(u"plasma-apply-cursortheme"_s, args);
     }
-    const QString kvantum = apply.value(u"kvantum").toString();
-    if (!kvantum.isEmpty()) {
-        plan.actions << run(u"kvantummanager"_s, {u"--set"_s, kvantum});
-    }
     const QString rules = apply.value(u"windowRules").toString();
     if (!rules.isEmpty()) {
         plan.actions << run(u"aeroshell_update_default_rules"_s, {rules});
     }
 
-    // 6. KWin picks up effects and rules
+    // 7. KWin picks up effects and rules
     ApplyAction reconfigure;
     reconfigure.kind = ApplyAction::Kind::DBusCall;
     reconfigure.service = u"org.kde.KWin"_s;
@@ -154,7 +158,7 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     reconfigure.method = u"reconfigure"_s;
     plan.actions << reconfigure;
 
-    // 7. Remember it for when a foreign look-and-feel is applied later
+    // 8. Remember it for when a foreign look-and-feel is applied later
     ApplyAction save;
     save.kind = ApplyAction::Kind::SaveLastApplied;
     save.family = family;

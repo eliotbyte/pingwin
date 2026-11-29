@@ -176,9 +176,11 @@ private Q_SLOTS:
                  (QStringList{
                      u"plasma-apply-lookandfeel --apply org.aeroshell.7.aero.light"_s,
                      u"plasma-apply-cursortheme aero-drop --size 32"_s,
-                     u"kvantummanager --set Windows7Aero"_s,
                      u"aeroshell_update_default_rules aeroshell.rules"_s,
                  }));
+        // Kvantum: the config entry itself, no kvantummanager (a GUI that
+        // waits for the user when the theme is missing)
+        QCOMPARE(findWrite(plan, u"Kvantum/kvantum.kvconfig"_s, u"General"_s, u"theme"_s)->value, u"Windows7Aero"_s);
     }
 
     void planXP()
@@ -224,11 +226,13 @@ private Q_SLOTS:
         QStringList ran;
         const ApplyResult result = executeApplyPlan(plan, [&ran](const QString &program, const QStringList &) {
             ran << program;
-            return program == u"kvantummanager" ? -2 : 0; // optional program missing
+            return program == u"plasma-apply-cursortheme" ? -2 : 0; // optional program missing
         });
         QVERIFY(result.ok);
-        QCOMPARE(result.messages, QStringList{u"kvantummanager: not found"_s});
-        QCOMPARE(ran.size(), 4);
+        QCOMPARE(result.messages, QStringList{u"plasma-apply-cursortheme: not found"_s});
+        QCOMPARE(ran.size(), 3);
+        QVERIFY(!ran.contains(u"kvantummanager"_s));
+        QCOMPARE(readEntry(u"Kvantum/kvantum.kvconfig"_s, u"General"_s, u"theme"_s), u"Windows7Aero"_s);
 
         QCOMPARE(readEntry(u"kdeglobals"_s, u"General"_s, u"menuFont"_s), u"Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
         QCOMPARE(readEntry(u"kwinrc"_s, u"Plugins"_s, u"smodglowEnabled"_s), u"true"_s);
