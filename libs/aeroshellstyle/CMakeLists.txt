@@ -1,0 +1,75 @@
+# libaeroshellstyle: the current shell style (family / variant / mode)
+# for C++ (KWin effects, decorations, QStyle) and QML (org.aeroshell.style).
+
+set(AEROSHELLSTYLE_VERSION 0.1.0)
+
+find_package(Qt6 REQUIRED COMPONENTS Core Qml DBus)
+find_package(KF6 REQUIRED COMPONENTS Config CoreAddons)
+
+include(GenerateExportHeader)
+include(ECMQmlModule)
+include(CMakePackageConfigHelpers)
+
+add_library(AeroshellStyle SHARED src/style.cpp src/style.h)
+add_library(Aeroshell::Style ALIAS AeroshellStyle)
+generate_export_header(AeroshellStyle BASE_NAME aeroshellstyle)
+target_include_directories(AeroshellStyle
+    PUBLIC
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/src>
+        $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}>
+        $<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}>
+        $<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}/AeroshellStyle>
+)
+target_link_libraries(AeroshellStyle
+    PUBLIC Qt6::Core KF6::ConfigCore
+    PRIVATE KF6::CoreAddons
+)
+set_target_properties(AeroshellStyle PROPERTIES
+    VERSION ${AEROSHELLSTYLE_VERSION}
+    SOVERSION 0
+    OUTPUT_NAME aeroshellstyle
+    EXPORT_NAME Style
+)
+
+install(TARGETS AeroshellStyle EXPORT AeroshellStyleTargets ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES src/style.h ${CMAKE_CURRENT_BINARY_DIR}/aeroshellstyle_export.h
+        DESTINATION ${KDE_INSTALL_INCLUDEDIR}/AeroshellStyle)
+
+# CMake package for components built in other repositories (SMOD, KWin effects):
+#   find_package(AeroshellStyle) + target_link_libraries(... Aeroshell::Style)
+set(AEROSHELLSTYLE_CMAKECONFIG_DIR ${KDE_INSTALL_CMAKEPACKAGEDIR}/AeroshellStyle)
+configure_package_config_file(AeroshellStyleConfig.cmake.in
+    ${CMAKE_CURRENT_BINARY_DIR}/AeroshellStyleConfig.cmake
+    INSTALL_DESTINATION ${AEROSHELLSTYLE_CMAKECONFIG_DIR})
+write_basic_package_version_file(${CMAKE_CURRENT_BINARY_DIR}/AeroshellStyleConfigVersion.cmake
+    VERSION ${AEROSHELLSTYLE_VERSION} COMPATIBILITY SameMinorVersion)
+install(FILES ${CMAKE_CURRENT_BINARY_DIR}/AeroshellStyleConfig.cmake
+              ${CMAKE_CURRENT_BINARY_DIR}/AeroshellStyleConfigVersion.cmake
+        DESTINATION ${AEROSHELLSTYLE_CMAKECONFIG_DIR})
+install(EXPORT AeroshellStyleTargets NAMESPACE Aeroshell:: FILE AeroshellStyleTargets.cmake
+        DESTINATION ${AEROSHELLSTYLE_CMAKECONFIG_DIR})
+
+# QML module
+ecm_add_qml_module(aeroshellstyleqml URI org.aeroshell.style GENERATE_PLUGIN_SOURCE)
+target_sources(aeroshellstyleqml PRIVATE qml/stylesingleton.h)
+target_include_directories(aeroshellstyleqml PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/qml)
+target_link_libraries(aeroshellstyleqml PRIVATE Qt6::Qml AeroshellStyle)
+ecm_finalize_qml_module(aeroshellstyleqml)
+
+# aeroshell-style: show, list and apply styles
+add_library(aeroshellstyleapplier STATIC applier/stylecatalog.cpp applier/applyplan.cpp)
+target_include_directories(aeroshellstyleapplier PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/applier)
+target_link_libraries(aeroshellstyleapplier PUBLIC AeroshellStyle Qt6::Core Qt6::DBus KF6::ConfigCore)
+set_target_properties(aeroshellstyleapplier PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_executable(aeroshell-style applier/main.cpp)
+target_link_libraries(aeroshell-style PRIVATE aeroshellstyleapplier)
+install(TARGETS aeroshell-style ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+
+# Style descriptions, read by aeroshell-style
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/styles/ DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/styles
+        FILES_MATCHING PATTERN "*.json")
+
+if(BUILD_TESTING)
+    add_subdirectory(autotests)
+endif()

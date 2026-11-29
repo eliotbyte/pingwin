@@ -1,0 +1,77 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+#pragma once
+
+#include <QJsonObject>
+#include <QList>
+#include <QString>
+#include <QStringList>
+
+#include <functional>
+
+namespace Aeroshell
+{
+
+/// One step of applying a style.
+struct ApplyAction {
+    enum class Kind {
+        Run, ///< run a program
+        WriteConfig, ///< write one config entry (with change notification)
+        DBusCall, ///< call a D-Bus method without arguments on the session bus
+        SaveLastApplied, ///< remember the style in aeroshellrc
+    };
+
+    Kind kind = Kind::Run;
+    /// Run: stop applying if the program fails or is missing.
+    bool required = false;
+
+    // Run
+    QString program;
+    QStringList arguments;
+    // WriteConfig
+    QString file;
+    QString group;
+    QString key;
+    QString value;
+    // DBusCall
+    QString service;
+    QString path;
+    QString interface;
+    QString method;
+    // SaveLastApplied
+    QString family;
+    QString variant;
+    QString mode;
+
+    QString describe() const;
+};
+
+struct ApplyPlan {
+    QList<ApplyAction> actions;
+    QStringList warnings; ///< unknown settings in the style description
+};
+
+/**
+ * Builds the steps to apply a style: the look-and-feel package first, then
+ * everything from the style's "apply" section Plasma cannot apply itself.
+ */
+ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode, const QJsonObject &applySettings);
+
+/// Font entry in the kdeglobals format ("Segoe UI,9,-1,5,400,0,...").
+QString fontEntry(const QString &family, double pointSize);
+
+struct ApplyResult {
+    bool ok = true;
+    QStringList messages;
+};
+
+/// Runs a program, returns its exit code (-2 if it could not be started).
+using ProgramRunner = std::function<int(const QString &program, const QStringList &arguments)>;
+
+/// Executes the plan. A failed required step stops it; others only warn.
+ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner);
+
+/// Runner using QProcess::execute.
+int runProgram(const QString &program, const QStringList &arguments);
+
+} // namespace Aeroshell

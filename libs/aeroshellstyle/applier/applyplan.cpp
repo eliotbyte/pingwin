@@ -1,0 +1,233 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+#include "applyplan.h"
+#include "stylecatalog.h"
+
+#include <QDBusConnection>
+#include <QDBusMessage>
+#include <QJsonArray>
+#include <QProcess>
+#include <QStandardPaths>
+
+#include <KConfigGroup>
+#include <KSharedConfig>
+
+#include "style.h"
+
+using namespace Qt::StringLiterals;
+
+namespace Aeroshell
+{
+
+namespace
+{
+ApplyAction run(const QString &program, const QStringList &arguments, bool required = false)
+{
+    ApplyAction a;
+    a.kind = ApplyAction::Kind::Run;
+    a.required = required;
+    a.program = program;
+    a.arguments = arguments;
+    return a;
+}
+
+ApplyAction write(const QString &file, const QString &group, const QString &key, const QString &value)
+{
+    ApplyAction a;
+    a.kind = ApplyAction::Kind::WriteConfig;
+    a.file = file;
+    a.group = group;
+    a.key = key;
+    a.value = value;
+    return a;
+}
+
+const QStringList knownApplyKeys = {
+    u"kvantum"_s,
+    u"cursor"_s,
+    u"sounds"_s,
+    u"fonts"_s,
+    u"windowRules"_s,
+    u"effects"_s,
+};
+
+// "fonts" key -> kdeglobals group/key
+struct FontSlot {
+    QLatin1StringView name;
+    QLatin1StringView group;
+    QLatin1StringView key;
+};
+constexpr FontSlot fontSlots[] = {
+    {QLatin1StringView("general"), QLatin1StringView("General"), QLatin1StringView("font")},
+    {QLatin1StringView("small"), QLatin1StringView("General"), QLatin1StringView("smallestReadableFont")},
+    {QLatin1StringView("toolbar"), QLatin1StringView("General"), QLatin1StringView("toolBarFont")},
+    {QLatin1StringView("menu"), QLatin1StringView("General"), QLatin1StringView("menuFont")},
+    {QLatin1StringView("windowTitle"), QLatin1StringView("WM"), QLatin1StringView("activeFont")},
+};
+} // namespace
+
+QString fontEntry(const QString &family, double pointSize)
+{
+    // family, point size, pixel size, style hint, weight, style, underline,
+    // strike out, fixed pitch, unused, capitalization, letter spacing type,
+    // letter spacing, word spacing, stretch, style strategy (Qt 6 QFont::toString)
+    return u"%1,%2,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s.arg(family, QString::number(pointSize));
+}
+
+QString ApplyAction::describe() const
+{
+    switch (kind) {
+    case Kind::Run:
+        return u"run %1 %2%3"_s.arg(program, arguments.join(u' '), required ? u" (required)"_s : QString());
+    case Kind::WriteConfig:
+        return u"write %1 [%2] %3=%4"_s.arg(file, group, key, value);
+    case Kind::DBusCall:
+        return u"dbus %1 %2 %3.%4"_s.arg(service, path, interface, method);
+    case Kind::SaveLastApplied:
+        return u"remember style %1 %2 %3"_s.arg(family, variant, mode);
+    }
+    return {};
+}
+
+ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode, const QJsonObject &apply)
+{
+    ApplyPlan plan;
+    for (const QString &key : apply.keys()) {
+        if (!knownApplyKeys.contains(key)) {
+            plan.warnings << u"unknown setting 'apply.%1' ignored"_s.arg(key);
+        }
+    }
+
+    // 1. Everything Plasma applies itself. Must succeed, the rest builds on it.
+    plan.actions << run(u"plasma-apply-lookandfeel"_s, {u"--apply"_s, packageIdFor(family, variant, mode)}, true);
+
+    // 2. Fonts
+    const QJsonObject fonts = apply.value(u"fonts").toObject();
+    for (const auto &slot : fontSlots) {
+        const QJsonArray font = fonts.value(slot.name).toArray();
+        if (font.size() >= 2 && font[0].isString() && font[1].isDouble()) {
+            plan.actions << write(u"kdeglobals"_s, slot.group, slot.key, fontEntry(font[0].toString(), font[1].toDouble()));
+        } else if (fonts.contains(slot.name)) {
+            plan.warnings << u"apply.fonts.%1 must be [\"family\", size]"_s.arg(slot.name);
+        }
+    }
+
+    // 3. Sounds
+    const QString sounds = apply.value(u"sounds").toString();
+    if (!sounds.isEmpty()) {
+        plan.actions << write(u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s, sounds);
+    }
+
+    // 4. KWin effects
+    const QJsonObject effects = apply.value(u"effects").toObject();
+    for (const auto &[listName, enabled] : {std::pair{u"enable"_s, true}, std::pair{u"disable"_s, false}}) {
+        for (const QJsonValue &effect : effects.value(listName).toArray()) {
+            plan.actions << write(u"kwinrc"_s, u"Plugins"_s, effect.toString() + u"Enabled"_s, enabled ? u"true"_s : u"false"_s);
+        }
+    }
+
+    // 5. Programs for the rest
+    const QJsonObject cursor = apply.value(u"cursor").toObject();
+    const QString cursorTheme = cursor.value(u"theme").toString();
+    if (!cursorTheme.isEmpty()) {
+        QStringList args{cursorTheme};
+        if (cursor.contains(u"size")) {
+            args << u"--size"_s << QString::number(cursor.value(u"size").toInt());
+        }
+        plan.actions << run(u"plasma-apply-cursortheme"_s, args);
+    }
+    const QString kvantum = apply.value(u"kvantum").toString();
+    if (!kvantum.isEmpty()) {
+        plan.actions << run(u"kvantummanager"_s, {u"--set"_s, kvantum});
+    }
+    const QString rules = apply.value(u"windowRules").toString();
+    if (!rules.isEmpty()) {
+        plan.actions << run(u"aeroshell_update_default_rules"_s, {rules});
+    }
+
+    // 6. KWin picks up effects and rules
+    ApplyAction reconfigure;
+    reconfigure.kind = ApplyAction::Kind::DBusCall;
+    reconfigure.service = u"org.kde.KWin"_s;
+    reconfigure.path = u"/KWin"_s;
+    reconfigure.interface = u"org.kde.KWin"_s;
+    reconfigure.method = u"reconfigure"_s;
+    plan.actions << reconfigure;
+
+    // 7. Remember it for when a foreign look-and-feel is applied later
+    ApplyAction save;
+    save.kind = ApplyAction::Kind::SaveLastApplied;
+    save.family = family;
+    save.variant = variant;
+    save.mode = mode;
+    plan.actions << save;
+
+    return plan;
+}
+
+int runProgram(const QString &program, const QStringList &arguments)
+{
+    if (QStandardPaths::findExecutable(program).isEmpty()) {
+        return -2;
+    }
+    return QProcess::execute(program, arguments);
+}
+
+ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
+{
+    ApplyResult result;
+    QList<KSharedConfigPtr> written;
+
+    auto flush = [&written] {
+        for (const auto &config : std::as_const(written)) {
+            config->sync();
+        }
+        written.clear();
+    };
+
+    for (const ApplyAction &action : plan.actions) {
+        switch (action.kind) {
+        case ApplyAction::Kind::Run: {
+            flush(); // programs may read what we wrote
+            const int code = runner(action.program, action.arguments);
+            if (code != 0) {
+                const QString why = code == -2 ? u"not found"_s : u"exit code %1"_s.arg(code);
+                result.messages << u"%1: %2"_s.arg(action.program, why);
+                if (action.required) {
+                    result.ok = false;
+                    return result;
+                }
+            }
+            break;
+        }
+        case ApplyAction::Kind::WriteConfig: {
+            auto config = KSharedConfig::openConfig(action.file, KConfig::NoGlobals);
+            KConfigGroup(config, action.group).writeEntry(action.key, action.value, KConfig::Notify);
+            if (!written.contains(config)) {
+                written << config;
+            }
+            break;
+        }
+        case ApplyAction::Kind::DBusCall: {
+            flush();
+            const auto message = QDBusMessage::createMethodCall(action.service, action.path, action.interface, action.method);
+            if (!QDBusConnection::sessionBus().send(message)) {
+                result.messages << u"D-Bus call %1.%2 failed"_s.arg(action.interface, action.method);
+            }
+            break;
+        }
+        case ApplyAction::Kind::SaveLastApplied: {
+            StyleInfo info;
+            info.family = action.family;
+            info.variant = action.variant;
+            info.mode = action.mode;
+            saveLastApplied(KSharedConfig::openConfig(u"aeroshellrc"_s, KConfig::NoGlobals), info);
+            break;
+        }
+        }
+    }
+    flush();
+    return result;
+}
+
+} // namespace Aeroshell

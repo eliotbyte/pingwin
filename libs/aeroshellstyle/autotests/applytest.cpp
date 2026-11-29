@@ -1,0 +1,223 @@
+// SPDX-License-Identifier: LGPL-2.1-or-later
+
+#include <QJsonArray>
+#include <QJsonDocument>
+#include <QStandardPaths>
+#include <QTemporaryDir>
+#include <QTest>
+
+#include <KConfigGroup>
+#include <KSharedConfig>
+
+#include "applyplan.h"
+#include "stylecatalog.h"
+
+using namespace Aeroshell;
+using namespace Qt::StringLiterals;
+
+namespace
+{
+QList<ApplyAction> ofKind(const ApplyPlan &plan, ApplyAction::Kind kind)
+{
+    QList<ApplyAction> out;
+    for (const auto &a : plan.actions) {
+        if (a.kind == kind) {
+            out << a;
+        }
+    }
+    return out;
+}
+
+const ApplyAction *findWrite(const ApplyPlan &plan, const QString &file, const QString &group, const QString &key)
+{
+    for (const auto &a : plan.actions) {
+        if (a.kind == ApplyAction::Kind::WriteConfig && a.file == file && a.group == group && a.key == key) {
+            return &a;
+        }
+    }
+    return nullptr;
+}
+
+// Without D-Bus calls, so tests never reconfigure the running KWin.
+ApplyPlan withoutDBus(ApplyPlan plan)
+{
+    plan.actions.removeIf([](const ApplyAction &a) {
+        return a.kind == ApplyAction::Kind::DBusCall;
+    });
+    return plan;
+}
+
+QString readEntry(const QString &file, const QString &group, const QString &key)
+{
+    auto config = KSharedConfig::openConfig(file, KConfig::NoGlobals);
+    config->reparseConfiguration();
+    return KConfigGroup(config, group).readEntry(key, QString());
+}
+} // namespace
+
+class ApplyTest : public QObject
+{
+    Q_OBJECT
+
+    StyleCatalog m_repoCatalog; // the real styles/ of the repository
+
+private Q_SLOTS:
+    void initTestCase()
+    {
+        QStandardPaths::setTestModeEnabled(true);
+        m_repoCatalog.load({QStringLiteral(STYLES_DIR)});
+        QVERIFY(m_repoCatalog.errors().isEmpty());
+    }
+
+    void cleanup()
+    {
+        for (const auto &name : {u"kdeglobals"_s, u"kwinrc"_s, u"aeroshellrc"_s}) {
+            QFile::remove(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u'/' + name);
+            KSharedConfig::openConfig(name, KConfig::NoGlobals)->reparseConfiguration();
+        }
+    }
+
+    void merge()
+    {
+        const QJsonObject base{{u"a"_s, 1}, {u"o"_s, QJsonObject{{u"x"_s, 1}, {u"y"_s, 2}}}, {u"l"_s, QJsonArray{1, 2}}};
+        const QJsonObject over{{u"o"_s, QJsonObject{{u"y"_s, 3}}}, {u"l"_s, QJsonArray{9}}, {u"b"_s, 2}};
+        const QJsonObject expected{{u"a"_s, 1}, {u"b"_s, 2}, {u"o"_s, QJsonObject{{u"x"_s, 1}, {u"y"_s, 3}}}, {u"l"_s, QJsonArray{9}}};
+        QCOMPARE(mergeJson(base, over), expected);
+    }
+
+    void repoCatalog()
+    {
+        QVERIFY(m_repoCatalog.families().contains(u"7"_s));
+        QCOMPARE(m_repoCatalog.familyName(u"7"_s), u"Windows 7"_s);
+        QCOMPARE(m_repoCatalog.variants(u"7"_s), QStringList{u"aero"_s});
+        QCOMPARE(m_repoCatalog.modes(u"7"_s, u"aero"_s), QStringList{u"light"_s});
+        QVERIFY(m_repoCatalog.contains(u"7"_s, u"aero"_s, u"light"_s));
+        QVERIFY(!m_repoCatalog.contains(u"7"_s, u"aero"_s, u"dark"_s));
+        QCOMPARE(packageIdFor(u"7"_s, u"aero"_s, u"light"_s), u"org.aeroshell.7.aero.light"_s);
+    }
+
+    void catalogLayersAndErrors()
+    {
+        QTemporaryDir dir;
+        auto writeFile = [&dir](const QString &name, const QByteArray &data) {
+            QFile f(dir.filePath(name));
+            QVERIFY(f.open(QIODevice::WriteOnly));
+            f.write(data);
+        };
+        writeFile(u"xp.json"_s, R"({"family":"xp","name":"Windows XP",
+            "apply":{"kvantum":"Luna","sounds":"XP","cursor":{"theme":"xp","size":32}},
+            "variants":{"silver":{"apply":{"kvantum":"LunaSilver"},
+              "modes":{"dark":{"apply":{"kvantum":"LunaSilverDark","cursor":{"size":48}}},"light":{}}}}})");
+        writeFile(u"broken.json"_s, "{ nope");
+
+        StyleCatalog catalog;
+        catalog.load({dir.path()});
+        QCOMPARE(catalog.errors().size(), 1);
+        QCOMPARE(catalog.families(), QStringList{u"xp"_s});
+
+        const QJsonObject dark = catalog.applySettings(u"xp"_s, u"silver"_s, u"dark"_s);
+        QCOMPARE(dark.value(u"kvantum").toString(), u"LunaSilverDark"_s);
+        QCOMPARE(dark.value(u"sounds").toString(), u"XP"_s);
+        QCOMPARE(dark.value(u"cursor").toObject().value(u"theme").toString(), u"xp"_s);
+        QCOMPARE(dark.value(u"cursor").toObject().value(u"size").toInt(), 48);
+        QCOMPARE(catalog.applySettings(u"xp"_s, u"silver"_s, u"light"_s).value(u"kvantum").toString(), u"LunaSilver"_s);
+    }
+
+    void plan7()
+    {
+        const ApplyPlan plan = buildApplyPlan(u"7"_s, u"aero"_s, u"light"_s, m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"light"_s));
+        QVERIFY2(plan.warnings.isEmpty(), qPrintable(plan.warnings.join(u'\n')));
+
+        // look-and-feel first, required
+        const ApplyAction &first = plan.actions.first();
+        QCOMPARE(first.kind, ApplyAction::Kind::Run);
+        QCOMPARE(first.program, u"plasma-apply-lookandfeel"_s);
+        QCOMPARE(first.arguments, (QStringList{u"--apply"_s, u"org.aeroshell.7.aero.light"_s}));
+        QVERIFY(first.required);
+
+        // remembering the style last, after KWin is reconfigured
+        QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
+        QCOMPARE(plan.actions.at(plan.actions.size() - 2).kind, ApplyAction::Kind::DBusCall);
+
+        // fonts as atpootb wrote them
+        const auto *font = findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s);
+        QVERIFY(font);
+        QCOMPARE(font->value, u"Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"smallestReadableFont"_s)->value, u"Segoe UI,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
+        QVERIFY(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s));
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"Windows 7"_s);
+
+        // effects: the same 12 on / 14 off as atpootb
+        int on = 0, off = 0;
+        for (const auto &a : ofKind(plan, ApplyAction::Kind::WriteConfig)) {
+            if (a.file == u"kwinrc" && a.group == u"Plugins") {
+                (a.value == u"true" ? on : off)++;
+            }
+        }
+        QCOMPARE(on, 12);
+        QCOMPARE(off, 14);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroglassblurEnabled"_s)->value, u"true"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"blurEnabled"_s)->value, u"false"_s);
+
+        // programs atpootb ran
+        QStringList programs;
+        for (const auto &a : ofKind(plan, ApplyAction::Kind::Run)) {
+            programs << a.program + u' ' + a.arguments.join(u' ');
+        }
+        QCOMPARE(programs,
+                 (QStringList{
+                     u"plasma-apply-lookandfeel --apply org.aeroshell.7.aero.light"_s,
+                     u"plasma-apply-cursortheme aero-drop --size 32"_s,
+                     u"kvantummanager --set Windows7Aero"_s,
+                     u"aeroshell_update_default_rules aeroshell.rules"_s,
+                 }));
+    }
+
+    void planWarnings()
+    {
+        const QJsonObject apply{{u"wallpaper"_s, u"x"_s}, {u"fonts"_s, QJsonObject{{u"general"_s, u"Tahoma"_s}}}};
+        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
+        QCOMPARE(plan.warnings.size(), 2);
+        QVERIFY(!findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s));
+        // minimal plan: look-and-feel, reconfigure, remember
+        QCOMPARE(plan.actions.size(), 3);
+    }
+
+    void execute()
+    {
+        const ApplyPlan plan = withoutDBus(buildApplyPlan(u"7"_s, u"aero"_s, u"light"_s, m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"light"_s)));
+        QStringList ran;
+        const ApplyResult result = executeApplyPlan(plan, [&ran](const QString &program, const QStringList &) {
+            ran << program;
+            return program == u"kvantummanager" ? -2 : 0; // optional program missing
+        });
+        QVERIFY(result.ok);
+        QCOMPARE(result.messages, QStringList{u"kvantummanager: not found"_s});
+        QCOMPARE(ran.size(), 4);
+
+        QCOMPARE(readEntry(u"kdeglobals"_s, u"General"_s, u"menuFont"_s), u"Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
+        QCOMPARE(readEntry(u"kwinrc"_s, u"Plugins"_s, u"smodglowEnabled"_s), u"true"_s);
+        QCOMPARE(readEntry(u"kwinrc"_s, u"Plugins"_s, u"fadeEnabled"_s), u"false"_s);
+        QCOMPARE(readEntry(u"aeroshellrc"_s, u"Style"_s, u"Family"_s), u"7"_s);
+        QCOMPARE(readEntry(u"aeroshellrc"_s, u"Style"_s, u"Variant"_s), u"aero"_s);
+    }
+
+    void requiredFailureStops()
+    {
+        const ApplyPlan plan = withoutDBus(buildApplyPlan(u"7"_s, u"aero"_s, u"light"_s, m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"light"_s)));
+        QStringList ran;
+        const ApplyResult result = executeApplyPlan(plan, [&ran](const QString &program, const QStringList &) {
+            ran << program;
+            return program == u"plasma-apply-lookandfeel" ? 1 : 0;
+        });
+        QVERIFY(!result.ok);
+        QCOMPARE(ran, QStringList{u"plasma-apply-lookandfeel"_s});
+        // nothing else was written
+        QVERIFY(readEntry(u"kdeglobals"_s, u"General"_s, u"font"_s).isEmpty());
+        QVERIFY(readEntry(u"aeroshellrc"_s, u"Style"_s, u"Family"_s).isEmpty());
+    }
+};
+
+QTEST_GUILESS_MAIN(ApplyTest)
+
+#include "applytest.moc"

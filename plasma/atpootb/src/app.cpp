@@ -195,63 +195,17 @@ void App::setCursorThemeSDDM()
 
 void App::applyLookAndFeel()
 {
-    // Font config
-    KConfig kdeglobalsConfig(QStringLiteral("kdeglobals"));
-    QFont font = QFont(QStringLiteral("Segoe UI"), 9);
-    font.setStyleName(QStringLiteral("Regular"));
-    QFont fontSmall = QFont(QStringLiteral("Segoe UI"), 8);
-    font.setStyleName(QStringLiteral("Regular"));
-    KConfigGroup generalGroup = kdeglobalsConfig.group(QStringLiteral("General"));
-    generalGroup.writeEntry(QStringLiteral("font"), font);
-    generalGroup.writeEntry(QStringLiteral("smallestReadableFont"), fontSmall);
-    generalGroup.writeEntry(QStringLiteral("toolBarFont"), font);
-    generalGroup.writeEntry(QStringLiteral("menuFont"), font);
-    kdeglobalsConfig.group(QStringLiteral("WM")).writeEntry(QStringLiteral("activeFont"), font);
-    kdeglobalsConfig.sync();
-
-    model.updateEffectStatus(model.findByPluginId("smodpeekscript"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("minimizeall"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("aeroglassblur"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("aeroglide"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("smodglow"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("smodpeekeffect"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("libkwin_effect_smodsnap"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("launchfeedback"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("fadingpopupsaero"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("squashaero"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("dimscreenaero"), EffectsModel::Status::Enabled);
-    model.updateEffectStatus(model.findByPluginId("aeroshell-thumbnails"), EffectsModel::Status::Enabled);
-
-    model.updateEffectStatus(model.findByPluginId("blur"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("contrast"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("login"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("logout"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("maximize"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("scale"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("squash"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("slide"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("fade"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("slidingpopups"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("slidingnotifications"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("dialogparent"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("fadingpopups"), EffectsModel::Status::Disabled);
-    model.updateEffectStatus(model.findByPluginId("windowaperture"), EffectsModel::Status::Disabled);
-    model.save();
-
-    QDBusMessage kwinDbus = QDBusMessage::createMethodCall(QStringLiteral("org.kde.KWin"), QStringLiteral("/KWin"),
-                                                           QStringLiteral(""), QStringLiteral("reconfigure"));
-    if(!QDBusConnection::sessionBus().send(kwinDbus))
-    {
-        qWarning() << "DBus kwin failed!";
-        return;
+    // Fonts, KWin effects, the look-and-feel package, Kvantum, cursor and
+    // window rules all come from styles/7.json now (see libs/aeroshellstyle).
+    // The wizard applies the default style; picking another one comes later.
+    const int code = QProcess::execute(QStringLiteral("aeroshell-style"),
+                                       {QStringLiteral("apply"),
+                                        QStringLiteral("--family"), QStringLiteral("7"),
+                                        QStringLiteral("--variant"), QStringLiteral("aero"),
+                                        QStringLiteral("--mode"), QStringLiteral("light")});
+    if (code != 0) {
+        qWarning() << "aeroshell-style apply failed with code" << code;
     }
-
-    // Apply Global Theme
-    qInfo() << QProcess::startDetached("plasma-apply-lookandfeel", { "-a", "authui7" });
-    // Apply Kvantum theme (Windows7Aero)
-    qInfo() << QProcess::execute("kvantummanager", { "--set", "Windows7Aero" });
-    qInfo() << QProcess::execute("plasma-apply-cursortheme", { "aero-drop", "--size", "32" });
-    qInfo() << QProcess::execute("aeroshell_update_default_rules", { "aeroshell.rules" });
 
 }
 void App::saveOotbConfig(bool reset)

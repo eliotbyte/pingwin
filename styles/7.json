@@ -1,0 +1,81 @@
+{
+    "family": "7",
+    "name": "Windows 7",
+    "authors": [
+        { "Name": "wackyideas", "Email": "wackyideas@disroot.org" },
+        { "Name": "dominichayesferen" }
+    ],
+    "license": "AGPLv3",
+    "website": "https://gitgud.io/wackyideas/aerothemeplasma",
+
+    "lookandfeel": {
+        "kdeglobals/KDE": {
+            "widgetStyle": "kvantum"
+        },
+        "kdeglobals/Icons": {
+            "Theme": "Windows 7 Aero"
+        },
+        "kcminputrc/Mouse": {
+            "cursorTheme": "aero-drop"
+        },
+        "kwinrc/WindowSwitcher": {
+            "LayoutName": "thumbnail_aero"
+        },
+        "kwinrc/org.kde.kdecoration2": {
+            "library": "org.smod.smod",
+            "theme": "SMOD",
+            "ButtonsOnLeft": "M",
+            "ButtonsOnRight": "H_IAX"
+        },
+        "KSplash": {
+            "Theme": "authui7"
+        }
+    },
+
+    "apply": {
+        "kvantum": "Windows7Aero",
+        "cursor": { "theme": "aero-drop", "size": 32 },
+        "sounds": "Windows 7",
+        "fonts": {
+            "general": ["Segoe UI", 9],
+            "small": ["Segoe UI", 8],
+            "toolbar": ["Segoe UI", 9],
+            "menu": ["Segoe UI", 9],
+            "windowTitle": ["Segoe UI", 9]
+        },
+        "windowRules": "aeroshell.rules",
+        "effects": {
+            "enable": [
+                "smodpeekscript", "minimizeall", "aeroglassblur", "aeroglide",
+                "smodglow", "smodpeekeffect", "libkwin_effect_smodsnap",
+                "launchfeedback", "fadingpopupsaero", "squashaero",
+                "dimscreenaero", "aeroshell-thumbnails"
+            ],
+            "disable": [
+                "blur", "contrast", "login", "logout", "maximize", "scale",
+                "squash", "slide", "fade", "slidingpopups",
+                "slidingnotifications", "dialogparent", "fadingpopups",
+                "windowaperture"
+            ]
+        }
+    },
+
+    "variants": {
+        "aero": {
+            "name": "Aero",
+            "modes": {
+                "light": {
+                    "previews": "plasma/look-and-feel/authui7/contents/previews",
+                    "lookandfeel": {
+                        "kdeglobals/General": {
+                            "ColorScheme": "Aero"
+                        },
+                        "plasmarc/Theme": {
+                            "name": "Seven-Black"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

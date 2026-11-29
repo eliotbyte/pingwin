@@ -69,6 +69,7 @@ find_package(PlasmaActivities ${PROJECT_VERSION} REQUIRED)
 find_package(PlasmaActivitiesStats ${PROJECT_VERSION} REQUIRED)
 find_package(PlasmaWaylandProtocols 1.23.0 REQUIRED)
 
+add_subdirectory(libs)
 add_subdirectory(plasma)
 add_subdirectory(misc)
 
