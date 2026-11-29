@@ -1,0 +1,38 @@
+{
+    "family": "xp",
+    "name": "Windows XP",
+    "authors": [
+        { "Name": "wackyideas", "Email": "wackyideas@disroot.org" }
+    ],
+    "license": "AGPLv3",
+    "website": "https://gitgud.io/wackyideas/aerothemeplasma",
+
+    "apply": {
+        "fonts": {
+            "general": ["Tahoma", 8],
+            "small": ["Tahoma", 8],
+            "toolbar": ["Tahoma", 8],
+            "menu": ["Tahoma", 8],
+            "windowTitle": ["Trebuchet MS", 10]
+        }
+    },
+
+    "variants": {
+        "blue": {
+            "name": "Luna Blue",
+            "modes": {
+                "light": {
+                    "previews": "plasma/look-and-feel/previews/xp-blue",
+                    "lookandfeel": {
+                        "kdeglobals/General": {
+                            "ColorScheme": "Aeroshell XP Blue"
+                        },
+                        "plasmarc/Theme": {
+                            "name": "XPLuna"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}

@@ -94,6 +94,14 @@ private Q_SLOTS:
         QVERIFY(m_repoCatalog.contains(u"7"_s, u"aero"_s, u"light"_s));
         QVERIFY(!m_repoCatalog.contains(u"7"_s, u"aero"_s, u"dark"_s));
         QCOMPARE(packageIdFor(u"7"_s, u"aero"_s, u"light"_s), u"org.aeroshell.7.aero.light"_s);
+
+        QVERIFY(m_repoCatalog.families().contains(u"xp"_s));
+        QCOMPARE(m_repoCatalog.familyName(u"xp"_s), u"Windows XP"_s);
+        QCOMPARE(m_repoCatalog.variants(u"xp"_s), QStringList{u"blue"_s});
+        QCOMPARE(m_repoCatalog.modes(u"xp"_s, u"blue"_s), QStringList{u"light"_s});
+        QVERIFY(m_repoCatalog.contains(u"xp"_s, u"blue"_s, u"light"_s));
+        QVERIFY(!m_repoCatalog.contains(u"xp"_s, u"blue"_s, u"dark"_s));
+        QCOMPARE(packageIdFor(u"xp"_s, u"blue"_s, u"light"_s), u"org.aeroshell.xp.blue.light"_s);
     }
 
     void catalogLayersAndErrors()
@@ -171,6 +179,33 @@ private Q_SLOTS:
                      u"kvantummanager --set Windows7Aero"_s,
                      u"aeroshell_update_default_rules aeroshell.rules"_s,
                  }));
+    }
+
+    void planXP()
+    {
+        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, m_repoCatalog.applySettings(u"xp"_s, u"blue"_s, u"light"_s));
+        QVERIFY2(plan.warnings.isEmpty(), qPrintable(plan.warnings.join(u'\n')));
+
+        QCOMPARE(plan.actions.first().program, u"plasma-apply-lookandfeel"_s);
+        QCOMPARE(plan.actions.first().arguments, (QStringList{u"--apply"_s, u"org.aeroshell.xp.blue.light"_s}));
+
+        // Luna typography: Tahoma 8 pt everywhere, Trebuchet MS 10 pt titles
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"smallestReadableFont"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s)->value, u"Trebuchet MS,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
+
+        // XP has no Kvantum theme, cursor set or sound scheme yet: nothing invented
+        QVERIFY(!findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s));
+        QStringList programs;
+        for (const auto &a : ofKind(plan, ApplyAction::Kind::Run)) {
+            programs << a.program;
+        }
+        QCOMPARE(programs, QStringList{u"plasma-apply-lookandfeel"_s});
+
+        // still reconfigured and remembered: the look-and-feel package carries the theme
+        QCOMPARE(ofKind(plan, ApplyAction::Kind::DBusCall).size(), 1);
+        QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
+        QCOMPARE(plan.actions.last().family, u"xp"_s);
     }
 
     void planWarnings()
