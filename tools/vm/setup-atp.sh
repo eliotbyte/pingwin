@@ -46,7 +46,7 @@ deps() {
         liblayershellqtinterface-dev libpolkit-qt6-1-dev qt6-base-private-dev \
         qt6-declarative-private-dev qt6-wayland-dev qt6-wayland-private-dev \
         libkf6package-dev libkf6config-dev qt6-declarative-dev \
-        kvantum \
+        qt-style-kvantum \
         > "$WORK/apt.log" 2>&1 || { tail -20 "$WORK/apt.log"; exit 1; }
 }
 
@@ -81,6 +81,7 @@ base() {
 }
 
 ours() {
+    deps
     log "our parts from /mnt/repo"
     [[ -d /mnt/repo/libs ]] || { echo "/mnt/repo is not mounted" >&2; exit 1; }
     rsync -a --delete --exclude .git --exclude build --exclude research /mnt/repo/ "$WORK/ours-src/"
@@ -93,15 +94,20 @@ project(aeroshell-ours CXX)
 set(CMAKE_CXX_STANDARD 20)
 find_package(ECM 6.0.0 REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
+# Qt before ECMQmlModule: it picks its Qt5 or Qt6 implementation when included.
+find_package(Qt6 REQUIRED COMPONENTS Core Qml)
 set(CMAKE_AUTOMOC ON)
 include(KDEInstallDirs)
 include(KDECMakeSettings)
 include(KDECompilerSettings NO_POLICY_SCOPE)
+set(PROJECT_VERSION "0")
 add_subdirectory(libs)
 add_subdirectory(plasma/look-and-feel)
+add_subdirectory(plasma/color_scheme)
+add_subdirectory(plasma/desktoptheme)
 EOF
     for d in libs styles tools plasma; do ln -sfn "$WORK/ours-src/$d" "$WORK/ours/$d"; done
-    cmake -S "$WORK/ours" -B "$WORK/ours/build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr > "$WORK/ours.log" 2>&1 &&
+    cmake -S "$WORK/ours" -B "$WORK/ours/build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=ON > "$WORK/ours.log" 2>&1 &&
         cmake --build "$WORK/ours/build" >> "$WORK/ours.log" 2>&1 &&
         (cd "$WORK/ours/build" && QT_QPA_PLATFORM=offscreen ctest --output-on-failure) >> "$WORK/ours.log" 2>&1 &&
         sudo cmake --install "$WORK/ours/build" >> "$WORK/ours.log" 2>&1 ||
