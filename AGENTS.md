@@ -43,8 +43,8 @@
 - XP dark mode lives in `styles/xp.json` `variants.blue.modes.dark`; apply it in the VM with
   `aeroshell-style apply --family xp --variant blue --mode dark`. Palette is
   `AeroshellXPBlueDark.colors`, theme `XPLunaDark`. QStyle sets the dark application palette
-  in `polish(QApplication*)`; Dolphin and controls are dark. KDialog's message body still comes
-  out light in the test VM; it is a KMessageBox/palette issue, check separately.
+  in `polish(QApplication*)` and repeats it per widget in `polish(QWidget*)`; this is what
+  finally made KDialog/KMessageBox dark.
 - Style 7 has its QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
   indicator plus `chrome`: tabs, headers, menus, tool buttons, status bar) and `m_ours`
   accepts any style with tokens. Apply it with
