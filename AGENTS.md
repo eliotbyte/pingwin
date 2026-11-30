@@ -40,6 +40,11 @@
 - The plugin can be applied system-wide in a test VM with
   `kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle aeroshell`; Dolphin and
   `kdialog` then use it (checked in kubuntu-26.04). Plasma itself is QML and unaffected.
+- XP dark mode lives in `styles/xp.json` `variants.blue.modes.dark`; apply it in the VM with
+  `aeroshell-style apply --family xp --variant blue --mode dark`. Palette is
+  `AeroshellXPBlueDark.colors`, theme `XPLunaDark`. KDialog's message body still comes out
+  light in the test VM even though Dolphin and QStyle controls are dark; check the
+  KMessageBox palette separately.
 - `plasma/desktoptheme/XPLuna/widgets/button.svg` is the first Plasma 9-slice asset
   (normal/hover/pressed/focus/disabled/toolbutton). Check it with
   `KSvg::ImageSet("XPLuna", "/usr/share/plasma/desktoptheme")` + `KSvg::FrameSvg`
