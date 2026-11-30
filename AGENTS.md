@@ -42,9 +42,13 @@
   `kdialog` then use it (checked in kubuntu-26.04). Plasma itself is QML and unaffected.
 - XP dark mode lives in `styles/xp.json` `variants.blue.modes.dark`; apply it in the VM with
   `aeroshell-style apply --family xp --variant blue --mode dark`. Palette is
-  `AeroshellXPBlueDark.colors`, theme `XPLunaDark`. KDialog's message body still comes out
-  light in the test VM even though Dolphin and QStyle controls are dark; check the
-  KMessageBox palette separately.
+  `AeroshellXPBlueDark.colors`, theme `XPLunaDark`. QStyle sets the dark application palette
+  in `polish(QApplication*)`; Dolphin and controls are dark. KDialog's message body still comes
+  out light in the test VM; it is a KMessageBox/palette issue, check separately.
+- Style 7 has its first QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
+  indicator) and `m_ours` accepts any style with tokens. Apply it with
+  `aeroshell-style apply --family 7 --variant aero --mode light`; the panel becomes Seven-Black
+  and Qt apps get Aero-coloured controls. Tabs/headers/menus are still the XP shapes.
 - `plasma/desktoptheme/XPLuna/widgets/button.svg` is the first Plasma 9-slice asset
   (normal/hover/pressed/focus/disabled/toolbutton). Check it with
   `KSvg::ImageSet("XPLuna", "/usr/share/plasma/desktoptheme")` + `KSvg::FrameSvg`
