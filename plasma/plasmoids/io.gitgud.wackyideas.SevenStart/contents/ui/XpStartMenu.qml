@@ -23,6 +23,7 @@ PlasmaCore.Dialog {
     required property Item button
 
     property bool allPrograms: false
+    property bool searching: searchField.text.length > 0
 
     readonly property string uiFont: "Tahoma"
 
@@ -42,6 +43,7 @@ PlasmaCore.Dialog {
     onVisibleChanged: {
         if (visible) {
             allPrograms = false;
+            searchField.text = "";
             place();
             requestActivate();
         }
@@ -87,6 +89,12 @@ PlasmaCore.Dialog {
             showRecentDocs: false
             showPowerSession: false
             Component.onCompleted: refresh()
+        }
+        Kicker.RunnerModel {
+            id: runnerModel
+            appletInterface: menu.plasmoidItem
+            favoritesModel: menu.favorites
+            mergeResults: true
         }
 
         // ---- user header ----
@@ -161,24 +169,46 @@ PlasmaCore.Dialog {
             width: 188
             color: "white"
 
+            PlasmaComponents.TextField {
+                id: searchField
+                anchors { top: parent.top; left: parent.left; right: parent.right; margins: 4 }
+                height: 24
+                placeholderText: i18n("Search programs and files")
+                font { family: menu.uiFont; pixelSize: 12 }
+                background: Rectangle {
+                    color: "white"
+                    border { color: "#7f9db9"; width: 1 }
+                }
+                onTextChanged: {
+                    runnerModel.query = text;
+                }
+            }
             ListView {
-                anchors { top: parent.top; left: parent.left; right: parent.right; bottom: allRow.top; margins: 4 }
+                anchors { top: searchField.bottom; left: parent.left; right: parent.right; bottom: menu.searching ? parent.bottom : allRow.top; margins: 4 }
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                model: menu.allPrograms ? (programs.count > 0 ? programs.modelForRow(0) : null) : menu.favorites
+                model: menu.searching ? (runnerModel.count > 0 ? runnerModel.modelForRow(0) : null)
+                                      : (menu.allPrograms ? (programs.count > 0 ? programs.modelForRow(0) : null) : menu.favorites)
                 PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
 
                 delegate: XpStartItem {
                     required property int index
                     required property var model
                     width: ListView.view.width
-                    height: menu.allPrograms ? 24 : 40
-                    iconSize: menu.allPrograms ? 16 : 32
+                    height: menu.searching ? 32 : (menu.allPrograms ? 24 : 40)
+                    iconSize: menu.searching ? 24 : (menu.allPrograms ? 16 : 32)
                     icon: model.decoration
                     text: model.display
                     textColor: "#373738"
                     onClicked: {
-                        ListView.view.model.trigger(index, "", null);
+                        if (menu.searching) {
+                            const results = runnerModel.modelForRow(0);
+                            if (results && results.trigger) {
+                                results.trigger(index, "", null);
+                            }
+                        } else {
+                            ListView.view.model.trigger(index, "", null);
+                        }
                         menu.visible = false;
                     }
                 }
@@ -193,6 +223,7 @@ PlasmaCore.Dialog {
             XpStartItem {
                 id: allRow
                 anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 4 }
+                visible: !menu.searching
                 height: 30
                 centered: true
                 bold: true
