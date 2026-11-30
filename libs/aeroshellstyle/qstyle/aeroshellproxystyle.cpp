@@ -1202,6 +1202,29 @@ void ProxyStyle::drawArrowButton(const QRectF &rect, Qt::Orientation orientation
                 enabled ? t.arrowGlyph : t.arrowGlyphDisabled, false);
 }
 
+QPalette ProxyStyle::standardPalette() const
+{
+    QPalette palette = QProxyStyle::standardPalette();
+    if (!m_info.isDark()) {
+        return palette;
+    }
+    palette.setColor(QPalette::Window, QColor(QStringLiteral("#2b2b30")));
+    palette.setColor(QPalette::WindowText, QColor(QStringLiteral("#f0efe8")));
+    palette.setColor(QPalette::Base, QColor(QStringLiteral("#202226")));
+    palette.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#26282d")));
+    palette.setColor(QPalette::Text, QColor(QStringLiteral("#f0efe8")));
+    palette.setColor(QPalette::Button, QColor(QStringLiteral("#3a3d45")));
+    palette.setColor(QPalette::ButtonText, QColor(QStringLiteral("#f0efe8")));
+    palette.setColor(QPalette::Highlight, QColor(QStringLiteral("#316ac5")));
+    palette.setColor(QPalette::HighlightedText, QColor(Qt::white));
+    palette.setColor(QPalette::ToolTipBase, QColor(QStringLiteral("#ffffe1")));
+    palette.setColor(QPalette::ToolTipText, QColor(Qt::black));
+    palette.setColor(QPalette::Disabled, QPalette::WindowText, QColor(QStringLiteral("#8d8b82")));
+    palette.setColor(QPalette::Disabled, QPalette::Text, QColor(QStringLiteral("#8d8b82")));
+    palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(QStringLiteral("#8d8b82")));
+    return palette;
+}
+
 int ProxyStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWidget *widget) const
 {
     if (m_ours) {
