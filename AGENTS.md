@@ -45,10 +45,12 @@
   `AeroshellXPBlueDark.colors`, theme `XPLunaDark`. QStyle sets the dark application palette
   in `polish(QApplication*)`; Dolphin and controls are dark. KDialog's message body still comes
   out light in the test VM; it is a KMessageBox/palette issue, check separately.
-- Style 7 has its first QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
-  indicator) and `m_ours` accepts any style with tokens. Apply it with
+- Style 7 has its QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
+  indicator plus `chrome`: tabs, headers, menus, tool buttons, status bar) and `m_ours`
+  accepts any style with tokens. Apply it with
   `aeroshell-style apply --family 7 --variant aero --mode light`; the panel becomes Seven-Black
-  and Qt apps get Aero-coloured controls. Tabs/headers/menus are still the XP shapes.
+  and Qt apps get Aero-coloured controls and chrome. The Aero window decoration/title buttons
+  and exact window-frame geometry still come from SMOD, not QStyle.
 - `plasma/desktoptheme/XPLuna/widgets/button.svg` is the first Plasma 9-slice asset
   (normal/hover/pressed/focus/disabled/toolbutton). Check it with
   `KSvg::ImageSet("XPLuna", "/usr/share/plasma/desktoptheme")` + `KSvg::FrameSvg`
