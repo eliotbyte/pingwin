@@ -1218,6 +1218,25 @@ void ProxyStyle::polish(QApplication *app)
     }
 }
 
+void ProxyStyle::polish(QWidget *widget)
+{
+    QProxyStyle::polish(widget);
+    if (m_info.isDark()) {
+        QPalette palette = widget->palette();
+        palette.setColor(QPalette::Window, QColor(QStringLiteral("#2b2b30")));
+        palette.setColor(QPalette::WindowText, QColor(QStringLiteral("#f0efe8")));
+        palette.setColor(QPalette::Base, QColor(QStringLiteral("#202226")));
+        palette.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#26282d")));
+        palette.setColor(QPalette::Text, QColor(QStringLiteral("#f0efe8")));
+        palette.setColor(QPalette::Button, QColor(QStringLiteral("#3a3d45")));
+        palette.setColor(QPalette::ButtonText, QColor(QStringLiteral("#f0efe8")));
+        palette.setColor(QPalette::Disabled, QPalette::WindowText, QColor(QStringLiteral("#8d8b82")));
+        palette.setColor(QPalette::Disabled, QPalette::Text, QColor(QStringLiteral("#8d8b82")));
+        palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(QStringLiteral("#8d8b82")));
+        widget->setPalette(palette);
+    }
+}
+
 QPalette ProxyStyle::standardPalette() const
 {
     QPalette palette = QProxyStyle::standardPalette();
