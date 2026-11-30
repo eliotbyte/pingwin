@@ -36,6 +36,10 @@
   painted sheet.
 - `tools/styles/rasters.py` counts rasters embedded in theme SVGs; XP.css (MIT) is mostly
   1:1 traced SVG, not scalable material.
+- `plasma/desktoptheme/XPLuna/widgets/button.svg` is the first Plasma 9-slice asset
+  (normal/hover/pressed/focus/disabled/toolbutton). It was checked with a stand-alone
+  `KSvg::FrameSvg` at 120×23 and 2×; the theme-relative lookup in that test needs an
+  absolute image path, Plasma itself resolves `widgets/button` through the theme.
 
 ## Repository
 

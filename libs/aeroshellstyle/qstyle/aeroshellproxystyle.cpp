@@ -117,6 +117,25 @@ void ProxyStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         painter->drawLine(option->rect.topLeft(), option->rect.topRight());
         return;
     }
+    if (m_ours && element == PE_IndicatorHeaderArrow) {
+        const qreal dpr = painter->device()->devicePixelRatioF();
+        const QRectF r = snapped(option->rect, dpr);
+        const qreal cx = r.center().x();
+        const qreal cy = r.center().y();
+        QPolygonF arrow;
+        if (option->state & State_UpArrow) {
+            arrow << QPointF(cx - 3, cy + 2) << QPointF(cx + 3, cy + 2) << QPointF(cx, cy - 2);
+        } else {
+            arrow << QPointF(cx - 3, cy - 2) << QPointF(cx + 3, cy - 2) << QPointF(cx, cy + 2);
+        }
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, dpr > 1.0);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(QColor(QStringLiteral("#4d6185")));
+        painter->drawPolygon(arrow);
+        painter->restore();
+        return;
+    }
     if (m_ours && element == PE_IndicatorBranch) {
         if (!(option->state & State_Children)) {
             return;
@@ -348,13 +367,13 @@ void ProxyStyle::drawCombo(const QStyleOptionComboBox *combo, QPainter *painter)
     // bottom, with a gap at the top centre.
     const QPointF c = arrow.center();
     QPainterPath shape;
-    shape.moveTo(c + QPointF(-4, -2.5));
+    shape.moveTo(c + QPointF(-3.5, -2.5));
     shape.lineTo(c + QPointF(0, 1.5));
-    shape.lineTo(c + QPointF(4, -2.5));
+    shape.lineTo(c + QPointF(3.5, -2.5));
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, dpr > 1.0);
     painter->setPen(QPen(enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled,
-                        2.5, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+                        2.2, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
     painter->setBrush(Qt::NoBrush);
     painter->drawPath(shape);
     painter->restore();
