@@ -1,0 +1,267 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// The Windows XP Start menu (Luna Blue): user header, programs on white,
+// places on light blue, Log Off / Turn Off at the bottom. Sizes and colours
+// from docs/research/xp-luna.md; everything is drawn here.
+pragma ComponentBehavior: Bound
+
+import QtQuick
+import QtCore
+import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.components as PlasmaComponents
+import org.kde.plasma.plasma5support as Plasma5Support
+import org.kde.plasma.private.kicker as Kicker
+import org.kde.plasma.private.sessions as Sessions
+import org.kde.coreaddons as KCoreAddons
+import org.kde.kirigami as Kirigami
+
+PlasmaCore.Dialog {
+    id: menu
+
+    required property var plasmoidItem
+    required property var favorites
+    required property Item button
+
+    property bool allPrograms: false
+
+    readonly property string uiFont: "Tahoma"
+
+    location: PlasmaCore.Types.Floating
+    flags: Qt.WindowStaysOnTopHint
+    hideOnWindowDeactivate: true
+    appletInterface: plasmoidItem
+    backgroundHints: PlasmaCore.Types.NoBackground
+    title: "aeroshell-menurepresentation"
+
+    function place() {
+        const pos = button.mapToGlobal(0, 0);
+        x = pos.x;
+        y = pos.y - height;
+    }
+
+    onVisibleChanged: {
+        if (visible) {
+            allPrograms = false;
+            place();
+            requestActivate();
+        }
+    }
+    onHeightChanged: place()
+
+    function run(command) {
+        executable.connectSource(command);
+        menu.visible = false;
+    }
+    function openFolder(location) {
+        Qt.openUrlExternally(location);
+        menu.visible = false;
+    }
+
+    mainItem: Rectangle {
+        id: body
+        width: 380
+        height: 478
+        color: "#1854c2"
+        topLeftRadius: 8
+        topRightRadius: 8
+
+        focus: true
+        Keys.onEscapePressed: menu.visible = false
+
+        KCoreAddons.KUser { id: kuser }
+        Sessions.SessionManagement { id: session }
+        Plasma5Support.DataSource {
+            id: executable
+            engine: "executable"
+            connectedSources: []
+            onNewData: sourceName => disconnectSource(sourceName)
+        }
+        Kicker.RootModel {
+            id: programs
+            appletInterface: menu.plasmoidItem
+            flat: true
+            sorted: true
+            showSeparators: false
+            showAllApps: true
+            showRecentApps: false
+            showRecentDocs: false
+            showPowerSession: false
+            Component.onCompleted: refresh()
+        }
+
+        // ---- user header ----
+        Rectangle {
+            id: header
+            x: 0
+            width: parent.width
+            height: 64
+            topLeftRadius: 8
+            topRightRadius: 8
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#225cc5" }
+                GradientStop { position: 0.03; color: "#75abe8" }
+                GradientStop { position: 0.07; color: "#1a69d2" }
+                GradientStop { position: 0.2; color: "#0c5fcb" }
+                GradientStop { position: 0.55; color: "#1b6cd3" }
+                GradientStop { position: 1.0; color: "#4792ec" }
+            }
+
+            Rectangle {
+                x: 7; y: 7
+                width: 52; height: 52
+                radius: 3
+                color: "#ccd6eb"
+                border { color: "white"; width: 2 }
+                Image {
+                    id: face
+                    anchors { fill: parent; margins: 2 }
+                    source: kuser.faceIconUrl
+                    sourceSize: Qt.size(48, 48)
+                    visible: status === Image.Ready
+                }
+                Kirigami.Icon {
+                    anchors { fill: parent; margins: 2 }
+                    source: "user-identity"
+                    visible: !face.visible
+                }
+            }
+            Text {
+                anchors.verticalCenter: parent.verticalCenter
+                x: 68
+                width: parent.width - x - 8
+                elide: Text.ElideRight
+                text: kuser.fullName || kuser.loginName
+                color: "white"
+                style: Text.Raised
+                styleColor: "#09428b"
+                font { family: "Franklin Gothic Medium"; pixelSize: 19; bold: true }
+            }
+        }
+
+        // The orange line under the header.
+        Rectangle {
+            id: accent
+            anchors.top: header.bottom
+            x: 2
+            width: parent.width - 4
+            height: 2
+            gradient: Gradient {
+                orientation: Gradient.Horizontal
+                GradientStop { position: 0.0; color: "#ffffff" }
+                GradientStop { position: 0.5; color: "#ffa148" }
+                GradientStop { position: 1.0; color: "#ffffff" }
+            }
+        }
+
+        // ---- programs ----
+        Rectangle {
+            id: left
+            anchors { top: accent.bottom; bottom: footer.top }
+            x: 2
+            width: 188
+            color: "white"
+
+            ListView {
+                anchors { top: parent.top; left: parent.left; right: parent.right; bottom: allRow.top; margins: 4 }
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: menu.allPrograms ? (programs.count > 0 ? programs.modelForRow(0) : null) : menu.favorites
+                PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+
+                delegate: XpStartItem {
+                    required property int index
+                    required property var model
+                    width: ListView.view.width
+                    height: menu.allPrograms ? 24 : 40
+                    iconSize: menu.allPrograms ? 16 : 32
+                    icon: model.decoration
+                    text: model.display
+                    textColor: "#373738"
+                    onClicked: {
+                        ListView.view.model.trigger(index, "", null);
+                        menu.visible = false;
+                    }
+                }
+            }
+
+            Rectangle {
+                anchors { bottom: allRow.top; horizontalCenter: parent.horizontalCenter }
+                width: parent.width - 16
+                height: 1
+                color: "#d3d3c8"
+            }
+            XpStartItem {
+                id: allRow
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 4 }
+                height: 30
+                centered: true
+                bold: true
+                textColor: "#373738"
+                text: menu.allPrograms ? i18n("Back") : i18n("All Programs")
+                arrow: menu.allPrograms ? "◀" : "▶"
+                onClicked: menu.allPrograms = !menu.allPrograms
+            }
+        }
+
+        // ---- places ----
+        Rectangle {
+            anchors { top: accent.bottom; bottom: footer.top; left: left.right; right: parent.right; rightMargin: 2 }
+            color: "#d3e5fa"
+            Rectangle { width: 1; height: parent.height; color: "#95bdee" }
+
+            Column {
+                anchors { fill: parent; margins: 4 }
+
+                component Place: XpStartItem {
+                    width: parent.width
+                    height: 30
+                    iconSize: 24
+                    textColor: "#0a246a"
+                }
+                component Separator: Item {
+                    width: parent.width
+                    height: 8
+                    Rectangle { anchors.centerIn: parent; width: parent.width - 20; height: 1; color: "#81b6ff" }
+                }
+
+                Place { bold: true; icon: "folder-documents"; text: i18n("My Documents"); onClicked: menu.openFolder(StandardPaths.writableLocation(StandardPaths.DocumentsLocation)) }
+                Place { bold: true; icon: "folder-pictures"; text: i18n("My Pictures"); onClicked: menu.openFolder(StandardPaths.writableLocation(StandardPaths.PicturesLocation)) }
+                Place { bold: true; icon: "folder-music"; text: i18n("My Music"); onClicked: menu.openFolder(StandardPaths.writableLocation(StandardPaths.MusicLocation)) }
+                Place { bold: true; icon: "computer"; text: i18n("My Computer"); onClicked: menu.openFolder("file:///") }
+                Separator {}
+                Place { icon: "preferences-system"; text: i18n("Control Panel"); onClicked: menu.run("systemsettings") }
+                Place { icon: "printer"; text: i18n("Printers and Faxes"); onClicked: menu.run("systemsettings kcm_printer_manager") }
+                Separator {}
+                Place { icon: "help-browser"; text: i18n("Help and Support"); onClicked: menu.openFolder("https://docs.kde.org/") }
+                Place { icon: "system-run"; text: i18n("Run..."); onClicked: menu.run("krunner") }
+            }
+        }
+
+        // ---- log off / turn off ----
+        Rectangle {
+            id: footer
+            anchors.bottom: parent.bottom
+            width: parent.width
+            height: 41
+            gradient: Gradient {
+                GradientStop { position: 0.0; color: "#438be3" }
+                GradientStop { position: 0.45; color: "#2577df" }
+                GradientStop { position: 1.0; color: "#0c56c0" }
+            }
+
+            component PowerButton: XpStartItem {
+                height: 30
+                width: implicitWidth
+                iconSize: 24
+                textColor: "white"
+            }
+
+            Row {
+                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                spacing: 10
+                PowerButton { icon: "system-log-out"; text: i18n("Log Off"); onClicked: { menu.visible = false; session.requestLogout(); } }
+                PowerButton { icon: "system-shutdown"; text: i18n("Turn Off Computer"); onClicked: { menu.visible = false; session.requestShutdown(); } }
+            }
+        }
+    }
+}

@@ -5,6 +5,7 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
+import org.aeroshell.style
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
@@ -435,6 +436,7 @@ ContainmentItem {
         Rectangle {
             id: gradientRect
             anchors.fill: currentLayout
+            visible: Style.family !== "xp" // XP's taskbar has no such shading
             anchors.topMargin: plasmoidLocationString() === "south" ? panelSvg.fixedMargins.top : 0
             function updateBottomMargin() {
                 if(plasmoidLocationString() === "north") return panelSvg.fixedMargins.bottom
@@ -519,6 +521,9 @@ ContainmentItem {
             }
             property Item nextApplet: updateProps, findNextApplet();
             property Item applet: updateProps, findApplet();
+        }
+        XpTray {
+            layout: currentLayout
         }
         GridLayout {
             id: currentLayout

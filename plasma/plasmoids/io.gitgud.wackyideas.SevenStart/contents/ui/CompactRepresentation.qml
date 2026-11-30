@@ -36,8 +36,8 @@ Item {
 
     property QtObject dashWindow: null
 
-    Layout.minimumWidth: startButton.implicitWidth
-    Layout.maximumWidth: startButton.implicitWidth
+    Layout.minimumWidth: xpStart.active ? xpStart.buttonWidth : startButton.implicitWidth
+    Layout.maximumWidth: xpStart.active ? xpStart.buttonWidth : startButton.implicitWidth
     Layout.minimumHeight: startButton.implicitHeight
     Layout.maximumHeight: startButton.implicitHeight
 
@@ -67,6 +67,10 @@ Item {
     }
 
     function showMenu() {
+        if (xpStart.active) {
+            xpStart.toggle();
+            return;
+        }
         dashWindow.visible = !dashWindow.visible;
         dashWindow.showingAllPrograms = false;
         dashWindow.m_searchField.focus = true;
@@ -95,6 +99,7 @@ Item {
 
     AeroShellComponents.StartButton {
         id: startButton
+        visible: !xpStart.active
 
         anchors {
             left: parent.left
@@ -102,12 +107,19 @@ Item {
             bottom: parent.bottom
         }
 
-        floating: root.stickOutOrb
+        floating: root.stickOutOrb && !xpStart.active
         buttonWidthOverride: Plasmoid.configuration.orbWidth
         toggled: dashWindow?.visible ?? false
         textureSource: root.getResolvedUrl(Plasmoid.configuration.customButtonImage, "orbs/orb" + (root.stickOutOrb ? "_small" : "") + ".png")
 
         onClicked: root.showMenu();
+    }
+
+    XpStart {
+        id: xpStart
+        anchors.fill: parent
+        plasmoidItem: kicker
+        favorites: globalFavorites
     }
 
     Component.onCompleted: {
