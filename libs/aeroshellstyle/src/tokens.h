@@ -92,14 +92,14 @@ struct AEROSHELLSTYLE_EXPORT ScrollBarTokens {
     int arrow = 17;
     int thumbInset = 1;
 
-    QColor trackNear = QColor(QStringLiteral("#eeede5"));
-    QColor trackFar = QColor(QStringLiteral("#fefefb"));
-    QColor trackEdge = QColor(QStringLiteral("#eeede5"));
+    QColor trackNear = QColor(QStringLiteral("#e9e6da"));
+    QColor trackFar = QColor(QStringLiteral("#fbfaf4"));
+    QColor trackEdge = QColor(QStringLiteral("#d5d2c5"));
 
-    QColor thumbNear = QColor(QStringLiteral("#b4c8f6"));
+    QColor thumbNear = QColor(QStringLiteral("#a9c2f3"));
     QColor thumbFar = QColor(QStringLiteral("#c5d5fc"));
     QColor thumbBorder = QColor(QStringLiteral("#ffffff"));
-    QColor thumbEdge = QColor(QStringLiteral("#9fb5d2"));
+    QColor thumbEdge = QColor(QStringLiteral("#7f9db9"));
 
     QColor thumbHotNear = QColor(QStringLiteral("#a9cbff"));
     QColor thumbHotFar = QColor(QStringLiteral("#d6e7ff"));

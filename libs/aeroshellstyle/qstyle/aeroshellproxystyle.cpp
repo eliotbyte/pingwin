@@ -312,33 +312,67 @@ void ProxyStyle::drawToolButton(const QStyleOption *option, QPainter *painter) c
     painter->restore();
 }
 
-void ProxyStyle::drawChevron(QPainter *painter, const QPointF &center, Qt::Orientation orientation, bool forward, const QColor &color, qreal dpr) const
+void ProxyStyle::drawChevron(QPainter *painter, const QPointF &center, Qt::Orientation orientation, bool forward, const QColor &color, qreal dpr, qreal scale) const
 {
-    const qreal halfWidth = 3.5;
-    const qreal halfHeight = 3.0;
-    QPolygonF chevron;
+    const qreal halfWidth = 3.5 * scale;
+    const qreal halfHeight = 3.0 * scale;
+    const qreal direction = forward ? 1 : -1;
+
+    if (scale >= 1.2) {
+        // The scroll-bar arrow is a filled, tapered chevron: wide at the
+        // bottom, pointed at the apex, with a triangular hole between the
+        // two wings.  A plain stroke looks like a thin "A" at 100 %.
+        const qreal w = 4.6 * scale;
+        const qreal h = 3.6 * scale;
+        const qreal band = 2.4 * scale;
+        QPolygonF left;
+        QPolygonF right;
+        if (orientation == Qt::Vertical) {
+            const qreal d = forward ? 1 : -1;
+            left << QPointF(center.x(), center.y() + d * h)
+                 << QPointF(center.x() - w, center.y() - d * h)
+                 << QPointF(center.x() - w + band, center.y() - d * h)
+                 << QPointF(center.x() - 0.8, center.y() + d * (h - band));
+            right << QPointF(center.x(), center.y() + d * h)
+                  << QPointF(center.x() + w, center.y() - d * h)
+                  << QPointF(center.x() + w - band, center.y() - d * h)
+                  << QPointF(center.x() + 0.8, center.y() + d * (h - band));
+        } else {
+            const qreal d = forward ? 1 : -1;
+            left << QPointF(center.x() + d * h, center.y())
+                 << QPointF(center.x() - d * h, center.y() - w)
+                 << QPointF(center.x() - d * h, center.y() - w + band)
+                 << QPointF(center.x() + d * (h - band), center.y() - 0.8);
+            right << QPointF(center.x() + d * h, center.y())
+                  << QPointF(center.x() - d * h, center.y() + w)
+                  << QPointF(center.x() - d * h, center.y() + w - band)
+                  << QPointF(center.x() + d * (h - band), center.y() + 0.8);
+        }
+        painter->save();
+        painter->setRenderHint(QPainter::Antialiasing, dpr > 1.0);
+        painter->setPen(Qt::NoPen);
+        painter->setBrush(color);
+        painter->drawPolygon(left);
+        painter->drawPolygon(right);
+        painter->restore();
+        return;
+    }
+
+    QPainterPath path;
     if (orientation == Qt::Vertical) {
-        const qreal direction = forward ? 1 : -1;
-        chevron << QPointF(center.x() - halfWidth, center.y() - direction * halfHeight)
-                << QPointF(center.x(), center.y() + direction * halfHeight)
-                << QPointF(center.x() + halfWidth, center.y() - direction * halfHeight)
-                << QPointF(center.x() + halfWidth - 1.5, center.y() - direction * halfHeight)
-                << QPointF(center.x(), center.y() + direction * halfHeight - direction * 1.5)
-                << QPointF(center.x() - halfWidth + 1.5, center.y() - direction * halfHeight);
+        path.moveTo(center.x() - halfWidth, center.y() - direction * halfHeight);
+        path.lineTo(center.x(), center.y() + direction * halfHeight);
+        path.lineTo(center.x() + halfWidth, center.y() - direction * halfHeight);
     } else {
-        const qreal direction = forward ? 1 : -1;
-        chevron << QPointF(center.x() - direction * halfHeight, center.y() - halfWidth)
-                << QPointF(center.x() + direction * halfHeight, center.y())
-                << QPointF(center.x() - direction * halfHeight, center.y() + halfWidth)
-                << QPointF(center.x() - direction * halfHeight, center.y() + halfWidth - 1.5)
-                << QPointF(center.x() + direction * halfHeight - direction * 1.5, center.y())
-                << QPointF(center.x() - direction * halfHeight, center.y() - halfWidth + 1.5);
+        path.moveTo(center.x() - direction * halfHeight, center.y() - halfWidth);
+        path.lineTo(center.x() + direction * halfHeight, center.y());
+        path.lineTo(center.x() - direction * halfHeight, center.y() + halfWidth);
     }
     painter->save();
-    painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(color);
-    painter->drawPolygon(chevron);
+    painter->setRenderHint(QPainter::Antialiasing, dpr > 1.0);
+    painter->setPen(QPen(color, thinLine(scale < 0.9 ? 1 : 2, dpr), Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawPath(path);
     painter->restore();
 }
 
@@ -405,9 +439,9 @@ void ProxyStyle::drawSpin(const QStyleOptionSpinBox *spin, QPainter *painter) co
         painter->restore();
     }
     drawChevron(painter, up.center(), Qt::Vertical, false,
-                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr);
+                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr, 0.86);
     drawChevron(painter, down.center(), Qt::Vertical, true,
-                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr);
+                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr, 0.86);
 }
 
 void ProxyStyle::drawTab(const QStyleOptionTab *tab, QPainter *painter) const
@@ -933,6 +967,14 @@ void ProxyStyle::drawScrollBar(const QStyleOptionSlider *slider, QPainter *paint
     painter->fillRect(groove, track);
     painter->fillRect(subLine, track);
     painter->fillRect(addLine, track);
+    painter->setPen(QPen(t.trackEdge, thinLine(1, dpr)));
+    if (vertical) {
+        painter->drawLine(groove.topLeft(), groove.bottomLeft());
+        painter->drawLine(groove.topRight(), groove.bottomRight());
+    } else {
+        painter->drawLine(groove.topLeft(), groove.topRight());
+        painter->drawLine(groove.bottomLeft(), groove.bottomRight());
+    }
 
     const bool subActive = slider->activeSubControls & SC_ScrollBarSubLine;
     const bool addActive = slider->activeSubControls & SC_ScrollBarAddLine;
@@ -1011,9 +1053,8 @@ void ProxyStyle::drawArrowButton(const QRectF &rect, Qt::Orientation orientation
 {
     const ScrollBarTokens &t = m_tokens.scrollbar;
     const qreal dpr = painter->device()->devicePixelRatioF();
-    const qreal inset = 1;
     const qreal border = thinLine(1, dpr);
-    const QRectF button = rect.adjusted(inset, inset, -inset, -inset);
+    const QRectF button = rect;
     if (button.width() <= 2 || button.height() <= 2) {
         return;
     }
@@ -1045,30 +1086,9 @@ void ProxyStyle::drawArrowButton(const QRectF &rect, Qt::Orientation orientation
     painter->fillRect(fill, gradient);
 
     const QPointF center = button.center();
-    const qreal halfWidth = 3.5;
-    const qreal halfHeight = 3.5;
-    QPolygonF chevron;
-    if (orientation == Qt::Vertical) {
-        const qreal direction = forward ? 1 : -1;
-        chevron << QPointF(center.x() - halfWidth, center.y() - direction * halfHeight)
-                << QPointF(center.x(), center.y() + direction * halfHeight)
-                << QPointF(center.x() + halfWidth, center.y() - direction * halfHeight)
-                << QPointF(center.x() + halfWidth - 1.5, center.y() - direction * halfHeight)
-                << QPointF(center.x(), center.y() + direction * halfHeight - direction * 1.5)
-                << QPointF(center.x() - halfWidth + 1.5, center.y() - direction * halfHeight);
-    } else {
-        const qreal direction = forward ? 1 : -1;
-        chevron << QPointF(center.x() - direction * halfHeight, center.y() - halfWidth)
-                << QPointF(center.x() + direction * halfHeight, center.y())
-                << QPointF(center.x() - direction * halfHeight, center.y() + halfWidth)
-                << QPointF(center.x() - direction * halfHeight, center.y() + halfWidth - 1.5)
-                << QPointF(center.x() + direction * halfHeight - direction * 1.5, center.y())
-                << QPointF(center.x() - direction * halfHeight, center.y() - halfWidth + 1.5);
-    }
-    painter->setPen(Qt::NoPen);
-    painter->setBrush(enabled ? t.arrowGlyph : t.arrowGlyphDisabled);
-    painter->drawPolygon(chevron);
+    const QColor glyph = enabled ? t.arrowGlyph : t.arrowGlyphDisabled;
     painter->restore();
+    drawChevron(painter, center, orientation, forward, glyph, dpr, 1.25);
 }
 
 int ProxyStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWidget *widget) const
