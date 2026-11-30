@@ -153,6 +153,8 @@ private Q_SLOTS:
         QCOMPARE(resize.method, u"evaluateScript"_s);
         QCOMPARE(resize.dbusArguments.size(), 1);
         QVERIFY(resize.dbusArguments.first().contains(u"p.height = 40;"_s));
+        // ... and kept by ATP's panel, which would restore its own thickness
+        QVERIFY(resize.dbusArguments.first().contains(u"writeConfig('panelThickness', 40)"_s));
 
         // fonts as atpootb wrote them
         const auto *font = findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s);

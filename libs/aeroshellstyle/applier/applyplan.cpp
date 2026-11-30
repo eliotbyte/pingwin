@@ -162,6 +162,8 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
 
     // 8. Taskbar height. Only plasmashell can resize a live panel, through its
     // scripting interface. Side panels are left alone: their size is a width.
+    // ATP's panel keeps its own thickness setting and applies it on every
+    // start of the shell, so that has to be written too.
     const QJsonObject panel = apply.value(u"panel").toObject();
     if (panel.contains(u"height")) {
         const int height = panel.value(u"height").toInt();
@@ -173,7 +175,8 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
             resize.interface = u"org.kde.PlasmaShell"_s;
             resize.method = u"evaluateScript"_s;
             resize.dbusArguments = {
-                u"panels().forEach(function (p) { if (p.location == 'top' || p.location == 'bottom') p.height = %1; });"_s.arg(height)};
+                u"panels().forEach(function (p) { if (p.location != 'top' && p.location != 'bottom') return; p.height = %1; "
+                  "if (p.type == 'io.gitgud.wackyideas.panel') { p.currentConfigGroup = ['General']; p.writeConfig('panelThickness', %1); } });"_s.arg(height)};
             plan.actions << resize;
         } else {
             plan.warnings << u"apply.panel.height must be a positive number of pixels"_s;
