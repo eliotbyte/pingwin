@@ -1,0 +1,31 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- XP Luna dialog and popup background: the face colour #ece9d8 with the
+     one-pixel #7f9db9 border and a white inner edge, as in luna.msstyles. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+  <g id="frame">
+    <rect id="topleft" x="0" y="0" width="2" height="2" fill="#4a4a50"/>
+    <rect id="top" x="2" y="0" width="36" height="1" fill="#4a4a50"/>
+    <rect id="topright" x="38" y="0" width="2" height="2" fill="#4a4a50"/>
+
+    <rect id="left" x="0" y="2" width="1" height="36" fill="#4a4a50"/>
+    <rect id="right" x="39" y="2" width="1" height="36" fill="#4a4a50"/>
+
+    <rect id="bottomleft" x="0" y="38" width="2" height="2" fill="#4a4a50"/>
+    <rect id="bottom" x="2" y="39" width="36" height="1" fill="#4a4a50"/>
+    <rect id="bottomright" x="38" y="38" width="2" height="2" fill="#4a4a50"/>
+
+    <rect id="inner" x="1" y="1" width="38" height="38" fill="#202226"/>
+    <rect id="center" x="2" y="2" width="36" height="36" fill="#2b2b30"/>
+  </g>
+
+  <g id="hints" fill="none" stroke="none">
+    <rect id="hint-top-margin" x="0" y="0" width="1" height="2"/>
+    <rect id="hint-bottom-margin" x="0" y="38" width="1" height="2"/>
+    <rect id="hint-left-margin" x="0" y="2" width="2" height="1"/>
+    <rect id="hint-right-margin" x="38" y="2" width="2" height="1"/>
+    <rect id="hint-top-inset" x="0" y="0" width="1" height="2"/>
+    <rect id="hint-bottom-inset" x="0" y="38" width="1" height="2"/>
+    <rect id="hint-left-inset" x="0" y="2" width="2" height="1"/>
+    <rect id="hint-right-inset" x="38" y="2" width="2" height="1"/>
+  </g>
+</svg>

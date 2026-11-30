@@ -1,0 +1,40 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- XP Luna Blue taskbar. Gradient stops sampled from the theme's taskbar
+     background bitmap (28 px tall): #3168d5 highlight row, #4993e6 brightest
+     row, body #2c6bdd -> #2663e0, bottom edge #1e41a5. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="28" viewBox="0 0 64 28">
+  <defs>
+    <linearGradient id="taskbar" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="28">
+      <stop offset="0" stop-color="#263b63"/>
+      <stop offset="0.07" stop-color="#3c5f96"/>
+      <stop offset="0.18" stop-color="#1d3156"/>
+      <stop offset="0.9" stop-color="#162746"/>
+      <stop offset="1" stop-color="#081226"/>
+    </linearGradient>
+  </defs>
+
+  <g id="frame">
+    <rect id="topleft" x="0" y="0" width="1" height="2" fill="url(#taskbar)"/>
+    <rect id="top" x="1" y="0" width="62" height="2" fill="url(#taskbar)"/>
+    <rect id="topright" x="63" y="0" width="1" height="2" fill="url(#taskbar)"/>
+
+    <rect id="left" x="0" y="2" width="1" height="24" fill="url(#taskbar)"/>
+    <rect id="center" x="1" y="2" width="62" height="24" fill="url(#taskbar)"/>
+    <rect id="right" x="63" y="2" width="1" height="24" fill="url(#taskbar)"/>
+
+    <rect id="bottomleft" x="0" y="26" width="1" height="2" fill="url(#taskbar)"/>
+    <rect id="bottom" x="1" y="26" width="62" height="2" fill="url(#taskbar)"/>
+    <rect id="bottomright" x="63" y="26" width="1" height="2" fill="url(#taskbar)"/>
+  </g>
+
+  <g id="hints" fill="none" stroke="none">
+    <rect id="hint-top-margin" x="0" y="0" width="1" height="2"/>
+    <rect id="hint-bottom-margin" x="0" y="26" width="1" height="2"/>
+    <rect id="hint-left-margin" x="0" y="2" width="1" height="1"/>
+    <rect id="hint-right-margin" x="63" y="2" width="1" height="1"/>
+    <rect id="hint-top-inset" x="0" y="0" width="1" height="2"/>
+    <rect id="hint-bottom-inset" x="0" y="26" width="1" height="2"/>
+    <rect id="hint-left-inset" x="0" y="2" width="1" height="1"/>
+    <rect id="hint-right-inset" x="63" y="2" width="1" height="1"/>
+  </g>
+</svg>

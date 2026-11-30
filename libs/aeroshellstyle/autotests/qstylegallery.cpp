@@ -123,6 +123,9 @@ public:
 class Gallery : public QWidget
 {
 public:
+    bool m_dark = qEnvironmentVariable("AEROSHELL_STYLE").endsWith(u"/dark"_s);
+    QColor textColor() const { return m_dark ? QColor(QStringLiteral("#c8c6bc")) : QColor(QStringLiteral("#39435a")); }
+
     explicit Gallery(QWidget *parent = nullptr)
         : QWidget(parent)
     {
@@ -134,8 +137,8 @@ protected:
     void paintEvent(QPaintEvent *) override
     {
         QPainter p(this);
-        p.fillRect(rect(), QColor(QStringLiteral("#ece9d8")));
-        p.setPen(QColor(QStringLiteral("#1f2a44")));
+        p.fillRect(rect(), m_dark ? QColor(QStringLiteral("#2b2b30")) : QColor(QStringLiteral("#ece9d8")));
+        p.setPen(m_dark ? QColor(QStringLiteral("#f0efe8")) : QColor(QStringLiteral("#1f2a44")));
 
         QFont title = font();
         title.setPointSizeF(title.pointSizeF() * 1.3);
@@ -154,7 +157,7 @@ protected:
         int x = 32;
         for (int i = 0; i < states.size(); ++i) {
             drawButton(p, QRect(x, 82, 130, 23), states.at(i), i);
-            p.setPen(QColor(QStringLiteral("#39435a")));
+            p.setPen(textColor());
             p.drawText(QRect(x, 110, 130, 20), Qt::AlignHCenter, states.at(i));
             x += 140;
         }
@@ -163,7 +166,7 @@ protected:
         drawIndicators(p);
         drawMoreControls(p);
 
-        p.setPen(QColor(QStringLiteral("#39435a")));
+        p.setPen(textColor());
         p.drawText(QPointF(32, 482), u"thin lines are whole physical pixels; gradient and radius are vector"_s);
     }
 
@@ -186,7 +189,7 @@ private:
         } else if (state == 4) {
             opt.state = QStyle::State_None;
         }
-        opt.palette.setColor(QPalette::ButtonText, state == 4 ? QColor(QStringLiteral("#a1a192")) : QColor(Qt::black));
+        opt.palette.setColor(QPalette::ButtonText, state == 4 ? QColor(QStringLiteral("#a1a192")) : (m_dark ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black)));
 
         style()->drawControl(QStyle::CE_PushButtonBevel, &opt, &p, this);
         style()->drawControl(QStyle::CE_PushButtonLabel, &opt, &p, this);
@@ -194,7 +197,7 @@ private:
 
     void drawMoreControls(QPainter &p)
     {
-        p.setPen(QColor(QStringLiteral("#39435a")));
+        p.setPen(textColor());
         p.drawText(QPointF(430, 250), u"Field / combo / spin / tab / header / progress"_s);
 
         // Text field.
@@ -204,7 +207,7 @@ private:
         opt.rect = field;
         opt.state |= QStyle::State_Enabled;
         style()->drawPrimitive(QStyle::PE_PanelLineEdit, &opt, &p, this);
-        p.setPen(Qt::black);
+        p.setPen(m_dark ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
         p.drawText(field.adjusted(4, 0, -4, 0), Qt::AlignVCenter, u"Typed text"_s);
 
         // Combo box.
@@ -216,7 +219,7 @@ private:
         combo.editable = false;
         combo.currentText = u"Choice"_s;
         style()->drawComplexControl(QStyle::CC_ComboBox, &combo, &p, this);
-        p.setPen(Qt::black);
+        p.setPen(m_dark ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
         p.drawText(combo.rect.adjusted(4, 0, -20, 0), Qt::AlignVCenter, combo.currentText);
 
         // Spin box.
@@ -227,7 +230,7 @@ private:
         spin.frame = true;
         spin.buttonSymbols = QAbstractSpinBox::UpDownArrows;
         style()->drawComplexControl(QStyle::CC_SpinBox, &spin, &p, this);
-        p.setPen(Qt::black);
+        p.setPen(m_dark ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
         p.drawText(spin.rect.adjusted(4, 0, -20, 0), Qt::AlignVCenter, u"42"_s);
 
         // Tab.
@@ -237,7 +240,7 @@ private:
         tab.state |= QStyle::State_Enabled | QStyle::State_Selected;
         tab.shape = QTabBar::RoundedNorth;
         style()->drawControl(QStyle::CE_TabBarTabShape, &tab, &p, this);
-        p.setPen(Qt::black);
+        p.setPen(m_dark ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
         p.drawText(tab.rect, Qt::AlignCenter, u"Tab"_s);
 
         // Header section.
@@ -247,7 +250,7 @@ private:
         header.state |= QStyle::State_Enabled;
         header.text = u"Name"_s;
         style()->drawControl(QStyle::CE_HeaderSection, &header, &p, this);
-        p.setPen(Qt::black);
+        p.setPen(m_dark ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
         p.drawText(header.rect.adjusted(4, 0, -4, 0), Qt::AlignVCenter, header.text);
 
         // Progress bar.
@@ -277,7 +280,7 @@ private:
 
     void drawIndicators(QPainter &p)
     {
-        p.setPen(QColor(QStringLiteral("#39435a")));
+        p.setPen(textColor());
         p.drawText(QPointF(32, 390), u"Check boxes / radio buttons"_s);
 
         struct Item { const char *label; bool radio; int state; };
@@ -304,7 +307,7 @@ private:
                 opt.state = QStyle::State_None;
             }
             style()->drawPrimitive(item.radio ? QStyle::PE_IndicatorRadioButton : QStyle::PE_IndicatorCheckBox, &opt, &p, this);
-            p.setPen(QColor(QStringLiteral("#39435a")));
+            p.setPen(textColor());
             p.drawText(QRect(x + 18, 398, 40, 18), Qt::AlignVCenter, QString::fromLatin1(item.label));
             x += 52;
         }
@@ -312,7 +315,7 @@ private:
 
     void drawScrollBars(QPainter &p)
     {
-        p.setPen(QColor(QStringLiteral("#39435a")));
+        p.setPen(textColor());
         p.drawText(QPointF(32, 158), u"Vertical"_s);
 
         drawScrollBar(p, QRect(32, 170, 17, 200), Qt::Vertical, 0);
@@ -324,7 +327,7 @@ private:
         drawScrollBar(p, QRect(150, 200, 280, 17), Qt::Horizontal, 1);
         drawScrollBar(p, QRect(150, 230, 280, 17), Qt::Horizontal, 2);
 
-        p.setPen(QColor(QStringLiteral("#39435a")));
+        p.setPen(textColor());
         p.drawText(QPointF(32, 378), u"normal / hover / pressed"_s);
     }
 
@@ -371,13 +374,14 @@ int main(int argc, char **argv)
     }
     app.setStyle(style);
 
+    const bool dark = qEnvironmentVariable("AEROSHELL_STYLE").endsWith(u"/dark"_s);
     QPalette palette;
-    palette.setColor(QPalette::Window, QColor(QStringLiteral("#ece9d8")));
-    palette.setColor(QPalette::WindowText, QColor(Qt::black));
-    palette.setColor(QPalette::Base, QColor(Qt::white));
-    palette.setColor(QPalette::Text, QColor(Qt::black));
-    palette.setColor(QPalette::Button, QColor(QStringLiteral("#ece9d8")));
-    palette.setColor(QPalette::ButtonText, QColor(Qt::black));
+    palette.setColor(QPalette::Window, dark ? QColor(QStringLiteral("#2b2b30")) : QColor(QStringLiteral("#ece9d8")));
+    palette.setColor(QPalette::WindowText, dark ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
+    palette.setColor(QPalette::Base, dark ? QColor(QStringLiteral("#202226")) : QColor(Qt::white));
+    palette.setColor(QPalette::Text, dark ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
+    palette.setColor(QPalette::Button, dark ? QColor(QStringLiteral("#3a3d45")) : QColor(QStringLiteral("#ece9d8")));
+    palette.setColor(QPalette::ButtonText, dark ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
     palette.setColor(QPalette::Highlight, QColor(QStringLiteral("#316ac5")));
     palette.setColor(QPalette::HighlightedText, QColor(Qt::white));
     app.setPalette(palette);

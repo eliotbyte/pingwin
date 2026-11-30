@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "Plasma/Theme",
+    "KPlugin": {
+        "Authors": [
+            { "Name": "wackyideas", "Email": "wackyideas@disroot.org" }
+        ],
+        "Category": "Plasma Theme",
+        "Description": "Windows XP Luna in a dark variant: taskbar, dialogs and widget palette",
+        "EnabledByDefault": false,
+        "Id": "XPLunaDark",
+        "License": "AGPLv3",
+        "Name": "XP Luna Dark",
+        "Version": "0.1"
+    },
+    "X-Plasma-API": "6.0"
+}

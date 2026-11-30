@@ -98,9 +98,11 @@ private Q_SLOTS:
         QVERIFY(m_repoCatalog.families().contains(u"xp"_s));
         QCOMPARE(m_repoCatalog.familyName(u"xp"_s), u"Windows XP"_s);
         QCOMPARE(m_repoCatalog.variants(u"xp"_s), QStringList{u"blue"_s});
-        QCOMPARE(m_repoCatalog.modes(u"xp"_s, u"blue"_s), QStringList{u"light"_s});
+        const QStringList xpModes = m_repoCatalog.modes(u"xp"_s, u"blue"_s);
+        const QStringList expectedXpModes{u"dark"_s, u"light"_s};
+        QCOMPARE(xpModes, expectedXpModes);
         QVERIFY(m_repoCatalog.contains(u"xp"_s, u"blue"_s, u"light"_s));
-        QVERIFY(!m_repoCatalog.contains(u"xp"_s, u"blue"_s, u"dark"_s));
+        QVERIFY(m_repoCatalog.contains(u"xp"_s, u"blue"_s, u"dark"_s));
         QCOMPARE(packageIdFor(u"xp"_s, u"blue"_s, u"light"_s), u"org.aeroshell.xp.blue.light"_s);
     }
 

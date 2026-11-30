@@ -126,6 +126,96 @@
                             "name": "XPLuna"
                         }
                     }
+                },
+                "dark": {
+                    "previews": "plasma/look-and-feel/previews/xp-blue",
+                    "lookandfeel": {
+                        "kdeglobals/General": {
+                            "ColorScheme": "Aeroshell XP Blue Dark"
+                        },
+                        "plasmarc/Theme": {
+                            "name": "XPLunaDark"
+                        }
+                    },
+                    "tokens": {
+                        "button": {
+                            "colors": {
+                                "text": "#f0efe8",
+                                "textDisabled": "#8d8b82",
+                                "border": "#6f8fbc",
+                                "borderDisabled": "#4a4a50",
+                                "face": "#3a3d45",
+                                "disabledFace": "#333338",
+                                "top": "#555a64",
+                                "middle": "#3f434a",
+                                "bottom": "#2b2e34",
+                                "pressedTop": "#232529",
+                                "pressedMiddle": "#2f3238",
+                                "pressedBottom": "#3a3d45",
+                                "hoverOuter": "#f0c060",
+                                "hoverInner": "#fdd889",
+                                "hoverBottom": "#b57a12",
+                                "defaultAccent": "#7fa6d8"
+                            }
+                        },
+                        "scrollbar": {
+                            "colors": {
+                                "trackNear": "#2a2c32",
+                                "trackFar": "#3a3d45",
+                                "trackEdge": "#1e2025",
+                                "thumbNear": "#4f6fa8",
+                                "thumbFar": "#6f8fc8",
+                                "thumbBorder": "#cfe0ff",
+                                "thumbHotNear": "#6385c0",
+                                "thumbHotFar": "#8faee0",
+                                "thumbPressedNear": "#3e5a8c",
+                                "thumbPressedFar": "#5577b0",
+                                "thumbDisabledNear": "#3a3a40",
+                                "thumbDisabledFar": "#44444a",
+                                "arrowNear": "#5f7fb5",
+                                "arrowFar": "#35507f",
+                                "arrowHotNear": "#7fa0d8",
+                                "arrowHotFar": "#4f6fa8",
+                                "arrowPressedNear": "#2e456e",
+                                "arrowPressedFar": "#5577b0",
+                                "arrowDisabledNear": "#3a3a40",
+                                "arrowDisabledFar": "#44444a",
+                                "arrowGlyph": "#cfe0ff",
+                                "arrowGlyphDisabled": "#6a6a70",
+                                "edgeSide": "#24344f",
+                                "edgeEnd": "#1b2940",
+                                "edgeSideDisabled": "#2a2a30",
+                                "edgeEndDisabled": "#303036",
+                                "gripperLight": "#a9c2f3",
+                                "gripperDark": "#4f6fa8"
+                            }
+                        },
+                        "field": {
+                            "colors": {
+                                "border": "#6f8fbc",
+                                "borderDisabled": "#4a4a50",
+                                "background": "#202226",
+                                "backgroundDisabled": "#333338",
+                                "text": "#f0efe8",
+                                "textDisabled": "#8d8b82",
+                                "innerShadow": "#101014"
+                            }
+                        },
+                        "indicator": {
+                            "colors": {
+                                "border": "#6f8fbc",
+                                "borderDisabled": "#4a4a50",
+                                "faceTop": "#4a4d55",
+                                "faceBottom": "#2b2e34",
+                                "faceDisabled": "#333338",
+                                "pressedFace": "#232529",
+                                "hotOuter": "#f0c060",
+                                "hotInner": "#fdd889",
+                                "mark": "#77d177",
+                                "markDisabled": "#6a6a70"
+                            }
+                        }
+                    }
                 }
             }
         }

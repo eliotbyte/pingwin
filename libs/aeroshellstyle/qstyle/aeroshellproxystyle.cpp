@@ -92,23 +92,24 @@ void ProxyStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         return;
     }
     if (m_ours && (element == PE_PanelMenu || element == PE_PanelMenuBar)) {
-        painter->fillRect(option->rect, QColor(QStringLiteral("#ece9d8")));
+        const bool dark = m_info.isDark();
+        painter->fillRect(option->rect, dark ? QColor(QStringLiteral("#2b2b30")) : QColor(QStringLiteral("#ece9d8")));
         if (element == PE_PanelMenu) {
-            painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5"))));
+            painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5"))));
             painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
         } else {
-            painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5"))));
+            painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5"))));
             painter->drawLine(option->rect.bottomLeft(), option->rect.bottomRight());
         }
         return;
     }
     if (m_ours && element == PE_FrameGroupBox) {
-        painter->setPen(QPen(QColor(QStringLiteral("#d0d0bf"))));
+        painter->setPen(QPen(m_info.isDark() ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d0d0bf"))));
         painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
         return;
     }
     if (m_ours && element == PE_FrameTabWidget) {
-        painter->setPen(QPen(QColor(QStringLiteral("#919b9c"))));
+        painter->setPen(QPen(m_info.isDark() ? QColor(QStringLiteral("#6f8fbc")) : QColor(QStringLiteral("#919b9c"))));
         painter->setBrush(Qt::NoBrush);
         painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
         return;
@@ -120,8 +121,9 @@ void ProxyStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         return;
     }
     if (m_ours && element == PE_PanelStatusBar) {
-        painter->fillRect(option->rect, QColor(QStringLiteral("#ece9d8")));
-        painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5"))));
+        const bool dark = m_info.isDark();
+        painter->fillRect(option->rect, dark ? QColor(QStringLiteral("#2b2b30")) : QColor(QStringLiteral("#ece9d8")));
+        painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5"))));
         painter->drawLine(option->rect.topLeft(), option->rect.topRight());
         return;
     }
@@ -515,21 +517,23 @@ void ProxyStyle::drawTab(const QStyleOptionTab *tab, QPainter *painter) const
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, true);
     QLinearGradient gradient(rect.topLeft(), rect.bottomLeft());
+    const bool dark = m_info.isDark();
     if (selected) {
-        gradient.setColorAt(0, QColor(QStringLiteral("#ffffff")));
-        gradient.setColorAt(1, QColor(QStringLiteral("#ffffff")));
+        gradient.setColorAt(0, dark ? QColor(QStringLiteral("#3a3d45")) : QColor(QStringLiteral("#ffffff")));
+        gradient.setColorAt(1, dark ? QColor(QStringLiteral("#3a3d45")) : QColor(QStringLiteral("#ffffff")));
     } else {
-        gradient.setColorAt(0, QColor(QStringLiteral("#fbfbf8")));
-        gradient.setColorAt(1, QColor(QStringLiteral("#ecebe4")));
+        gradient.setColorAt(0, dark ? QColor(QStringLiteral("#4a4d55")) : QColor(QStringLiteral("#fbfbf8")));
+        gradient.setColorAt(1, dark ? QColor(QStringLiteral("#33363d")) : QColor(QStringLiteral("#ecebe4")));
     }
     painter->fillPath(shape, gradient);
-    painter->setPen(QPen(selected ? QColor(QStringLiteral("#919b9c")) : QColor(QStringLiteral("#91a7b4")), border));
+    painter->setPen(QPen(selected ? (dark ? QColor(QStringLiteral("#6f8fbc")) : QColor(QStringLiteral("#919b9c")))
+                                  : (dark ? QColor(QStringLiteral("#5a5a60")) : QColor(QStringLiteral("#91a7b4"))), border));
     painter->setBrush(Qt::NoBrush);
     painter->drawPath(shape);
     painter->setPen(QPen(enabled ? QColor(QStringLiteral("#fdd889")) : m_tokens.button.borderDisabled, thinLine(2, dpr)));
     painter->drawLine(rect.left() + 2, rect.top() + border, rect.right() - 2, rect.top() + border);
     if (selected) {
-        painter->setPen(QPen(QColor(QStringLiteral("#ffffff")), border));
+        painter->setPen(QPen(dark ? QColor(QStringLiteral("#3a3d45")) : QColor(QStringLiteral("#ffffff")), border));
         painter->drawLine(rect.left() + border, rect.bottom() - border / 2, rect.right() - border, rect.bottom() - border / 2);
     }
     painter->restore();
@@ -544,16 +548,16 @@ void ProxyStyle::drawHeader(const QStyleOptionHeader *header, QPainter *painter)
     const bool hot = enabled && (header->state & State_MouseOver);
     const qreal border = thinLine(1, dpr);
 
-    QColor top(QStringLiteral("#faf8f3"));
-    QColor bottom(QStringLiteral("#ece9d8"));
+    const bool dark = m_info.isDark();
+    QColor top(dark ? QStringLiteral("#4a4d55") : QStringLiteral("#faf8f3"));
+    QColor bottom(dark ? QStringLiteral("#33363d") : QStringLiteral("#ece9d8"));
     if (down) {
-        top = bottom = QColor(QStringLiteral("#e5e5de"));
+        top = bottom = QColor(dark ? QStringLiteral("#2b2e34") : QStringLiteral("#e5e5de"));
     } else if (hot) {
-        top = QColor(QStringLiteral("#ffffff"));
-        bottom = QColor(QStringLiteral("#ffffff"));
+        top = bottom = QColor(dark ? QStringLiteral("#555a64") : QStringLiteral("#ffffff"));
     }
     if (!enabled) {
-        top = bottom = QColor(QStringLiteral("#f5f4ea"));
+        top = bottom = QColor(dark ? QStringLiteral("#2b2b30") : QStringLiteral("#f5f4ea"));
     }
 
     painter->save();
@@ -561,7 +565,7 @@ void ProxyStyle::drawHeader(const QStyleOptionHeader *header, QPainter *painter)
     gradient.setColorAt(0, top);
     gradient.setColorAt(1, bottom);
     painter->fillRect(rect, gradient);
-    painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5")), border));
+    painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5")), border));
     painter->drawLine(rect.bottomLeft(), rect.bottomRight());
     painter->drawLine(rect.topRight(), rect.bottomRight());
     if (hot) {
@@ -651,7 +655,7 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
     if (m_ours && element == CE_MenuItem) {
         if (const auto *item = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
             if (item->menuItemType == QStyleOptionMenuItem::Separator) {
-                painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5"))));
+                painter->setPen(QPen(m_info.isDark() ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5"))));
                 painter->drawLine(item->rect.left() + 4, item->rect.center().y(),
                                   item->rect.right() - 4, item->rect.center().y());
                 return;
@@ -660,7 +664,7 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
             if (selected) {
                 painter->fillRect(item->rect, QColor(QStringLiteral("#316ac5")));
             }
-            const QColor textColor = selected ? QColor(Qt::white) : QColor(Qt::black);
+            const QColor textColor = selected ? QColor(Qt::white) : (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
             painter->setPen(textColor);
             painter->setFont(item->font);
             int x = item->rect.left() + 4;
@@ -699,7 +703,7 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
             if (selected) {
                 painter->fillRect(item->rect, QColor(QStringLiteral("#316ac5")));
             }
-            painter->setPen(selected ? QColor(Qt::white) : QColor(Qt::black));
+            painter->setPen(selected ? QColor(Qt::white) : (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black)));
             painter->drawText(item->rect, Qt::AlignCenter, item->text);
             return;
         }
@@ -725,13 +729,22 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
         const qreal border = thinLine(1, dpr);
         // The Luna track is a 9x19 nine-slice: dark edge, grey bevel,
         // light ring and a white centre.
-        painter->fillRect(rect, QColor(QStringLiteral("#686868")));
+        const bool dark = m_info.isDark();
+        painter->fillRect(rect, dark ? QColor(QStringLiteral("#101014")) : QColor(QStringLiteral("#686868")));
         const QRectF grey = rect.adjusted(border, border, -border, -border);
-        painter->fillRect(grey, QColor(QStringLiteral("#bebebe")));
+        painter->fillRect(grey, dark ? QColor(QStringLiteral("#3a3d45")) : QColor(QStringLiteral("#bebebe")));
         const QRectF light = grey.adjusted(border, border, -border, -border);
-        painter->fillRect(light, QColor(QStringLiteral("#efefef")));
-        painter->fillRect(light.adjusted(border, border, -border, -border), Qt::white);
+        painter->fillRect(light, dark ? QColor(QStringLiteral("#555a64")) : QColor(QStringLiteral("#efefef")));
+        painter->fillRect(light.adjusted(border, border, -border, -border), dark ? QColor(QStringLiteral("#202226")) : QColor(Qt::white));
         return;
+    }
+
+    if (m_ours && element == CE_ProgressBarLabel) {
+        if (const auto *progress = qstyleoption_cast<const QStyleOptionProgressBar *>(option)) {
+            painter->setPen(m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
+            painter->drawText(progress->rect, progress->textAlignment, progress->text);
+            return;
+        }
     }
 
     if (m_ours && element == CE_ProgressBarContents) {
