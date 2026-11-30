@@ -26,8 +26,8 @@
   merges it top level -> variant -> mode. The Qt style plugin is `libs/aeroshellstyle/qstyle`
   (key `aeroshell`, `QProxyStyle` over Fusion). It draws XP push buttons, scroll bars (both
   axes, arrow buttons, thumb and gripper), check/radio indicators, line edits, combo boxes,
-  spin boxes, tabs, headers, menu bar/items, tool buttons, progress bars and the tab frame;
-  the rest is Fusion.
+  spin boxes, tabs, headers, menu bar/items, tool buttons, progress bars, sliders, tooltips,
+  status bars, tree branches and the tab frame; the rest is Fusion.
 - Try it without touching the desktop: `AEROSHELL_STYLE=xp/blue/light
   AEROSHELL_STYLES_DIR=$PWD/styles QT_PLUGIN_PATH=<build>/bin QT_QPA_PLATFORM=offscreen
   <build>/bin/aeroshellstyle-gallery --out /tmp/g.png`. The gallery is built with
