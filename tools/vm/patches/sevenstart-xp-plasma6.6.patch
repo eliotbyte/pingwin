@@ -1,0 +1,61 @@
+--- a/CompactRepresentation.qml	2026-11-30 03:02:03.708255497 +0300
++++ b/CompactRepresentation.qml	2026-11-30 03:02:16.211627416 +0300
+@@ -29,10 +29,10 @@
+ Item {
+     id: root
+ 
+-    Layout.minimumHeight: floatingOrbPanel.scaledHeight / 3;
+-    Layout.maximumHeight: floatingOrbPanel.scaledHeight / 3;
+-    Layout.minimumWidth: floatingOrbPanel.scaledWidth;
+-    Layout.maximumWidth: floatingOrbPanel.scaledWidth;
++    Layout.minimumHeight: xpStart.active ? 30 : floatingOrbPanel.scaledHeight / 3;
++    Layout.maximumHeight: xpStart.active ? 30 : floatingOrbPanel.scaledHeight / 3;
++    Layout.minimumWidth: xpStart.active ? xpStart.buttonWidth : floatingOrbPanel.scaledWidth;
++    Layout.maximumWidth: xpStart.active ? xpStart.buttonWidth : floatingOrbPanel.scaledWidth;
+     //Layout.preferredWidth: 56;
+     //Layout.preferredHeight: floatingOrbPanel.scaledHeight / 3;
+     width: Layout.maximumWidth
+@@ -72,7 +72,7 @@
+     readonly property var screenGeometry: Plasmoid.screenGeometry
+ 
+     // Should the orb be rendered in its own dialog window so that it can stick out of the panel?
+-    readonly property bool stickOutOrb: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge) && Plasmoid.configuration.stickOutOrb && kicker.height <= 30 && !editMode
++    readonly property bool stickOutOrb: !xpStart.active && (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge) && Plasmoid.configuration.stickOutOrb && kicker.height <= 30 && !editMode
+     readonly property bool useCustomButtonImage: (Plasmoid.configuration.useCustomButtonImage)
+     readonly property bool vertical: (Plasmoid.formFactor == PlasmaCore.Types.Vertical)
+ 
+@@ -101,6 +101,10 @@
+         orb.y = pos.y;
+     }
+     function showMenu() {
++        if (xpStart.active) {
++            xpStart.toggle();
++            return;
++        }
+         dashWindow.visible = !dashWindow.visible;
+         dashWindow.showingAllPrograms = false;
+         if(KWindowSystem.isPlatformX11) Plasmoid.setActiveWin(dashWindow);
+@@ -196,13 +200,22 @@
+      */
+ 
+ 
++    XpStart {
++        id: xpStart
++        anchors.fill: parent
++        z: 100 // above the orb's mouse area (z 99)
++        plasmoidItem: kicker
++        favorites: globalFavorites
++    }
++
+     FloatingOrb {
+         id: floatingOrbPanel
++        enabled: !xpStart.active
+         anchors.left: parent.left
+         anchors.right: parent.right
+         anchors.verticalCenter: parent.verticalCenter
+         objectName: "innerorb"
+-        opacity: (!stickOutOrb)
++        opacity: !stickOutOrb && !xpStart.active
+ 
+     }
+ 

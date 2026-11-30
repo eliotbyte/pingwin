@@ -3,12 +3,14 @@
 # version, then build our new parts (libs/aeroshellstyle, look-and-feel
 # packages from styles/) from this repository on top.
 #
-#   tools/vm/ssh.sh NAME bash /mnt/repo/tools/vm/setup-atp.sh [base|ours|all]
+#   tools/vm/ssh.sh NAME bash /mnt/repo/tools/vm/setup-atp.sh [base|ours|all|session]
 #
 #   base  upstream ATP and its components at the Plasma/<version> branches
 #         (what users have today)
 #   ours  only our parts from /mnt/repo (current working tree)
 #   all   both (default)
+#   session  log the VM into the AeroThemePlasma session from the next boot,
+#            without its first-run wizard (run after base; then reboot)
 #
 # Logs go to ~/atp-setup/*.log. Needs sudo without password (create.sh sets it).
 set -euo pipefail
@@ -46,6 +48,7 @@ deps() {
         liblayershellqtinterface-dev libpolkit-qt6-1-dev qt6-base-private-dev \
         qt6-declarative-private-dev qt6-wayland-dev qt6-wayland-private-dev \
         libkf6package-dev libkf6config-dev qt6-declarative-dev \
+        libksysguard-dev libplasmaactivitiesstats-dev libkf6service-dev libkf6windowsystem-dev libdrm-dev wayland-protocols \
         qt-style-kvantum \
         > "$WORK/apt.log" 2>&1 || { tail -20 "$WORK/apt.log"; exit 1; }
 }
@@ -60,6 +63,11 @@ build_repo() { # name url branch [cmake args...]
     git -C "$name" fetch -q origin
     git -C "$name" checkout -q "$branch"
     git -C "$name" reset -q --hard "origin/$branch"
+    # Upstream asks for the newest patch release; Ubuntu ships PlasmaActivities
+    # a few behind (6.6.4 next to Plasma 6.6.7). Any 6.x of it will do here.
+    find "$name" -name CMakeLists.txt -exec sed -i -E \
+        -e 's/(find_package\(PlasmaActivities(Stats)? [0-9]+\.[0-9]+)\.[0-9]+/\1/' \
+        -e 's/(find_package\(WaylandProtocols) 1\.48/\1 1.47/' {} +   # 26.04 has 1.47
     cmake -S "$name" -B "$name/build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr "$@" > "$WORK/$name.log" 2>&1 &&
         cmake --build "$name/build" >> "$WORK/$name.log" 2>&1 &&
         sudo cmake --install "$name/build" >> "$WORK/$name.log" 2>&1 ||
@@ -113,12 +121,52 @@ EOF
         sudo cmake --install "$WORK/ours/build" >> "$WORK/ours.log" 2>&1 ||
         { tail -30 "$WORK/ours.log"; exit 1; }
     grep -E "tests passed|Failed" "$WORK/ours.log" || true
+
+    # The clock widget is only QML and data: copy ours over upstream's. A copy
+    # in the home folder would shadow it.
+    local clock=io.gitgud.wackyideas.digitalclocklite
+    sudo mkdir -p "/usr/share/plasma/plasmoids/$clock"
+    sudo rsync -a --delete "$WORK/ours-src/plasma/plasmoids/$clock/" "/usr/share/plasma/plasmoids/$clock/"
+    rm -rf "$HOME/.local/share/plasma/plasmoids/$clock"
+
+    xp_shell
+}
+
+# The XP taskbar parts, on top of what base installed. Our SevenStart is
+# written for Plasma 6.8; on 6.6 the new XP files go into upstream's copy,
+# hooked in by a patch.
+xp_shell() {
+    local plasmoids=/usr/share/plasma/plasmoids ours="$WORK/ours-src/plasma/plasmoids"
+    local panel=io.gitgud.wackyideas.panel start=io.gitgud.wackyideas.SevenStart
+    local upstream="$WORK/aerothemeplasma/plasma/plasmoids"
+    [[ -d $upstream/$start ]] || return 0 # no base here
+    sudo cp "$ours/$panel/contents/ui/main.qml" "$ours/$panel/contents/ui/XpTray.qml" "$plasmoids/$panel/contents/ui/"
+    if [[ $BRANCH == Plasma/6.6 ]]; then
+        sudo cp "$upstream/$start/contents/ui/CompactRepresentation.qml" "$plasmoids/$start/contents/ui/"
+        sudo patch -s -d "$plasmoids/$start/contents/ui" -p1 < "$WORK/ours-src/tools/vm/patches/sevenstart-xp-plasma6.6.patch"
+    else
+        sudo cp "$ours/$start/contents/ui/CompactRepresentation.qml" "$plasmoids/$start/contents/ui/"
+    fi
+    sudo cp "$ours/$start"/contents/ui/Xp*.qml "$plasmoids/$start/contents/ui/"
+}
+
+session() {
+    log "AeroThemePlasma session at login"
+    [[ -f /usr/share/wayland-sessions/aerothemeplasma.desktop ]] || { echo "run base first" >&2; exit 1; }
+    sudo sed -i 's/^Session=plasma$/Session=aerothemeplasma/' /etc/sddm.conf.d/*.conf
+    # startatp-wayland is built with LIBEXECDIR=lib, but Ubuntu has Plasma's
+    # helper in the multiarch libexec: without this the session exits at once.
+    sudo sed -i "s|/usr/lib/plasma-dbus-run-session-if-needed|/usr/lib/$(gcc -print-multiarch)/libexec/plasma-dbus-run-session-if-needed|" /usr/bin/startatp-wayland
+    # The wizard waits for clicks; apply styles with aeroshell-style instead.
+    mkdir -p "$HOME/.config/autostart"
+    printf '[Desktop Entry]\nType=Application\nName=atpootb\nHidden=true\n' > "$HOME/.config/autostart/x-atpootb.desktop"
 }
 
 case $WHAT in
     base) base ;;
     ours) ours ;;
     all) base; ours ;;
-    *) echo "usage: $0 [base|ours|all]" >&2; exit 2 ;;
+    session) session ;;
+    *) echo "usage: $0 [base|ours|all|session]" >&2; exit 2 ;;
 esac
 log "done"

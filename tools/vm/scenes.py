@@ -35,7 +35,9 @@ SESSION_ENV = ("export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
                "WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/$(id -u);")
 
 # Widgets of the VM's bottom panel the scenes click on: Start and our clock.
-START = "org.kde.plasma.kickoff"
+# ATP's Start orb in the AeroThemePlasma session, Kickoff in a plain Plasma one.
+STARTS = ("io.gitgud.wackyideas.SevenStart", "org.kde.plasma.kickoff")
+START = "start"
 CLOCK = "io.gitgud.wackyideas.digitalclocklite"
 WIDGETS = {}  # type -> (x, y, width, height) inside the panel
 PANEL = {"height": 40}
@@ -57,6 +59,10 @@ def read_panel(name):
         parts = line.split()
         if len(parts) == 5:
             WIDGETS[parts[0]] = tuple(float(v) for v in parts[1:])
+    for widget in STARTS:
+        if widget in WIDGETS:
+            WIDGETS[START] = WIDGETS[widget]
+            break
     missing = [w for w in (START, CLOCK) if w not in WIDGETS]
     if missing:
         sys.exit(f"{name}: the panel has no {', '.join(missing)}")
