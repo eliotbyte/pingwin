@@ -13,10 +13,12 @@
 #include <QHBoxLayout>
 #include <QLineEdit>
 #include <QListWidget>
+#include <QMenu>
 #include <QMenuBar>
 #include <QProgressBar>
 #include <QPushButton>
 #include <QRadioButton>
+#include <QSlider>
 #include <QSpinBox>
 #include <QTabWidget>
 #include <QTableWidget>
@@ -86,6 +88,10 @@ public:
         auto *spin = new QSpinBox(this);
         spin->setValue(42);
         left->addWidget(spin);
+        auto *slider = new QSlider(Qt::Horizontal, this);
+        slider->setRange(0, 100);
+        slider->setValue(60);
+        left->addWidget(slider);
         auto *progress = new QProgressBar(this);
         progress->setValue(64);
         left->addWidget(progress);
@@ -100,13 +106,14 @@ public:
             list->addItem(u"Item %1"_s.arg(i));
         }
         tabs->addTab(list, u"List"_s);
-        auto *table = new QTableWidget(6, 2, this);
+        auto *table = new QTableWidget(30, 2, this);
         table->setHorizontalHeaderLabels({u"Name"_s, u"Size"_s});
-        for (int r = 0; r < 6; ++r) {
+        for (int r = 0; r < 30; ++r) {
             table->setItem(r, 0, new QTableWidgetItem(u"file%1.txt"_s.arg(r)));
             table->setItem(r, 1, new QTableWidgetItem(u"%1 KB"_s.arg(r * 12)));
         }
         tabs->addTab(table, u"Files"_s);
+        tabs->setCurrentIndex(1);
         row->addWidget(tabs, 2);
 
         outer->addLayout(row, 1);
@@ -353,6 +360,7 @@ int main(int argc, char **argv)
     QCommandLineParser parser;
     parser.addOption({u"out"_s, u"PNG file to write"_s, u"file"_s, u"gallery.png"_s});
     parser.addOption({u"widgets"_s, u"Show real Qt widgets instead of the painted gallery"_s});
+    parser.addOption({u"menu"_s, u"Show a menu popup"_s});
     parser.addOption({u"hold"_s, u"Keep the window open this many seconds"_s, u"seconds"_s, u"0"_s});
     parser.process(app);
 
@@ -373,6 +381,30 @@ int main(int argc, char **argv)
     palette.setColor(QPalette::Highlight, QColor(QStringLiteral("#316ac5")));
     palette.setColor(QPalette::HighlightedText, QColor(Qt::white));
     app.setPalette(palette);
+
+    if (parser.isSet(u"menu"_s)) {
+        QMenu menu;
+        menu.addAction(u"Open"_s);
+        auto *checked = menu.addAction(u"Show hidden files"_s);
+        checked->setCheckable(true);
+        checked->setChecked(true);
+        menu.addAction(u"Disabled action"_s)->setEnabled(false);
+        menu.addSeparator();
+        auto *sub = menu.addMenu(u"Send to"_s);
+        sub->addAction(u"Desktop"_s);
+        sub->addAction(u"Documents"_s);
+        menu.adjustSize();
+        menu.setActiveAction(checked);
+        menu.show();
+        app.processEvents();
+        const QString out = parser.value(u"out"_s);
+        if (!menu.grab().save(out)) {
+            qCritical("Could not write %s", qPrintable(out));
+            return 1;
+        }
+        qInfo("wrote %s at %d %%", qPrintable(out), qRound(menu.devicePixelRatioF() * 100));
+        return 0;
+    }
 
     const bool widgets = parser.isSet(u"widgets"_s);
     QWidget demo;

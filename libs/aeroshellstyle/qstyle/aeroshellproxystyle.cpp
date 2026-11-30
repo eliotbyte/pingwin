@@ -105,6 +105,37 @@ void ProxyStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
         painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
         return;
     }
+    if (m_ours && element == PE_PanelTipLabel) {
+        painter->fillRect(option->rect, QColor(QStringLiteral("#ffffe1")));
+        painter->setPen(QPen(QColor(Qt::black)));
+        painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
+        return;
+    }
+    if (m_ours && element == PE_PanelStatusBar) {
+        painter->fillRect(option->rect, QColor(QStringLiteral("#ece9d8")));
+        painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5"))));
+        painter->drawLine(option->rect.topLeft(), option->rect.topRight());
+        return;
+    }
+    if (m_ours && element == PE_IndicatorBranch) {
+        if (!(option->state & State_Children)) {
+            return;
+        }
+        const qreal dpr = painter->device()->devicePixelRatioF();
+        const QRectF rect = snapped(option->rect, dpr);
+        const qreal size = 9;
+        QRectF box(0, 0, size, size);
+        box.moveCenter(rect.center());
+        painter->fillRect(box, Qt::white);
+        painter->setPen(QPen(QColor(QStringLiteral("#7f9db9"))));
+        painter->drawRect(box);
+        painter->setPen(QPen(QColor(QStringLiteral("#4d6185")), thinLine(1, dpr)));
+        painter->drawLine(box.left() + 2, box.center().y(), box.right() - 2, box.center().y());
+        if (!(option->state & State_Open)) {
+            painter->drawLine(box.center().x(), box.top() + 2, box.center().x(), box.bottom() - 2);
+        }
+        return;
+    }
     QProxyStyle::drawPrimitive(element, option, painter, widget);
 }
 
@@ -313,8 +344,20 @@ void ProxyStyle::drawCombo(const QStyleOptionComboBox *combo, QPainter *painter)
     painter->fillRect(arrow.adjusted(border, border, -border, -border), gradient);
     painter->restore();
 
-    drawChevron(painter, arrow.center(), Qt::Vertical, true,
-                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr);
+    // The Luna combo arrow is a thick V: two 7-pixel wings meeting at the
+    // bottom, with a gap at the top centre.
+    const QPointF c = arrow.center();
+    QPainterPath shape;
+    shape.moveTo(c + QPointF(-4, -2.5));
+    shape.lineTo(c + QPointF(0, 1.5));
+    shape.lineTo(c + QPointF(4, -2.5));
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, dpr > 1.0);
+    painter->setPen(QPen(enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled,
+                        2.5, Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawPath(shape);
+    painter->restore();
 }
 
 void ProxyStyle::drawSpin(const QStyleOptionSpinBox *spin, QPainter *painter) const
@@ -424,6 +467,64 @@ void ProxyStyle::drawHeader(const QStyleOptionHeader *header, QPainter *painter)
     painter->restore();
 }
 
+void ProxyStyle::sliderRects(const QStyleOptionSlider *slider, QRect *groove, QRect *handle) const
+{
+    const QRect r = slider->rect;
+    const bool horizontal = slider->orientation == Qt::Horizontal;
+    const int handleLength = 11;
+    const int handleThickness = 21;
+    const int span = slider->maximum - slider->minimum;
+    const qreal fraction = span > 0 ? qBound<qreal>(0, qreal(slider->sliderPosition - slider->minimum) / span, 1) : 0;
+
+    if (horizontal) {
+        *groove = QRect(r.left() + handleLength / 2, r.center().y() - 2, r.width() - handleLength, 4);
+        const int x = groove->left() + qRound((groove->width() - handleLength) * fraction);
+        *handle = QRect(x, r.center().y() - handleThickness / 2, handleLength, handleThickness);
+    } else {
+        *groove = QRect(r.center().x() - 2, r.top() + handleLength / 2, 4, r.height() - handleLength);
+        const qreal position = slider->upsideDown ? fraction : 1 - fraction;
+        const int y = groove->top() + qRound((groove->height() - handleLength) * position);
+        *handle = QRect(r.center().x() - handleThickness / 2, y, handleThickness, handleLength);
+    }
+}
+
+void ProxyStyle::drawSlider(const QStyleOptionSlider *slider, QPainter *painter) const
+{
+    const qreal dpr = painter->device()->devicePixelRatioF();
+    QRect grooveRect;
+    QRect handleRect;
+    sliderRects(slider, &grooveRect, &handleRect);
+    const QRectF groove = snapped(grooveRect, dpr);
+    const QRectF handle = snapped(handleRect, dpr);
+    const bool enabled = slider->state & State_Enabled;
+    const bool pressed = slider->state & State_Sunken;
+    const bool hot = enabled && (slider->state & State_MouseOver);
+    const qreal border = thinLine(1, dpr);
+
+    painter->save();
+    painter->fillRect(groove, QColor(QStringLiteral("#f2f1e9")));
+    painter->setPen(QPen(QColor(QStringLiteral("#9d9c99")), border));
+    painter->drawRect(groove.adjusted(border / 2, border / 2, -border / 2, -border / 2));
+
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    QLinearGradient gradient(handle.topLeft(), handle.bottomLeft());
+    gradient.setColorAt(0, enabled ? QColor(QStringLiteral("#ffffff")) : QColor(QStringLiteral("#f5f4ea")));
+    gradient.setColorAt(1, enabled ? QColor(QStringLiteral("#ecebe5")) : QColor(QStringLiteral("#f5f4ea")));
+    painter->setPen(QPen(enabled ? QColor(QStringLiteral("#b5c4cd")) : QColor(QStringLiteral("#c9c7ba")), border));
+    painter->setBrush(gradient);
+    painter->drawRoundedRect(handle.adjusted(border / 2, border / 2, -border / 2, -border / 2), 2, 2);
+
+    const QColor accent = !enabled ? QColor(QStringLiteral("#c9c7ba"))
+        : pressed               ? QColor(QStringLiteral("#2a8f2a"))
+        : hot                   ? QColor(QStringLiteral("#f5a623"))
+                                : QColor(QStringLiteral("#47c446"));
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(accent);
+    painter->fillRect(QRectF(handle.left() + 2, handle.top() + 2, handle.width() - 4, 2), accent);
+    painter->fillRect(QRectF(handle.left() + 2, handle.bottom() - 4, handle.width() - 4, 2), accent);
+    painter->restore();
+}
+
 void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
     if (m_ours && element == CE_PushButtonBevel) {
@@ -515,11 +616,17 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
     }
 
     if (m_ours && element == CE_ProgressBarGroove) {
-        const QRectF rect = snapped(option->rect, painter->device()->devicePixelRatioF());
-        painter->fillRect(rect, Qt::white);
-        const qreal border = thinLine(1, painter->device()->devicePixelRatioF());
-        painter->setPen(QPen(QColor(QStringLiteral("#686868")), border));
-        painter->drawRect(rect.adjusted(border / 2, border / 2, -border / 2, -border / 2));
+        const qreal dpr = painter->device()->devicePixelRatioF();
+        const QRectF rect = snapped(option->rect, dpr);
+        const qreal border = thinLine(1, dpr);
+        // The Luna track is a 9x19 nine-slice: dark edge, grey bevel,
+        // light ring and a white centre.
+        painter->fillRect(rect, QColor(QStringLiteral("#686868")));
+        const QRectF grey = rect.adjusted(border, border, -border, -border);
+        painter->fillRect(grey, QColor(QStringLiteral("#bebebe")));
+        const QRectF light = grey.adjusted(border, border, -border, -border);
+        painter->fillRect(light, QColor(QStringLiteral("#efefef")));
+        painter->fillRect(light.adjusted(border, border, -border, -border), Qt::white);
         return;
     }
 
@@ -532,26 +639,47 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
                 const qreal fraction = qBound<qreal>(0, qreal(progress->progress - progress->minimum) / span, 1);
                 painter->save();
                 painter->setClipRect(rect);
+                const qreal inset = 3;
+                const QRectF area = rect.adjusted(inset, inset, -inset, -inset);
                 const qreal chunk = 10;
-                const qreal gap = 2;
-                const qreal border = thinLine(1, dpr);
+                const qreal green = 8;
                 if (progress->state & State_Horizontal) {
-                    const qreal end = rect.left() + rect.width() * fraction;
-                    for (qreal x = rect.left(); x < end; x += chunk + gap) {
-                        const QRectF block(x, rect.top() + border, qMin(chunk, end - x), rect.height() - 2 * border);
+                    const qreal end = area.left() + area.width() * fraction;
+                    for (qreal x = area.left(); x < end; x += chunk) {
+                        const qreal piece = qMin(green, end - x);
+                        if (piece <= 0) {
+                            break;
+                        }
+                        const QRectF block(x, area.top(), piece, area.height());
                         QLinearGradient gradient(block.topLeft(), block.bottomLeft());
-                        gradient.setColorAt(0, QColor(QStringLiteral("#7ee87e")));
-                        gradient.setColorAt(1, QColor(QStringLiteral("#18c318")));
+                        gradient.setColorAt(0, QColor(QStringLiteral("#abedac")));
+                        gradient.setColorAt(0.5, QColor(QStringLiteral("#28d22c")));
+                        gradient.setColorAt(1, QColor(QStringLiteral("#8fe890")));
                         painter->fillRect(block, gradient);
+                        const qreal separator = qMin(chunk - green, end - x - green);
+                        if (separator > 0) {
+                            painter->fillRect(QRectF(x + green, area.top(), separator, area.height()),
+                                              QColor(QStringLiteral("#fcfcfc")));
+                        }
                     }
                 } else {
-                    const qreal end = rect.bottom() - rect.height() * fraction;
-                    for (qreal y = rect.bottom(); y > end; y -= chunk + gap) {
-                        const QRectF block(rect.left() + border, qMax(end, y - chunk), rect.width() - 2 * border, qMin(chunk, y - end));
+                    const qreal end = area.bottom() - area.height() * fraction;
+                    for (qreal y = area.bottom(); y > end; y -= chunk) {
+                        const qreal piece = qMin(green, y - end);
+                        if (piece <= 0) {
+                            break;
+                        }
+                        const QRectF block(area.left(), y - piece, area.width(), piece);
                         QLinearGradient gradient(block.topLeft(), block.topRight());
-                        gradient.setColorAt(0, QColor(QStringLiteral("#7ee87e")));
-                        gradient.setColorAt(1, QColor(QStringLiteral("#18c318")));
+                        gradient.setColorAt(0, QColor(QStringLiteral("#abedac")));
+                        gradient.setColorAt(0.5, QColor(QStringLiteral("#28d22c")));
+                        gradient.setColorAt(1, QColor(QStringLiteral("#8fe890")));
                         painter->fillRect(block, gradient);
+                        const qreal separator = qMin(chunk - green, y - end - green);
+                        if (separator > 0) {
+                            painter->fillRect(QRectF(area.left(), y - green - separator, area.width(), separator),
+                                              QColor(QStringLiteral("#fcfcfc")));
+                        }
                     }
                 }
                 painter->restore();
@@ -666,6 +794,12 @@ void ProxyStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
             return;
         }
     }
+    if (m_ours && control == CC_Slider) {
+        if (const auto *slider = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+            drawSlider(slider, painter);
+            return;
+        }
+    }
     QProxyStyle::drawComplexControl(control, option, painter, widget);
 }
 
@@ -687,6 +821,23 @@ QRect ProxyStyle::subControlRect(ComplexControl control, const QStyleOptionCompl
                 return groove;
             case SC_ScrollBarSlider:
                 return thumb;
+            case SC_All:
+                return slider->rect;
+            default:
+                break;
+            }
+        }
+    }
+    if (m_ours && control == CC_Slider) {
+        if (const auto *slider = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+            QRect groove;
+            QRect handle;
+            sliderRects(slider, &groove, &handle);
+            switch (subControl) {
+            case SC_SliderGroove:
+                return groove;
+            case SC_SliderHandle:
+                return handle;
             case SC_All:
                 return slider->rect;
             default:
@@ -922,6 +1073,11 @@ int ProxyStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, cons
         case PM_CheckBoxLabelSpacing:
         case PM_RadioButtonLabelSpacing:
             return m_tokens.indicator.spacing;
+        case PM_SliderThickness:
+        case PM_SliderControlThickness:
+            return 21;
+        case PM_SliderLength:
+            return 11;
         case PM_DefaultFrameWidth:
             return m_tokens.button.border;
         default:
@@ -942,6 +1098,17 @@ QSize ProxyStyle::sizeFromContents(ContentsType type, const QStyleOption *option
             }
             return QSize(qMax(t.minWidth, width), t.height);
         }
+    }
+    if (m_ours && type == CT_Slider) {
+        QSize s = QProxyStyle::sizeFromContents(type, option, size, widget);
+        if (const auto *slider = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
+            if (slider->orientation == Qt::Horizontal) {
+                s.setHeight(21);
+            } else {
+                s.setWidth(21);
+            }
+        }
+        return s;
     }
     return QProxyStyle::sizeFromContents(type, option, size, widget);
 }

@@ -44,6 +44,8 @@ private:
     void drawSpin(const QStyleOptionSpinBox *spin, QPainter *painter) const;
     void drawTab(const QStyleOptionTab *tab, QPainter *painter) const;
     void drawHeader(const QStyleOptionHeader *header, QPainter *painter) const;
+    void drawSlider(const QStyleOptionSlider *slider, QPainter *painter) const;
+    void sliderRects(const QStyleOptionSlider *slider, QRect *groove, QRect *handle) const;
     void drawChevron(QPainter *painter, const QPointF &center, Qt::Orientation orientation, bool forward, const QColor &color, qreal dpr) const;
     void scrollBarRects(const QStyleOptionSlider *slider, QRect *subLine, QRect *addLine, QRect *groove, QRect *thumb) const;
     void drawScrollBar(const QStyleOptionSlider *slider, QPainter *painter) const;
