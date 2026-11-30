@@ -35,7 +35,11 @@
   with `--widgets` for real Qt widgets (buttons, list/table, tabs, menus) instead of the
   painted sheet.
 - `tools/styles/rasters.py` counts rasters embedded in theme SVGs; XP.css (MIT) is mostly
-  1:1 traced SVG, not scalable material.
+  1:1 traced SVG, not scalable material. Other web recreations checked (Unvares/windows-xp,
+  B00merang) ship no clean vector UI kit.
+- The plugin can be applied system-wide in a test VM with
+  `kwriteconfig6 --file kdeglobals --group KDE --key widgetStyle aeroshell`; Dolphin and
+  `kdialog` then use it (checked in kubuntu-26.04). Plasma itself is QML and unaffected.
 - `plasma/desktoptheme/XPLuna/widgets/button.svg` is the first Plasma 9-slice asset
   (normal/hover/pressed/focus/disabled/toolbutton). Check it with
   `KSvg::ImageSet("XPLuna", "/usr/share/plasma/desktoptheme")` + `KSvg::FrameSvg`
