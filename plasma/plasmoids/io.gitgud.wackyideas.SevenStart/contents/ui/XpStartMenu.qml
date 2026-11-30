@@ -46,6 +46,7 @@ PlasmaCore.Dialog {
             searchField.text = "";
             place();
             requestActivate();
+            searchField.forceActiveFocus();
         }
     }
     onHeightChanged: place()
