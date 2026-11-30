@@ -57,6 +57,12 @@
   (`setImageSet` before `setImagePath("widgets/button")`); a plain `FrameSvg` in a
   non-Plasma app does not resolve the theme, but Plasma does.
 
+## XP Start menu
+
+- `XpStartMenu.qml` has a search field (Kicker.RunnerModel) under the header; the left list
+  switches to runner results while the query is non-empty.  The Start menu is a Plasma dialog;
+  after changing its QML restart `plasma-plasmashell` in the VM and click Start to check.
+
 ## Repository
 
 - `VISION.md`, `docs/experience/` and `research/` are deliberately gitignored (local notes and
