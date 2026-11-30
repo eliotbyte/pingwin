@@ -15,10 +15,23 @@
   `qmltyperegistrar` runs, no plugin metadata is generated, and
   `aeroshellstyle-test::qmlSingleton` fails with "module org.aeroshell.style is not installed".
   `QT_QML_OUTPUT_DIRECTORY` then defaults to `${CMAKE_BINARY_DIR}/bin`, which is what
-  `QML_IMPORT_DIR` in `autotests/CMakeLists.txt` expects. Tests: 13 (StyleTest) + 10 (apply). `StyleTest::stylePalette` loads the clock plasmoid's
+  `QML_IMPORT_DIR` in `autotests/CMakeLists.txt` expects. Tests: 15 (StyleTest) + 10 (apply). `StyleTest::stylePalette` loads the clock plasmoid's
   `StylePalette.qml` from `plasma/plasmoids/`, so the harness needs `plasma/` next to `libs/` and `styles/`.
 - The clock plasmoid (`io.gitgud.wackyideas.digitalclocklite`) now imports `org.aeroshell.style`:
   without `libs/aeroshellstyle` installed it fails to load. Install that first.
+
+## QStyle pilot
+
+- `styles/xp.json` has a `tokens` block (96-DPI metrics and colours); `Aeroshell::StyleTokens`
+  merges it top level -> variant -> mode. The Qt style plugin is `libs/aeroshellstyle/qstyle`
+  (key `aeroshell`, `QProxyStyle` over Fusion) and currently draws only XP push buttons and
+  scroll bars; everything else is Fusion.
+- Try it without touching the desktop: `AEROSHELL_STYLE=xp/blue/light
+  AEROSHELL_STYLES_DIR=$PWD/styles QT_PLUGIN_PATH=<build>/bin QT_QPA_PLATFORM=offscreen
+  <build>/bin/aeroshellstyle-gallery --out /tmp/g.png`. The gallery is built with
+  `BUILD_TESTING=ON`; it is not a ctest. Run it with `QT_SCALE_FACTOR=1.5` for HiDPI.
+- `tools/styles/rasters.py` counts rasters embedded in theme SVGs; XP.css (MIT) is mostly
+  1:1 traced SVG, not scalable material.
 
 ## Repository
 

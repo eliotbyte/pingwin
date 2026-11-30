@@ -3,14 +3,14 @@
 
 set(AEROSHELLSTYLE_VERSION 0.1.0)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Qml DBus)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml DBus Widgets)
 find_package(KF6 REQUIRED COMPONENTS Config CoreAddons)
 
 include(GenerateExportHeader)
 include(ECMQmlModule)
 include(CMakePackageConfigHelpers)
 
-add_library(AeroshellStyle SHARED src/style.cpp src/style.h)
+add_library(AeroshellStyle SHARED src/style.cpp src/style.h src/tokens.cpp src/tokens.h)
 add_library(Aeroshell::Style ALIAS AeroshellStyle)
 generate_export_header(AeroshellStyle BASE_NAME aeroshellstyle)
 target_include_directories(AeroshellStyle
@@ -21,7 +21,7 @@ target_include_directories(AeroshellStyle
         $<INSTALL_INTERFACE:${KDE_INSTALL_INCLUDEDIR}/AeroshellStyle>
 )
 target_link_libraries(AeroshellStyle
-    PUBLIC Qt6::Core KF6::ConfigCore
+    PUBLIC Qt6::Core Qt6::Gui KF6::ConfigCore
     PRIVATE KF6::CoreAddons
 )
 set_target_properties(AeroshellStyle PROPERTIES
@@ -32,7 +32,7 @@ set_target_properties(AeroshellStyle PROPERTIES
 )
 
 install(TARGETS AeroshellStyle EXPORT AeroshellStyleTargets ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
-install(FILES src/style.h ${CMAKE_CURRENT_BINARY_DIR}/aeroshellstyle_export.h
+install(FILES src/style.h src/tokens.h ${CMAKE_CURRENT_BINARY_DIR}/aeroshellstyle_export.h
         DESTINATION ${KDE_INSTALL_INCLUDEDIR}/AeroshellStyle)
 
 # CMake package for components built in other repositories (SMOD, KWin effects):
@@ -65,6 +65,18 @@ set_target_properties(aeroshellstyleapplier PROPERTIES POSITION_INDEPENDENT_CODE
 add_executable(aeroshell-style applier/main.cpp)
 target_link_libraries(aeroshell-style PRIVATE aeroshellstyleapplier)
 install(TARGETS aeroshell-style ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+
+# Qt style plugin: XP push buttons and scroll bars from the style tokens,
+# the rest from Fusion.  Select it with `-style aeroshell`.
+add_library(aeroshellstyleplugin MODULE
+    qstyle/aeroshellplugin.cpp
+    qstyle/aeroshellproxystyle.cpp
+    qstyle/aeroshellproxystyle.h
+    qstyle/aeroshell.json
+)
+set_target_properties(aeroshellstyleplugin PROPERTIES AUTOMOC ON)
+target_link_libraries(aeroshellstyleplugin PRIVATE AeroshellStyle Qt6::Widgets)
+install(TARGETS aeroshellstyleplugin LIBRARY DESTINATION ${KDE_INSTALL_QTPLUGINDIR}/styles)
 
 # Style descriptions, read by aeroshell-style
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/styles/ DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/styles

@@ -13,6 +13,7 @@
 #include <KConfigGroup>
 
 #include "style.h"
+#include "tokens.h"
 
 using namespace Aeroshell;
 using namespace Qt::StringLiterals;
@@ -232,6 +233,47 @@ private Q_SLOTS:
         QCOMPARE(object->property("variant").toString(), u"aero"_s);
         QCOMPARE(object->property("dark").toBool(), false);
     }
+    void styleTokens()
+    {
+        const QJsonObject style{
+            {u"tokens"_s, QJsonObject{{u"button"_s, QJsonObject{{u"height"_s, 30},
+                                                               {u"colors"_s, QJsonObject{{u"text"_s, u"#112233"_s}}}}}}},
+            {u"variants"_s, QJsonObject{{u"blue"_s, QJsonObject{
+                {u"tokens"_s, QJsonObject{{u"button"_s, QJsonObject{{u"radius"_s, 4}}}}},
+                {u"modes"_s, QJsonObject{{u"dark"_s, QJsonObject{
+                    {u"tokens"_s, QJsonObject{{u"button"_s, QJsonObject{{u"height"_s, 28}}}}}}}}}}}}},
+        };
+
+        const StyleTokens tokens = StyleTokens::resolve(style, u"blue"_s, u"dark"_s);
+        QVERIFY(tokens.loaded);
+        QCOMPARE(tokens.button.height, 28); // mode wins
+        QCOMPARE(tokens.button.radius, 4);  // variant wins over the default
+        QCOMPARE(tokens.button.text.name(), u"#112233"_s);
+        QCOMPARE(tokens.button.minWidth, 75); // untouched default
+        QCOMPARE(tokens.scrollbar.extent, 17);
+
+        QVERIFY(!StyleTokens::fromJson({}).loaded);
+    }
+
+    void styleTokensFromFile()
+    {
+        qputenv("AEROSHELL_STYLES_DIR", QByteArrayLiteral(STYLES_DIR));
+        StyleInfo info;
+        info.family = u"xp"_s;
+        info.variant = u"blue"_s;
+        info.mode = u"light"_s;
+        const StyleTokens tokens = StyleTokens::load(info);
+        QVERIFY(tokens.loaded);
+        QCOMPARE(tokens.button.height, 23);
+        QCOMPARE(tokens.button.borderColor.name(), u"#003c74"_s);
+        QCOMPARE(tokens.scrollbar.extent, 17);
+        QCOMPARE(tokens.button.hoverInner.name(), u"#fdd889"_s);
+
+        // A family without a token block falls back to the base style.
+        info.family = u"7"_s;
+        QVERIFY(!StyleTokens::load(info).loaded);
+    }
+
     void stylePalette()
     {
         // The calendar popup's palette, loaded from the plasmoid itself.

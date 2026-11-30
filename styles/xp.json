@@ -18,6 +18,60 @@
         }
     },
 
+    "tokens": {
+        "button": {
+            "height": 23,
+            "minWidth": 75,
+            "radius": 3,
+            "border": 1,
+            "padding": 3,
+            "middleAt": 0.86,
+            "pressedMiddleAt": 0.94,
+            "colors": {
+                "text": "#000000",
+                "textDisabled": "#a1a192",
+                "border": "#003c74",
+                "borderDisabled": "#c9c7ba",
+                "face": "#f3f3ef",
+                "disabledFace": "#f5f4ea",
+                "top": "#ffffff",
+                "middle": "#ecebe5",
+                "bottom": "#d8d0c4",
+                "pressedTop": "#cdcac3",
+                "pressedMiddle": "#e5e5de",
+                "pressedBottom": "#f2f2f1",
+                "hoverOuter": "#fff0cf",
+                "hoverInner": "#fdd889",
+                "hoverBottom": "#e5a01a",
+                "defaultAccent": "#9dbbeb"
+            }
+        },
+        "scrollbar": {
+            "extent": 17,
+            "minThumb": 20,
+            "arrow": 17,
+            "thumbInset": 1,
+            "colors": {
+                "trackNear": "#eeede5",
+                "trackFar": "#fefefb",
+                "trackEdge": "#eeede5",
+                "thumbNear": "#b4c8f6",
+                "thumbFar": "#c5d5fc",
+                "thumbBorder": "#ffffff",
+                "thumbEdge": "#9fb5d2",
+                "thumbHotNear": "#a9cbff",
+                "thumbHotFar": "#d6e7ff",
+                "thumbPressedNear": "#8199d4",
+                "thumbPressedFar": "#a6bffb",
+                "thumbDisabledNear": "#e7e7de",
+                "thumbDisabledFar": "#eeeee7",
+                "arrowNear": "#a8c2f0",
+                "arrowFar": "#6f8fd8",
+                "arrowDisabled": "#b8b7aa"
+            }
+        }
+    },
+
     "variants": {
         "blue": {
             "name": "Luna Blue",
