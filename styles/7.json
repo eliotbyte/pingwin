@@ -2,12 +2,16 @@
     "family": "7",
     "name": "Windows 7",
     "authors": [
-        { "Name": "wackyideas", "Email": "wackyideas@disroot.org" },
-        { "Name": "dominichayesferen" }
+        {
+            "Name": "wackyideas",
+            "Email": "wackyideas@disroot.org"
+        },
+        {
+            "Name": "dominichayesferen"
+        }
     ],
     "license": "AGPLv3",
     "website": "https://gitgud.io/wackyideas/aerothemeplasma",
-
     "lookandfeel": {
         "kdeglobals/KDE": {
             "widgetStyle": "kvantum"
@@ -31,36 +35,72 @@
             "Theme": "authui7"
         }
     },
-
     "apply": {
-        "panel": { "height": 40 },
+        "panel": {
+            "height": 40
+        },
         "kvantum": "Windows7Aero",
-        "cursor": { "theme": "aero-drop", "size": 32 },
+        "cursor": {
+            "theme": "aero-drop",
+            "size": 32
+        },
         "sounds": "Windows 7",
         "fonts": {
-            "general": ["Segoe UI", 9],
-            "small": ["Segoe UI", 8],
-            "toolbar": ["Segoe UI", 9],
-            "menu": ["Segoe UI", 9],
-            "windowTitle": ["Segoe UI", 9]
+            "general": [
+                "Segoe UI",
+                9
+            ],
+            "small": [
+                "Segoe UI",
+                8
+            ],
+            "toolbar": [
+                "Segoe UI",
+                9
+            ],
+            "menu": [
+                "Segoe UI",
+                9
+            ],
+            "windowTitle": [
+                "Segoe UI",
+                9
+            ]
         },
         "windowRules": "aeroshell.rules",
         "effects": {
             "enable": [
-                "smodpeekscript", "minimizeall", "aeroglassblur", "aeroglide",
-                "smodglow", "smodpeekeffect", "libkwin_effect_smodsnap",
-                "launchfeedback", "fadingpopupsaero", "squashaero",
-                "dimscreenaero", "aeroshell-thumbnails"
+                "smodpeekscript",
+                "minimizeall",
+                "aeroglassblur",
+                "aeroglide",
+                "smodglow",
+                "smodpeekeffect",
+                "libkwin_effect_smodsnap",
+                "launchfeedback",
+                "fadingpopupsaero",
+                "squashaero",
+                "dimscreenaero",
+                "aeroshell-thumbnails"
             ],
             "disable": [
-                "blur", "contrast", "login", "logout", "maximize", "scale",
-                "squash", "slide", "fade", "slidingpopups",
-                "slidingnotifications", "dialogparent", "fadingpopups",
+                "blur",
+                "contrast",
+                "login",
+                "logout",
+                "maximize",
+                "scale",
+                "squash",
+                "slide",
+                "fade",
+                "slidingpopups",
+                "slidingnotifications",
+                "dialogparent",
+                "fadingpopups",
                 "windowaperture"
             ]
         }
     },
-
     "tokens": {
         "button": {
             "height": 23,
@@ -152,9 +192,36 @@
                 "mark": "#1e6fba",
                 "markDisabled": "#a0a0a0"
             }
+        },
+        "chrome": {
+            "tabTop": "#f7fbff",
+            "tabBottom": "#dbe9f7",
+            "tabSelected": "#ffffff",
+            "tabBorder": "#8ba7c2",
+            "tabSelectedBorder": "#6a8db3",
+            "tabTopLine": "#b7d9f5",
+            "headerTop": "#f2f7fc",
+            "headerBottom": "#dcecf9",
+            "headerHot": "#eaf6ff",
+            "headerPressed": "#c4d9ed",
+            "headerBorder": "#c5d7e8",
+            "headerTopLine": "#7aa9d8",
+            "menuBackground": "#f0f4f9",
+            "menuBorder": "#a0b4c8",
+            "menuSelected": "#cce8ff",
+            "menuText": "#000000",
+            "menuSelectedText": "#000000",
+            "menuSeparator": "#c5d7e8",
+            "toolHotTop": "#f2f9ff",
+            "toolHotBottom": "#dcecf9",
+            "toolBorder": "#b7d9f5",
+            "toolCheckedBorder": "#6a8db3",
+            "toolPressedTop": "#c4d9ed",
+            "toolPressedBottom": "#b5cee8",
+            "statusBackground": "#f0f4f9",
+            "statusBorder": "#c5d7e8"
         }
     },
-
     "variants": {
         "aero": {
             "name": "Aero",

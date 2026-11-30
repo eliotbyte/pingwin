@@ -94,12 +94,13 @@ void ProxyStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
     }
     if (m_ours && (element == PE_PanelMenu || element == PE_PanelMenuBar)) {
         const bool dark = m_info.isDark();
-        painter->fillRect(option->rect, dark ? QColor(QStringLiteral("#2b2b30")) : QColor(QStringLiteral("#ece9d8")));
+        const ChromeTokens &c = m_tokens.chrome;
+        painter->fillRect(option->rect, dark ? QColor(QStringLiteral("#2b2b30")) : c.menuBackground);
         if (element == PE_PanelMenu) {
-            painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5"))));
+            painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : c.menuBorder));
             painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
         } else {
-            painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5"))));
+            painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : c.menuBorder));
             painter->drawLine(option->rect.bottomLeft(), option->rect.bottomRight());
         }
         return;
@@ -123,8 +124,9 @@ void ProxyStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *opt
     }
     if (m_ours && element == PE_PanelStatusBar) {
         const bool dark = m_info.isDark();
-        painter->fillRect(option->rect, dark ? QColor(QStringLiteral("#2b2b30")) : QColor(QStringLiteral("#ece9d8")));
-        painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5"))));
+        const ChromeTokens &c = m_tokens.chrome;
+        painter->fillRect(option->rect, dark ? QColor(QStringLiteral("#2b2b30")) : c.statusBackground);
+        painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : c.statusBorder));
         painter->drawLine(option->rect.topLeft(), option->rect.topRight());
         return;
     }
@@ -299,17 +301,18 @@ void ProxyStyle::drawToolButton(const QStyleOption *option, QPainter *painter) c
     const QRectF rect = snapped(option->rect, dpr).adjusted(1, 1, -1, -1);
     const qreal border = thinLine(1, dpr);
     const ButtonTokens &t = m_tokens.button;
+    const ChromeTokens &c = m_tokens.chrome;
 
-    QColor top = t.top;
-    QColor bottom = t.middle;
-    QColor borderColor(QStringLiteral("#b6c9f7"));
+    QColor top = m_info.isDark() ? t.top : c.toolHotTop;
+    QColor bottom = m_info.isDark() ? t.middle : c.toolHotBottom;
+    QColor borderColor = c.toolBorder;
     if (down) {
-        top = t.pressedTop;
-        bottom = t.pressedMiddle;
+        top = m_info.isDark() ? t.pressedTop : c.toolPressedTop;
+        bottom = m_info.isDark() ? t.pressedMiddle : c.toolPressedBottom;
     } else if (checked) {
-        top = t.top;
-        bottom = t.middle;
-        borderColor = QColor(QStringLiteral("#316ac5"));
+        top = m_info.isDark() ? t.top : c.tabSelected;
+        bottom = m_info.isDark() ? t.middle : c.tabSelected;
+        borderColor = c.toolCheckedBorder;
     }
 
     painter->save();
@@ -519,19 +522,20 @@ void ProxyStyle::drawTab(const QStyleOptionTab *tab, QPainter *painter) const
     painter->setRenderHint(QPainter::Antialiasing, true);
     QLinearGradient gradient(rect.topLeft(), rect.bottomLeft());
     const bool dark = m_info.isDark();
+    const ChromeTokens &c = m_tokens.chrome;
     if (selected) {
-        gradient.setColorAt(0, dark ? QColor(QStringLiteral("#3a3d45")) : QColor(QStringLiteral("#ffffff")));
-        gradient.setColorAt(1, dark ? QColor(QStringLiteral("#3a3d45")) : QColor(QStringLiteral("#ffffff")));
+        gradient.setColorAt(0, dark ? QColor(QStringLiteral("#3a3d45")) : c.tabSelected);
+        gradient.setColorAt(1, dark ? QColor(QStringLiteral("#3a3d45")) : c.tabSelected);
     } else {
-        gradient.setColorAt(0, dark ? QColor(QStringLiteral("#4a4d55")) : QColor(QStringLiteral("#fbfbf8")));
-        gradient.setColorAt(1, dark ? QColor(QStringLiteral("#33363d")) : QColor(QStringLiteral("#ecebe4")));
+        gradient.setColorAt(0, dark ? QColor(QStringLiteral("#4a4d55")) : c.tabTop);
+        gradient.setColorAt(1, dark ? QColor(QStringLiteral("#33363d")) : c.tabBottom);
     }
     painter->fillPath(shape, gradient);
-    painter->setPen(QPen(selected ? (dark ? QColor(QStringLiteral("#6f8fbc")) : QColor(QStringLiteral("#919b9c")))
-                                  : (dark ? QColor(QStringLiteral("#5a5a60")) : QColor(QStringLiteral("#91a7b4"))), border));
+    painter->setPen(QPen(selected ? (dark ? QColor(QStringLiteral("#6f8fbc")) : c.tabSelectedBorder)
+                                  : (dark ? QColor(QStringLiteral("#5a5a60")) : c.tabBorder), border));
     painter->setBrush(Qt::NoBrush);
     painter->drawPath(shape);
-    painter->setPen(QPen(enabled ? QColor(QStringLiteral("#fdd889")) : m_tokens.button.borderDisabled, thinLine(2, dpr)));
+    painter->setPen(QPen(enabled ? c.tabTopLine : m_tokens.button.borderDisabled, thinLine(2, dpr)));
     painter->drawLine(rect.left() + 2, rect.top() + border, rect.right() - 2, rect.top() + border);
     if (selected) {
         painter->setPen(QPen(dark ? QColor(QStringLiteral("#3a3d45")) : QColor(QStringLiteral("#ffffff")), border));
@@ -550,15 +554,16 @@ void ProxyStyle::drawHeader(const QStyleOptionHeader *header, QPainter *painter)
     const qreal border = thinLine(1, dpr);
 
     const bool dark = m_info.isDark();
-    QColor top(dark ? QStringLiteral("#4a4d55") : QStringLiteral("#faf8f3"));
-    QColor bottom(dark ? QStringLiteral("#33363d") : QStringLiteral("#ece9d8"));
+    const ChromeTokens &c = m_tokens.chrome;
+    QColor top(dark ? QStringLiteral("#4a4d55") : c.headerTop);
+    QColor bottom(dark ? QStringLiteral("#33363d") : c.headerBottom);
     if (down) {
-        top = bottom = QColor(dark ? QStringLiteral("#2b2e34") : QStringLiteral("#e5e5de"));
+        top = bottom = QColor(dark ? QStringLiteral("#2b2e34") : c.headerPressed);
     } else if (hot) {
-        top = bottom = QColor(dark ? QStringLiteral("#555a64") : QStringLiteral("#ffffff"));
+        top = bottom = QColor(dark ? QStringLiteral("#555a64") : c.headerHot);
     }
     if (!enabled) {
-        top = bottom = QColor(dark ? QStringLiteral("#2b2b30") : QStringLiteral("#f5f4ea"));
+        top = bottom = QColor(dark ? QStringLiteral("#2b2b30") : QColor(QStringLiteral("#f5f4ea")));
     }
 
     painter->save();
@@ -566,11 +571,11 @@ void ProxyStyle::drawHeader(const QStyleOptionHeader *header, QPainter *painter)
     gradient.setColorAt(0, top);
     gradient.setColorAt(1, bottom);
     painter->fillRect(rect, gradient);
-    painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5")), border));
+    painter->setPen(QPen(dark ? QColor(QStringLiteral("#4a4a50")) : c.headerBorder, border));
     painter->drawLine(rect.bottomLeft(), rect.bottomRight());
     painter->drawLine(rect.topRight(), rect.bottomRight());
     if (hot) {
-        painter->setPen(QPen(QColor(QStringLiteral("#fdd889")), thinLine(2, dpr)));
+        painter->setPen(QPen(c.headerTopLine, thinLine(2, dpr)));
         painter->drawLine(rect.bottomLeft() + QPointF(0, -border), rect.bottomRight() + QPointF(0, -border));
     }
     painter->restore();
@@ -656,16 +661,17 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
     if (m_ours && element == CE_MenuItem) {
         if (const auto *item = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
             if (item->menuItemType == QStyleOptionMenuItem::Separator) {
-                painter->setPen(QPen(m_info.isDark() ? QColor(QStringLiteral("#4a4a50")) : QColor(QStringLiteral("#d5d2c5"))));
+                painter->setPen(QPen(m_info.isDark() ? QColor(QStringLiteral("#4a4a50")) : m_tokens.chrome.menuSeparator));
                 painter->drawLine(item->rect.left() + 4, item->rect.center().y(),
                                   item->rect.right() - 4, item->rect.center().y());
                 return;
             }
             const bool selected = item->state & State_Selected;
             if (selected) {
-                painter->fillRect(item->rect, QColor(QStringLiteral("#316ac5")));
+                painter->fillRect(item->rect, m_info.isDark() ? QColor(QStringLiteral("#316ac5")) : m_tokens.chrome.menuSelected);
             }
-            const QColor textColor = selected ? QColor(Qt::white) : (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black));
+            const QColor textColor = selected ? (m_info.isDark() ? QColor(Qt::white) : m_tokens.chrome.menuSelectedText)
+                                              : (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : m_tokens.chrome.menuText);
             painter->setPen(textColor);
             painter->setFont(item->font);
             int x = item->rect.left() + 4;
@@ -702,9 +708,10 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
         if (const auto *item = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
             const bool selected = item->state & (State_Selected | State_Sunken);
             if (selected) {
-                painter->fillRect(item->rect, QColor(QStringLiteral("#316ac5")));
+                painter->fillRect(item->rect, m_info.isDark() ? QColor(QStringLiteral("#316ac5")) : m_tokens.chrome.menuSelected);
             }
-            painter->setPen(selected ? QColor(Qt::white) : (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black)));
+            painter->setPen(selected ? (m_info.isDark() ? QColor(Qt::white) : m_tokens.chrome.menuSelectedText)
+                                     : (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : m_tokens.chrome.menuText));
             painter->drawText(item->rect, Qt::AlignCenter, item->text);
             return;
         }

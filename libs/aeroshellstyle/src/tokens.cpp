@@ -119,6 +119,42 @@ FieldTokens FieldTokens::fromJson(const QJsonObject &json)
     return t;
 }
 
+ChromeTokens ChromeTokens::fromJson(const QJsonObject &json)
+{
+    ChromeTokens t;
+    t.tabTop = color(json, "tabTop", t.tabTop);
+    t.tabBottom = color(json, "tabBottom", t.tabBottom);
+    t.tabSelected = color(json, "tabSelected", t.tabSelected);
+    t.tabBorder = color(json, "tabBorder", t.tabBorder);
+    t.tabSelectedBorder = color(json, "tabSelectedBorder", t.tabSelectedBorder);
+    t.tabTopLine = color(json, "tabTopLine", t.tabTopLine);
+
+    t.headerTop = color(json, "headerTop", t.headerTop);
+    t.headerBottom = color(json, "headerBottom", t.headerBottom);
+    t.headerHot = color(json, "headerHot", t.headerHot);
+    t.headerPressed = color(json, "headerPressed", t.headerPressed);
+    t.headerBorder = color(json, "headerBorder", t.headerBorder);
+    t.headerTopLine = color(json, "headerTopLine", t.headerTopLine);
+
+    t.menuBackground = color(json, "menuBackground", t.menuBackground);
+    t.menuBorder = color(json, "menuBorder", t.menuBorder);
+    t.menuSelected = color(json, "menuSelected", t.menuSelected);
+    t.menuText = color(json, "menuText", t.menuText);
+    t.menuSelectedText = color(json, "menuSelectedText", t.menuSelectedText);
+    t.menuSeparator = color(json, "menuSeparator", t.menuSeparator);
+
+    t.toolHotTop = color(json, "toolHotTop", t.toolHotTop);
+    t.toolHotBottom = color(json, "toolHotBottom", t.toolHotBottom);
+    t.toolBorder = color(json, "toolBorder", t.toolBorder);
+    t.toolCheckedBorder = color(json, "toolCheckedBorder", t.toolCheckedBorder);
+    t.toolPressedTop = color(json, "toolPressedTop", t.toolPressedTop);
+    t.toolPressedBottom = color(json, "toolPressedBottom", t.toolPressedBottom);
+
+    t.statusBackground = color(json, "statusBackground", t.statusBackground);
+    t.statusBorder = color(json, "statusBorder", t.statusBorder);
+    return t;
+}
+
 IndicatorTokens IndicatorTokens::fromJson(const QJsonObject &json)
 {
     IndicatorTokens t;
@@ -189,6 +225,7 @@ StyleTokens StyleTokens::fromJson(const QJsonObject &tokens)
     out.scrollbar = ScrollBarTokens::fromJson(tokens.value(QStringLiteral("scrollbar")).toObject());
     out.field = FieldTokens::fromJson(tokens.value(QStringLiteral("field")).toObject());
     out.indicator = IndicatorTokens::fromJson(tokens.value(QStringLiteral("indicator")).toObject());
+    out.chrome = ChromeTokens::fromJson(tokens.value(QStringLiteral("chrome")).toObject());
     return out;
 }
 
