@@ -146,7 +146,6 @@ ScrollBarTokens ScrollBarTokens::fromJson(const QJsonObject &json)
     t.extent = integer(json, "extent", t.extent);
     t.minThumb = integer(json, "minThumb", t.minThumb);
     t.arrow = integer(json, "arrow", t.arrow);
-    t.thumbInset = integer(json, "thumbInset", t.thumbInset);
 
     t.trackNear = color(c, "trackNear", t.trackNear);
     t.trackFar = color(c, "trackFar", t.trackFar);
@@ -155,7 +154,6 @@ ScrollBarTokens ScrollBarTokens::fromJson(const QJsonObject &json)
     t.thumbNear = color(c, "thumbNear", t.thumbNear);
     t.thumbFar = color(c, "thumbFar", t.thumbFar);
     t.thumbBorder = color(c, "thumbBorder", t.thumbBorder);
-    t.thumbEdge = color(c, "thumbEdge", t.thumbEdge);
 
     t.thumbHotNear = color(c, "thumbHotNear", t.thumbHotNear);
     t.thumbHotFar = color(c, "thumbHotFar", t.thumbHotFar);
@@ -166,9 +164,18 @@ ScrollBarTokens ScrollBarTokens::fromJson(const QJsonObject &json)
 
     t.arrowNear = color(c, "arrowNear", t.arrowNear);
     t.arrowFar = color(c, "arrowFar", t.arrowFar);
+    t.arrowHotNear = color(c, "arrowHotNear", t.arrowHotNear);
+    t.arrowHotFar = color(c, "arrowHotFar", t.arrowHotFar);
+    t.arrowPressedNear = color(c, "arrowPressedNear", t.arrowPressedNear);
+    t.arrowPressedFar = color(c, "arrowPressedFar", t.arrowPressedFar);
+    t.arrowDisabledNear = color(c, "arrowDisabledNear", t.arrowDisabledNear);
+    t.arrowDisabledFar = color(c, "arrowDisabledFar", t.arrowDisabledFar);
     t.arrowGlyph = color(c, "arrowGlyph", t.arrowGlyph);
     t.arrowGlyphDisabled = color(c, "arrowGlyphDisabled", t.arrowGlyphDisabled);
-    t.arrowButtonEdge = color(c, "arrowButtonEdge", t.arrowButtonEdge);
+    t.edgeSide = color(c, "edgeSide", t.edgeSide);
+    t.edgeEnd = color(c, "edgeEnd", t.edgeEnd);
+    t.edgeSideDisabled = color(c, "edgeSideDisabled", t.edgeSideDisabled);
+    t.edgeEndDisabled = color(c, "edgeEndDisabled", t.edgeEndDisabled);
     t.gripperLight = color(c, "gripperLight", t.gripperLight);
     t.gripperDark = color(c, "gripperDark", t.gripperDark);
     return t;

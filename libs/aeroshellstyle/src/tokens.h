@@ -85,34 +85,46 @@ struct AEROSHELLSTYLE_EXPORT IndicatorTokens {
     static IndicatorTokens fromJson(const QJsonObject &json);
 };
 
-/// Scroll bar: the extent, thumb and arrow colours of the Luna theme.
+/// Scroll bar: the extent and colours of the Luna theme.  Arrow buttons and
+/// the thumb share one shape: a white frame, a bevelled gradient face and a
+/// shadow on the right and bottom; near/far are the two ends of the face.
 struct AEROSHELLSTYLE_EXPORT ScrollBarTokens {
     int extent = 17;
     int minThumb = 20;
     int arrow = 17;
-    int thumbInset = 1;
 
-    QColor trackNear = QColor(QStringLiteral("#e9e6da"));
-    QColor trackFar = QColor(QStringLiteral("#fbfaf4"));
-    QColor trackEdge = QColor(QStringLiteral("#d5d2c5"));
+    QColor trackNear = QColor(QStringLiteral("#f3f1ec"));
+    QColor trackFar = QColor(QStringLiteral("#fefefb"));
+    QColor trackEdge = QColor(QStringLiteral("#eeede5"));
 
-    QColor thumbNear = QColor(QStringLiteral("#a9c2f3"));
-    QColor thumbFar = QColor(QStringLiteral("#c5d5fc"));
+    QColor thumbNear = QColor(QStringLiteral("#c8d7fb"));
+    QColor thumbFar = QColor(QStringLiteral("#b6cdfb"));
     QColor thumbBorder = QColor(QStringLiteral("#ffffff"));
-    QColor thumbEdge = QColor(QStringLiteral("#7f9db9"));
 
-    QColor thumbHotNear = QColor(QStringLiteral("#a9cbff"));
-    QColor thumbHotFar = QColor(QStringLiteral("#d6e7ff"));
-    QColor thumbPressedNear = QColor(QStringLiteral("#8199d4"));
-    QColor thumbPressedFar = QColor(QStringLiteral("#a6bffb"));
-    QColor thumbDisabledNear = QColor(QStringLiteral("#e7e7de"));
-    QColor thumbDisabledFar = QColor(QStringLiteral("#eeeee7"));
+    QColor thumbHotNear = QColor(QStringLiteral("#d8e8ff"));
+    QColor thumbHotFar = QColor(QStringLiteral("#cce1ff"));
+    QColor thumbPressedNear = QColor(QStringLiteral("#a7bef5"));
+    QColor thumbPressedFar = QColor(QStringLiteral("#92b3f9"));
+    QColor thumbDisabledNear = QColor(QStringLiteral("#f0f0ea"));
+    QColor thumbDisabledFar = QColor(QStringLiteral("#ebebe3"));
 
-    QColor arrowNear = QColor(QStringLiteral("#a8c2f0"));
-    QColor arrowFar = QColor(QStringLiteral("#6f8fd8"));
+    QColor arrowNear = QColor(QStringLiteral("#e1eafe"));
+    QColor arrowFar = QColor(QStringLiteral("#aec8f7"));
+    QColor arrowHotNear = QColor(QStringLiteral("#fdffff"));
+    QColor arrowHotFar = QColor(QStringLiteral("#b9dafb"));
+    QColor arrowPressedNear = QColor(QStringLiteral("#6e8ef1"));
+    QColor arrowPressedFar = QColor(QStringLiteral("#d2deeb"));
+    QColor arrowDisabledNear = QColor(QStringLiteral("#f7f7f3"));
+    QColor arrowDisabledFar = QColor(QStringLiteral("#e6e6dd"));
     QColor arrowGlyph = QColor(QStringLiteral("#4d6185"));
     QColor arrowGlyphDisabled = QColor(QStringLiteral("#c9c9c2"));
-    QColor arrowButtonEdge = QColor(QStringLiteral("#aec4e5"));
+
+    /// Shadow along the long side of the thumb and the right of a button,
+    /// and the darker one across the end of the thumb and under a button.
+    QColor edgeSide = QColor(QStringLiteral("#9fb5d2"));
+    QColor edgeEnd = QColor(QStringLiteral("#7c9fd3"));
+    QColor edgeSideDisabled = QColor(QStringLiteral("#ccccba"));
+    QColor edgeEndDisabled = QColor(QStringLiteral("#c4c4af"));
 
     QColor gripperLight = QColor(QStringLiteral("#eef4fe"));
     QColor gripperDark = QColor(QStringLiteral("#8cb0f8"));

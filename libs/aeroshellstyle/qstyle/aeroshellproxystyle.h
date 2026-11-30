@@ -46,9 +46,12 @@ private:
     void drawHeader(const QStyleOptionHeader *header, QPainter *painter) const;
     void drawSlider(const QStyleOptionSlider *slider, QPainter *painter) const;
     void sliderRects(const QStyleOptionSlider *slider, QRect *groove, QRect *handle) const;
-    void drawChevron(QPainter *painter, const QPointF &center, Qt::Orientation orientation, bool forward, const QColor &color, qreal dpr, qreal scale = 1.0) const;
+    void drawChevron(QPainter *painter, const QPointF &center, Qt::Orientation orientation, bool forward, const QColor &color, bool small) const;
     void scrollBarRects(const QStyleOptionSlider *slider, QRect *subLine, QRect *addLine, QRect *groove, QRect *thumb) const;
     void drawScrollBar(const QStyleOptionSlider *slider, QPainter *painter) const;
+    void drawLunaBubble(QPainter *painter, const QRectF &rect, Qt::Orientation orientation,
+                        const QColor &near, const QColor &far, bool diagonal,
+                        const QColor &rightEdge, const QColor &bottomEdge) const;
     void drawArrowButton(const QRectF &rect, Qt::Orientation orientation, bool forward, bool enabled, bool hot, bool pressed, QPainter *painter) const;
 
     StyleInfo m_info;

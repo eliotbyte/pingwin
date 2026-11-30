@@ -38,6 +38,14 @@ qreal thinLine(int logical, qreal dpr)
     return pixels / dpr;
 }
 
+// a blended towards b by amount (0 = a, 1 = b).
+QColor mix(const QColor &a, const QColor &b, qreal amount)
+{
+    return QColor::fromRgbF(a.redF() + (b.redF() - a.redF()) * amount,
+                            a.greenF() + (b.greenF() - a.greenF()) * amount,
+                            a.blueF() + (b.blueF() - a.blueF()) * amount);
+}
+
 StyleInfo currentInfo()
 {
     const QString forced = qEnvironmentVariable("AEROSHELL_STYLE");
@@ -312,67 +320,61 @@ void ProxyStyle::drawToolButton(const QStyleOption *option, QPainter *painter) c
     painter->restore();
 }
 
-void ProxyStyle::drawChevron(QPainter *painter, const QPointF &center, Qt::Orientation orientation, bool forward, const QColor &color, qreal dpr, qreal scale) const
+void ProxyStyle::drawChevron(QPainter *painter, const QPointF &center, Qt::Orientation orientation, bool forward, const QColor &color, bool small) const
 {
-    const qreal halfWidth = 3.5 * scale;
-    const qreal halfHeight = 3.0 * scale;
-    const qreal direction = forward ? 1 : -1;
+    // Luna arrow glyphs, drawn cell by cell in logical pixels so they are
+    // exact at 100 % and scale as whole cells.  Each mask points up; it is
+    // flipped or transposed for the other directions.
+    //
+    // Scroll bar (SCROLLARROWGLYPHS): a 9x6 chevron of uniform thickness in a
+    // 9x9 frame centred on the button, set off-centre in it: up at row 1,
+    // down at row 2, left at column 0, right at column 2.
+    static const char *const large[] = {
+        "....#....",
+        "...###...",
+        "..#####..",
+        ".###.###.",
+        "###...###",
+        ".#.....#.",
+    };
+    // Spin box (SPINUPGLYPH / SPINDOWNGLYPH): a 7x4 arrow in a 7x6 frame,
+    // up at row 2 and down at row 1.
+    static const char *const compact[] = {
+        "...#...",
+        "..###..",
+        ".#####.",
+        "###.###",
+    };
+    const char *const *mask = small ? compact : large;
+    const int maskWidth = small ? 7 : 9;
+    const int maskHeight = small ? 4 : 6;
+    const int frameLength = small ? 6 : 9;
+    const bool vertical = orientation == Qt::Vertical;
+    const int frameWidth = vertical ? maskWidth : frameLength;
+    const int frameHeight = vertical ? frameLength : maskWidth;
+    const qreal left = std::floor(center.x() - frameWidth / 2.0);
+    const qreal top = std::floor(center.y() - frameHeight / 2.0);
+    const int frameShift = small ? (forward ? 1 : 2)
+                                 : (vertical ? (forward ? 2 : 1) : (forward ? 2 : 0));
 
-    if (scale >= 1.2) {
-        // The scroll-bar arrow is a filled, tapered chevron: wide at the
-        // bottom, pointed at the apex, with a triangular hole between the
-        // two wings.  A plain stroke looks like a thin "A" at 100 %.
-        const qreal w = 4.6 * scale;
-        const qreal h = 3.6 * scale;
-        const qreal band = 2.4 * scale;
-        QPolygonF left;
-        QPolygonF right;
-        if (orientation == Qt::Vertical) {
-            const qreal d = forward ? 1 : -1;
-            left << QPointF(center.x(), center.y() + d * h)
-                 << QPointF(center.x() - w, center.y() - d * h)
-                 << QPointF(center.x() - w + band, center.y() - d * h)
-                 << QPointF(center.x() - 0.8, center.y() + d * (h - band));
-            right << QPointF(center.x(), center.y() + d * h)
-                  << QPointF(center.x() + w, center.y() - d * h)
-                  << QPointF(center.x() + w - band, center.y() - d * h)
-                  << QPointF(center.x() + 0.8, center.y() + d * (h - band));
-        } else {
-            const qreal d = forward ? 1 : -1;
-            left << QPointF(center.x() + d * h, center.y())
-                 << QPointF(center.x() - d * h, center.y() - w)
-                 << QPointF(center.x() - d * h, center.y() - w + band)
-                 << QPointF(center.x() + d * (h - band), center.y() - 0.8);
-            right << QPointF(center.x() + d * h, center.y())
-                  << QPointF(center.x() - d * h, center.y() + w)
-                  << QPointF(center.x() - d * h, center.y() + w - band)
-                  << QPointF(center.x() + d * (h - band), center.y() + 0.8);
+    QPainterPath glyph;
+    glyph.setFillRule(Qt::WindingFill);
+    for (int y = 0; y < maskHeight; ++y) {
+        for (int x = 0; x < maskWidth; ++x) {
+            if (mask[y][x] != '#') {
+                continue;
+            }
+            const int along = (forward ? maskHeight - 1 - y : y) + frameShift;
+            const int cx = vertical ? x : along;
+            const int cy = vertical ? along : x;
+            glyph.addRect(QRectF(left + cx, top + cy, 1, 1));
         }
-        painter->save();
-        painter->setRenderHint(QPainter::Antialiasing, dpr > 1.0);
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(color);
-        painter->drawPolygon(left);
-        painter->drawPolygon(right);
-        painter->restore();
-        return;
-    }
-
-    QPainterPath path;
-    if (orientation == Qt::Vertical) {
-        path.moveTo(center.x() - halfWidth, center.y() - direction * halfHeight);
-        path.lineTo(center.x(), center.y() + direction * halfHeight);
-        path.lineTo(center.x() + halfWidth, center.y() - direction * halfHeight);
-    } else {
-        path.moveTo(center.x() - direction * halfHeight, center.y() - halfWidth);
-        path.lineTo(center.x() + direction * halfHeight, center.y());
-        path.lineTo(center.x() - direction * halfHeight, center.y() + halfWidth);
     }
     painter->save();
-    painter->setRenderHint(QPainter::Antialiasing, dpr > 1.0);
-    painter->setPen(QPen(color, thinLine(scale < 0.9 ? 1 : 2, dpr), Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
-    painter->setBrush(Qt::NoBrush);
-    painter->drawPath(path);
+    painter->setRenderHint(QPainter::Antialiasing, false);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(color);
+    painter->drawPath(glyph.simplified());
     painter->restore();
 }
 
@@ -417,7 +419,6 @@ void ProxyStyle::drawSpin(const QStyleOptionSpinBox *spin, QPainter *painter) co
 {
     const qreal dpr = painter->device()->devicePixelRatioF();
     const QRectF rect = snapped(spin->rect, dpr);
-    const qreal border = thinLine(1, dpr);
     const qreal buttonWidth = 15;
     const bool enabled = spin->state & State_Enabled;
 
@@ -425,23 +426,73 @@ void ProxyStyle::drawSpin(const QStyleOptionSpinBox *spin, QPainter *painter) co
         drawField(rect, enabled, spin->state & State_HasFocus, painter);
     }
 
-    const QRectF buttons(rect.right() - buttonWidth + 1, rect.top(), buttonWidth, rect.height());
-    const QRectF up(buttons.left(), buttons.top(), buttons.width(), buttons.height() / 2);
-    const QRectF down(buttons.left(), up.bottom(), buttons.width(), up.height());
+    // The buttons sit inside the field border, as the up-down control does in XP.
+    const QRectF inner = spin->frame ? rect.adjusted(1, 1, -1, -1) : rect;
+    const QRectF buttons(inner.right() - buttonWidth, inner.top(), buttonWidth, inner.height());
+    const qreal half = std::floor(buttons.height() / 2);
+    const QRectF up(buttons.left(), buttons.top(), buttons.width(), half);
+    const QRectF down(buttons.left(), up.bottom(), buttons.width(), buttons.height() - half);
 
-    for (const QRectF &button : {up, down}) {
-        painter->save();
-        painter->fillRect(button, m_tokens.scrollbar.thumbBorder);
-        QLinearGradient gradient(button.topLeft(), button.bottomLeft());
-        gradient.setColorAt(0, enabled ? m_tokens.scrollbar.thumbNear : m_tokens.scrollbar.thumbDisabledNear);
-        gradient.setColorAt(1, enabled ? m_tokens.scrollbar.thumbFar : m_tokens.scrollbar.thumbDisabledFar);
-        painter->fillRect(button.adjusted(border, border, -border, -border), gradient);
-        painter->restore();
+    // Luna draws the two spin buttons as one face: a white frame round a
+    // bevelled gradient across the button, rounded only at the outer ends,
+    // with no line between up and down.  Each half takes its own state.
+    const ScrollBarTokens &t = m_tokens.scrollbar;
+    const bool sunken = spin->state & State_Sunken;
+    const bool hover = spin->state & State_MouseOver;
+    const auto faceColors = [&](SubControl control, QColor *near, QColor *far) {
+        const bool active = spin->activeSubControls & control;
+        if (!enabled) {
+            *near = t.thumbDisabledNear;
+            *far = t.thumbDisabledFar;
+        } else if (active && sunken) {
+            *near = t.thumbPressedNear;
+            *far = t.thumbPressedFar;
+        } else if (active && hover) {
+            *near = t.thumbHotNear;
+            *far = t.thumbHotFar;
+        } else {
+            *near = t.thumbNear;
+            *far = t.thumbFar;
+        }
+    };
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, false);
+    painter->fillRect(buttons, t.thumbBorder);
+    const QColor edge = enabled ? t.edgeSide : t.edgeSideDisabled;
+    for (const auto &[part, control] : {std::pair{up, SC_SpinBoxUp}, std::pair{down, SC_SpinBoxDown}}) {
+        const QRectF face(part.left() + 1, part.top() + (control == SC_SpinBoxUp ? 1 : 0),
+                          part.width() - 2, part.height() - 1);
+        QColor near;
+        QColor far;
+        faceColors(control, &near, &far);
+        QLinearGradient gradient(face.left(), 0, face.right(), 0);
+        gradient.setColorAt(0, near);
+        gradient.setColorAt(1, far);
+        painter->fillRect(face, gradient);
     }
-    drawChevron(painter, up.center(), Qt::Vertical, false,
-                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr, 0.86);
-    drawChevron(painter, down.center(), Qt::Vertical, true,
-                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr, 0.86);
+    // Bevel: the outer ring of the face, the left and top more than the
+    // right and bottom; the four corners lean to white, which rounds them.
+    const QRectF face = buttons.adjusted(1, 1, -1, -1);
+    QColor strong = edge;
+    strong.setAlphaF(0.25);
+    QColor weak = edge;
+    weak.setAlphaF(0.12);
+    painter->fillRect(QRectF(face.left(), face.top(), face.width(), 1), strong);
+    painter->fillRect(QRectF(face.left(), face.top() + 1, 1, face.height() - 1), strong);
+    painter->fillRect(QRectF(face.left() + 1, face.bottom() - 1, face.width() - 1, 1), weak);
+    painter->fillRect(QRectF(face.right() - 1, face.top() + 1, 1, face.height() - 2), weak);
+    QColor soft = t.thumbBorder;
+    soft.setAlphaF(0.5);
+    for (const QPointF &corner : {face.topLeft(), QPointF(face.right() - 1, face.top()),
+                                  QPointF(face.left(), face.bottom() - 1), QPointF(face.right() - 1, face.bottom() - 1)}) {
+        painter->fillRect(QRectF(corner, QSizeF(1, 1)), soft);
+    }
+    painter->restore();
+
+    const QColor glyph = enabled ? t.arrowGlyph : t.arrowGlyphDisabled;
+    drawChevron(painter, up.center(), Qt::Vertical, false, glyph, true);
+    drawChevron(painter, down.center(), Qt::Vertical, true, glyph, true);
 }
 
 void ProxyStyle::drawTab(const QStyleOptionTab *tab, QPainter *painter) const
@@ -955,7 +1006,10 @@ void ProxyStyle::drawScrollBar(const QStyleOptionSlider *slider, QPainter *paint
     const QRectF addLine = snapped(addLineRect, dpr);
 
     painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, false);
 
+    // Luna shaft: a light gradient across the bar with a 1 px edge on both
+    // long sides.  It also shows through the gaps of the buttons.
     QLinearGradient track;
     if (vertical) {
         track = QLinearGradient(groove.left(), 0, groove.right(), 0);
@@ -964,16 +1018,14 @@ void ProxyStyle::drawScrollBar(const QStyleOptionSlider *slider, QPainter *paint
     }
     track.setColorAt(0, t.trackNear);
     track.setColorAt(1, t.trackFar);
-    painter->fillRect(groove, track);
-    painter->fillRect(subLine, track);
-    painter->fillRect(addLine, track);
-    painter->setPen(QPen(t.trackEdge, thinLine(1, dpr)));
+    const QRectF bar = snapped(slider->rect, dpr);
+    painter->fillRect(bar, track);
     if (vertical) {
-        painter->drawLine(groove.topLeft(), groove.bottomLeft());
-        painter->drawLine(groove.topRight(), groove.bottomRight());
+        painter->fillRect(QRectF(bar.left(), bar.top(), 1, bar.height()), t.trackEdge);
+        painter->fillRect(QRectF(bar.right() - 1, bar.top(), 1, bar.height()), t.trackEdge);
     } else {
-        painter->drawLine(groove.topLeft(), groove.topRight());
-        painter->drawLine(groove.bottomLeft(), groove.bottomRight());
+        painter->fillRect(QRectF(bar.left(), bar.top(), bar.width(), 1), t.trackEdge);
+        painter->fillRect(QRectF(bar.left(), bar.bottom() - 1, bar.width(), 1), t.trackEdge);
     }
 
     const bool subActive = slider->activeSubControls & SC_ScrollBarSubLine;
@@ -985,14 +1037,10 @@ void ProxyStyle::drawScrollBar(const QStyleOptionSlider *slider, QPainter *paint
 
     QColor near = t.thumbNear;
     QColor far = t.thumbFar;
-    QColor edge = t.thumbEdge;
-    QColor border = t.thumbBorder;
     const bool sliderActive = slider->activeSubControls & SC_ScrollBarSlider;
     if (!enabled) {
         near = t.thumbDisabledNear;
         far = t.thumbDisabledFar;
-        edge = m_tokens.button.borderDisabled;
-        border = m_tokens.button.disabledFace;
     } else if (down && sliderActive) {
         near = t.thumbPressedNear;
         far = t.thumbPressedFar;
@@ -1000,48 +1048,25 @@ void ProxyStyle::drawScrollBar(const QStyleOptionSlider *slider, QPainter *paint
         near = t.thumbHotNear;
         far = t.thumbHotFar;
     }
+    const QColor side = enabled ? t.edgeSide : t.edgeSideDisabled;
+    const QColor end = enabled ? t.edgeEnd : t.edgeEndDisabled;
+    // The lighter shadow runs along the thumb, the darker one across its end.
+    drawLunaBubble(painter, thumb, slider->orientation, near, far, false,
+                   vertical ? side : end, vertical ? end : side);
 
-    const qreal inset = t.thumbInset;
-    const qreal borderWidth = thinLine(1, dpr);
-    const QRectF outer = thumb.adjusted(inset, inset, -inset, -inset);
-    painter->fillRect(outer, border);
-    painter->fillRect(QRectF(outer.right() - borderWidth, outer.top(), borderWidth, outer.height()), edge);
-    painter->fillRect(QRectF(outer.left(), outer.bottom() - borderWidth, outer.width(), borderWidth), edge);
-    const QRectF fill = outer.adjusted(borderWidth, borderWidth, -borderWidth, -borderWidth);
-
-    QLinearGradient thumbGradient;
-    if (vertical) {
-        thumbGradient = QLinearGradient(fill.left(), 0, fill.right(), 0);
-    } else {
-        thumbGradient = QLinearGradient(0, fill.top(), 0, fill.bottom());
-    }
-    thumbGradient.setColorAt(0, near);
-    thumbGradient.setColorAt(1, far);
-    painter->fillRect(fill, thumbGradient);
-
-    // The Luna gripper: three short lines in the middle of the thumb.
-    const qreal length = vertical ? fill.height() : fill.width();
+    // The Luna gripper: an 8x8 cell of four light lines, each with a dark
+    // line one pixel below and to the right of it.
+    const qreal length = vertical ? thumb.height() : thumb.width();
     if (enabled && length >= t.minThumb) {
-        const QPointF center = fill.center();
-        const qreal line = thinLine(1, dpr);
-        painter->setPen(QPen(t.gripperLight, line));
-        for (int i = -3; i <= 3; i += 2) {
+        const qreal gx = thumb.left() + std::floor((thumb.width() - 8) / 2);
+        const qreal gy = thumb.top() + std::floor((thumb.height() - 8) / 2);
+        for (int i = 0; i < 8; i += 2) {
             if (vertical) {
-                painter->drawLine(QPointF(center.x() - 2.5, center.y() + i),
-                                  QPointF(center.x() + 2.5, center.y() + i));
+                painter->fillRect(QRectF(gx + 1, gy + i, 6, 1), t.gripperLight);
+                painter->fillRect(QRectF(gx + 2, gy + i + 1, 6, 1), t.gripperDark);
             } else {
-                painter->drawLine(QPointF(center.x() + i, center.y() - 2.5),
-                                  QPointF(center.x() + i, center.y() + 2.5));
-            }
-        }
-        painter->setPen(QPen(t.gripperDark, line));
-        for (int i = -2; i <= 2; i += 2) {
-            if (vertical) {
-                painter->drawLine(QPointF(center.x() - 2.5, center.y() + i),
-                                  QPointF(center.x() + 2.5, center.y() + i));
-            } else {
-                painter->drawLine(QPointF(center.x() + i, center.y() - 2.5),
-                                  QPointF(center.x() + i, center.y() + 2.5));
+                painter->fillRect(QRectF(gx + i, gy + 1, 1, 6), t.gripperLight);
+                painter->fillRect(QRectF(gx + i + 1, gy + 2, 1, 6), t.gripperDark);
             }
         }
     }
@@ -1049,46 +1074,119 @@ void ProxyStyle::drawScrollBar(const QStyleOptionSlider *slider, QPainter *paint
     painter->restore();
 }
 
+void ProxyStyle::drawLunaBubble(QPainter *painter, const QRectF &rect, Qt::Orientation orientation,
+                                const QColor &near, const QColor &far, bool diagonal,
+                                const QColor &rightEdge, const QColor &bottomEdge) const
+{
+    // The shape shared by the Luna arrow buttons and thumb, in logical
+    // pixels: a 1 px gap of shaft colour on the left (vertical bar) or top
+    // (horizontal), then a white frame round a bevelled gradient face, and a
+    // shadow on the right and bottom that fades out at the rounded corners.
+    const ScrollBarTokens &t = m_tokens.scrollbar;
+    const QRectF b = orientation == Qt::Vertical ? rect.adjusted(1, 0, 0, 0) : rect.adjusted(0, 1, 0, 0);
+    const qreal w = b.width();
+    const qreal h = b.height();
+    if (w < 6 || h < 6) {
+        return;
+    }
+    const QColor track = t.trackEdge;
+    const QColor frame = t.thumbBorder;
+    const auto px = [&](qreal x, qreal y, qreal pw, qreal ph, const QColor &c) {
+        painter->fillRect(QRectF(b.left() + x, b.top() + y, pw, ph), c);
+    };
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, false);
+    painter->fillRect(rect, track);
+
+    // Face: a diagonal gradient on the square buttons, across the bar on the thumb.
+    const QRectF face(b.left() + 1, b.top() + 1, w - 3, h - 3);
+    QLinearGradient gradient;
+    if (diagonal) {
+        gradient = QLinearGradient(face.topLeft(), face.bottomRight());
+    } else if (orientation == Qt::Vertical) {
+        gradient = QLinearGradient(face.left(), 0, face.right(), 0);
+    } else {
+        gradient = QLinearGradient(0, face.top(), 0, face.bottom());
+    }
+    gradient.setColorAt(0, near);
+    gradient.setColorAt(1, far);
+    painter->fillRect(face, gradient);
+
+    // Bevel: the outer ring of the face is tinted towards the shadow, the
+    // top-left side more than the bottom-right one.
+    QColor strong = rightEdge;
+    strong.setAlphaF(0.25);
+    QColor weak = rightEdge;
+    weak.setAlphaF(0.12);
+    px(1, 1, w - 3, 1, strong);
+    px(1, 2, 1, h - 4, strong);
+    px(1, h - 3, w - 3, 1, weak);
+    px(w - 3, 2, 1, h - 5, weak);
+    // The face corners lean towards the frame, which rounds them.
+    QColor soft = frame;
+    soft.setAlphaF(0.5);
+    px(1, 1, 1, 1, soft);
+    px(w - 3, 1, 1, 1, soft);
+    px(1, h - 3, 1, 1, soft);
+    px(w - 3, h - 3, 1, 1, soft);
+    if (!diagonal) {
+        // The thumb face brightens into its top-left corner as well.
+        QColor glow = frame;
+        glow.setAlphaF(0.35);
+        px(2, 2, 1, 1, glow);
+    }
+
+    // White frame, with the bottom corners blended into the shadow.
+    px(0, 0, w - 1, 1, frame);
+    px(0, 1, 1, h - 3, frame);
+    px(w - 2, 1, 1, h - 3, frame);
+    px(1, h - 2, w - 3, 1, frame);
+    px(0, h - 2, 1, 1, mix(frame, bottomEdge, 0.55));
+    px(w - 2, h - 2, 1, 1, mix(frame, bottomEdge, 0.6));
+
+    // Right shadow, fading in below the top corner and out above the bottom one.
+    px(w - 1, 1, 1, h - 3, rightEdge);
+    px(w - 1, 1, 1, 1, mix(track, rightEdge, 0.25));
+    px(w - 1, 2, 1, 1, mix(track, rightEdge, 0.55));
+    px(w - 1, 3, 1, 1, mix(track, rightEdge, 0.8));
+    px(w - 1, h - 3, 1, 1, mix(track, rightEdge, 0.75));
+
+    // Bottom shadow, the same at both of its ends.
+    px(0, h - 1, w - 1, 1, bottomEdge);
+    px(0, h - 1, 1, 1, mix(track, bottomEdge, 0.1));
+    px(1, h - 1, 1, 1, mix(track, bottomEdge, 0.5));
+    px(2, h - 1, 1, 1, mix(track, bottomEdge, 0.75));
+    px(3, h - 1, 1, 1, mix(track, bottomEdge, 0.9));
+    px(w - 4, h - 1, 1, 1, mix(track, bottomEdge, 0.9));
+    px(w - 3, h - 1, 1, 1, mix(track, bottomEdge, 0.75));
+    px(w - 2, h - 1, 1, 1, mix(track, bottomEdge, 0.1));
+    painter->restore();
+}
+
 void ProxyStyle::drawArrowButton(const QRectF &rect, Qt::Orientation orientation, bool forward, bool enabled, bool hot, bool pressed, QPainter *painter) const
 {
     const ScrollBarTokens &t = m_tokens.scrollbar;
-    const qreal dpr = painter->device()->devicePixelRatioF();
-    const qreal border = thinLine(1, dpr);
-    const QRectF button = rect;
-    if (button.width() <= 2 || button.height() <= 2) {
-        return;
-    }
 
-    QColor near = t.thumbNear;
-    QColor far = t.thumbFar;
+    QColor near = t.arrowNear;
+    QColor far = t.arrowFar;
     if (!enabled) {
-        near = t.thumbDisabledNear;
-        far = t.thumbDisabledFar;
+        near = t.arrowDisabledNear;
+        far = t.arrowDisabledFar;
     } else if (pressed) {
-        near = t.thumbPressedNear;
-        far = t.thumbPressedFar;
+        near = t.arrowPressedNear;
+        far = t.arrowPressedFar;
     } else if (hot) {
-        near = t.thumbHotNear;
-        far = t.thumbHotFar;
+        near = t.arrowHotNear;
+        far = t.arrowHotFar;
     }
+    drawLunaBubble(painter, rect, orientation, near, far, true,
+                   enabled ? t.edgeSide : t.edgeSideDisabled,
+                   enabled ? t.edgeEnd : t.edgeEndDisabled);
 
-    painter->save();
-    painter->setRenderHint(QPainter::Antialiasing, true);
-    painter->fillRect(button, t.thumbBorder);
-    painter->setPen(QPen(enabled ? t.arrowButtonEdge : m_tokens.button.borderDisabled, border));
-    painter->drawLine(button.bottomLeft() + QPointF(0, -border / 2), button.bottomRight() + QPointF(0, -border / 2));
-    painter->drawLine(button.topRight() + QPointF(-border / 2, 0), button.bottomRight() + QPointF(-border / 2, 0));
-
-    const QRectF fill = button.adjusted(border, border, -border, -border);
-    QLinearGradient gradient(fill.topLeft(), fill.bottomLeft());
-    gradient.setColorAt(0, near);
-    gradient.setColorAt(1, far);
-    painter->fillRect(fill, gradient);
-
-    const QPointF center = button.center();
-    const QColor glyph = enabled ? t.arrowGlyph : t.arrowGlyphDisabled;
-    painter->restore();
-    drawChevron(painter, center, orientation, forward, glyph, dpr, 1.25);
+    // Luna places the glyph relative to the whole cell, gap included.
+    drawChevron(painter, rect.center(), orientation, forward,
+                enabled ? t.arrowGlyph : t.arrowGlyphDisabled, false);
 }
 
 int ProxyStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWidget *widget) const
