@@ -1,3 +1,4 @@
+#include <QApplication>
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 #include "aeroshellproxystyle.h"
@@ -72,7 +73,7 @@ ProxyStyle::ProxyStyle()
     : QProxyStyle(QStringLiteral("Fusion"))
     , m_info(currentInfo())
     , m_tokens(StyleTokens::load(m_info))
-    , m_ours(m_info.family == u"xp"_s && m_tokens.loaded)
+    , m_ours(m_tokens.loaded)
 {
 }
 
@@ -1200,6 +1201,14 @@ void ProxyStyle::drawArrowButton(const QRectF &rect, Qt::Orientation orientation
     // Luna places the glyph relative to the whole cell, gap included.
     drawChevron(painter, rect.center(), orientation, forward,
                 enabled ? t.arrowGlyph : t.arrowGlyphDisabled, false);
+}
+
+void ProxyStyle::polish(QApplication *app)
+{
+    QProxyStyle::polish(app);
+    if (m_info.isDark()) {
+        app->setPalette(standardPalette());
+    }
 }
 
 QPalette ProxyStyle::standardPalette() const

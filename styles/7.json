@@ -61,6 +61,100 @@
         }
     },
 
+    "tokens": {
+        "button": {
+            "height": 23,
+            "minWidth": 75,
+            "radius": 4,
+            "border": 1,
+            "padding": 3,
+            "middleAt": 0.86,
+            "pressedMiddleAt": 0.94,
+            "colors": {
+                "text": "#000000",
+                "textDisabled": "#838383",
+                "border": "#6a8db3",
+                "borderDisabled": "#c8c8c8",
+                "face": "#e8f2fb",
+                "disabledFace": "#f5f5f5",
+                "top": "#f6fbff",
+                "middle": "#dcecf9",
+                "bottom": "#b8d2ea",
+                "pressedTop": "#c4d9ed",
+                "pressedMiddle": "#b5cee8",
+                "pressedBottom": "#d5e8f8",
+                "hoverOuter": "#eaf6ff",
+                "hoverInner": "#b7d9f5",
+                "hoverBottom": "#7aa9d8",
+                "defaultAccent": "#6fa8dc"
+            }
+        },
+        "scrollbar": {
+            "extent": 17,
+            "minThumb": 20,
+            "arrow": 17,
+            "colors": {
+                "trackNear": "#f0f0f0",
+                "trackFar": "#fbfbfb",
+                "trackEdge": "#d0d0d0",
+                "thumbNear": "#d5e6f7",
+                "thumbFar": "#adc9e6",
+                "thumbBorder": "#ffffff",
+                "thumbHotNear": "#eaf5ff",
+                "thumbHotFar": "#c4dcf2",
+                "thumbPressedNear": "#9dbfdf",
+                "thumbPressedFar": "#c0d8ef",
+                "thumbDisabledNear": "#eeeeee",
+                "thumbDisabledFar": "#f7f7f7",
+                "arrowNear": "#d5e6f7",
+                "arrowFar": "#adc9e6",
+                "arrowHotNear": "#eaf5ff",
+                "arrowHotFar": "#c4dcf2",
+                "arrowPressedNear": "#9dbfdf",
+                "arrowPressedFar": "#c0d8ef",
+                "arrowDisabledNear": "#eeeeee",
+                "arrowDisabledFar": "#f7f7f7",
+                "arrowGlyph": "#4a6a8a",
+                "arrowGlyphDisabled": "#a0a0a0",
+                "edgeSide": "#8ba7c2",
+                "edgeEnd": "#6f8faf",
+                "edgeSideDisabled": "#cccccc",
+                "edgeEndDisabled": "#bbbbbb",
+                "gripperLight": "#ffffff",
+                "gripperDark": "#9db9d6"
+            }
+        },
+        "field": {
+            "height": 21,
+            "padding": 2,
+            "colors": {
+                "border": "#7f9db9",
+                "borderDisabled": "#c8c8c8",
+                "background": "#ffffff",
+                "backgroundDisabled": "#f5f5f5",
+                "text": "#000000",
+                "textDisabled": "#838383",
+                "innerShadow": "#d6d2c2"
+            }
+        },
+        "indicator": {
+            "size": 13,
+            "spacing": 4,
+            "colors": {
+                "border": "#6a8db3",
+                "borderDisabled": "#c8c8c8",
+                "faceTop": "#ffffff",
+                "faceBottom": "#f2f7fc",
+                "faceDisabled": "#f5f5f5",
+                "pressedFace": "#dcecf9",
+                "hotOuter": "#eaf6ff",
+                "hotInner": "#b7d9f5",
+                "mark": "#1e6fba",
+                "markDisabled": "#a0a0a0"
+            }
+        }
+    },
+
     "variants": {
         "aero": {
             "name": "Aero",

@@ -275,7 +275,10 @@ private Q_SLOTS:
 
         // A family without a token block falls back to the base style.
         info.family = u"7"_s;
-        QVERIFY(!StyleTokens::load(info).loaded);
+        const StyleTokens aero = StyleTokens::load(info);
+        QVERIFY(aero.loaded);
+        QCOMPARE(aero.button.radius, 4);
+        QCOMPARE(aero.button.borderColor.name(), u"#6a8db3"_s);
     }
 
     void stylePalette()
