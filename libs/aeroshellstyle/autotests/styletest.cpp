@@ -268,6 +268,10 @@ private Q_SLOTS:
         QCOMPARE(tokens.button.borderColor.name(), u"#003c74"_s);
         QCOMPARE(tokens.scrollbar.extent, 17);
         QCOMPARE(tokens.button.hoverInner.name(), u"#fdd889"_s);
+        QCOMPARE(tokens.field.border.name(), u"#7f9db9"_s);
+        QCOMPARE(tokens.field.height, 21);
+        QCOMPARE(tokens.indicator.size, 13);
+        QCOMPARE(tokens.indicator.mark.name(), u"#21a121"_s);
 
         // A family without a token block falls back to the base style.
         info.family = u"7"_s;

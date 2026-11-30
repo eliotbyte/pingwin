@@ -103,6 +103,41 @@ ButtonTokens ButtonTokens::fromJson(const QJsonObject &json)
     return t;
 }
 
+FieldTokens FieldTokens::fromJson(const QJsonObject &json)
+{
+    FieldTokens t;
+    const QJsonObject c = json.value(QStringLiteral("colors")).toObject();
+    t.height = integer(json, "height", t.height);
+    t.padding = integer(json, "padding", t.padding);
+    t.border = color(c, "border", t.border);
+    t.borderDisabled = color(c, "borderDisabled", t.borderDisabled);
+    t.background = color(c, "background", t.background);
+    t.backgroundDisabled = color(c, "backgroundDisabled", t.backgroundDisabled);
+    t.text = color(c, "text", t.text);
+    t.textDisabled = color(c, "textDisabled", t.textDisabled);
+    t.innerShadow = color(c, "innerShadow", t.innerShadow);
+    return t;
+}
+
+IndicatorTokens IndicatorTokens::fromJson(const QJsonObject &json)
+{
+    IndicatorTokens t;
+    const QJsonObject c = json.value(QStringLiteral("colors")).toObject();
+    t.size = integer(json, "size", t.size);
+    t.spacing = integer(json, "spacing", t.spacing);
+    t.border = color(c, "border", t.border);
+    t.borderDisabled = color(c, "borderDisabled", t.borderDisabled);
+    t.faceTop = color(c, "faceTop", t.faceTop);
+    t.faceBottom = color(c, "faceBottom", t.faceBottom);
+    t.faceDisabled = color(c, "faceDisabled", t.faceDisabled);
+    t.pressedFace = color(c, "pressedFace", t.pressedFace);
+    t.hotOuter = color(c, "hotOuter", t.hotOuter);
+    t.hotInner = color(c, "hotInner", t.hotInner);
+    t.mark = color(c, "mark", t.mark);
+    t.markDisabled = color(c, "markDisabled", t.markDisabled);
+    return t;
+}
+
 ScrollBarTokens ScrollBarTokens::fromJson(const QJsonObject &json)
 {
     ScrollBarTokens t;
@@ -131,7 +166,11 @@ ScrollBarTokens ScrollBarTokens::fromJson(const QJsonObject &json)
 
     t.arrowNear = color(c, "arrowNear", t.arrowNear);
     t.arrowFar = color(c, "arrowFar", t.arrowFar);
-    t.arrowDisabled = color(c, "arrowDisabled", t.arrowDisabled);
+    t.arrowGlyph = color(c, "arrowGlyph", t.arrowGlyph);
+    t.arrowGlyphDisabled = color(c, "arrowGlyphDisabled", t.arrowGlyphDisabled);
+    t.arrowButtonEdge = color(c, "arrowButtonEdge", t.arrowButtonEdge);
+    t.gripperLight = color(c, "gripperLight", t.gripperLight);
+    t.gripperDark = color(c, "gripperDark", t.gripperDark);
     return t;
 }
 
@@ -141,6 +180,8 @@ StyleTokens StyleTokens::fromJson(const QJsonObject &tokens)
     out.loaded = !tokens.isEmpty();
     out.button = ButtonTokens::fromJson(tokens.value(QStringLiteral("button")).toObject());
     out.scrollbar = ScrollBarTokens::fromJson(tokens.value(QStringLiteral("scrollbar")).toObject());
+    out.field = FieldTokens::fromJson(tokens.value(QStringLiteral("field")).toObject());
+    out.indicator = IndicatorTokens::fromJson(tokens.value(QStringLiteral("indicator")).toObject());
     return out;
 }
 

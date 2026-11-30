@@ -67,7 +67,40 @@
                 "thumbDisabledFar": "#eeeee7",
                 "arrowNear": "#a8c2f0",
                 "arrowFar": "#6f8fd8",
-                "arrowDisabled": "#b8b7aa"
+                "arrowGlyph": "#4d6185",
+                "arrowGlyphDisabled": "#c9c9c2",
+                "arrowButtonEdge": "#aec4e5",
+                "gripperLight": "#eef4fe",
+                "gripperDark": "#8cb0f8"
+            }
+        },
+        "field": {
+            "height": 21,
+            "padding": 2,
+            "colors": {
+                "border": "#7f9db9",
+                "borderDisabled": "#c9c7ba",
+                "background": "#ffffff",
+                "backgroundDisabled": "#f5f4ea",
+                "text": "#000000",
+                "textDisabled": "#a1a192",
+                "innerShadow": "#d6d2c2"
+            }
+        },
+        "indicator": {
+            "size": 13,
+            "spacing": 4,
+            "colors": {
+                "border": "#003c74",
+                "borderDisabled": "#c9c7ba",
+                "faceTop": "#ffffff",
+                "faceBottom": "#f1efe6",
+                "faceDisabled": "#f5f4ea",
+                "pressedFace": "#e5e5de",
+                "hotOuter": "#fff0cf",
+                "hotInner": "#fdd889",
+                "mark": "#21a121",
+                "markDisabled": "#c9c9c2"
             }
         }
     },

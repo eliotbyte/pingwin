@@ -4,7 +4,12 @@
 
 #include <QProxyStyle>
 #include <QStyleOptionButton>
+#include <QStyleOptionComboBox>
+#include <QStyleOptionHeader>
+#include <QStyleOptionProgressBar>
 #include <QStyleOptionSlider>
+#include <QStyleOptionSpinBox>
+#include <QStyleOptionTab>
 
 #include "tokens.h"
 
@@ -23,6 +28,7 @@ class ProxyStyle : public QProxyStyle
 public:
     ProxyStyle();
 
+    void drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override;
     void drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget = nullptr) const override;
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override;
     QRect subControlRect(ComplexControl control, const QStyleOptionComplex *option, SubControl subControl, const QWidget *widget = nullptr) const override;
@@ -31,9 +37,17 @@ public:
 
 private:
     void drawButtonBevel(const QStyleOptionButton *button, QPainter *painter) const;
+    void drawIndicator(const QStyleOption *option, bool radio, QPainter *painter) const;
+    void drawField(const QRectF &rect, bool enabled, bool focus, QPainter *painter) const;
+    void drawToolButton(const QStyleOption *option, QPainter *painter) const;
+    void drawCombo(const QStyleOptionComboBox *combo, QPainter *painter) const;
+    void drawSpin(const QStyleOptionSpinBox *spin, QPainter *painter) const;
+    void drawTab(const QStyleOptionTab *tab, QPainter *painter) const;
+    void drawHeader(const QStyleOptionHeader *header, QPainter *painter) const;
+    void drawChevron(QPainter *painter, const QPointF &center, Qt::Orientation orientation, bool forward, const QColor &color, qreal dpr) const;
     void scrollBarRects(const QStyleOptionSlider *slider, QRect *subLine, QRect *addLine, QRect *groove, QRect *thumb) const;
     void drawScrollBar(const QStyleOptionSlider *slider, QPainter *painter) const;
-    void drawArrow(const QRectF &rect, Qt::Orientation orientation, bool forward, bool enabled, QPainter *painter) const;
+    void drawArrowButton(const QRectF &rect, Qt::Orientation orientation, bool forward, bool enabled, bool hot, bool pressed, QPainter *painter) const;
 
     StyleInfo m_info;
     StyleTokens m_tokens;

@@ -8,17 +8,110 @@
 //   aeroshellstyle-gallery --out gallery-150.png
 
 #include <QApplication>
+#include <QCheckBox>
+#include <QComboBox>
+#include <QHBoxLayout>
+#include <QLineEdit>
+#include <QListWidget>
+#include <QMenuBar>
+#include <QProgressBar>
+#include <QPushButton>
+#include <QRadioButton>
+#include <QSpinBox>
+#include <QTabWidget>
+#include <QTableWidget>
+#include <QToolBar>
+#include <QVBoxLayout>
 #include <QCommandLineParser>
 #include <QFontMetrics>
 #include <QPainter>
 #include <QStyle>
 #include <QStyleFactory>
+#include <QAbstractSpinBox>
 #include <QStyleOptionButton>
+#include <QStyleOptionComboBox>
+#include <QStyleOptionHeader>
+#include <QStyleOptionProgressBar>
 #include <QStyleOptionSlider>
+#include <QStyleOptionSpinBox>
+#include <QStyleOptionTab>
 #include <QTimer>
 #include <QWidget>
 
 using namespace Qt::StringLiterals;
+
+class WidgetDemo : public QWidget
+{
+public:
+    explicit WidgetDemo(QWidget *parent = nullptr)
+        : QWidget(parent)
+    {
+        setAutoFillBackground(true);
+        resize(800, 500);
+        auto *outer = new QVBoxLayout(this);
+        outer->setContentsMargins(8, 8, 8, 8);
+
+        auto *menu = new QMenuBar(this);
+        auto *file = menu->addMenu(u"File"_s);
+        file->addAction(u"Open"_s);
+        file->addAction(u"Save"_s);
+        menu->addMenu(u"Edit"_s);
+        menu->addMenu(u"View"_s);
+        outer->addWidget(menu);
+
+        auto *tools = new QToolBar(this);
+        tools->addAction(u"New"_s);
+        tools->addAction(u"Open"_s);
+        tools->addAction(u"Save"_s);
+        tools->addSeparator();
+        tools->addAction(u"Search"_s);
+        tools->setToolButtonStyle(Qt::ToolButtonTextOnly);
+        outer->addWidget(tools);
+
+        auto *row = new QHBoxLayout;
+        auto *left = new QVBoxLayout;
+        auto *ok = new QPushButton(u"OK"_s, this);
+        ok->setDefault(true);
+        left->addWidget(ok);
+        left->addWidget(new QPushButton(u"Cancel"_s, this));
+        left->addWidget(new QCheckBox(u"Check box"_s, this));
+        auto *radio = new QRadioButton(u"Radio button"_s, this);
+        radio->setChecked(true);
+        left->addWidget(radio);
+        auto *edit = new QLineEdit(u"Typed text"_s, this);
+        left->addWidget(edit);
+        auto *combo = new QComboBox(this);
+        combo->addItems({u"Choice"_s, u"Another"_s});
+        left->addWidget(combo);
+        auto *spin = new QSpinBox(this);
+        spin->setValue(42);
+        left->addWidget(spin);
+        auto *progress = new QProgressBar(this);
+        progress->setValue(64);
+        left->addWidget(progress);
+        auto *disabled = new QPushButton(u"Disabled"_s, this);
+        disabled->setEnabled(false);
+        left->addWidget(disabled);
+        row->addLayout(left, 1);
+
+        auto *tabs = new QTabWidget(this);
+        auto *list = new QListWidget(this);
+        for (int i = 0; i < 40; ++i) {
+            list->addItem(u"Item %1"_s.arg(i));
+        }
+        tabs->addTab(list, u"List"_s);
+        auto *table = new QTableWidget(6, 2, this);
+        table->setHorizontalHeaderLabels({u"Name"_s, u"Size"_s});
+        for (int r = 0; r < 6; ++r) {
+            table->setItem(r, 0, new QTableWidgetItem(u"file%1.txt"_s.arg(r)));
+            table->setItem(r, 1, new QTableWidgetItem(u"%1 KB"_s.arg(r * 12)));
+        }
+        tabs->addTab(table, u"Files"_s);
+        row->addWidget(tabs, 2);
+
+        outer->addLayout(row, 1);
+    }
+};
 
 class Gallery : public QWidget
 {
@@ -27,7 +120,7 @@ public:
         : QWidget(parent)
     {
         setAttribute(Qt::WA_OpaquePaintEvent);
-        resize(800, 480);
+        resize(800, 500);
     }
 
 protected:
@@ -60,9 +153,11 @@ protected:
         }
 
         drawScrollBars(p);
+        drawIndicators(p);
+        drawMoreControls(p);
 
         p.setPen(QColor(QStringLiteral("#39435a")));
-        p.drawText(QPointF(32, 462), u"thin lines are whole physical pixels; gradient and radius are vector"_s);
+        p.drawText(QPointF(32, 482), u"thin lines are whole physical pixels; gradient and radius are vector"_s);
     }
 
 private:
@@ -90,6 +185,124 @@ private:
         style()->drawControl(QStyle::CE_PushButtonLabel, &opt, &p, this);
     }
 
+    void drawMoreControls(QPainter &p)
+    {
+        p.setPen(QColor(QStringLiteral("#39435a")));
+        p.drawText(QPointF(430, 250), u"Field / combo / spin / tab / header / progress"_s);
+
+        // Text field.
+        QRect field(430, 260, 200, 21);
+        QStyleOption opt;
+        opt.initFrom(this);
+        opt.rect = field;
+        opt.state |= QStyle::State_Enabled;
+        style()->drawPrimitive(QStyle::PE_PanelLineEdit, &opt, &p, this);
+        p.setPen(Qt::black);
+        p.drawText(field.adjusted(4, 0, -4, 0), Qt::AlignVCenter, u"Typed text"_s);
+
+        // Combo box.
+        QStyleOptionComboBox combo;
+        combo.initFrom(this);
+        combo.rect = QRect(430, 290, 200, 21);
+        combo.state |= QStyle::State_Enabled;
+        combo.frame = true;
+        combo.editable = false;
+        combo.currentText = u"Choice"_s;
+        style()->drawComplexControl(QStyle::CC_ComboBox, &combo, &p, this);
+        p.setPen(Qt::black);
+        p.drawText(combo.rect.adjusted(4, 0, -20, 0), Qt::AlignVCenter, combo.currentText);
+
+        // Spin box.
+        QStyleOptionSpinBox spin;
+        spin.initFrom(this);
+        spin.rect = QRect(430, 320, 120, 21);
+        spin.state |= QStyle::State_Enabled;
+        spin.frame = true;
+        spin.buttonSymbols = QAbstractSpinBox::UpDownArrows;
+        style()->drawComplexControl(QStyle::CC_SpinBox, &spin, &p, this);
+        p.setPen(Qt::black);
+        p.drawText(spin.rect.adjusted(4, 0, -20, 0), Qt::AlignVCenter, u"42"_s);
+
+        // Tab.
+        QStyleOptionTab tab;
+        tab.initFrom(this);
+        tab.rect = QRect(590, 352, 100, 24);
+        tab.state |= QStyle::State_Enabled | QStyle::State_Selected;
+        tab.shape = QTabBar::RoundedNorth;
+        style()->drawControl(QStyle::CE_TabBarTabShape, &tab, &p, this);
+        p.setPen(Qt::black);
+        p.drawText(tab.rect, Qt::AlignCenter, u"Tab"_s);
+
+        // Header section.
+        QStyleOptionHeader header;
+        header.initFrom(this);
+        header.rect = QRect(700, 352, 100, 20);
+        header.state |= QStyle::State_Enabled;
+        header.text = u"Name"_s;
+        style()->drawControl(QStyle::CE_HeaderSection, &header, &p, this);
+        p.setPen(Qt::black);
+        p.drawText(header.rect.adjusted(4, 0, -4, 0), Qt::AlignVCenter, header.text);
+
+        // Progress bar.
+        QStyleOptionProgressBar progress;
+        progress.initFrom(this);
+        progress.rect = QRect(430, 430, 220, 18);
+        progress.state |= QStyle::State_Enabled | QStyle::State_Horizontal;
+        progress.minimum = 0;
+        progress.maximum = 100;
+        progress.progress = 64;
+        style()->drawControl(QStyle::CE_ProgressBarGroove, &progress, &p, this);
+        style()->drawControl(QStyle::CE_ProgressBarContents, &progress, &p, this);
+
+        // Tool buttons: normal, hot, pressed.
+        for (int i = 0; i < 3; ++i) {
+            QStyleOption tool;
+            tool.initFrom(this);
+            tool.rect = QRect(680 + i * 34, 430, 28, 28);
+            tool.state |= QStyle::State_Enabled;
+            if (i == 1) tool.state |= QStyle::State_MouseOver;
+            if (i == 2) tool.state |= QStyle::State_Sunken;
+            style()->drawPrimitive(QStyle::PE_PanelButtonTool, &tool, &p, this);
+            p.setPen(QColor(QStringLiteral("#4d6185")));
+            p.drawRect(tool.rect.center().x() - 4, tool.rect.center().y() - 4, 8, 8);
+        }
+    }
+
+    void drawIndicators(QPainter &p)
+    {
+        p.setPen(QColor(QStringLiteral("#39435a")));
+        p.drawText(QPointF(32, 390), u"Check boxes / radio buttons"_s);
+
+        struct Item { const char *label; bool radio; int state; };
+        const Item items[] = {
+            {"off", false, 0},
+            {"on", false, 1},
+            {"hot", false, 2},
+            {"off", true, 0},
+            {"on", true, 1},
+            {"hot", true, 2},
+            {"disabled", false, 3},
+        };
+        int x = 32;
+        for (const Item &item : items) {
+            QStyleOptionButton opt;
+            opt.initFrom(this);
+            opt.rect = QRect(x, 400, 13, 13);
+            opt.state = QStyle::State_Enabled | QStyle::State_Active;
+            if (item.state == 1) {
+                opt.state |= QStyle::State_On;
+            } else if (item.state == 2) {
+                opt.state |= QStyle::State_MouseOver;
+            } else if (item.state == 3) {
+                opt.state = QStyle::State_None;
+            }
+            style()->drawPrimitive(item.radio ? QStyle::PE_IndicatorRadioButton : QStyle::PE_IndicatorCheckBox, &opt, &p, this);
+            p.setPen(QColor(QStringLiteral("#39435a")));
+            p.drawText(QRect(x + 18, 398, 40, 18), Qt::AlignVCenter, QString::fromLatin1(item.label));
+            x += 52;
+        }
+    }
+
     void drawScrollBars(QPainter &p)
     {
         p.setPen(QColor(QStringLiteral("#39435a")));
@@ -105,7 +318,7 @@ private:
         drawScrollBar(p, QRect(150, 230, 280, 17), Qt::Horizontal, 2);
 
         p.setPen(QColor(QStringLiteral("#39435a")));
-        p.drawText(QPointF(32, 420), u"normal / hover / pressed"_s);
+        p.drawText(QPointF(32, 378), u"normal / hover / pressed"_s);
     }
 
     void drawScrollBar(QPainter &p, const QRect &rect, Qt::Orientation orientation, int state)
@@ -139,6 +352,7 @@ int main(int argc, char **argv)
     QApplication app(argc, argv);
     QCommandLineParser parser;
     parser.addOption({u"out"_s, u"PNG file to write"_s, u"file"_s, u"gallery.png"_s});
+    parser.addOption({u"widgets"_s, u"Show real Qt widgets instead of the painted gallery"_s});
     parser.addOption({u"hold"_s, u"Keep the window open this many seconds"_s, u"seconds"_s, u"0"_s});
     parser.process(app);
 
@@ -149,16 +363,39 @@ int main(int argc, char **argv)
     }
     app.setStyle(style);
 
-    Gallery gallery;
-    gallery.show();
+    QPalette palette;
+    palette.setColor(QPalette::Window, QColor(QStringLiteral("#ece9d8")));
+    palette.setColor(QPalette::WindowText, QColor(Qt::black));
+    palette.setColor(QPalette::Base, QColor(Qt::white));
+    palette.setColor(QPalette::Text, QColor(Qt::black));
+    palette.setColor(QPalette::Button, QColor(QStringLiteral("#ece9d8")));
+    palette.setColor(QPalette::ButtonText, QColor(Qt::black));
+    palette.setColor(QPalette::Highlight, QColor(QStringLiteral("#316ac5")));
+    palette.setColor(QPalette::HighlightedText, QColor(Qt::white));
+    app.setPalette(palette);
+
+    const bool widgets = parser.isSet(u"widgets"_s);
+    QWidget demo;
+    if (widgets) {
+        demo.setAutoFillBackground(true);
+        demo.resize(800, 500);
+        auto *outer = new QVBoxLayout(&demo);
+        outer->setContentsMargins(8, 8, 8, 8);
+        WidgetDemo *content = new WidgetDemo(&demo);
+        outer->addWidget(content);
+    } else {
+        auto *gallery = new Gallery(&demo);
+        gallery->setGeometry(0, 0, 800, 500);
+    }
+    demo.show();
     app.processEvents();
 
     const QString out = parser.value(u"out"_s);
-    if (!gallery.grab().save(out)) {
+    if (!demo.grab().save(out)) {
         qCritical("Could not write %s", qPrintable(out));
         return 1;
     }
-    qInfo("wrote %s at %d %%", qPrintable(out), qRound(gallery.devicePixelRatioF() * 100));
+    qInfo("wrote %s at %d %%", qPrintable(out), qRound(demo.devicePixelRatioF() * 100));
 
     const int hold = parser.value(u"hold"_s).toInt();
     if (hold > 0) {

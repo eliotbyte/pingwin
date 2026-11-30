@@ -8,6 +8,7 @@
 #include <QPainterPath>
 #include <QPolygonF>
 #include <QStyleOptionButton>
+#include <QStyleOptionMenuItem>
 #include <QStyleOptionSlider>
 
 #include <cmath>
@@ -67,6 +68,362 @@ ProxyStyle::ProxyStyle()
 {
 }
 
+void ProxyStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
+{
+    if (m_ours && (element == PE_IndicatorCheckBox || element == PE_IndicatorRadioButton)) {
+        drawIndicator(option, element == PE_IndicatorRadioButton, painter);
+        return;
+    }
+    if (m_ours && (element == PE_PanelLineEdit || element == PE_FrameLineEdit)) {
+        const qreal dpr = painter->device()->devicePixelRatioF();
+        drawField(snapped(option->rect, dpr), option->state & State_Enabled, option->state & State_HasFocus, painter);
+        return;
+    }
+    if (m_ours && element == PE_PanelButtonTool) {
+        drawToolButton(option, painter);
+        return;
+    }
+    if (m_ours && (element == PE_PanelMenu || element == PE_PanelMenuBar)) {
+        painter->fillRect(option->rect, QColor(QStringLiteral("#ece9d8")));
+        if (element == PE_PanelMenu) {
+            painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5"))));
+            painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
+        } else {
+            painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5"))));
+            painter->drawLine(option->rect.bottomLeft(), option->rect.bottomRight());
+        }
+        return;
+    }
+    if (m_ours && element == PE_FrameGroupBox) {
+        painter->setPen(QPen(QColor(QStringLiteral("#d0d0bf"))));
+        painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
+        return;
+    }
+    if (m_ours && element == PE_FrameTabWidget) {
+        painter->setPen(QPen(QColor(QStringLiteral("#919b9c"))));
+        painter->setBrush(Qt::NoBrush);
+        painter->drawRect(option->rect.adjusted(0, 0, -1, -1));
+        return;
+    }
+    QProxyStyle::drawPrimitive(element, option, painter, widget);
+}
+
+void ProxyStyle::drawIndicator(const QStyleOption *option, bool radio, QPainter *painter) const
+{
+    const IndicatorTokens &t = m_tokens.indicator;
+    const qreal dpr = painter->device()->devicePixelRatioF();
+    const QRectF rect = snapped(option->rect, dpr);
+    const bool enabled = option->state & State_Enabled;
+    const bool on = option->state & State_On;
+    const bool mixed = option->state & State_NoChange;
+    const bool down = option->state & State_Sunken;
+    const bool hot = enabled && (option->state & State_MouseOver);
+    const qreal border = thinLine(1, dpr);
+
+    QColor borderColor = enabled ? t.border : t.borderDisabled;
+    QColor top = enabled ? t.faceTop : t.faceDisabled;
+    QColor bottom = enabled ? t.faceBottom : t.faceDisabled;
+    if (enabled && down) {
+        top = bottom = t.pressedFace;
+    }
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+
+    QPainterPath shape;
+    if (radio) {
+        shape.addEllipse(rect.adjusted(border / 2, border / 2, -border / 2, -border / 2));
+    } else {
+        shape.addRect(rect.adjusted(border / 2, border / 2, -border / 2, -border / 2));
+    }
+    painter->setPen(QPen(borderColor, border));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawPath(shape);
+
+    const QRectF inner = rect.adjusted(border, border, -border, -border);
+    QLinearGradient fill(inner.topLeft(), inner.bottomRight());
+    fill.setColorAt(0, top);
+    fill.setColorAt(1, bottom);
+    if (radio) {
+        QPainterPath circle;
+        circle.addEllipse(inner);
+        painter->fillPath(circle, fill);
+    } else {
+        painter->fillRect(inner, fill);
+    }
+
+    // Inner bevel: light top/left, shadow bottom/right.
+    painter->setPen(QPen(QColor(QStringLiteral("#ffffff")), border));
+    if (radio) {
+        QPainterPath highlight;
+        highlight.addEllipse(inner.adjusted(border, border, -border, -border));
+        painter->drawPath(highlight);
+    } else {
+        painter->drawLine(inner.topLeft() + QPointF(border / 2, border / 2),
+                          inner.topRight() + QPointF(-border / 2, border / 2));
+        painter->drawLine(inner.topLeft() + QPointF(border / 2, border / 2),
+                          inner.bottomLeft() + QPointF(border / 2, -border / 2));
+    }
+
+    if (hot) {
+        painter->setPen(QPen(t.hotInner, border));
+        painter->setBrush(Qt::NoBrush);
+        if (radio) {
+            QPainterPath ring;
+            ring.addEllipse(inner.adjusted(border, border, -border, -border));
+            painter->drawPath(ring);
+        } else {
+            painter->drawRect(inner.adjusted(border / 2, border / 2, -border / 2, -border / 2));
+        }
+    }
+
+    if (on || mixed) {
+        const QColor mark = enabled ? t.mark : t.markDisabled;
+        if (radio) {
+            const qreal dot = qMax<qreal>(3, rect.width() * 0.38);
+            QRectF dotRect(0, 0, dot, dot);
+            dotRect.moveCenter(rect.center());
+            painter->setPen(Qt::NoPen);
+            painter->setBrush(mark);
+            painter->drawEllipse(dotRect);
+        } else if (mixed) {
+            const qreal side = qMax<qreal>(3, rect.width() * 0.54);
+            QRectF box(0, 0, side, side);
+            box.moveCenter(rect.center());
+            painter->fillRect(box, mark);
+        } else {
+            QPainterPath check;
+            check.moveTo(rect.left() + rect.width() * 0.22, rect.top() + rect.height() * 0.52);
+            check.lineTo(rect.left() + rect.width() * 0.42, rect.top() + rect.height() * 0.72);
+            check.lineTo(rect.left() + rect.width() * 0.80, rect.top() + rect.height() * 0.30);
+            painter->setRenderHint(QPainter::Antialiasing, dpr > 1.0);
+            painter->setPen(QPen(mark, thinLine(2, dpr), Qt::SolidLine, Qt::SquareCap, Qt::MiterJoin));
+            painter->setBrush(Qt::NoBrush);
+            painter->drawPath(check);
+        }
+    }
+
+    painter->restore();
+}
+
+void ProxyStyle::drawField(const QRectF &rect, bool enabled, bool focus, QPainter *painter) const
+{
+    const FieldTokens &t = m_tokens.field;
+    const qreal dpr = painter->device()->devicePixelRatioF();
+    const qreal border = thinLine(1, dpr);
+    painter->save();
+    painter->fillRect(rect, enabled ? t.background : t.backgroundDisabled);
+    painter->setPen(QPen(!enabled ? t.borderDisabled : (focus ? m_tokens.button.borderColor : t.border), border));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawRect(rect.adjusted(border / 2, border / 2, -border / 2, -border / 2));
+    painter->setPen(QPen(t.innerShadow, border));
+    painter->drawLine(rect.topLeft() + QPointF(border, border),
+                      rect.topRight() + QPointF(-border, border));
+    painter->drawLine(rect.topLeft() + QPointF(border, border),
+                      rect.bottomLeft() + QPointF(border, -border));
+    painter->restore();
+}
+
+void ProxyStyle::drawToolButton(const QStyleOption *option, QPainter *painter) const
+{
+    const bool enabled = option->state & State_Enabled;
+    const bool hover = enabled && (option->state & State_MouseOver);
+    const bool down = option->state & State_Sunken;
+    const bool checked = option->state & State_On;
+    if (!enabled || (!hover && !down && !checked)) {
+        return;
+    }
+
+    const qreal dpr = painter->device()->devicePixelRatioF();
+    const QRectF rect = snapped(option->rect, dpr).adjusted(1, 1, -1, -1);
+    const qreal border = thinLine(1, dpr);
+    const ButtonTokens &t = m_tokens.button;
+
+    QColor top = t.top;
+    QColor bottom = t.middle;
+    QColor borderColor(QStringLiteral("#b6c9f7"));
+    if (down) {
+        top = t.pressedTop;
+        bottom = t.pressedMiddle;
+    } else if (checked) {
+        top = t.top;
+        bottom = t.middle;
+        borderColor = QColor(QStringLiteral("#316ac5"));
+    }
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    QLinearGradient gradient(rect.topLeft(), rect.bottomLeft());
+    gradient.setColorAt(0, top);
+    gradient.setColorAt(1, bottom);
+    painter->setPen(QPen(borderColor, border));
+    painter->setBrush(gradient);
+    painter->drawRoundedRect(rect.adjusted(border / 2, border / 2, -border / 2, -border / 2), 2, 2);
+    painter->restore();
+}
+
+void ProxyStyle::drawChevron(QPainter *painter, const QPointF &center, Qt::Orientation orientation, bool forward, const QColor &color, qreal dpr) const
+{
+    const qreal halfWidth = 3.5;
+    const qreal halfHeight = 3.0;
+    QPolygonF chevron;
+    if (orientation == Qt::Vertical) {
+        const qreal direction = forward ? 1 : -1;
+        chevron << QPointF(center.x() - halfWidth, center.y() - direction * halfHeight)
+                << QPointF(center.x(), center.y() + direction * halfHeight)
+                << QPointF(center.x() + halfWidth, center.y() - direction * halfHeight)
+                << QPointF(center.x() + halfWidth - 1.5, center.y() - direction * halfHeight)
+                << QPointF(center.x(), center.y() + direction * halfHeight - direction * 1.5)
+                << QPointF(center.x() - halfWidth + 1.5, center.y() - direction * halfHeight);
+    } else {
+        const qreal direction = forward ? 1 : -1;
+        chevron << QPointF(center.x() - direction * halfHeight, center.y() - halfWidth)
+                << QPointF(center.x() + direction * halfHeight, center.y())
+                << QPointF(center.x() - direction * halfHeight, center.y() + halfWidth)
+                << QPointF(center.x() - direction * halfHeight, center.y() + halfWidth - 1.5)
+                << QPointF(center.x() + direction * halfHeight - direction * 1.5, center.y())
+                << QPointF(center.x() - direction * halfHeight, center.y() - halfWidth + 1.5);
+    }
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(color);
+    painter->drawPolygon(chevron);
+    painter->restore();
+}
+
+void ProxyStyle::drawCombo(const QStyleOptionComboBox *combo, QPainter *painter) const
+{
+    const qreal dpr = painter->device()->devicePixelRatioF();
+    const QRectF rect = snapped(combo->rect, dpr);
+    const qreal border = thinLine(1, dpr);
+    const qreal arrowWidth = 15;
+    const bool enabled = combo->state & State_Enabled;
+
+    if (combo->frame) {
+        drawField(rect, enabled, combo->state & State_HasFocus, painter);
+    }
+
+    const QRectF arrow(rect.right() - arrowWidth + 1, rect.top(), arrowWidth, rect.height());
+    painter->save();
+    painter->fillRect(arrow, m_tokens.scrollbar.thumbBorder);
+    QLinearGradient gradient(arrow.topLeft(), arrow.bottomLeft());
+    gradient.setColorAt(0, enabled ? m_tokens.scrollbar.thumbNear : m_tokens.scrollbar.thumbDisabledNear);
+    gradient.setColorAt(1, enabled ? m_tokens.scrollbar.thumbFar : m_tokens.scrollbar.thumbDisabledFar);
+    painter->fillRect(arrow.adjusted(border, border, -border, -border), gradient);
+    painter->restore();
+
+    drawChevron(painter, arrow.center(), Qt::Vertical, true,
+                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr);
+}
+
+void ProxyStyle::drawSpin(const QStyleOptionSpinBox *spin, QPainter *painter) const
+{
+    const qreal dpr = painter->device()->devicePixelRatioF();
+    const QRectF rect = snapped(spin->rect, dpr);
+    const qreal border = thinLine(1, dpr);
+    const qreal buttonWidth = 15;
+    const bool enabled = spin->state & State_Enabled;
+
+    if (spin->frame) {
+        drawField(rect, enabled, spin->state & State_HasFocus, painter);
+    }
+
+    const QRectF buttons(rect.right() - buttonWidth + 1, rect.top(), buttonWidth, rect.height());
+    const QRectF up(buttons.left(), buttons.top(), buttons.width(), buttons.height() / 2);
+    const QRectF down(buttons.left(), up.bottom(), buttons.width(), up.height());
+
+    for (const QRectF &button : {up, down}) {
+        painter->save();
+        painter->fillRect(button, m_tokens.scrollbar.thumbBorder);
+        QLinearGradient gradient(button.topLeft(), button.bottomLeft());
+        gradient.setColorAt(0, enabled ? m_tokens.scrollbar.thumbNear : m_tokens.scrollbar.thumbDisabledNear);
+        gradient.setColorAt(1, enabled ? m_tokens.scrollbar.thumbFar : m_tokens.scrollbar.thumbDisabledFar);
+        painter->fillRect(button.adjusted(border, border, -border, -border), gradient);
+        painter->restore();
+    }
+    drawChevron(painter, up.center(), Qt::Vertical, false,
+                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr);
+    drawChevron(painter, down.center(), Qt::Vertical, true,
+                enabled ? m_tokens.scrollbar.arrowGlyph : m_tokens.scrollbar.arrowGlyphDisabled, dpr);
+}
+
+void ProxyStyle::drawTab(const QStyleOptionTab *tab, QPainter *painter) const
+{
+    const qreal dpr = painter->device()->devicePixelRatioF();
+    const QRectF rect = snapped(tab->rect, dpr);
+    const bool selected = tab->state & State_Selected;
+    const bool enabled = tab->state & State_Enabled;
+    const qreal border = thinLine(1, dpr);
+    const qreal radius = 3;
+
+    QPainterPath shape;
+    shape.moveTo(rect.left(), rect.bottom());
+    shape.lineTo(rect.left(), rect.top() + radius);
+    shape.quadTo(rect.left(), rect.top(), rect.left() + radius, rect.top());
+    shape.lineTo(rect.right() - radius, rect.top());
+    shape.quadTo(rect.right(), rect.top(), rect.right(), rect.top() + radius);
+    shape.lineTo(rect.right(), rect.bottom());
+
+    painter->save();
+    painter->setRenderHint(QPainter::Antialiasing, true);
+    QLinearGradient gradient(rect.topLeft(), rect.bottomLeft());
+    if (selected) {
+        gradient.setColorAt(0, QColor(QStringLiteral("#ffffff")));
+        gradient.setColorAt(1, QColor(QStringLiteral("#ffffff")));
+    } else {
+        gradient.setColorAt(0, QColor(QStringLiteral("#fbfbf8")));
+        gradient.setColorAt(1, QColor(QStringLiteral("#ecebe4")));
+    }
+    painter->fillPath(shape, gradient);
+    painter->setPen(QPen(selected ? QColor(QStringLiteral("#919b9c")) : QColor(QStringLiteral("#91a7b4")), border));
+    painter->setBrush(Qt::NoBrush);
+    painter->drawPath(shape);
+    painter->setPen(QPen(enabled ? QColor(QStringLiteral("#fdd889")) : m_tokens.button.borderDisabled, thinLine(2, dpr)));
+    painter->drawLine(rect.left() + 2, rect.top() + border, rect.right() - 2, rect.top() + border);
+    if (selected) {
+        painter->setPen(QPen(QColor(QStringLiteral("#ffffff")), border));
+        painter->drawLine(rect.left() + border, rect.bottom() - border / 2, rect.right() - border, rect.bottom() - border / 2);
+    }
+    painter->restore();
+}
+
+void ProxyStyle::drawHeader(const QStyleOptionHeader *header, QPainter *painter) const
+{
+    const qreal dpr = painter->device()->devicePixelRatioF();
+    const QRectF rect = snapped(header->rect, dpr);
+    const bool enabled = header->state & State_Enabled;
+    const bool down = header->state & State_Sunken;
+    const bool hot = enabled && (header->state & State_MouseOver);
+    const qreal border = thinLine(1, dpr);
+
+    QColor top(QStringLiteral("#faf8f3"));
+    QColor bottom(QStringLiteral("#ece9d8"));
+    if (down) {
+        top = bottom = QColor(QStringLiteral("#e5e5de"));
+    } else if (hot) {
+        top = QColor(QStringLiteral("#ffffff"));
+        bottom = QColor(QStringLiteral("#ffffff"));
+    }
+    if (!enabled) {
+        top = bottom = QColor(QStringLiteral("#f5f4ea"));
+    }
+
+    painter->save();
+    QLinearGradient gradient(rect.topLeft(), rect.bottomLeft());
+    gradient.setColorAt(0, top);
+    gradient.setColorAt(1, bottom);
+    painter->fillRect(rect, gradient);
+    painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5")), border));
+    painter->drawLine(rect.bottomLeft(), rect.bottomRight());
+    painter->drawLine(rect.topRight(), rect.bottomRight());
+    if (hot) {
+        painter->setPen(QPen(QColor(QStringLiteral("#fdd889")), thinLine(2, dpr)));
+        painter->drawLine(rect.bottomLeft() + QPointF(0, -border), rect.bottomRight() + QPointF(0, -border));
+    }
+    painter->restore();
+}
+
 void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
     if (m_ours && element == CE_PushButtonBevel) {
@@ -82,6 +439,123 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
             const bool enabled = button->state & State_Enabled;
             copy.palette.setColor(QPalette::ButtonText, enabled ? m_tokens.button.text : m_tokens.button.textDisabled);
             QProxyStyle::drawControl(element, &copy, painter, widget);
+            return;
+        }
+    }
+
+    if (m_ours && element == CE_MenuItem) {
+        if (const auto *item = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+            if (item->menuItemType == QStyleOptionMenuItem::Separator) {
+                painter->setPen(QPen(QColor(QStringLiteral("#d5d2c5"))));
+                painter->drawLine(item->rect.left() + 4, item->rect.center().y(),
+                                  item->rect.right() - 4, item->rect.center().y());
+                return;
+            }
+            const bool selected = item->state & State_Selected;
+            if (selected) {
+                painter->fillRect(item->rect, QColor(QStringLiteral("#316ac5")));
+            }
+            const QColor textColor = selected ? QColor(Qt::white) : QColor(Qt::black);
+            painter->setPen(textColor);
+            painter->setFont(item->font);
+            int x = item->rect.left() + 4;
+            if (item->menuHasCheckableItems) {
+                const int checkWidth = 14;
+                if (item->checked) {
+                    QPainterPath check;
+                    const QPointF c(x + 2, item->rect.center().y());
+                    check.moveTo(c + QPointF(0, 0));
+                    check.lineTo(c + QPointF(2, 2));
+                    check.lineTo(c + QPointF(6, -3));
+                    painter->setPen(QPen(textColor, thinLine(1.5, painter->device()->devicePixelRatioF())));
+                    painter->drawPath(check);
+                    painter->setPen(textColor);
+                }
+                x += checkWidth;
+            }
+            if (!item->icon.isNull()) {
+                const QRect iconRect(x, item->rect.center().y() - 7, 14, 14);
+                item->icon.paint(painter, iconRect);
+                x += qMax(14, item->maxIconWidth) + 4;
+            }
+            const QRect textRect(x, item->rect.top(), item->rect.right() - x - 4, item->rect.height());
+            painter->drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft, item->text);
+            if (item->menuItemType == QStyleOptionMenuItem::SubMenu) {
+                painter->setPen(textColor);
+                painter->drawText(item->rect.adjusted(0, 0, -6, 0), Qt::AlignVCenter | Qt::AlignRight, u"▶"_s);
+            }
+            return;
+        }
+    }
+
+    if (m_ours && element == CE_MenuBarItem) {
+        if (const auto *item = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
+            const bool selected = item->state & (State_Selected | State_Sunken);
+            if (selected) {
+                painter->fillRect(item->rect, QColor(QStringLiteral("#316ac5")));
+            }
+            painter->setPen(selected ? QColor(Qt::white) : QColor(Qt::black));
+            painter->drawText(item->rect, Qt::AlignCenter, item->text);
+            return;
+        }
+    }
+
+    if (m_ours && element == CE_HeaderSection) {
+        if (const auto *header = qstyleoption_cast<const QStyleOptionHeader *>(option)) {
+            drawHeader(header, painter);
+            return;
+        }
+    }
+
+    if (m_ours && element == CE_TabBarTabShape) {
+        if (const auto *tab = qstyleoption_cast<const QStyleOptionTab *>(option)) {
+            drawTab(tab, painter);
+            return;
+        }
+    }
+
+    if (m_ours && element == CE_ProgressBarGroove) {
+        const QRectF rect = snapped(option->rect, painter->device()->devicePixelRatioF());
+        painter->fillRect(rect, Qt::white);
+        const qreal border = thinLine(1, painter->device()->devicePixelRatioF());
+        painter->setPen(QPen(QColor(QStringLiteral("#686868")), border));
+        painter->drawRect(rect.adjusted(border / 2, border / 2, -border / 2, -border / 2));
+        return;
+    }
+
+    if (m_ours && element == CE_ProgressBarContents) {
+        if (const auto *progress = qstyleoption_cast<const QStyleOptionProgressBar *>(option)) {
+            const qreal dpr = painter->device()->devicePixelRatioF();
+            const QRectF rect = snapped(progress->rect, dpr);
+            const int span = progress->maximum - progress->minimum;
+            if (span > 0 && progress->progress >= progress->minimum) {
+                const qreal fraction = qBound<qreal>(0, qreal(progress->progress - progress->minimum) / span, 1);
+                painter->save();
+                painter->setClipRect(rect);
+                const qreal chunk = 10;
+                const qreal gap = 2;
+                const qreal border = thinLine(1, dpr);
+                if (progress->state & State_Horizontal) {
+                    const qreal end = rect.left() + rect.width() * fraction;
+                    for (qreal x = rect.left(); x < end; x += chunk + gap) {
+                        const QRectF block(x, rect.top() + border, qMin(chunk, end - x), rect.height() - 2 * border);
+                        QLinearGradient gradient(block.topLeft(), block.bottomLeft());
+                        gradient.setColorAt(0, QColor(QStringLiteral("#7ee87e")));
+                        gradient.setColorAt(1, QColor(QStringLiteral("#18c318")));
+                        painter->fillRect(block, gradient);
+                    }
+                } else {
+                    const qreal end = rect.bottom() - rect.height() * fraction;
+                    for (qreal y = rect.bottom(); y > end; y -= chunk + gap) {
+                        const QRectF block(rect.left() + border, qMax(end, y - chunk), rect.width() - 2 * border, qMin(chunk, y - end));
+                        QLinearGradient gradient(block.topLeft(), block.topRight());
+                        gradient.setColorAt(0, QColor(QStringLiteral("#7ee87e")));
+                        gradient.setColorAt(1, QColor(QStringLiteral("#18c318")));
+                        painter->fillRect(block, gradient);
+                    }
+                }
+                painter->restore();
+            }
             return;
         }
     }
@@ -139,6 +613,21 @@ void ProxyStyle::drawButtonBevel(const QStyleOptionButton *button, QPainter *pai
     fill.setColorAt(1, bottom);
     painter->fillPath(innerPath, fill);
 
+    // The one-pixel bevel inside the blue frame: light on the top and left,
+    // shadow on the bottom and right.
+    if (enabled) {
+        painter->setPen(QPen(QColor(QStringLiteral("#ffffff")), border));
+        painter->drawLine(inner.topLeft() + QPointF(border / 2, border / 2),
+                          inner.topRight() + QPointF(-border / 2, border / 2));
+        painter->drawLine(inner.topLeft() + QPointF(border / 2, border / 2),
+                          inner.bottomLeft() + QPointF(border / 2, -border / 2));
+        painter->setPen(QPen(QColor(QStringLiteral("#cfc7ba")), border));
+        painter->drawLine(inner.bottomLeft() + QPointF(border / 2, -border / 2),
+                          inner.bottomRight() + QPointF(-border / 2, -border / 2));
+        painter->drawLine(inner.topRight() + QPointF(-border / 2, border / 2),
+                          inner.bottomRight() + QPointF(-border / 2, -border / 2));
+    }
+
     if (enabled && !down && (hover || isDefault)) {
         const QColor accent = hover ? t.hoverInner : t.defaultAccent;
         const qreal inset = border * 1.5;
@@ -162,6 +651,18 @@ void ProxyStyle::drawComplexControl(ComplexControl control, const QStyleOptionCo
     if (m_ours && control == CC_ScrollBar) {
         if (const auto *slider = qstyleoption_cast<const QStyleOptionSlider *>(option)) {
             drawScrollBar(slider, painter);
+            return;
+        }
+    }
+    if (m_ours && control == CC_ComboBox) {
+        if (const auto *combo = qstyleoption_cast<const QStyleOptionComboBox *>(option)) {
+            drawCombo(combo, painter);
+            return;
+        }
+    }
+    if (m_ours && control == CC_SpinBox) {
+        if (const auto *spin = qstyleoption_cast<const QStyleOptionSpinBox *>(option)) {
+            drawSpin(spin, painter);
             return;
         }
     }
@@ -263,22 +764,27 @@ void ProxyStyle::drawScrollBar(const QStyleOptionSlider *slider, QPainter *paint
     painter->fillRect(subLine, track);
     painter->fillRect(addLine, track);
 
-    drawArrow(subLine, slider->orientation, false, enabled, painter);
-    drawArrow(addLine, slider->orientation, true, enabled, painter);
+    const bool subActive = slider->activeSubControls & SC_ScrollBarSubLine;
+    const bool addActive = slider->activeSubControls & SC_ScrollBarAddLine;
+    const bool hover = slider->state & State_MouseOver;
+    const bool down = slider->state & State_Sunken;
+    drawArrowButton(subLine, slider->orientation, false, enabled, hover && subActive, down && subActive, painter);
+    drawArrowButton(addLine, slider->orientation, true, enabled, hover && addActive, down && addActive, painter);
 
     QColor near = t.thumbNear;
     QColor far = t.thumbFar;
     QColor edge = t.thumbEdge;
     QColor border = t.thumbBorder;
+    const bool sliderActive = slider->activeSubControls & SC_ScrollBarSlider;
     if (!enabled) {
         near = t.thumbDisabledNear;
         far = t.thumbDisabledFar;
         edge = m_tokens.button.borderDisabled;
         border = m_tokens.button.disabledFace;
-    } else if ((slider->state & State_Sunken) && (slider->activeSubControls & SC_ScrollBarSlider)) {
+    } else if (down && sliderActive) {
         near = t.thumbPressedNear;
         far = t.thumbPressedFar;
-    } else if ((slider->state & State_MouseOver) && (slider->activeSubControls & SC_ScrollBarSlider)) {
+    } else if (hover && sliderActive) {
         near = t.thumbHotNear;
         far = t.thumbHotFar;
     }
@@ -286,10 +792,10 @@ void ProxyStyle::drawScrollBar(const QStyleOptionSlider *slider, QPainter *paint
     const qreal inset = t.thumbInset;
     const qreal borderWidth = thinLine(1, dpr);
     const QRectF outer = thumb.adjusted(inset, inset, -inset, -inset);
-    painter->fillRect(outer, edge);
-    const QRectF white = outer.adjusted(borderWidth, borderWidth, -borderWidth, -borderWidth);
-    painter->fillRect(white, border);
-    const QRectF fill = white.adjusted(borderWidth, borderWidth, -borderWidth, -borderWidth);
+    painter->fillRect(outer, border);
+    painter->fillRect(QRectF(outer.right() - borderWidth, outer.top(), borderWidth, outer.height()), edge);
+    painter->fillRect(QRectF(outer.left(), outer.bottom() - borderWidth, outer.width(), borderWidth), edge);
+    const QRectF fill = outer.adjusted(borderWidth, borderWidth, -borderWidth, -borderWidth);
 
     QLinearGradient thumbGradient;
     if (vertical) {
@@ -301,43 +807,97 @@ void ProxyStyle::drawScrollBar(const QStyleOptionSlider *slider, QPainter *paint
     thumbGradient.setColorAt(1, far);
     painter->fillRect(fill, thumbGradient);
 
+    // The Luna gripper: three short lines in the middle of the thumb.
+    const qreal length = vertical ? fill.height() : fill.width();
+    if (enabled && length >= t.minThumb) {
+        const QPointF center = fill.center();
+        const qreal line = thinLine(1, dpr);
+        painter->setPen(QPen(t.gripperLight, line));
+        for (int i = -3; i <= 3; i += 2) {
+            if (vertical) {
+                painter->drawLine(QPointF(center.x() - 2.5, center.y() + i),
+                                  QPointF(center.x() + 2.5, center.y() + i));
+            } else {
+                painter->drawLine(QPointF(center.x() + i, center.y() - 2.5),
+                                  QPointF(center.x() + i, center.y() + 2.5));
+            }
+        }
+        painter->setPen(QPen(t.gripperDark, line));
+        for (int i = -2; i <= 2; i += 2) {
+            if (vertical) {
+                painter->drawLine(QPointF(center.x() - 2.5, center.y() + i),
+                                  QPointF(center.x() + 2.5, center.y() + i));
+            } else {
+                painter->drawLine(QPointF(center.x() + i, center.y() - 2.5),
+                                  QPointF(center.x() + i, center.y() + 2.5));
+            }
+        }
+    }
+
     painter->restore();
 }
 
-void ProxyStyle::drawArrow(const QRectF &rect, Qt::Orientation orientation, bool forward, bool enabled, QPainter *painter) const
+void ProxyStyle::drawArrowButton(const QRectF &rect, Qt::Orientation orientation, bool forward, bool enabled, bool hot, bool pressed, QPainter *painter) const
 {
     const ScrollBarTokens &t = m_tokens.scrollbar;
     const qreal dpr = painter->device()->devicePixelRatioF();
-    const qreal halfWidth = qMax<qreal>(2.0, snap(rect.width() * 0.15, dpr));
-    const qreal halfHeight = qMax<qreal>(1.5, snap(rect.height() * 0.09, dpr));
-    const QPointF center = rect.center();
+    const qreal inset = 1;
+    const qreal border = thinLine(1, dpr);
+    const QRectF button = rect.adjusted(inset, inset, -inset, -inset);
+    if (button.width() <= 2 || button.height() <= 2) {
+        return;
+    }
 
-    QPolygonF arrow;
-    if (orientation == Qt::Vertical) {
-        const qreal direction = forward ? 1 : -1;
-        arrow << QPointF(center.x() - halfWidth, center.y() - direction * halfHeight)
-              << QPointF(center.x() + halfWidth, center.y() - direction * halfHeight)
-              << QPointF(center.x(), center.y() + direction * halfHeight);
-    } else {
-        const qreal direction = forward ? 1 : -1;
-        arrow << QPointF(center.x() - direction * halfWidth, center.y() - halfHeight)
-              << QPointF(center.x() - direction * halfWidth, center.y() + halfHeight)
-              << QPointF(center.x() + direction * halfWidth, center.y());
+    QColor near = t.thumbNear;
+    QColor far = t.thumbFar;
+    if (!enabled) {
+        near = t.thumbDisabledNear;
+        far = t.thumbDisabledFar;
+    } else if (pressed) {
+        near = t.thumbPressedNear;
+        far = t.thumbPressedFar;
+    } else if (hot) {
+        near = t.thumbHotNear;
+        far = t.thumbHotFar;
     }
 
     painter->save();
     painter->setRenderHint(QPainter::Antialiasing, true);
-    if (!enabled) {
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(t.arrowDisabled);
+    painter->fillRect(button, t.thumbBorder);
+    painter->setPen(QPen(enabled ? t.arrowButtonEdge : m_tokens.button.borderDisabled, border));
+    painter->drawLine(button.bottomLeft() + QPointF(0, -border / 2), button.bottomRight() + QPointF(0, -border / 2));
+    painter->drawLine(button.topRight() + QPointF(-border / 2, 0), button.bottomRight() + QPointF(-border / 2, 0));
+
+    const QRectF fill = button.adjusted(border, border, -border, -border);
+    QLinearGradient gradient(fill.topLeft(), fill.bottomLeft());
+    gradient.setColorAt(0, near);
+    gradient.setColorAt(1, far);
+    painter->fillRect(fill, gradient);
+
+    const QPointF center = button.center();
+    const qreal halfWidth = 3.5;
+    const qreal halfHeight = 3.5;
+    QPolygonF chevron;
+    if (orientation == Qt::Vertical) {
+        const qreal direction = forward ? 1 : -1;
+        chevron << QPointF(center.x() - halfWidth, center.y() - direction * halfHeight)
+                << QPointF(center.x(), center.y() + direction * halfHeight)
+                << QPointF(center.x() + halfWidth, center.y() - direction * halfHeight)
+                << QPointF(center.x() + halfWidth - 1.5, center.y() - direction * halfHeight)
+                << QPointF(center.x(), center.y() + direction * halfHeight - direction * 1.5)
+                << QPointF(center.x() - halfWidth + 1.5, center.y() - direction * halfHeight);
     } else {
-        QLinearGradient gradient(rect.topLeft(), rect.bottomLeft());
-        gradient.setColorAt(0, t.arrowNear);
-        gradient.setColorAt(1, t.arrowFar);
-        painter->setPen(Qt::NoPen);
-        painter->setBrush(gradient);
+        const qreal direction = forward ? 1 : -1;
+        chevron << QPointF(center.x() - direction * halfHeight, center.y() - halfWidth)
+                << QPointF(center.x() + direction * halfHeight, center.y())
+                << QPointF(center.x() - direction * halfHeight, center.y() + halfWidth)
+                << QPointF(center.x() - direction * halfHeight, center.y() + halfWidth - 1.5)
+                << QPointF(center.x() + direction * halfHeight - direction * 1.5, center.y())
+                << QPointF(center.x() - direction * halfHeight, center.y() - halfWidth + 1.5);
     }
-    painter->drawPolygon(arrow);
+    painter->setPen(Qt::NoPen);
+    painter->setBrush(enabled ? t.arrowGlyph : t.arrowGlyphDisabled);
+    painter->drawPolygon(chevron);
     painter->restore();
 }
 
@@ -351,6 +911,17 @@ int ProxyStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, cons
             return m_tokens.scrollbar.minThumb;
         case PM_ButtonMargin:
             return m_tokens.button.padding;
+        case PM_ButtonShiftHorizontal:
+        case PM_ButtonShiftVertical:
+            return 1;
+        case PM_IndicatorWidth:
+        case PM_IndicatorHeight:
+        case PM_ExclusiveIndicatorWidth:
+        case PM_ExclusiveIndicatorHeight:
+            return m_tokens.indicator.size;
+        case PM_CheckBoxLabelSpacing:
+        case PM_RadioButtonLabelSpacing:
+            return m_tokens.indicator.spacing;
         case PM_DefaultFrameWidth:
             return m_tokens.button.border;
         default:

@@ -52,6 +52,39 @@ struct AEROSHELLSTYLE_EXPORT ButtonTokens {
     static ButtonTokens fromJson(const QJsonObject &json);
 };
 
+/// Text fields, combo boxes and spin boxes.
+struct AEROSHELLSTYLE_EXPORT FieldTokens {
+    int height = 21;
+    int padding = 2;
+    QColor border = QColor(QStringLiteral("#7f9db9"));
+    QColor borderDisabled = QColor(QStringLiteral("#c9c7ba"));
+    QColor background = QColor(QStringLiteral("#ffffff"));
+    QColor backgroundDisabled = QColor(QStringLiteral("#f5f4ea"));
+    QColor text = QColor(QStringLiteral("#000000"));
+    QColor textDisabled = QColor(QStringLiteral("#a1a192"));
+    QColor innerShadow = QColor(QStringLiteral("#d6d2c2"));
+
+    static FieldTokens fromJson(const QJsonObject &json);
+};
+
+/// Check box and radio button indicator.
+struct AEROSHELLSTYLE_EXPORT IndicatorTokens {
+    int size = 13;
+    int spacing = 4;
+    QColor border = QColor(QStringLiteral("#003c74"));
+    QColor borderDisabled = QColor(QStringLiteral("#c9c7ba"));
+    QColor faceTop = QColor(QStringLiteral("#ffffff"));
+    QColor faceBottom = QColor(QStringLiteral("#f1efe6"));
+    QColor faceDisabled = QColor(QStringLiteral("#f5f4ea"));
+    QColor pressedFace = QColor(QStringLiteral("#e5e5de"));
+    QColor hotOuter = QColor(QStringLiteral("#fff0cf"));
+    QColor hotInner = QColor(QStringLiteral("#fdd889"));
+    QColor mark = QColor(QStringLiteral("#21a121"));
+    QColor markDisabled = QColor(QStringLiteral("#c9c9c2"));
+
+    static IndicatorTokens fromJson(const QJsonObject &json);
+};
+
 /// Scroll bar: the extent, thumb and arrow colours of the Luna theme.
 struct AEROSHELLSTYLE_EXPORT ScrollBarTokens {
     int extent = 17;
@@ -77,7 +110,12 @@ struct AEROSHELLSTYLE_EXPORT ScrollBarTokens {
 
     QColor arrowNear = QColor(QStringLiteral("#a8c2f0"));
     QColor arrowFar = QColor(QStringLiteral("#6f8fd8"));
-    QColor arrowDisabled = QColor(QStringLiteral("#b8b7aa"));
+    QColor arrowGlyph = QColor(QStringLiteral("#4d6185"));
+    QColor arrowGlyphDisabled = QColor(QStringLiteral("#c9c9c2"));
+    QColor arrowButtonEdge = QColor(QStringLiteral("#aec4e5"));
+
+    QColor gripperLight = QColor(QStringLiteral("#eef4fe"));
+    QColor gripperDark = QColor(QStringLiteral("#8cb0f8"));
 
     static ScrollBarTokens fromJson(const QJsonObject &json);
 };
@@ -89,6 +127,8 @@ struct AEROSHELLSTYLE_EXPORT ScrollBarTokens {
 struct AEROSHELLSTYLE_EXPORT StyleTokens {
     ButtonTokens button;
     ScrollBarTokens scrollbar;
+    FieldTokens field;
+    IndicatorTokens indicator;
     bool loaded = false;
 
     static StyleTokens fromJson(const QJsonObject &tokens);
