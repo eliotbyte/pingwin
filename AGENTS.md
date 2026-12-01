@@ -67,6 +67,15 @@
 
 ## XP Start menu
 
+- `CompactRepresentation.qml` imports `aeroshell.components` and uses its `StartButton` for the
+  7 orb. That module ships with the 6.8 workspace only: on Plasma 6.6 the whole SevenStart
+  applet fails to load ("module aeroshell.components is not installed") and the panel shows a
+  placeholder instead of the XP button. In the 6.6 VM the import and the StartButton block are
+  commented out by hand; a real fix is to vendor the component or guard it per version.
+- The XP face of Start is `XpStart.qml`: the Luna button art is the three `Window::StartButton`
+  frames from `luna.msstyles` (`contents/ui/images/start-*.png`, 99x33, BorderImage), with the
+  white XP flag icon and the italic "start" drawn on top.
+
 - `XpStartMenu.qml` has a search field (Kicker.RunnerModel) under the header; the left list
   switches to runner results while the query is non-empty.  The Start menu is a Plasma dialog;
   after changing its QML restart `plasma-plasmashell` in the VM and click Start to check.
