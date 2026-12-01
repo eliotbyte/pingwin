@@ -72,6 +72,10 @@ Item {
     }
 
     function showMenu() {
+        if (windowsStart) {
+            winStart.toggle();
+            return;
+        }
         if (xpStart.active) {
             xpStart.toggle();
             return;
@@ -126,6 +130,14 @@ Item {
         visible: active
         plasmoidItem: kicker
         favorites: globalFavorites
+    }
+
+    WinStartMenu {
+        id: winStart
+        visible: false
+        plasmoidItem: kicker
+        favorites: globalFavorites
+        button: root
     }
 
     // Windows 10/11 four-square logo instead of the Aero orb.

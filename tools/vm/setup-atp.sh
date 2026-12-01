@@ -148,7 +148,7 @@ xp_shell() {
     else
         sudo cp "$ours/$start/contents/ui/CompactRepresentation.qml" "$plasmoids/$start/contents/ui/"
     fi
-    sudo cp "$ours/$start"/contents/ui/Xp*.qml "$plasmoids/$start/contents/ui/"
+    sudo cp "$ours/$start"/contents/ui/Xp*.qml "$ours/$start"/contents/ui/WinStartMenu.qml "$plasmoids/$start/contents/ui/"
 }
 
 session() {
