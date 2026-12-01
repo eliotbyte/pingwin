@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Microsoft Corporation"
+            }
+        ],
+        "Id": "Seven",
+        "License": "Microsoft",
+        "Name": "Windows 7 (Harmony)",
+        "Version": "1.0"
+    }
+}

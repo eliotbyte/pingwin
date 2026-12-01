@@ -169,6 +169,12 @@
                         },
                         "plasmarc/Theme": {
                             "name": "Win10"
+                        },
+                        "kdeglobals/Icons": {
+                            "Theme": "breeze"
+                        },
+                        "Wallpaper": {
+                            "Image": "Ten"
                         }
                     }
                 }

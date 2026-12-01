@@ -141,9 +141,10 @@ def apply_visuals(name, s):
             script.append(f"/usr/lib/x86_64-linux-gnu/libexec/plasma-apply-aurorae "
                           f"{shlex.quote(decoration['theme'])} >/dev/null 2>&1")
     ssh(name, "; ".join(script) if script else "true", check=False)
-    # Plasma caches every theme's SVGs per theme name; without clearing it a
-    # switched theme can still draw the previous panel background.
-    ssh(name, "rm -rf ~/.cache/plasma-svgelements*", check=False)
+    # Plasma caches every theme's SVGs per theme name, and KIconLoader caches
+    # icons per theme: without clearing both a switched style keeps drawing the
+    # previous panel background and the previous style's icons.
+    ssh(name, "rm -rf ~/.cache/plasma-svgelements* ~/.cache/icon-cache.kcache", check=False)
     ssh(name, "systemctl --user restart plasma-plasmashell.service", check=False)
     time.sleep(8)
 
@@ -212,6 +213,13 @@ SCENES = {
     "desktop-menu": desktop_menu,
     "clock": clock,
 }
+# Scenes a style cannot play on this Plasma, with the reason recorded in the
+# manifest: the 7 face of Start needs the 6.8 workspace (its menu is a
+# PlasmaCore.Dialog built with 6.8-only properties and does not come up on 6.6).
+SKIP = {
+    "7": {"start", "start-hover"},
+}
+
 # The rest of PLASMA_SCENES need windows placed like the stand's (explorer,
 # two-windows, thumbnail, jumplist, dialog, settings, style-picker): not yet.
 NOT_YET = ["explorer", "explorer-hover", "explorer-menu", "two-windows", "thumbnail",
@@ -293,7 +301,8 @@ def main():
                 shots[scene] = {"file": os.path.relpath(path, os.path.join(REPO, "research")),
                                 "time": time.time(), "size": list(png_size(path))}
                 print(f"   {scene}", flush=True)
-            entry["missing"] = NOT_YET
+            skipped = SKIP.get(s["family"], set())
+            entry["missing"] = NOT_YET + sorted(skipped)
             manifest["screen"] = list(scr)
             with open(manifest_path + ".tmp", "w") as f:
                 json.dump(manifest, f, ensure_ascii=False, indent=1)

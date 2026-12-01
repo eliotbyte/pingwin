@@ -79,7 +79,9 @@ Item {
             xpStart.toggle();
             return;
         }
-        dashWindow.visible = !dashWindow.visible;
+        // Not a toggle: a click on the applet also emits Plasmoid.activated, so
+        // showMenu() runs twice and a toggle would close what it just opened.
+        dashWindow.visible = true;
         dashWindow.showingAllPrograms = false;
         dashWindow.m_searchField.focus = true;
     }

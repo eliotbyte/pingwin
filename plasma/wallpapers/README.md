@@ -1,7 +1,19 @@
-# XPLuna wallpapers
+# Style wallpapers
 
-Windows XP's own wallpaper, **Bliss**, in two sizes (1920x1200 and
-2560x1600) and in a dark version for the dark mode.
+Each style's own wallpaper, in a dark version where Windows had one:
+
+| Package | Picture | Sizes |
+|---|---|---|
+| `XPLuna` | Windows XP, Bliss | 1920x1200, 2560x1600 + dark |
+| `Seven` | Windows 7, Harmony (`aero.msstyles` wallpaper) | 1920x1200 + dark |
+| `Ten` | Windows 10, Hero | 1920x1200 |
+| `Eleven` | Windows 11, Bloom | 1920x1200 + dark |
+
+The pictures are Microsoft's, taken from the research material in `research/`
+(Win7/Win10/Win11 theme data, the XP install CD): the repository's Microsoft
+disclaimer applies, and a style picks its own with `[Wallpaper] Image=` in
+`styles/<family>.json`. Plasma's image wallpaper takes `images_dark` by itself
+when the scheme is dark.
 
 ## Where it comes from
 

@@ -1,0 +1,13 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Microsoft Corporation"
+            }
+        ],
+        "Id": "Eleven",
+        "License": "Microsoft",
+        "Name": "Windows 11 (Bloom)",
+        "Version": "1.0"
+    }
+}

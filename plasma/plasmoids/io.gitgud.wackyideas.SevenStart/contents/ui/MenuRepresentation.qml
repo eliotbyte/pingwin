@@ -50,9 +50,9 @@ PlasmaCore.Dialog {
 
 	title: "aeroshell-menurepresentation"
 
-	shadowBordersSync: false
-	shadowEnabled: Plasmoid.configuration.enableShadow
-	marginsEnabled: false
+	// shadowBordersSync, shadowEnabled, marginsEnabled and customImagePath are
+	// Plasma 6.8's PlasmaCore.Dialog properties; a Plasma without them (6.6,
+	// 6.7) must still load the menu, so they are set in onCompleted below.
 
     property int iconSize: Kirigami.Units.iconSizes.medium
     property int iconSizeSide: Kirigami.Units.iconSizes.smallMedium
@@ -1159,7 +1159,9 @@ PlasmaCore.Dialog {
 				size: iconSizeSide
 
 				KeyNavigation.tab: lockScreenDelegate
-				KeyNavigation.backtab: Qt.binding(() => { return leaveButtons.findUpItem(); });
+				// Qt 6.6 rejects Qt.binding() in a binding declaration; the
+				// target is worked out once, when the menu is built.
+				KeyNavigation.backtab: leaveButtons.findUpItem();
 
 				Keys.onPressed: event => {
 					if(event.key == Qt.Key_Return) {
@@ -1342,10 +1344,16 @@ PlasmaCore.Dialog {
 	}
 
 	Component.onCompleted: {
-		// The dialog's own background is a property of Plasma 6.8's
-		// PlasmaCore.Dialog: set it here so a Plasma without it (6.6/6.7)
-		// still loads the menu, with the theme's dialog background.
-		try { root.customImagePath = Qt.resolvedUrl("svgs/dialog.svgz") } catch (e) { }
+		// The 6.8-only dialog properties; each is skipped on an older Plasma.
+		const newer = {
+			"shadowBordersSync": false,
+			"shadowEnabled": Plasmoid.configuration.enableShadow,
+			"marginsEnabled": false,
+			"customImagePath": Qt.resolvedUrl("svgs/dialog.svgz"),
+		};
+		for (const name in newer) {
+			try { root[name] = newer[name] } catch (e) { }
+		}
 
 		kicker.reset.connect(reset);
 		reset();
