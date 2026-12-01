@@ -85,6 +85,14 @@
 
 ## Stand screenshots
 
+- Every style has its own wallpaper package (`plasma/wallpapers/{XPLuna,Seven,Ten,Eleven}`)
+  and states its icons in `styles/*.json`; 10/11 fall back to Breeze until they have a set of
+  their own. Without an explicit icon theme a style keeps the previous one's icons (that is
+  why the 7 shots once showed XP Luna icons), and KIconLoader's cache has to be cleared on a
+  switch - `~/.cache/icon-cache.kcache`.
+- The 7 face of Start needs the 6.8 workspace: its menu is a PlasmaCore.Dialog built with
+  6.8-only properties and does not come up on 6.6, so `scenes.py` lists `start` and
+  `start-hover` as missing for family 7 (`SKIP` in the tool).
 - `tools/vm/gallery.sh [VM] [--style F/V/M] [--scene ID]` is the one command: it starts the VM
   headless if needed, shoots the scenes with `tools/vm/scenes.py` (which rewrites
   `research/vm/VM/scenes.json`), and serves `research/` on 8765. `--timer N` puts it on a
