@@ -41,6 +41,10 @@
       <default>true</default>
     </entry>
 
+    <entry name="showSearch" type="Bool">
+      <default>true</default>
+    </entry>
+
     <entry name="defaultRunnerApp" type="String">
       <default>krunner --replace</default>
     </entry>

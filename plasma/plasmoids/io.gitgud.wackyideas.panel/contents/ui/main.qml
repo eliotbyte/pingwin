@@ -597,4 +597,18 @@ ContainmentItem {
         onClicked: Plasmoid.internalAction("add widgets").trigger()
     }
 //END UI elements
+
+    // Right-click on the empty part of the panel opens the taskbar settings;
+    // the applets sit above this and keep their own menus.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        z: -1
+        onClicked: panelMenu.popup()
+    }
+
+    PanelMenu {
+        id: panelMenu
+        panelRoot: root
+    }
 }

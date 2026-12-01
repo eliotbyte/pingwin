@@ -206,8 +206,9 @@ PlasmaCore.Dialog {
 
             PlasmaComponents.TextField {
                 id: searchField
+                visible: Plasmoid.configuration.showSearch
                 anchors { top: parent.top; left: parent.left; right: parent.right; margins: 4 }
-                height: 24
+                height: visible ? 24 : 0
                 placeholderText: i18n("Search programs and files")
                 font { family: menu.uiFont; pixelSize: 12 }
                 background: Rectangle {
@@ -219,7 +220,7 @@ PlasmaCore.Dialog {
                 }
             }
             ListView {
-                anchors { top: searchField.bottom; left: parent.left; right: parent.right; bottom: menu.searching ? parent.bottom : allRow.top; margins: 4 }
+                anchors { top: searchField.visible ? searchField.bottom : parent.top; left: parent.left; right: parent.right; bottom: menu.searching ? parent.bottom : allRow.top; margins: 4 }
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: menu.searching ? (runnerModel.count > 0 ? runnerModel.modelForRow(0) : null)
