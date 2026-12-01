@@ -1,0 +1,178 @@
+{
+    "family": "11",
+    "name": "Windows 11",
+    "authors": [
+        {
+            "Name": "wackyideas",
+            "Email": "wackyideas@disroot.org"
+        }
+    ],
+    "license": "AGPLv3",
+    "website": "https://gitgud.io/wackyideas/aerothemeplasma",
+    "apply": {
+        "panel": {
+            "height": 48
+        },
+        "fonts": {
+            "general": [
+                "Segoe UI",
+                9
+            ],
+            "small": [
+                "Segoe UI",
+                8
+            ],
+            "toolbar": [
+                "Segoe UI",
+                9
+            ],
+            "menu": [
+                "Segoe UI",
+                9
+            ],
+            "windowTitle": [
+                "Segoe UI",
+                9
+            ]
+        }
+    },
+    "tokens": {
+        "button": {
+            "height": 23,
+            "minWidth": 75,
+            "radius": 4,
+            "border": 1,
+            "padding": 3,
+            "middleAt": 0.86,
+            "pressedMiddleAt": 0.94,
+            "colors": {
+                "text": "#000000",
+                "textDisabled": "#838383",
+                "border": "#d1d1d1",
+                "borderDisabled": "#c8c8c8",
+                "face": "#fbfbfb",
+                "disabledFace": "#f0f0f0",
+                "top": "#ffffff",
+                "middle": "#f7f7f7",
+                "bottom": "#f0f0f0",
+                "pressedTop": "#e5e5e5",
+                "pressedMiddle": "#dcdcdc",
+                "pressedBottom": "#f2f2f2",
+                "hoverOuter": "#e5f1fb",
+                "hoverInner": "#b7d9f5",
+                "hoverBottom": "#7aa9d8",
+                "defaultAccent": "#0067c0"
+            }
+        },
+        "scrollbar": {
+            "extent": 17,
+            "minThumb": 20,
+            "arrow": 17,
+            "colors": {
+                "trackNear": "#f8f8f8",
+                "trackFar": "#fafafa",
+                "trackEdge": "#d0d0d0",
+                "thumbNear": "#d0d0d0",
+                "thumbFar": "#b0b0b0",
+                "thumbBorder": "#ffffff",
+                "thumbHotNear": "#e5f1fb",
+                "thumbHotFar": "#b0b0b0",
+                "thumbPressedNear": "#d0d0d0",
+                "thumbPressedFar": "#9a9a9a",
+                "thumbDisabledNear": "#eeeeee",
+                "thumbDisabledFar": "#f7f7f7",
+                "arrowNear": "#d0d0d0",
+                "arrowFar": "#b0b0b0",
+                "arrowHotNear": "#e5f1fb",
+                "arrowHotFar": "#b0b0b0",
+                "arrowPressedNear": "#d0d0d0",
+                "arrowPressedFar": "#9a9a9a",
+                "arrowDisabledNear": "#eeeeee",
+                "arrowDisabledFar": "#f7f7f7",
+                "arrowGlyph": "#5a5a5a",
+                "arrowGlyphDisabled": "#a0a0a0",
+                "edgeSide": "#b0b0b0",
+                "edgeEnd": "#909090",
+                "edgeSideDisabled": "#cccccc",
+                "edgeEndDisabled": "#bbbbbb",
+                "gripperLight": "#ffffff",
+                "gripperDark": "#b0b0b0"
+            }
+        },
+        "field": {
+            "height": 21,
+            "padding": 2,
+            "colors": {
+                "border": "#d1d1d1",
+                "borderDisabled": "#c8c8c8",
+                "background": "#ffffff",
+                "backgroundDisabled": "#f5f5f5",
+                "text": "#000000",
+                "textDisabled": "#838383",
+                "innerShadow": "#d6d2c2"
+            }
+        },
+        "indicator": {
+            "size": 13,
+            "spacing": 4,
+            "colors": {
+                "border": "#d1d1d1",
+                "borderDisabled": "#c8c8c8",
+                "faceTop": "#ffffff",
+                "faceBottom": "#f2f2f2",
+                "faceDisabled": "#f5f5f5",
+                "pressedFace": "#e5e5e5",
+                "hotOuter": "#e5f1fb",
+                "hotInner": "#b7d9f5",
+                "mark": "#0067c0",
+                "markDisabled": "#a0a0a0"
+            }
+        },
+        "chrome": {
+            "tabTop": "#f9f9f9",
+            "tabBottom": "#f0f0f0",
+            "tabSelected": "#ffffff",
+            "tabBorder": "#c5c5c5",
+            "tabSelectedBorder": "#8a8a8a",
+            "tabTopLine": "#0067c0",
+            "headerTop": "#f9f9f9",
+            "headerBottom": "#f9f9f9",
+            "headerHot": "#f5f5f5",
+            "headerPressed": "#e5e5e5",
+            "headerBorder": "#d0d0d0",
+            "headerTopLine": "#0067c0",
+            "menuBackground": "#f9f9f9",
+            "menuBorder": "#c5c5c5",
+            "menuSelected": "#e5f1fb",
+            "menuText": "#000000",
+            "menuSelectedText": "#000000",
+            "menuSeparator": "#d0d0d0",
+            "toolHotTop": "#f5f5f5",
+            "toolHotBottom": "#e5e5f0",
+            "toolBorder": "#0067c0",
+            "toolCheckedBorder": "#0067c0",
+            "toolPressedTop": "#e1e1e1",
+            "toolPressedBottom": "#d0d0d0",
+            "statusBackground": "#f9f9f9",
+            "statusBorder": "#d0d0d0"
+        }
+    },
+    "variants": {
+        "default": {
+            "name": "Default",
+            "modes": {
+                "light": {
+                    "previews": "plasma/look-and-feel/previews/xp-blue",
+                    "lookandfeel": {
+                        "kdeglobals/General": {
+                            "ColorScheme": "BreezeClassic"
+                        },
+                        "plasmarc/Theme": {
+                            "name": "breeze-light"
+                        }
+                    }
+                }
+            }
+        }
+    }
+}
