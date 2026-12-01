@@ -13,6 +13,7 @@
             "theme": "XPLuna-Cursors",
             "size": 32
         },
+        "sounds": "XPLuna",
         "fonts": {
             "general": ["Tahoma", 8],
             "small": ["Tahoma", 8],
@@ -140,6 +141,9 @@
                         },
                         "plasmarc/Theme": {
                             "name": "XPLuna"
+                        },
+                        "Wallpaper": {
+                            "Image": "XPLuna"
                         }
                     }
                 },
@@ -163,6 +167,9 @@
                         },
                         "plasmarc/Theme": {
                             "name": "XPLunaDark"
+                        },
+                        "Wallpaper": {
+                            "Image": "XPLuna"
                         }
                     },
                     "tokens": {

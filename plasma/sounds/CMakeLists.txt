@@ -1,0 +1,1 @@
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/plasma/sounds/XPLuna DESTINATION ${CMAKE_INSTALL_PREFIX}/share/sounds)

@@ -1,0 +1,14 @@
+{
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Microsoft Corporation"
+            }
+        ],
+        "Id": "XPLuna",
+        "License": "Microsoft",
+        "Name": "Windows XP (Bliss)",
+        "Name[ru]": "Windows XP (Bliss)",
+        "Version": "1.0"
+    }
+}

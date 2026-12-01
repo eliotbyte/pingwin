@@ -1,0 +1,8 @@
+[Sound Theme]
+Name=XPLuna
+Comment=Windows XP (Luna) sound scheme
+Directories=stereo
+Example=theme-demo
+
+[stereo]
+OutputProfile=stereo
