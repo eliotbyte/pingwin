@@ -4,7 +4,8 @@ Windows XP (Luna) icons for the `xp` style: the parts of the desktop a user
 actually looks at — My Computer, folders, Recycle Bin, drives, the Control
 Panel applets, the bundled programs, file types, tray status icons.
 
-261 icons, six sizes each (16, 22, 32, 48, 64, 256). Everything else falls
+275 icons, six sizes each (16, 22, 32, 48, 64, 256); the battery states and the
+start flag are drawn here (`extra/*.svg`), the rest comes from the two packs. Everything else falls
 back to `hicolor`, `oxygen` and `breeze` (`Inherits` in `index.theme`), so a
 missing icon is a Breeze icon, never a blank square.
 
@@ -57,7 +58,6 @@ XDG_CONFIG_HOME=/tmp/icontest/config XDG_DATA_DIRS=/tmp/icontest/data:/usr/share
 - The Start button flag (`start-here`): neither pack has the XP flag, and the
   panel draws its start button from its own SVG, so KDE menus still get
   Breeze's flag.
-- Battery tray states (`battery-*`): XP's battery meter is not in the packs.
 - `media-playback-pause` and `media-skip-*`: the packs only have play, stop
   and record.
 - Symbolic icons: XP has none, so Dolphin's toolbars still fall back to

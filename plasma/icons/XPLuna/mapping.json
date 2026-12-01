@@ -263,7 +263,13 @@
             "notification-active": "png:Pop up allowed",
             "notification-inactive": "png:Pop up blocked",
             "notifications-disabled": "png:Pop up blocked",
-            "network-wired-disconnected": "ico:Net/Network Connection Lost"
+            "network-wired-disconnected": "ico:Net/Network Connection Lost",
+            "battery-full": "file:extra/battery-full.svg",
+            "battery-good": "file:extra/battery-good.svg",
+            "battery-low": "file:extra/battery-low.svg",
+            "battery-caution": "file:extra/battery-caution.svg",
+            "battery-missing": "file:extra/battery-missing.svg",
+            "battery": "file:extra/battery-good.svg"
         },
         "emblems": {
             "emblem-important": "png:Important",
