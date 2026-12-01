@@ -61,6 +61,14 @@ PlasmoidItem {
         signal exited(string cmd, int exitCode, int exitStatus, string stdout, string stderr)
     }
 
+    // Runs a Plasma desktop script: what belongs to another applet (the Start
+    // menu's search box) or to the panel (its height) is not reachable from
+    // this applet any other way.
+    function panelScript(script) {
+        menu_executable.exec("qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '"
+                             + script + "'");
+    }
+
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
             text: i18n("Task Manager")
@@ -69,6 +77,38 @@ PlasmoidItem {
                 menu_executable.exec("kstart ksysguard");
 
             }
+        },
+        PlasmaCore.Action { separator: true },
+        PlasmaCore.Action {
+            text: i18n("Show labels on task buttons")
+            icon.name: "format-text-bold"
+            checkable: true
+            checked: Plasmoid.configuration.showLabels
+            onTriggered: {
+                Plasmoid.configuration.showLabels = checked;
+                Plasmoid.configuration.writeConfig();
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Search box in the Start menu")
+            icon.name: "edit-find"
+            // Its state lives in the Start applet, which this one cannot read:
+            // the script flips it, so this is a plain toggle.
+            onTriggered: panelScript("panels().forEach(function (p) { p.widgets().forEach(function (w) { "
+                                     + "if (w.type.indexOf(\"SevenStart\") >= 0) { w.currentConfigGroup = [\"General\"]; "
+                                     + "w.writeConfig(\"showSearch\", !w.readConfig(\"showSearch\", true)); } }); });")
+        },
+        PlasmaCore.Action {
+            text: i18n("Taskbar height: thin")
+            onTriggered: panelScript("panels().forEach(function (p) { p.height = 30; p.currentConfigGroup = [\"General\"]; p.writeConfig(\"panelThickness\", 30); });")
+        },
+        PlasmaCore.Action {
+            text: i18n("Taskbar height: normal")
+            onTriggered: panelScript("panels().forEach(function (p) { p.height = 40; p.currentConfigGroup = [\"General\"]; p.writeConfig(\"panelThickness\", 40); });")
+        },
+        PlasmaCore.Action {
+            text: i18n("Taskbar height: large")
+            onTriggered: panelScript("panels().forEach(function (p) { p.height = 48; p.currentConfigGroup = [\"General\"]; p.writeConfig(\"panelThickness\", 48); });")
         }
     ]
 
