@@ -42,6 +42,21 @@ INACTIVE = {
     "bottom": ["#7586dc", "#737ad2", "#6f74c9", "#6a6fbf", "#6569b6"],
 }
 
+# Dark XP: the same frame, with the colours of Aeroshell XP Blue Dark
+# (window #2b2b30, buttons #3a3d45, text #f0efe8).
+DARK_ACTIVE = {
+    "caption": ["#3f5f96", "#6d92c8", "#5b80b8", "#4a6ea8", "#3a5a8e",
+                "#2f4a78", "#2c456f", "#35507f", "#22304a", "#1b2740"],
+    "border": ["#0e1420", "#16233a", "#1d2c46", "#243654", "#2a3a55"],
+    "bottom": ["#1a2740", "#16223a", "#121d33", "#0e172a", "#0a1120"],
+}
+DARK_INACTIVE = {
+    "caption": ["#2a3550", "#3d4a68", "#394663", "#354160", "#313d5c",
+                "#2e3a58", "#2e3a58", "#33405f", "#2b3550", "#283249"],
+    "border": ["#1a2131", "#222b3d", "#253046", "#283349", "#283349"],
+    "bottom": ["#1e2740", "#1b2338", "#181f30", "#151b29", "#121722"],
+}
+
 BUTTON_COLORS = {
     # name: (normal, hover, pressed, disabled) backgrounds, top -> bottom
     "close": ("#e45f3e", "#ff6f5f", "#752511", "#7578bd"),
@@ -115,21 +130,21 @@ def frame_block(x: float, y: float, palette: dict, tag: str, grad: str) -> str:
 """
 
 
-def decoration_svg() -> str:
+def decoration_svg(active: dict, inactive: dict) -> str:
     w = 100 + 2 * BORDER
     h = CAPTION + 60 + BORDER
     total_w = 4 * w + 30
     defs = [
-        caption_gradient("act-caption", ACTIVE["caption"]),
-        border_gradient("act-border", ACTIVE["border"], True),
-        border_gradient("act-bottom", ACTIVE["bottom"], False),
-        caption_gradient("ina-caption", INACTIVE["caption"]),
-        border_gradient("ina-border", INACTIVE["border"], True),
-        border_gradient("ina-bottom", INACTIVE["bottom"], False),
+        caption_gradient("act-caption", active["caption"]),
+        border_gradient("act-border", active["border"], True),
+        border_gradient("act-bottom", active["bottom"], False),
+        caption_gradient("ina-caption", inactive["caption"]),
+        border_gradient("ina-border", inactive["border"], True),
+        border_gradient("ina-bottom", inactive["bottom"], False),
     ]
     body = [
-        frame_block(0, 0, ACTIVE, "decoration", "act"),
-        frame_block(w + 10, 0, INACTIVE, "decoration-inactive", "ina"),
+        frame_block(0, 0, active, "decoration", "act"),
+        frame_block(w + 10, 0, inactive, "decoration-inactive", "ina"),
     ]
     return (
         f'<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
@@ -233,7 +248,7 @@ def button_svg(name: str) -> str:
     )
 
 
-def rc() -> str:
+def rc(name: str) -> str:
     return f"""[General]
 TitleAlignment=Left
 TitleVerticalAlignment=CenterCenter
@@ -265,11 +280,11 @@ ButtonSpacing={BUTTON_SPACING}
 """
 
 
-def metadata() -> str:
-    return """[Desktop Entry]
-Name=XPLuna
+def metadata(name: str) -> str:
+    return f"""[Desktop Entry]
+Name={name}
 Comment=Windows XP Luna window frame
-X-KDE-PluginInfo-Name=XPLuna
+X-KDE-PluginInfo-Name={name}
 X-KDE-PluginInfo-Author=eliotbyte
 X-KDE-PluginInfo-Email=eliotbyte@proton.me
 X-KDE-PluginInfo-Version=0.1
@@ -278,19 +293,30 @@ X-KDE-PluginInfo-Website=https://gitgud.io/wackyideas/aerothemeplasma
 """
 
 
+# name -> (active palette, inactive palette)
+THEMES = {
+    "XPLuna": (ACTIVE, INACTIVE),
+    "XPLuna-Dark": (DARK_ACTIVE, DARK_INACTIVE),
+}
+
+
+def write_theme(out: Path, name: str, active: dict, inactive: dict) -> None:
+    out.mkdir(parents=True, exist_ok=True)
+    (out / "decoration.svg").write_text(decoration_svg(active, inactive), encoding="utf-8")
+    for button in ("close", "minimize", "maximize", "restore"):
+        (out / f"{button}.svg").write_text(button_svg(button), encoding="utf-8")
+    (out / f"{name}rc").write_text(rc(name), encoding="utf-8")
+    (out / "metadata.desktop").write_text(metadata(name), encoding="utf-8")
+
+
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--out", type=Path, required=True, help="theme folder, e.g. plasma/aurorae/XPLuna")
+    p.add_argument("--out", type=Path, required=True, help="folder to put XPLuna and XPLuna-Dark in")
     args = p.parse_args()
 
-    out = args.out
-    out.mkdir(parents=True, exist_ok=True)
-    (out / "decoration.svg").write_text(decoration_svg(), encoding="utf-8")
-    for name in ("close", "minimize", "maximize", "restore"):
-        (out / f"{name}.svg").write_text(button_svg(name), encoding="utf-8")
-    (out / "XPLunarc").write_text(rc(), encoding="utf-8")
-    (out / "metadata.desktop").write_text(metadata(), encoding="utf-8")
-    print(f"wrote {out}")
+    for name, (active, inactive) in THEMES.items():
+        write_theme(args.out / name, name, active, inactive)
+        print(f"wrote {args.out / name}")
     return 0
 
 
