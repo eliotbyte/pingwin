@@ -46,8 +46,9 @@
   in `polish(QApplication*)` and repeats it per widget in `polish(QWidget*)`; this is what
   finally made KDialog/KMessageBox dark.
 - Styles 10 and 11 have their first QStyle token sets in `styles/10.json` and
-  `styles/11.json`; render them with `AEROSHELL_STYLE=10/default/light` (or 11).  Their
-  look-and-feel packages are generated, but the Plasma themes/window frames are placeholders.
+  `styles/11.json`, plus Win10/Win11 Plasma themes and Aeroshell Windows 10/11 color
+  schemes.  Apply them with `aeroshell-style apply --family 10 --variant default --mode light`
+  (or 11); window decoration/title buttons and the start orb are still Aero/XP placeholders.
 - Style 7 has its QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
   indicator plus `chrome`: tabs, headers, menus, tool buttons, status bar) and `m_ours`
   accepts any style with tokens. Apply it with
