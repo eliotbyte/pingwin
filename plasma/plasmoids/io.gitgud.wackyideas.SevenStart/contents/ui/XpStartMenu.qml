@@ -14,6 +14,7 @@ import org.kde.plasma.private.kicker as Kicker
 import org.kde.plasma.private.sessions as Sessions
 import org.kde.coreaddons as KCoreAddons
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 
 PlasmaCore.Dialog {
     id: menu
@@ -26,6 +27,39 @@ PlasmaCore.Dialog {
     property bool searching: searchField.text.length > 0
 
     readonly property string uiFont: "Tahoma"
+
+    // Luna Blue in light mode, the XPLunaDark colours in dark mode.
+    readonly property var theme: Style.dark ? {
+        body: "#0f1725",
+        header: ["#1d2a41", "#4a6b9c", "#1e2c45", "#182338", "#1c2a42", "#39536f"],
+        avatarFrame: "#3a4356",
+        separator: "#3a4356",
+        shadow: "#0b1220",
+        panelBg: "#141b27",
+        fieldBg: "#1b2230",
+        fieldBorder: "#3c4a63",
+        itemText: "#e6e9f0",
+        placesBg: "#1b2435",
+        placesDivider: "#33415a",
+        placesLine: "#3a5580",
+        placesText: "#cfe0ff",
+        footer: ["#22304a", "#1a2436", "#0f1725"]
+    } : {
+        body: "#1854c2",
+        header: ["#225cc5", "#75abe8", "#1a69d2", "#0c5fcb", "#1b6cd3", "#4792ec"],
+        avatarFrame: "#ccd6eb",
+        separator: "#ffffff",
+        shadow: "#09428b",
+        panelBg: "#ffffff",
+        fieldBg: "#ffffff",
+        fieldBorder: "#7f9db9",
+        itemText: "#373738",
+        placesBg: "#d3e5fa",
+        placesDivider: "#d3d3c8",
+        placesLine: "#81b6ff",
+        placesText: "#0a246a",
+        footer: ["#438be3", "#2577df", "#0c56c0"]
+    }
 
     location: PlasmaCore.Types.Floating
     flags: Qt.WindowStaysOnTopHint
@@ -64,7 +98,7 @@ PlasmaCore.Dialog {
         id: body
         width: 380
         height: 478
-        color: "#1854c2"
+        color: menu.theme.body
         topLeftRadius: 8
         topRightRadius: 8
 
@@ -107,19 +141,19 @@ PlasmaCore.Dialog {
             topLeftRadius: 8
             topRightRadius: 8
             gradient: Gradient {
-                GradientStop { position: 0.0; color: "#225cc5" }
-                GradientStop { position: 0.03; color: "#75abe8" }
-                GradientStop { position: 0.07; color: "#1a69d2" }
-                GradientStop { position: 0.2; color: "#0c5fcb" }
-                GradientStop { position: 0.55; color: "#1b6cd3" }
-                GradientStop { position: 1.0; color: "#4792ec" }
+                GradientStop { position: 0.0; color: menu.theme.header[0] }
+                GradientStop { position: 0.03; color: menu.theme.header[1] }
+                GradientStop { position: 0.07; color: menu.theme.header[2] }
+                GradientStop { position: 0.2; color: menu.theme.header[3] }
+                GradientStop { position: 0.55; color: menu.theme.header[4] }
+                GradientStop { position: 1.0; color: menu.theme.header[5] }
             }
 
             Rectangle {
                 x: 7; y: 7
                 width: 52; height: 52
                 radius: 3
-                color: "#ccd6eb"
+                color: menu.theme.avatarFrame
                 border { color: "white"; width: 2 }
                 Image {
                     id: face
@@ -142,7 +176,7 @@ PlasmaCore.Dialog {
                 text: kuser.fullName || kuser.loginName
                 color: "white"
                 style: Text.Raised
-                styleColor: "#09428b"
+                styleColor: menu.theme.shadow
                 font { family: "Franklin Gothic Medium"; pixelSize: 19; bold: true }
             }
         }
@@ -156,9 +190,9 @@ PlasmaCore.Dialog {
             height: 2
             gradient: Gradient {
                 orientation: Gradient.Horizontal
-                GradientStop { position: 0.0; color: "#ffffff" }
+                GradientStop { position: 0.0; color: menu.theme.separator }
                 GradientStop { position: 0.5; color: "#ffa148" }
-                GradientStop { position: 1.0; color: "#ffffff" }
+                GradientStop { position: 1.0; color: menu.theme.separator }
             }
         }
 
@@ -168,7 +202,7 @@ PlasmaCore.Dialog {
             anchors { top: accent.bottom; bottom: footer.top }
             x: 2
             width: 188
-            color: "white"
+            color: menu.theme.panelBg
 
             PlasmaComponents.TextField {
                 id: searchField
@@ -177,8 +211,8 @@ PlasmaCore.Dialog {
                 placeholderText: i18n("Search programs and files")
                 font { family: menu.uiFont; pixelSize: 12 }
                 background: Rectangle {
-                    color: "white"
-                    border { color: "#7f9db9"; width: 1 }
+                    color: menu.theme.fieldBg
+                    border { color: menu.theme.fieldBorder; width: 1 }
                 }
                 onTextChanged: {
                     runnerModel.query = text;
@@ -200,7 +234,7 @@ PlasmaCore.Dialog {
                     iconSize: menu.searching ? 24 : (menu.allPrograms ? 16 : 32)
                     icon: model.decoration
                     text: model.display
-                    textColor: "#373738"
+                    textColor: menu.theme.itemText
                     onClicked: {
                         if (menu.searching) {
                             const results = runnerModel.modelForRow(0);
@@ -219,7 +253,7 @@ PlasmaCore.Dialog {
                 anchors { bottom: allRow.top; horizontalCenter: parent.horizontalCenter }
                 width: parent.width - 16
                 height: 1
-                color: "#d3d3c8"
+                color: menu.theme.placesDivider
             }
             XpStartItem {
                 id: allRow
@@ -228,7 +262,7 @@ PlasmaCore.Dialog {
                 height: 30
                 centered: true
                 bold: true
-                textColor: "#373738"
+                textColor: menu.theme.itemText
                 text: menu.allPrograms ? i18n("Back") : i18n("All Programs")
                 arrow: menu.allPrograms ? "◀" : "▶"
                 onClicked: menu.allPrograms = !menu.allPrograms
@@ -238,8 +272,8 @@ PlasmaCore.Dialog {
         // ---- places ----
         Rectangle {
             anchors { top: accent.bottom; bottom: footer.top; left: left.right; right: parent.right; rightMargin: 2 }
-            color: "#d3e5fa"
-            Rectangle { width: 1; height: parent.height; color: "#95bdee" }
+            color: menu.theme.placesBg
+            Rectangle { width: 1; height: parent.height; color: menu.theme.placesLine }
 
             Column {
                 anchors { fill: parent; margins: 4 }
@@ -248,12 +282,12 @@ PlasmaCore.Dialog {
                     width: parent.width
                     height: 30
                     iconSize: 24
-                    textColor: "#0a246a"
+                    textColor: menu.theme.placesText
                 }
                 component Separator: Item {
                     width: parent.width
                     height: 8
-                    Rectangle { anchors.centerIn: parent; width: parent.width - 20; height: 1; color: "#81b6ff" }
+                    Rectangle { anchors.centerIn: parent; width: parent.width - 20; height: 1; color: menu.theme.placesLine }
                 }
 
                 Place { bold: true; icon: "folder-documents"; text: i18n("My Documents"); onClicked: menu.openFolder(StandardPaths.writableLocation(StandardPaths.DocumentsLocation)) }
@@ -276,9 +310,9 @@ PlasmaCore.Dialog {
             width: parent.width
             height: 41
             gradient: Gradient {
-                GradientStop { position: 0.0; color: "#438be3" }
-                GradientStop { position: 0.45; color: "#2577df" }
-                GradientStop { position: 1.0; color: "#0c56c0" }
+                GradientStop { position: 0.0; color: menu.theme.footer[0] }
+                GradientStop { position: 0.45; color: menu.theme.footer[1] }
+                GradientStop { position: 1.0; color: menu.theme.footer[2] }
             }
 
             component PowerButton: XpStartItem {
