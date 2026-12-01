@@ -1,0 +1,28 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- The Windows XP flag, redrawn from its shape: four panes on a rippling
+     cloth, every pane cut with the same curve so the gaps stay even. White by
+     default, so it sits on the green start button; #0044cc / #e8e8e8 variants
+     are made by recolouring this file. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <linearGradient id="wave" x1="0" y1="0" x2="0" y2="256" gradientUnits="userSpaceOnUse">
+      <stop offset="0" stop-color="#ffffff"/>
+      <stop offset="1" stop-color="#e2e8f2"/>
+    </linearGradient>
+    <clipPath id="cloth">
+      <path d="M22,64 C64,44 104,56 146,50 C186,44 212,32 234,26 L234,190 C212,196 186,208 146,214
+               C104,220 64,208 22,228 Z"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#cloth)" fill="url(#wave)">
+    <!-- four panes with a small gap, each following the cloth's curve -->
+    <path d="M22,60 C64,40 104,52 127,47 L127,130 C104,135 64,123 22,143 Z"/>
+    <path d="M133,46 C156,41 190,33 234,22 L234,124 C190,135 156,143 133,148 Z"/>
+    <path d="M22,149 C64,129 104,141 127,136 L127,219 C104,224 64,212 22,232 Z"/>
+    <path d="M133,135 C156,130 190,122 234,111 L234,213 C190,224 156,232 133,237 Z"/>
+  </g>
+  <g clip-path="url(#cloth)" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.9">
+    <path d="M130,47 L130,136"/>
+  </g>
+</svg>

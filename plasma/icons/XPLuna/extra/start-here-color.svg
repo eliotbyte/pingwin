@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<!-- The same XP flag in its four colours, for menus and launchers. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
+  <defs>
+    <clipPath id="cloth">
+      <path d="M22,64 C64,44 104,56 146,50 C186,44 212,32 234,26 L234,190 C212,196 186,208 146,214
+               C104,220 64,208 22,228 Z"/>
+    </clipPath>
+  </defs>
+  <g clip-path="url(#cloth)">
+    <path d="M22,60 C64,40 104,52 127,47 L127,130 C104,135 64,123 22,143 Z" fill="#e8442a"/>
+    <path d="M133,46 C156,41 190,33 234,22 L234,124 C190,135 156,143 133,148 Z" fill="#4aa02c"/>
+    <path d="M22,149 C64,129 104,141 127,136 L127,219 C104,224 64,212 22,232 Z" fill="#1c62c8"/>
+    <path d="M133,135 C156,130 190,122 234,111 L234,213 C190,224 156,232 133,237 Z" fill="#f2c200"/>
+  </g>
+</svg>

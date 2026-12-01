@@ -5,7 +5,6 @@
         "'ico:<Folder>/<Name>' is <ico pack>/<Folder>/<Name>.ico (16/32/48/256).",
         "Rebuild with tools/icons/build_icon_theme.py; see plasma/icons/README.md."
     ],
-
     "icons": {
         "places": {
             "computer": "png:My Computer",
@@ -41,10 +40,12 @@
             "media-removable": "png:Removable Media",
             "document-open-recent": "png:Recent Documents"
         },
-
         "apps": {
             "system-file-manager": "png:Explorer",
             "org.kde.dolphin": "png:Explorer",
+            "start-here": "file:extra/start-here-color.svg",
+            "start-here-kde": "file:extra/start-here-color.svg",
+            "start-here-kde-symbolic": "file:extra/start-here.svg",
             "web-browser": "png:Internet Explorer 6",
             "internet-web-browser": "png:Internet Explorer 6",
             "applications-internet": "png:Internet Explorer 6",
@@ -103,7 +104,6 @@
             "system-file-manager-trash": "png:Recycle Bin (empty)",
             "folder": "png:Folder Closed"
         },
-
         "mimetypes": {
             "text-plain": "png:TXT",
             "text-x-generic": "png:Generic Text Document",
@@ -144,7 +144,6 @@
             "x-office-spreadsheet": "png:Generic Document",
             "inode-directory": "png:Folder Closed"
         },
-
         "actions": {
             "go-previous": "png:Back",
             "go-next": "png:Forward",
@@ -208,7 +207,6 @@
             "go-first": "png:Back",
             "go-last": "png:Forward"
         },
-
         "devices": {
             "computer": "png:My Computer",
             "printer": "png:Printer",
@@ -239,7 +237,6 @@
             "media-tape": "png:Tape Drive",
             "pda": "png:Mobile Device"
         },
-
         "status": {
             "dialog-information": "png:Information",
             "dialog-warning": "png:Alert",
@@ -268,7 +265,6 @@
             "notifications-disabled": "png:Pop up blocked",
             "network-wired-disconnected": "ico:Net/Network Connection Lost"
         },
-
         "emblems": {
             "emblem-important": "png:Important",
             "emblem-warning": "png:Alert",
@@ -283,7 +279,6 @@
             "emblem-unmounted": "png:Network Drive Disconnected",
             "emblem-synchronized": "png:Sync All"
         },
-
         "categories": {
             "applications-internet": "png:Internet Explorer 6",
             "applications-games": "ico:Games/Game Folder",

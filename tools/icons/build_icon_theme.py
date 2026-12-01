@@ -28,7 +28,9 @@ from __future__ import annotations
 import argparse
 import json
 import shutil
+import subprocess
 import sys
+import tempfile
 from pathlib import Path
 
 from PIL import Image
@@ -50,8 +52,13 @@ THEME_NAME = "XPLuna"
 THEME_COMMENT = "Windows XP (Luna) icons for AeroThemePlasma"
 
 
-def load_master(spec: str, png_pack: Path, ico_pack: Path) -> Image.Image:
-    """Return the source picture for a mapping entry ("png:Name" or "ico:Ctx/Name")."""
+def load_master(spec: str, png_pack: Path, ico_pack: Path, extra_dir: Path) -> Image.Image:
+    """Return the source picture for a mapping entry.
+
+    "png:Name" and "ico:Ctx/Name" come from the two icon packs; "file:path" is a
+    picture of our own next to mapping.json (an SVG is rasterised with
+    rsvg-convert, so an icon drawn once scales to every size).
+    """
     kind, _, name = spec.partition(":")
     if kind == "png":
         path = png_pack / "Windows XP Icons" / f"{name}.png"
@@ -68,6 +75,20 @@ def load_master(spec: str, png_pack: Path, ico_pack: Path) -> Image.Image:
         sizes = sorted(img.info.get("sizes", []) or [img.size], reverse=True)
         if sizes:
             img.size = sizes[0]
+    elif kind == "file":
+        path = extra_dir / name
+        if not path.is_file():
+            raise FileNotFoundError(f"icon not found: {path}")
+        if path.suffix.lower() == ".svg":
+            rsvg = shutil.which("rsvg-convert")
+            if rsvg is None:
+                raise SystemExit("rsvg-convert is needed to build icons from SVG (package librsvg2-bin)")
+            with tempfile.TemporaryDirectory() as tmp:
+                png = Path(tmp) / "icon.png"
+                subprocess.run([rsvg, "-w", "1024", "-h", "1024", str(path), "-o", str(png)], check=True)
+                img = Image.open(png)
+        else:
+            img = Image.open(path)
     else:
         raise ValueError(f"unknown source kind in {spec!r}")
     return img.convert("RGBA")
@@ -144,7 +165,7 @@ def main() -> int:
             raise SystemExit(f"unknown context {ctx!r} in {mapping_path}")
         for name, spec in entries.items():
             try:
-                master = load_master(spec, args.png_pack, args.ico_pack)
+                master = load_master(spec, args.png_pack, args.ico_pack, mapping_path.parent)
             except FileNotFoundError as e:
                 missing.append(str(e))
                 continue
