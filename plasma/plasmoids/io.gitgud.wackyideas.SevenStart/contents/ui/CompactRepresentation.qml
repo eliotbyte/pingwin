@@ -24,6 +24,7 @@ import org.kde.kirigami as Kirigami
 
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import org.aeroshell.style
 
 import aeroshell.components as AeroShellComponents
 
@@ -33,11 +34,15 @@ Item {
     readonly property bool editMode: Plasmoid.containment.corona.editMode
     readonly property bool inPanel: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.RightEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge || Plasmoid.location == PlasmaCore.Types.LeftEdge)
     readonly property bool stickOutOrb: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge) && Plasmoid.configuration.stickOutOrb && kicker.height <= 30 && !editMode
+    readonly property bool windowsStart: Style.family === "10" || Style.family === "11"
+    readonly property int startWidth: windowsStart ? (Style.family === "11" ? 44 : 40)
+                                                     : (xpStart.active ? xpStart.buttonWidth : startButton.implicitWidth)
+    readonly property color windowsLogoColor: Style.family === "11" ? "#0067c0" : "#ffffff"
 
     property QtObject dashWindow: null
 
-    Layout.minimumWidth: xpStart.active ? xpStart.buttonWidth : startButton.implicitWidth
-    Layout.maximumWidth: xpStart.active ? xpStart.buttonWidth : startButton.implicitWidth
+    Layout.minimumWidth: startWidth
+    Layout.maximumWidth: startWidth
     Layout.minimumHeight: startButton.implicitHeight
     Layout.maximumHeight: startButton.implicitHeight
 
@@ -99,7 +104,7 @@ Item {
 
     AeroShellComponents.StartButton {
         id: startButton
-        visible: !xpStart.active
+        visible: !xpStart.active && !windowsStart
 
         anchors {
             left: parent.left
@@ -118,8 +123,39 @@ Item {
     XpStart {
         id: xpStart
         anchors.fill: parent
+        visible: active
         plasmoidItem: kicker
         favorites: globalFavorites
+    }
+
+    // Windows 10/11 four-square logo instead of the Aero orb.
+    Item {
+        id: windowsButton
+        visible: windowsStart
+        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+        width: root.startWidth
+
+        Rectangle {
+            anchors.fill: parent
+            color: mouse.containsMouse
+                ? (Style.family === "11" ? "#14000000" : "#22ffffff")
+                : "transparent"
+        }
+        Grid {
+            anchors.centerIn: parent
+            columns: 2
+            spacing: 2
+            Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
+            Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
+            Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
+            Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
+        }
+        MouseArea {
+            id: mouse
+            anchors.fill: parent
+            hoverEnabled: true
+            onClicked: root.showMenu()
+        }
     }
 
     Component.onCompleted: {

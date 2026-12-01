@@ -144,6 +144,7 @@ xp_shell() {
     if [[ $BRANCH == Plasma/6.6 ]]; then
         sudo cp "$upstream/$start/contents/ui/CompactRepresentation.qml" "$plasmoids/$start/contents/ui/"
         sudo patch -s -d "$plasmoids/$start/contents/ui" -p1 < "$WORK/ours-src/tools/vm/patches/sevenstart-xp-plasma6.6.patch"
+        sudo patch -s -d "$plasmoids/$start/contents/ui" -p1 < "$WORK/ours-src/tools/vm/patches/sevenstart-win-start-plasma6.6.patch"
     else
         sudo cp "$ours/$start/contents/ui/CompactRepresentation.qml" "$plasmoids/$start/contents/ui/"
     fi
