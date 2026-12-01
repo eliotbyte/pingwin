@@ -137,7 +137,7 @@ protected:
     void paintEvent(QPaintEvent *) override
     {
         QPainter p(this);
-        p.fillRect(rect(), m_dark ? QColor(QStringLiteral("#2b2b30")) : QColor(QStringLiteral("#ece9d8")));
+        p.fillRect(rect(), palette().color(QPalette::Window));
         p.setPen(m_dark ? QColor(QStringLiteral("#f0efe8")) : QColor(QStringLiteral("#1f2a44")));
 
         QFont title = font();

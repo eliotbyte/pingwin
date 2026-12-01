@@ -77,6 +77,14 @@ ProxyStyle::ProxyStyle()
 {
 }
 
+namespace
+{
+bool needsOwnPalette(const StyleInfo &info)
+{
+    return info.isDark() || info.family == u"10"_s || info.family == u"11"_s;
+}
+} // namespace
+
 void ProxyStyle::drawPrimitive(PrimitiveElement element, const QStyleOption *option, QPainter *painter, const QWidget *widget) const
 {
     if (m_ours && (element == PE_IndicatorCheckBox || element == PE_IndicatorRadioButton)) {
@@ -1213,7 +1221,7 @@ void ProxyStyle::drawArrowButton(const QRectF &rect, Qt::Orientation orientation
 void ProxyStyle::polish(QApplication *app)
 {
     QProxyStyle::polish(app);
-    if (m_info.isDark()) {
+    if (needsOwnPalette(m_info)) {
         app->setPalette(standardPalette());
     }
 }
@@ -1221,18 +1229,28 @@ void ProxyStyle::polish(QApplication *app)
 void ProxyStyle::polish(QWidget *widget)
 {
     QProxyStyle::polish(widget);
-    if (m_info.isDark()) {
+    if (needsOwnPalette(m_info)) {
         QPalette palette = widget->palette();
-        palette.setColor(QPalette::Window, QColor(QStringLiteral("#2b2b30")));
-        palette.setColor(QPalette::WindowText, QColor(QStringLiteral("#f0efe8")));
-        palette.setColor(QPalette::Base, QColor(QStringLiteral("#202226")));
-        palette.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#26282d")));
-        palette.setColor(QPalette::Text, QColor(QStringLiteral("#f0efe8")));
-        palette.setColor(QPalette::Button, QColor(QStringLiteral("#3a3d45")));
-        palette.setColor(QPalette::ButtonText, QColor(QStringLiteral("#f0efe8")));
-        palette.setColor(QPalette::Disabled, QPalette::WindowText, QColor(QStringLiteral("#8d8b82")));
-        palette.setColor(QPalette::Disabled, QPalette::Text, QColor(QStringLiteral("#8d8b82")));
-        palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(QStringLiteral("#8d8b82")));
+        if (m_info.isDark()) {
+            palette.setColor(QPalette::Window, QColor(QStringLiteral("#2b2b30")));
+            palette.setColor(QPalette::WindowText, QColor(QStringLiteral("#f0efe8")));
+            palette.setColor(QPalette::Base, QColor(QStringLiteral("#202226")));
+            palette.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#26282d")));
+            palette.setColor(QPalette::Text, QColor(QStringLiteral("#f0efe8")));
+            palette.setColor(QPalette::Button, QColor(QStringLiteral("#3a3d45")));
+            palette.setColor(QPalette::ButtonText, QColor(QStringLiteral("#f0efe8")));
+            palette.setColor(QPalette::Disabled, QPalette::WindowText, QColor(QStringLiteral("#8d8b82")));
+            palette.setColor(QPalette::Disabled, QPalette::Text, QColor(QStringLiteral("#8d8b82")));
+            palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(QStringLiteral("#8d8b82")));
+        } else {
+            palette.setColor(QPalette::Window, m_tokens.chrome.statusBackground);
+            palette.setColor(QPalette::WindowText, QColor(Qt::black));
+            palette.setColor(QPalette::Base, m_tokens.field.background);
+            palette.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#f7f7f7")));
+            palette.setColor(QPalette::Text, QColor(Qt::black));
+            palette.setColor(QPalette::Button, m_tokens.button.face);
+            palette.setColor(QPalette::ButtonText, QColor(Qt::black));
+        }
         widget->setPalette(palette);
     }
 }
@@ -1241,6 +1259,17 @@ QPalette ProxyStyle::standardPalette() const
 {
     QPalette palette = QProxyStyle::standardPalette();
     if (!m_info.isDark()) {
+        if (m_info.family == u"10"_s || m_info.family == u"11"_s) {
+            palette.setColor(QPalette::Window, m_tokens.chrome.statusBackground);
+            palette.setColor(QPalette::WindowText, QColor(Qt::black));
+            palette.setColor(QPalette::Base, m_tokens.field.background);
+            palette.setColor(QPalette::AlternateBase, QColor(QStringLiteral("#f7f7f7")));
+            palette.setColor(QPalette::Text, QColor(Qt::black));
+            palette.setColor(QPalette::Button, m_tokens.button.face);
+            palette.setColor(QPalette::ButtonText, QColor(Qt::black));
+            palette.setColor(QPalette::Highlight, m_tokens.button.defaultAccent);
+            palette.setColor(QPalette::HighlightedText, QColor(Qt::white));
+        }
         return palette;
     }
     palette.setColor(QPalette::Window, QColor(QStringLiteral("#2b2b30")));
