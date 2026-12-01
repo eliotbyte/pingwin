@@ -50,8 +50,9 @@
   schemes.  Apply them with `aeroshell-style apply --family 10 --variant default --mode light`
   (or 11); QStyle builds a light palette from the tokens (window/base/button), so the window
   background is no longer XP cream.  Win10/11 use a four-square start button in
-  CompactRepresentation (Plasma 6.8 directly; 6.6 via the second patch).  Window decoration
-  and title buttons are still SMOD/Aero placeholders.
+  CompactRepresentation (Plasma 6.8 directly; 6.6 via the second patch); it opens
+  `WinStartMenu.qml` (search, app list, favourite tiles, power) instead of the SevenStart dash.
+  Window decoration and title buttons are still SMOD/Aero placeholders.
 - Style 7 has its QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
   indicator plus `chrome`: tabs, headers, menus, tool buttons, status bar) and `m_ours`
   accepts any style with tokens. Apply it with
