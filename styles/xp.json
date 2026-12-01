@@ -9,6 +9,10 @@
 
     "apply": {
         "panel": { "height": 30 },
+        "cursor": {
+            "theme": "XPLuna-Cursors",
+            "size": 32
+        },
         "fonts": {
             "general": ["Tahoma", 8],
             "small": ["Tahoma", 8],
@@ -125,6 +129,15 @@
                         "kdeglobals/Icons": {
                             "Theme": "XPLuna"
                         },
+                        "kcminputrc/Mouse": {
+                            "cursorTheme": "XPLuna-Cursors"
+                        },
+                        "kwinrc/org.kde.kdecoration2": {
+                            "library": "org.kde.kwin.aurorae.v2",
+                            "theme": "__aurorae__svg__XPLuna",
+                            "ButtonsOnLeft": "",
+                            "ButtonsOnRight": "IAX"
+                        },
                         "plasmarc/Theme": {
                             "name": "XPLuna"
                         }
@@ -138,6 +151,15 @@
                         },
                         "kdeglobals/Icons": {
                             "Theme": "XPLuna"
+                        },
+                        "kcminputrc/Mouse": {
+                            "cursorTheme": "XPLuna-Cursors"
+                        },
+                        "kwinrc/org.kde.kdecoration2": {
+                            "library": "org.kde.kwin.aurorae.v2",
+                            "theme": "__aurorae__svg__XPLuna",
+                            "ButtonsOnLeft": "",
+                            "ButtonsOnRight": "IAX"
                         },
                         "plasmarc/Theme": {
                             "name": "XPLunaDark"

@@ -1,0 +1,5 @@
+[Icon Theme]
+Name=XPLuna Cursors
+Comment=Windows XP (Luna) cursors for AeroThemePlasma
+Inherits=Adwaita
+Example=left_ptr
