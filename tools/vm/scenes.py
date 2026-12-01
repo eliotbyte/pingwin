@@ -288,7 +288,11 @@ def main():
             entry = manifest["styles"].setdefault(sid, {})
             entry.update({k: s[k] for k in ("family", "variant", "mode", "label")})
             shots = entry.setdefault("scenes", {})
+            skipped = SKIP.get(s["family"], set())
             for scene in scenes:
+                if scene in skipped:
+                    print(f"   {scene} (skipped: this Plasma cannot play it)", flush=True)
+                    continue
                 with QMP(a.name) as q:
                     scr = q_screen(q, out)
                     reset(q, scr)
@@ -301,7 +305,6 @@ def main():
                 shots[scene] = {"file": os.path.relpath(path, os.path.join(REPO, "research")),
                                 "time": time.time(), "size": list(png_size(path))}
                 print(f"   {scene}", flush=True)
-            skipped = SKIP.get(s["family"], set())
             entry["missing"] = NOT_YET + sorted(skipped)
             manifest["screen"] = list(scr)
             with open(manifest_path + ".tmp", "w") as f:
