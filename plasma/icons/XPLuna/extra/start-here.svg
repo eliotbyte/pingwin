@@ -1,28 +1,9 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<!-- The Windows XP flag, redrawn from its shape: four panes on a rippling
-     cloth, every pane cut with the same curve so the gaps stay even. White by
-     default, so it sits on the green start button; #0044cc / #e8e8e8 variants
-     are made by recolouring this file. -->
-<svg xmlns="http://www.w3.org/2000/svg" width="256" height="256" viewBox="0 0 256 256">
-  <defs>
-    <linearGradient id="wave" x1="0" y1="0" x2="0" y2="256" gradientUnits="userSpaceOnUse">
-      <stop offset="0" stop-color="#ffffff"/>
-      <stop offset="1" stop-color="#e2e8f2"/>
-    </linearGradient>
-    <clipPath id="cloth">
-      <path d="M22,64 C64,44 104,56 146,50 C186,44 212,32 234,26 L234,190 C212,196 186,208 146,214
-               C104,220 64,208 22,228 Z"/>
-    </clipPath>
-  </defs>
-
-  <g clip-path="url(#cloth)" fill="url(#wave)">
-    <!-- four panes with a small gap, each following the cloth's curve -->
-    <path d="M22,60 C64,40 104,52 127,47 L127,130 C104,135 64,123 22,143 Z"/>
-    <path d="M133,46 C156,41 190,33 234,22 L234,124 C190,135 156,143 133,148 Z"/>
-    <path d="M22,149 C64,129 104,141 127,136 L127,219 C104,224 64,212 22,232 Z"/>
-    <path d="M133,135 C156,130 190,122 234,111 L234,213 C190,224 156,232 133,237 Z"/>
-  </g>
-  <g clip-path="url(#cloth)" fill="none" stroke="#ffffff" stroke-width="6" opacity="0.9">
-    <path d="M130,47 L130,136"/>
-  </g>
+<!-- The same XP flag in white, for the green start button (the button's own
+     art is Window::StartButton from luna.msstyles and carries no flag). -->
+<svg xmlns="http://www.w3.org/2000/svg" height="150" width="170">
+  <path d="M170 20.7c-33 13.7-49 6-63.2-3.6L90.8 73.5c14.3 9.7 31.5 17.7 63.2 3.5l16.3-56.3z" fill="#ffffff"/>
+  <path d="M63 134.2c-14.3-9.6-30-17.6-63-3.9l16.2-56.6c33-13.6 49-5.9 63.3 3.8L63 134.2z" fill="#ffffff"/>
+  <path d="M82.2 67.3a53.9 53.9 0 0 0-31-11.3c-8.7-.1-19.1 2.4-32.2 7.8L35.2 7.4c33.1-13.7 49-6 63.3 3.7L82.2 67.3z" fill="#ffffff"/>
+  <path d="M88 83c14.4 9.6 30.3 17.3 63.3 3.6L135 142.8c-33 13.7-48.9 6-63.2-3.7L88.1 83z" fill="#ffffff"/>
 </svg>

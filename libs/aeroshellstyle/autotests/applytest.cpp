@@ -207,13 +207,15 @@ private Q_SLOTS:
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"smallestReadableFont"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s)->value, u"Trebuchet MS,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
 
-        // XP has no Kvantum theme, cursor set or sound scheme yet: nothing invented
-        QVERIFY(!findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s));
+        // XP has no Kvantum theme, but it does have cursors and a sound scheme
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"XPLuna"_s);
         QStringList programs;
         for (const auto &a : ofKind(plan, ApplyAction::Kind::Run)) {
             programs << a.program;
         }
-        QCOMPARE(programs, QStringList{u"plasma-apply-lookandfeel"_s});
+        QCOMPARE(programs, (QStringList{u"plasma-apply-lookandfeel"_s, u"plasma-apply-cursortheme"_s}));
+        const auto cursor = ofKind(plan, ApplyAction::Kind::Run).last();
+        QCOMPARE(cursor.arguments, (QStringList{u"XPLuna-Cursors"_s, u"--size"_s, u"32"_s}));
 
         // still reconfigured and remembered: the look-and-feel package carries the theme
         const auto calls = ofKind(plan, ApplyAction::Kind::DBusCall);
