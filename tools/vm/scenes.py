@@ -291,6 +291,7 @@ def main():
             skipped = SKIP.get(s["family"], set())
             for scene in scenes:
                 if scene in skipped:
+                    shots.pop(scene, None)
                     print(f"   {scene} (skipped: this Plasma cannot play it)", flush=True)
                     continue
                 with QMP(a.name) as q:
