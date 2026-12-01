@@ -13,6 +13,7 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.plasma.private.kicker as Kicker
 import org.kde.plasma.private.sessions as Sessions
 import org.kde.kirigami as Kirigami
+import org.kde.coreaddons as KCoreAddons
 import org.aeroshell.style
 
 PlasmaCore.Dialog {
@@ -80,6 +81,7 @@ PlasmaCore.Dialog {
             showPowerSession: false
             Component.onCompleted: refresh()
         }
+        KCoreAddons.KUser { id: kuser }
         Kicker.RunnerModel {
             id: runnerModel
             appletInterface: menu.plasmoidItem
@@ -227,6 +229,15 @@ PlasmaCore.Dialog {
                 onClicked: { session.requestLogout(); menu.visible = false; }
             }
             Item { Layout.fillWidth: true }
+            Kirigami.Icon {
+                source: kuser.faceIconUrl
+                width: 24; height: 24
+            }
+            Text {
+                text: kuser.fullName || kuser.loginName
+                color: menu.textColor
+                font.pixelSize: 12
+            }
             Text {
                 text: Style.family === "11" ? "Windows 11" : "Windows 10"
                 color: menu.mutedColor
