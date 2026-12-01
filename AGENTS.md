@@ -48,7 +48,9 @@
 - Styles 10 and 11 have their first QStyle token sets in `styles/10.json` and
   `styles/11.json`, plus Win10/Win11 Plasma themes and Aeroshell Windows 10/11 color
   schemes.  Apply them with `aeroshell-style apply --family 10 --variant default --mode light`
-  (or 11); window decoration/title buttons and the start orb are still Aero/XP placeholders.
+  (or 11); QStyle builds a light palette from the tokens (window/base/button), so the window
+  background is no longer XP cream.  Window decoration/title buttons and the start orb are
+  still Aero/XP placeholders.
 - Style 7 has its QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
   indicator plus `chrome`: tabs, headers, menus, tool buttons, status bar) and `m_ours`
   accepts any style with tokens. Apply it with
