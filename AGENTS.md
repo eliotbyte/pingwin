@@ -94,6 +94,15 @@
   keys with `kwriteconfig6` for a quick look.
 - Dolphin is single-instance: after an icon or palette change kill it with `pkill -x dolphin`
   (`pkill -f dolphin` also kills the ssh command line it is part of).
+- Plasma keeps an SVG cache per theme (`~/.cache/plasma-svgelements-*`): after editing a
+  desktop theme's widgets and restarting `plasma-plasmashell`, an old panel background can
+  still show. `rm -rf ~/.cache/plasma-svgelements*` then restart the shell.
+- Restarting `plasma-plasmashell` in the VM loses the XP panel layout (the panel comes back as
+  Plasma's default one), so take desktop screenshots before restarting, or restore the panel.
+- `plasma-apply-wallpaperimage <path>` sets one picture for all desktops; the wallpaper package
+  (`plasma/wallpapers/XPLuna`) is picked by `[Wallpaper] Image=` in the look-and-feel instead.
+- The XP sound theme has no playback check in the VM (it has no audio sink): it is verified by
+  the theme folder, `index.theme` and `[Sounds] Theme` in `kdeglobals`.
 
 ## Repository
 
