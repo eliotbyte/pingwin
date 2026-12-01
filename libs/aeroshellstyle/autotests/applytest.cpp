@@ -212,6 +212,12 @@ private Q_SLOTS:
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Icons"_s, u"Theme"_s)->value, u"XPLuna"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"XPLuna"_s);
+
+        // The Windows keyboard set: Win+E opens Dolphin, Ctrl+Shift+Esc the monitor
+        QCOMPARE(findWrite(plan, u"kglobalshortcutsrc"_s, u"services][org.kde.dolphin.desktop"_s, u"_launch"_s)->value,
+                 u"Meta+E,none,Home Folder"_s);
+        QCOMPARE(findWrite(plan, u"kglobalshortcutsrc"_s, u"services][org.kde.plasma-systemmonitor.desktop"_s, u"_launch"_s)->value,
+                 u"Ctrl+Shift+Esc,none,System Monitor"_s);
         QStringList programs;
         for (const auto &a : ofKind(plan, ApplyAction::Kind::Run)) {
             programs << a.program;

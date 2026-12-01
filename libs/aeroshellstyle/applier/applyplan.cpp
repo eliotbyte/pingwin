@@ -44,6 +44,7 @@ ApplyAction write(const QString &file, const QString &group, const QString &key,
 
 const QStringList knownApplyKeys = {
     u"icons"_s,
+    u"shortcuts"_s,
     u"widgetStyle"_s,
     u"kvantum"_s,
     u"cursor"_s,
@@ -161,6 +162,19 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
         }
         plan.actions << run(u"plasma-apply-cursortheme"_s, args);
     }
+    // 6b. Keyboard shortcuts: a Windows set of key bindings for every style,
+    // written straight into kglobalshortcutsrc (group, key, "shortcut,default,name").
+    const QJsonObject shortcuts = apply.value(u"shortcuts").toObject();
+    for (auto file = shortcuts.constBegin(); file != shortcuts.constEnd(); ++file) {
+        const QJsonObject groups = file.value().toObject();
+        for (auto group = groups.constBegin(); group != groups.constEnd(); ++group) {
+            const QJsonObject keys = group.value().toObject();
+            for (auto key = keys.constBegin(); key != keys.constEnd(); ++key) {
+                plan.actions << write(file.key(), group.key(), key.key(), key.value().toString());
+            }
+        }
+    }
+
     const QString rules = apply.value(u"windowRules").toString();
     if (!rules.isEmpty()) {
         plan.actions << run(u"aeroshell_update_default_rules"_s, {rules});
@@ -246,7 +260,15 @@ ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
         }
         case ApplyAction::Kind::WriteConfig: {
             auto config = KSharedConfig::openConfig(action.file, KConfig::NoGlobals);
-            KConfigGroup(config, action.group).writeEntry(action.key, action.value, KConfig::Notify);
+            // Nested groups are written "outer][inner", the way a look-and-feel
+            // `defaults` file names them ([services][org.kde.dolphin.desktop]);
+            // KConfigGroup escapes a "]" in one name, so they are chained.
+            const QStringList parts = action.group.split(u"]["_s);
+            KConfigGroup group(config, parts.first());
+            for (qsizetype i = 1; i < parts.size(); ++i) {
+                group = group.group(parts.at(i));
+            }
+            group.writeEntry(action.key, action.value, KConfig::Notify);
             if (!written.contains(config)) {
                 written << config;
             }

@@ -10,6 +10,22 @@
     "license": "AGPLv3",
     "website": "https://gitgud.io/wackyideas/aerothemeplasma",
     "apply": {
+        "shortcuts": {
+            "kglobalshortcutsrc": {
+                "kwin": {
+                    "Show Desktop": "Meta+D,Meta+D,Show the desktop"
+                },
+                "ksmserver": {
+                    "Lock Session": "Meta+L,Meta+L,Lock the session"
+                },
+                "services][org.kde.dolphin.desktop": {
+                    "_launch": "Meta+E,none,Home Folder"
+                },
+                "services][org.kde.plasma-systemmonitor.desktop": {
+                    "_launch": "Ctrl+Shift+Esc,none,System Monitor"
+                }
+            }
+        },
         "panel": {
             "height": 40
         },

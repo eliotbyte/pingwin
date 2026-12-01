@@ -104,6 +104,18 @@
   It also clears `~/.cache/plasma-svgelements*` - otherwise the previous theme's panel
   background is drawn.
 
+## Keyboard shortcuts
+
+- `apply.shortcuts` in a style JSON is written into `kglobalshortcutsrc` by the applier:
+  `{"kglobalshortcutsrc": {"<group>": {"<key>": "<shortcut>,<default>,<name>"}}}`. Nested groups
+  are spelled `"services][org.kde.dolphin.desktop"` and the applier chains `KConfigGroup::group()`
+  for them - a plain string name makes KConfig escape the `]` (`[services\x5d\x5b...]`).
+- The set is the same in all four styles (Win+E -> Dolphin, Ctrl+Shift+Esc -> System Monitor,
+  Win+D, Win+L). Verified in the VM: Win+E opens Dolphin right after `aeroshell-style apply`.
+- Win alone does not open our Start: "activate application launcher" is a plasmashell action of
+  the *default* launcher applet, which this panel does not have, so writing it changes nothing.
+  A global shortcut for SevenStart needs a KGlobalAccel registration of its own - still open.
+
 ## Style application
 
 - `apply.icons` and `apply.widgetStyle` (both in `styles/xp.json`) are written by the applier
