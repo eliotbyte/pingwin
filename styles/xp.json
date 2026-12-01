@@ -122,6 +122,9 @@
                         "kdeglobals/General": {
                             "ColorScheme": "Aeroshell XP Blue"
                         },
+                        "kdeglobals/Icons": {
+                            "Theme": "XPLuna"
+                        },
                         "plasmarc/Theme": {
                             "name": "XPLuna"
                         }
@@ -132,6 +135,9 @@
                     "lookandfeel": {
                         "kdeglobals/General": {
                             "ColorScheme": "Aeroshell XP Blue Dark"
+                        },
+                        "kdeglobals/Icons": {
+                            "Theme": "XPLuna"
                         },
                         "plasmarc/Theme": {
                             "name": "XPLunaDark"
