@@ -127,7 +127,7 @@
                     "previews": "plasma/look-and-feel/previews/xp-blue",
                     "lookandfeel": {
                         "kdeglobals/General": {
-                            "ColorScheme": "Aeroshell XP Blue"
+                            "ColorScheme": "AeroshellXPBlue"
                         },
                         "kdeglobals/Icons": {
                             "Theme": "XPLuna"
@@ -153,7 +153,7 @@
                     "previews": "plasma/look-and-feel/previews/xp-blue",
                     "lookandfeel": {
                         "kdeglobals/General": {
-                            "ColorScheme": "Aeroshell XP Blue Dark"
+                            "ColorScheme": "AeroshellXPBlueDark"
                         },
                         "kdeglobals/Icons": {
                             "Theme": "XPLuna"

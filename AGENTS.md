@@ -83,6 +83,19 @@
 - Known: `OrbFallback` sizes the orb from the panel height instead of Windows 7's 30x30, and
   the only orb texture in the tree is 54 px, so it looks soft on a 40 px panel.
 
+## Stand screenshots
+
+- `tools/vm/gallery.sh [VM] [--style F/V/M] [--scene ID]` is the one command: it starts the VM
+  headless if needed, shoots the scenes with `tools/vm/scenes.py` (which rewrites
+  `research/vm/VM/scenes.json`), and serves `research/` on 8765. `--timer N` puts it on a
+  systemd --user timer. The browser caches the images: Ctrl+Shift+R after a run.
+- `scenes.py` closes every open window before a scene (Alt+F4 x5): a leftover Dolphin was what a
+  right-click landed on, so `desktop-menu` shot that window's folder menu instead of the desktop.
+- Over ssh `plasma-apply-lookandfeel` does nothing, so `scenes.py` applies the look-and-feel
+  keys itself (`apply_visuals`): colour scheme, Plasma theme, decoration, wallpaper, icons.
+  It also clears `~/.cache/plasma-svgelements*` - otherwise the previous theme's panel
+  background is drawn.
+
 ## Style application
 
 - `apply.icons` and `apply.widgetStyle` (both in `styles/xp.json`) are written by the applier
@@ -92,6 +105,9 @@
   Breeze icons.
 - XP now uses our QStyle (`widgetStyle=aeroshell`): Luna buttons, fields, tabs and dialog
   buttons in every Qt application; QML (Plasma itself) is unaffected.
+- `ColorScheme` in `styles/*.json` must be the colour scheme's **file id**
+  (`AeroshellXPBlue`, not its `Name=Aeroshell XP Blue`): with the display name Plasma silently
+  keeps the previous scheme, which is how the dark XP scenes came out light.
 
 - `XpStartMenu.qml` has a search field (Kicker.RunnerModel) under the header; the left list
   switches to runner results while the query is non-empty.  The Start menu is a Plasma dialog;

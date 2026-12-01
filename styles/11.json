@@ -165,7 +165,7 @@
                     "previews": "plasma/look-and-feel/previews/xp-blue",
                     "lookandfeel": {
                         "kdeglobals/General": {
-                            "ColorScheme": "Aeroshell Windows 11"
+                            "ColorScheme": "AeroshellWindows11"
                         },
                         "plasmarc/Theme": {
                             "name": "Win11"

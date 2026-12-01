@@ -77,6 +77,77 @@ def ssh(name, script, check=True):
     return r.stdout
 
 
+def style_lookandfeel(family, variant, mode):
+    """The lookandfeel block of styles/<family>.json for one style and mode."""
+    path = os.path.join(REPO, "styles", f"{family}.json")
+    try:
+        with open(path) as f:
+            style = json.load(f)
+    except OSError:
+        return {}
+    variants = style.get("variants", {})
+    v = variants.get(variant, {})
+    m = v.get("modes", {}).get(mode, {})
+    out = {}
+
+    def merge(d):
+        for key, value in (d or {}).items():
+            out[key] = value
+
+    merge(style.get("lookandfeel"))
+    merge(v.get("lookandfeel"))
+    merge(m.get("lookandfeel"))
+    return out
+
+
+def apply_visuals(name, s):
+    """Set the parts a look-and-feel package carries, without its manager.
+
+    In a real session Plasma applies these from the package's `defaults`; over
+    ssh `plasma-apply-lookandfeel` does nothing, so a scene would otherwise be
+    shot in the previous style's colours. Only used by this screenshot tool.
+    """
+    lookandfeel = style_lookandfeel(s["family"], s["variant"], s["mode"])
+    if not lookandfeel:
+        return
+    script = []
+    for group, entries in lookandfeel.items():
+        if "/" not in group:
+            continue  # [Wallpaper] and friends are handled below
+        cfg, section = group.split("/", 1)
+        for key, value in entries.items():
+            script.append(f"kwriteconfig6 --file {shlex.quote(cfg)} --group {shlex.quote(section)} "
+                          f"--key {shlex.quote(key)} {shlex.quote(str(value))}")
+    general = lookandfeel.get("kdeglobals/General", {})
+    if "ColorScheme" in general:
+        script.append(f"plasma-apply-colorscheme {shlex.quote(general['ColorScheme'])}")
+    theme = lookandfeel.get("plasmarc/Theme", {}).get("name")
+    if theme:
+        script.append(f"plasma-apply-desktoptheme {shlex.quote(theme)}")
+    wallpaper = lookandfeel.get("Wallpaper", {}).get("Image")
+    if wallpaper:
+        # The image wallpaper picks images_dark by itself when the scheme is
+        # dark, but only for a wallpaper it has not cached before: ask for the
+        # right folder outright.
+        folder = "images_dark" if s["mode"] == "dark" else "images"
+        for picture in (f"{folder}/2560x1600.jpg", f"{folder}/1920x1200.jpg"):
+            path = f"/usr/share/wallpapers/{wallpaper}/contents/{picture}"
+            script.append(f"[ -f {path} ] && plasma-apply-wallpaperimage {shlex.quote(path)}")
+    decoration = lookandfeel.get("kwinrc/org.kde.kdecoration2", {})
+    if "theme" in decoration:
+        script.append(f"kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "
+                      f"{shlex.quote(decoration['theme'])}")
+        if decoration["theme"].startswith("__aurorae__svg__"):
+            script.append(f"/usr/lib/x86_64-linux-gnu/libexec/plasma-apply-aurorae "
+                          f"{shlex.quote(decoration['theme'])} >/dev/null 2>&1")
+    ssh(name, "; ".join(script) if script else "true", check=False)
+    # Plasma caches every theme's SVGs per theme name; without clearing it a
+    # switched theme can still draw the previous panel background.
+    ssh(name, "rm -rf ~/.cache/plasma-svgelements*", check=False)
+    ssh(name, "systemctl --user restart plasma-plasmashell.service", check=False)
+    time.sleep(8)
+
+
 def styles_installed(name):
     """Parse `aeroshell-style list`: family lines, then indented variant lines."""
     out, family, active = [], None, None
@@ -99,6 +170,7 @@ def apply(name, s):
     print(f"== {s['family']}/{s['variant']}/{s['mode']}", flush=True)
     ssh(name, f"aeroshell-style apply --family {shlex.quote(s['family'])} "
               f"--variant {shlex.quote(s['variant'])} --mode {shlex.quote(s['mode'])}")
+    apply_visuals(name, s)
     time.sleep(6)  # plasmashell reloads the theme, KWin the decoration
     read_panel(name)
 
@@ -124,7 +196,7 @@ def start(q, scr):
 
 
 def desktop_menu(q, scr):
-    q.click(560, 240, scr, button="right")
+    q.click(scr[0] * 2 // 3, scr[1] // 3, scr, button="right")
 
 
 def clock(q, scr):
@@ -146,12 +218,27 @@ NOT_YET = ["explorer", "explorer-hover", "explorer-menu", "two-windows", "thumbn
            "jumplist", "dialog", "settings", "style-picker"]
 
 
+def close_windows(q, count=5):
+    """Close every open window, newest first, so a scene starts on the desktop.
+
+    Without this a leftover window (Dolphin from an earlier check, say) is what
+    a right-click lands on, and the scene shoots that window's menu instead of
+    the desktop's.
+    """
+    for _ in range(count):
+        q.key("alt", "f4")
+        time.sleep(0.4)
+    time.sleep(0.6)
+
+
 def reset(q, scr):
+    close_windows(q)
     for _ in range(2):
         q.key("esc")
         time.sleep(0.15)
-    # A click on the empty desktop closes whatever Esc did not.
-    q.click(scr[0] // 2, scr[1] // 3, scr)
+    # A click on the empty desktop closes whatever Esc did not. Two thirds to
+    # the right and a third down: away from the icons in the corner.
+    q.click(scr[0] * 2 // 3, scr[1] // 3, scr)
     time.sleep(0.6)
 
 

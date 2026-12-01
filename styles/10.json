@@ -165,7 +165,7 @@
                     "previews": "plasma/look-and-feel/previews/xp-blue",
                     "lookandfeel": {
                         "kdeglobals/General": {
-                            "ColorScheme": "Aeroshell Windows 10"
+                            "ColorScheme": "AeroshellWindows10"
                         },
                         "plasmarc/Theme": {
                             "name": "Win10"
