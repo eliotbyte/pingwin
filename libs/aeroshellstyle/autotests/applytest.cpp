@@ -207,7 +207,10 @@ private Q_SLOTS:
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"smallestReadableFont"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s)->value, u"Trebuchet MS,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
 
-        // XP has no Kvantum theme, but it does have cursors and a sound scheme
+        // XP has no Kvantum theme, but it does have icons, a Qt style, cursors
+        // and a sound scheme
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Icons"_s, u"Theme"_s)->value, u"XPLuna"_s);
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"XPLuna"_s);
         QStringList programs;
         for (const auto &a : ofKind(plan, ApplyAction::Kind::Run)) {

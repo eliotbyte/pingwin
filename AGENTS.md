@@ -75,6 +75,23 @@
 - The XP face of Start is `XpStart.qml`: the Luna button art is the three `Window::StartButton`
   frames from `luna.msstyles` (`contents/ui/images/start-*.png`, 99x33, BorderImage), with the
   white XP flag icon and the italic "start" drawn on top.
+- The 7 orb is behind a `Loader`: `OrbButton.qml` wraps `AeroShellComponents.StartButton` (the
+  6.8 workspace module) and `OrbFallback.qml` draws `orbs/orb.png` (three 54 px frames) on
+  6.6/6.7. `MenuRepresentation.qml` sets its 6.8-only `customImagePath` inside the existing
+  `Component.onCompleted` with try/catch - a second `Component.onCompleted` on the same object
+  is a QML error ("Property value set multiple times").
+- Known: `OrbFallback` sizes the orb from the panel height instead of Windows 7's 30x30, and
+  the only orb texture in the tree is 54 px, so it looks soft on a 40 px panel.
+
+## Style application
+
+- `apply.icons` and `apply.widgetStyle` (both in `styles/xp.json`) are written by the applier
+  itself into `kdeglobals` `[Icons] Theme` and `[KDE] widgetStyle`. The global style writes them
+  too, but through Plasma's look-and-feel manager, which does nothing outside a session - over
+  ssh in the VM `plasma-apply-lookandfeel` leaves both keys unset, and the desktop falls back to
+  Breeze icons.
+- XP now uses our QStyle (`widgetStyle=aeroshell`): Luna buttons, fields, tabs and dialog
+  buttons in every Qt application; QML (Plasma itself) is unaffected.
 
 - `XpStartMenu.qml` has a search field (Kicker.RunnerModel) under the header; the left list
   switches to runner results while the query is non-empty.  The Start menu is a Plasma dialog;

@@ -43,6 +43,8 @@ ApplyAction write(const QString &file, const QString &group, const QString &key,
 }
 
 const QStringList knownApplyKeys = {
+    u"icons"_s,
+    u"widgetStyle"_s,
     u"kvantum"_s,
     u"cursor"_s,
     u"sounds"_s,
@@ -112,6 +114,19 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
         } else if (fonts.contains(slot.name)) {
             plan.warnings << u"apply.fonts.%1 must be [\"family\", size]"_s.arg(slot.name);
         }
+    }
+
+    // 2b. Icon theme and Qt style. The global style writes these itself, but
+    // it does so through Plasma's look-and-feel manager, which silently skips
+    // files it does not know; writing them here keeps a style change working
+    // even when that step does nothing (no session, an older Plasma).
+    const QString icons = apply.value(u"icons").toString();
+    if (!icons.isEmpty()) {
+        plan.actions << write(u"kdeglobals"_s, u"Icons"_s, u"Theme"_s, icons);
+    }
+    const QString widgetStyle = apply.value(u"widgetStyle").toString();
+    if (!widgetStyle.isEmpty()) {
+        plan.actions << write(u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s, widgetStyle);
     }
 
     // 3. Sounds

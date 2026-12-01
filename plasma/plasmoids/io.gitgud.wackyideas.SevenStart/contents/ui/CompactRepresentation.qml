@@ -26,7 +26,6 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.aeroshell.style
 
-import aeroshell.components as AeroShellComponents
 
 Item {
     id: root
@@ -99,14 +98,17 @@ Item {
         target: kicker
 
         function onScreenChanged() {
-            startButton.repositionWindow();
+            if (startButton.item) startButton.item.repositionWindow();
         }
         function onScreenGeometryChanged() {
-            startButton.repositionWindow();
+            if (startButton.item) startButton.item.repositionWindow();
         }
     }
 
-    AeroShellComponents.StartButton {
+    // The orb is loaded, not instantiated: `aeroshell.components` only comes
+    // with the 6.8 workspace, and a missing module in a direct import takes the
+    // whole applet down. On 6.6/6.7 OrbFallback draws the plain textured button.
+    Loader {
         id: startButton
         visible: !xpStart.active && !windowsStart
 
@@ -116,12 +118,17 @@ Item {
             bottom: parent.bottom
         }
 
-        floating: root.stickOutOrb && !xpStart.active
-        buttonWidthOverride: Plasmoid.configuration.orbWidth
-        toggled: dashWindow?.visible ?? false
-        textureSource: root.getResolvedUrl(Plasmoid.configuration.customButtonImage, "orbs/orb" + (root.stickOutOrb ? "_small" : "") + ".png")
+        source: "OrbButton.qml"
+        onStatusChanged: if (status === Loader.Error) source = "OrbFallback.qml"
 
-        onClicked: root.showMenu();
+        onLoaded: {
+            item.floating = Qt.binding(() => root.stickOutOrb && !xpStart.active)
+            item.buttonWidthOverride = Qt.binding(() => Plasmoid.configuration.orbWidth)
+            item.toggled = Qt.binding(() => dashWindow ? dashWindow.visible : false)
+            item.textureSource = Qt.binding(() => root.getResolvedUrl(Plasmoid.configuration.customButtonImage,
+                                                                      "orbs/orb" + (root.stickOutOrb ? "_small" : "") + ".png"))
+            item.clicked.connect(() => root.showMenu())
+        }
     }
 
     XpStart {

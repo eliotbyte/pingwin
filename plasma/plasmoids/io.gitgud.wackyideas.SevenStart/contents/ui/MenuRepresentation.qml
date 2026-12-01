@@ -53,7 +53,6 @@ PlasmaCore.Dialog {
 	shadowBordersSync: false
 	shadowEnabled: Plasmoid.configuration.enableShadow
 	marginsEnabled: false
-	customImagePath: Qt.resolvedUrl("svgs/dialog.svgz")
 
     property int iconSize: Kirigami.Units.iconSizes.medium
     property int iconSizeSide: Kirigami.Units.iconSizes.smallMedium
@@ -1343,6 +1342,11 @@ PlasmaCore.Dialog {
 	}
 
 	Component.onCompleted: {
+		// The dialog's own background is a property of Plasma 6.8's
+		// PlasmaCore.Dialog: set it here so a Plasma without it (6.6/6.7)
+		// still loads the menu, with the theme's dialog background.
+		try { root.customImagePath = Qt.resolvedUrl("svgs/dialog.svgz") } catch (e) { }
+
 		kicker.reset.connect(reset);
 		reset();
 		faves.listView.currentIndex = -1;
