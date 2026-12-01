@@ -83,7 +83,9 @@ def main() -> int:
         print("missing .cur files: " + ", ".join(missing), file=sys.stderr)
         return 1
 
-    args.out.mkdir(parents=True, exist_ok=True)
+    # Xcursor themes keep their files in a "cursors" subfolder of the theme.
+    curdir = args.out / "cursors"
+    curdir.mkdir(parents=True, exist_ok=True)
     with tempfile.TemporaryDirectory() as tmp:
         tmp = Path(tmp)
         for name, (src, aliases) in CURSORS.items():
@@ -97,9 +99,9 @@ def main() -> int:
                 config.append(f"{size} {x} {y} {png}")
             cfg = tmp / f"{name}.cfg"
             cfg.write_text("\n".join(config) + "\n", encoding="utf-8")
-            subprocess.run([XCURSORGEN, str(cfg), str(args.out / name)], check=True)
+            subprocess.run([XCURSORGEN, str(cfg), str(curdir / name)], check=True)
             for alias in aliases:
-                link = args.out / alias
+                link = curdir / alias
                 link.unlink(missing_ok=True)
                 link.symlink_to(name)
 

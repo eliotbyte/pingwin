@@ -71,6 +71,30 @@
   switches to runner results while the query is non-empty.  The Start menu is a Plasma dialog;
   after changing its QML restart `plasma-plasmashell` in the VM and click Start to check.
 
+## XP style assets (icons, cursors, window frame)
+
+- `plasma/icons/XPLuna` (261 names, 16-256 px) is generated from the two community HD icon
+  packs by `tools/icons/build_icon_theme.py`; mapping in `plasma/icons/XPLuna/mapping.json`.
+  The packs are 157 and 129 MB and stay outside the repo, the PNGs are committed.
+- `plasma/cursors/XPLuna-Cursors` comes from the XP install CD's `AMD64/*.CU_` cabins
+  (`tools/cursors/make_cursors.py`); Xcursor themes need their files in a `cursors/`
+  subfolder of the theme or `plasma-apply-cursortheme` will not list them.
+- `plasma/aurorae/XPLuna` and `XPLuna-Dark` are Aurorae decorations built by
+  `tools/decorations/build_decoration.py` from the measured Luna frames. XP uses Aurorae
+  rather than SMOD: the frame is a flat 29 px caption, and Aurorae ships with KWin.
+  `kwinrc` needs `library=org.kde.kwin.aurorae.v2` and `theme=__aurorae__svg__XPLuna`.
+- FrameSVG gotcha: element gradients must be defined once in `<defs>` and referenced by the
+  *same* id; a typo makes FrameSvg paint nothing at all (not just the gradient), which looks
+  like "the decoration is ignored". Check by swapping a solid colour in first.
+- `plasma-apply-aurorae` only reloads when the theme name changes - apply Breeze and back.
+- Over SSH, GUI tools in the VM need the session env
+  (`WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/$(id -u) DBUS_SESSION_BUS_ADDRESS=...`).
+  `plasma-apply-lookandfeel` still fails there (xcb); it applies `[kdeglobals][Icons]` and
+  `[kwinrc][org.kde.kdecoration2]` only from inside a real session, so in the VM set those
+  keys with `kwriteconfig6` for a quick look.
+- Dolphin is single-instance: after an icon or palette change kill it with `pkill -x dolphin`
+  (`pkill -f dolphin` also kills the ssh command line it is part of).
+
 ## Repository
 
 - `VISION.md`, `docs/experience/` and `research/` are deliberately gitignored (local notes and

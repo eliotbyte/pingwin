@@ -50,11 +50,17 @@ XDG_CONFIG_HOME=/tmp/icontest/config XDG_DATA_DIRS=/tmp/icontest/data:/usr/share
 
 ## Still missing
 
+- Sounds: the XP sound scheme (`apply.sounds`) needs the real `.wav` files,
+  which the install CD does not carry.
+- A wallpaper: Bliss is Microsoft's photograph and stays out of the
+  repository.
 - The Start button flag (`start-here`): neither pack has the XP flag, and the
   panel draws its start button from its own SVG, so KDE menus still get
   Breeze's flag.
 - Battery tray states (`battery-*`): XP's battery meter is not in the packs.
 - `media-playback-pause` and `media-skip-*`: the packs only have play, stop
   and record.
+- Symbolic icons: XP has none, so Dolphin's toolbars still fall back to
+  Breeze's symbolic set.
 - The 7 and 10/11 styles still point at `Windows 7 Aero` and Breeze; this
   theme is only wired up in `styles/xp.json`.
