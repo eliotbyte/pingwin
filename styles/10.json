@@ -165,10 +165,10 @@
                     "previews": "plasma/look-and-feel/previews/xp-blue",
                     "lookandfeel": {
                         "kdeglobals/General": {
-                            "ColorScheme": "BreezeClassic"
+                            "ColorScheme": "Aeroshell Windows 10"
                         },
                         "plasmarc/Theme": {
-                            "name": "breeze-light"
+                            "name": "Win10"
                         }
                     }
                 }

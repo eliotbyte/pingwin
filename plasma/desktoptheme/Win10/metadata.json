@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Theme",
+    "KPlugin": {
+        "Authors": [{ "Name": "wackyideas", "Email": "wackyideas@disroot.org" }],
+        "Category": "Plasma Theme",
+        "Description": "Windows 10 flat light: taskbar, dialogs and controls",
+        "EnabledByDefault": false,
+        "Id": "Win10",
+        "License": "AGPLv3",
+        "Name": "Windows 10",
+        "Version": "0.1"
+    },
+    "X-Plasma-API": "6.0"
+}
