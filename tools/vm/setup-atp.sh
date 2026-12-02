@@ -113,6 +113,11 @@ add_subdirectory(libs)
 add_subdirectory(plasma/look-and-feel)
 add_subdirectory(plasma/color_scheme)
 add_subdirectory(plasma/desktoptheme)
+add_subdirectory(plasma/aurorae)
+add_subdirectory(plasma/icons)
+add_subdirectory(plasma/cursors)
+add_subdirectory(plasma/wallpapers)
+add_subdirectory(plasma/sounds)
 EOF
     for d in libs styles tools plasma; do ln -sfn "$WORK/ours-src/$d" "$WORK/ours/$d"; done
     cmake -S "$WORK/ours" -B "$WORK/ours/build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr -DBUILD_TESTING=ON > "$WORK/ours.log" 2>&1 &&
@@ -129,7 +134,20 @@ EOF
     sudo rsync -a --delete "$WORK/ours-src/plasma/plasmoids/$clock/" "/usr/share/plasma/plasmoids/$clock/"
     rm -rf "$HOME/.local/share/plasma/plasmoids/$clock"
 
+    # Copies from by-hand installs would shadow what was just installed.
+    rm -rf "$HOME/.local/share/aurorae/themes/XPLuna" "$HOME/.local/share/aurorae/themes/XPLuna-Dark"
+
     xp_shell
+    qml_packages
+}
+
+# Plasmoids that are QML only and the same on 6.6 as in this tree: copied
+# whole. (The C++ ones - desktop containment, start menu and task manager
+# plugins - stay the base build's; see AGENTS.md "Where things get built".)
+qml_packages() {
+    local plasmoids=/usr/share/plasma/plasmoids src="$WORK/ours-src/plasma/plasmoids"
+    sudo rsync -a --delete "$src/io.gitgud.wackyideas.seventasks/" "$plasmoids/io.gitgud.wackyideas.seventasks/"
+    sudo rsync -a --delete "$src/src/systemtray_src/systemtray/package/" "$plasmoids/io.gitgud.wackyideas.systemtray/"
 }
 
 # The XP taskbar parts, on top of what base installed. Our SevenStart is
@@ -149,6 +167,13 @@ xp_shell() {
         sudo cp "$ours/$start/contents/ui/CompactRepresentation.qml" "$plasmoids/$start/contents/ui/"
     fi
     sudo cp "$ours/$start"/contents/ui/Xp*.qml "$ours/$start"/contents/ui/WinStartMenu.qml "$plasmoids/$start/contents/ui/"
+    # Our translations (tools/i18n/plasmoid-po.sh) live inside the packages.
+    local p
+    for p in "$panel" "$start"; do
+        if [[ -d "$ours/$p/contents/locale" ]]; then
+            sudo rsync -a "$ours/$p/contents/locale/" "$plasmoids/$p/contents/locale/"
+        fi
+    done
 }
 
 session() {

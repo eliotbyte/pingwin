@@ -1,5 +1,28 @@
 # Notes for AI agents
 
+## Start here
+
+1. Read `VISION.md` and `docs/experience/README.md` once: we carry over the *experience* of
+   Windows (menus, names, keys, paths to a setting, cursors, fonts, feel), not a pixel clone.
+2. Work goes by tasks: **`docs/experience/tasks/README.md`** has the queue, the cycle of one
+   task, how to check on the stand and the report template. Take the first `rework`, then
+   the first `todo`; never mark a task `done` yourself - the reviewer does.
+3. Names of menu items and windows come from `docs/experience/tasks/glossary.md` (official
+   Russian Windows wording), not from KDE.
+4. Everything below is reference: read the section of the area you touch before touching it.
+
+The stand in one screen:
+
+```bash
+tools/vm/run.sh kubuntu-26.04 --headless                       # in the background
+tools/vm/ssh.sh kubuntu-26.04 'bash /mnt/repo/tools/vm/setup-atp.sh ours'
+tools/vm/gallery.sh --scene panel-menu                          # all five styles
+tools/vm/sheet.py --scene panel-menu                            # previous | current
+```
+
+`scenes.py` keeps the shot it replaces as `<scene>.prev.png`; `sheet.py` puts both side by
+side per style in `research/vm/kubuntu-26.04/sheets/`. Look at every row of the sheet.
+
 ## Visual work: check against Windows, not against the previous screenshot
 
 The goal is that a Windows user recognises the style at a glance. "It loads and nothing
@@ -30,10 +53,20 @@ crashed" is not done. Before committing anything that changes how something look
 - The checkout pins `PROJECT_VERSION 6.8.0` and asks Plasma for that version, so the full
   project configures only against Plasma 6.8 (KDE neon or a 6.8 dev setup). A host with Plasma
   6.6/6.7 fails at `find_package(Plasma)`. This is expected — do not chase dependencies for it.
-- The version-independent parts (`libs/`, `plasma/look-and-feel/`) are built inside a test VM by
-  `tools/vm/setup-atp.sh ours`: it writes a wrapper project in the VM that adds only those two
-  directories, configures with `CMAKE_INSTALL_PREFIX=/usr`, runs ctest, installs. Use that wrapper
-  rather than a hand-written one.
+- The test VM runs Plasma 6.6 with **upstream** AeroThemePlasma (branch Plasma/6.6, built by
+  `setup-atp.sh base`). Our tree goes on top with `tools/vm/setup-atp.sh ours`, and only these
+  parts of it:
+  - built in a wrapper project (ctest runs there): `libs/`, `plasma/look-and-feel`,
+    `color_scheme`, `desktoptheme`, `aurorae`, `icons`, `cursors`, `wallpapers`, `sounds`;
+  - copied as QML: the panel (`contents/ui/*.qml` and translations), the clock, the tray
+    package, the task manager package (`qml_packages`), and named files of SevenStart
+    (`xp_shell`; on 6.6 its `CompactRepresentation.qml` is upstream's plus
+    `tools/vm/patches/sevenstart-*-plasma6.6.patch`).
+  Anything else - C++ of the desktop containment, SevenStart, task manager, tray - is
+  upstream's in the VM: a change there cannot be checked on 6.6. Before copying a QML file of
+  another package, `diff` it against the VM's copy: copy only if the rest of the package is the
+  same. A by-hand copy into `~/.local/share` shadows what `ours` installs - do not leave any.
+  Use the wrapper rather than a hand-written project.
 - If a standalone harness is needed anyway: `find_package(Qt6 REQUIRED COMPONENTS Core Qml)` must
   come **before** `include(ECMQmlModule)`. ECM picks its Qt5 or Qt6 QML implementation from
   `QT_MAJOR_VERSION` at include time; otherwise it silently takes the Qt5 path, no

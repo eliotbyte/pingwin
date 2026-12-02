@@ -351,6 +351,10 @@ def main():
                 path = os.path.join(out, scene + ".png")
                 with QMP(a.name) as q:
                     q.screendump(path + ".tmp")
+                # Keep the shot it replaces: tools/vm/sheet.py puts the two side
+                # by side, which is how a change is reviewed.
+                if os.path.exists(path):
+                    os.replace(path, path[:-4] + ".prev.png")
                 os.replace(path + ".tmp", path)
                 shots[scene] = {"file": os.path.relpath(path, os.path.join(REPO, "research")),
                                 "time": time.time(), "size": list(png_size(path))}
