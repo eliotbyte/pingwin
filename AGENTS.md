@@ -83,6 +83,31 @@
 - Known: `OrbFallback` sizes the orb from the panel height instead of Windows 7's 30x30, and
   the only orb texture in the tree is 54 px, so it looks soft on a 40 px panel.
 
+## Panel and taskbar settings
+
+- Right click on the empty part of the panel is Plasma's panel menu (`PanelView`), and the
+  items it shows for our panel come from the panel containment's `Plasmoid.contextualActions`
+  (`plasma/plasmoids/io.gitgud.wackyideas.panel/contents/ui/main.qml`). No plasma-workspace
+  fork is needed; checked in the VM, our item sits next to Plasma's own.
+- The tree has two settings paths: the containment's `contextualActions` (the one that works)
+  and the earlier `PanelMenu.qml` popup with its hidden `MouseArea` (z: -1), which duplicates
+  it. Reconcile them before adding items, or there will be two menus.
+- "Taskbar settings…" opens `TaskbarSettingsDialog.qml`, a plain `Window` with OK / Cancel /
+  Apply: Start button left or centred, panel height, icons vs icons and text, the Start menu's
+  search box. Another plasmoid's config is reached through `appletsModel` ->
+  `applet.plasmoid.configuration` by `pluginName` (`appletConfig()` in `main.qml`) and written
+  with `writeConfig()`; the panel's own keys go through `Plasmoid.configuration`, and the
+  height must also be set on `panel.thickness` (`panelRoot.panel.thickness`) to take effect.
+- Never name a property of that Window `height` or `width`: it collides with Window's own and
+  the containment silently fails to load - the whole panel disappears. That is why the panel
+  height in it is `panelHeight`. `PlasmaCore.Action { separator: true }` does not exist and has
+  the same effect (no separators in the containment's actions).
+- `startCentred` is written by the dialog but nothing in the layout reads it yet, so the Start
+  button does not move; spacers in the panel layout (`LayoutManager.js`) are still to do.
+- The stand scene `taskbar-settings` (`tools/vm/scenes.py`) right-clicks the empty panel and
+  presses `t`, the item's Qt mnemonic from "Taskbar settings…"; renaming the item breaks the
+  scene.
+
 ## Stand screenshots
 
 - Every style has its own wallpaper package (`plasma/wallpapers/{XPLuna,Seven,Ten,Eleven}`)
