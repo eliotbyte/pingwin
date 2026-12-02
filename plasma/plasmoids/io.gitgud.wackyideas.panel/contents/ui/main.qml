@@ -641,44 +641,21 @@ ContainmentItem {
         function onCountChanged() { root.refreshAppletConfigs() }
     }
 
+    // Windows has one item here that opens a window with the options; the
+    // options themselves are in TaskbarSettingsDialog.qml.
     Plasmoid.contextualActions: [
-        // A separator is not a PlasmaCore.Action; the items simply follow the
-        // panel's own ones.
         PlasmaCore.Action {
-            text: i18n("Show labels on task buttons")
-            icon.name: "format-text-bold"
-            checkable: true
-            checked: root.tasksConfig ? root.tasksConfig.showLabels === true : false
+            text: i18n("Taskbar settings…")
+            icon.name: "configure"
             onTriggered: {
-                if (root.tasksConfig) {
-                    root.tasksConfig.showLabels = checked;
-                    root.tasksConfig.writeConfig();
-                }
+                settingsDialog.reload();
+                settingsDialog.visible = true;
             }
-        },
-        PlasmaCore.Action {
-            text: i18n("Search box in the Start menu")
-            icon.name: "edit-find"
-            checkable: true
-            checked: root.startConfig ? root.startConfig.showSearch !== false : true
-            onTriggered: {
-                if (root.startConfig) {
-                    root.startConfig.showSearch = checked;
-                    root.startConfig.writeConfig();
-                }
-            }
-        },
-        PlasmaCore.Action {
-            text: i18n("Taskbar height: thin")
-            onTriggered: { Plasmoid.configuration.panelThickness = 30; Plasmoid.configuration.writeConfig(); root.panel.thickness = 30; }
-        },
-        PlasmaCore.Action {
-            text: i18n("Taskbar height: normal")
-            onTriggered: { Plasmoid.configuration.panelThickness = 40; Plasmoid.configuration.writeConfig(); root.panel.thickness = 40; }
-        },
-        PlasmaCore.Action {
-            text: i18n("Taskbar height: large")
-            onTriggered: { Plasmoid.configuration.panelThickness = 48; Plasmoid.configuration.writeConfig(); root.panel.thickness = 48; }
         }
     ]
+
+    TaskbarSettingsDialog {
+        id: settingsDialog
+        panelRoot: root
+    }
 }
