@@ -124,6 +124,19 @@
 - "Hide inactive icons" in the taskbar settings is Plasma's `showAllItems` inverted; "Show the
   Show Desktop button" is `showDesktopButton` on the panel, which only hides that applet's
   container (it stays in the layout, so the order is kept).
+- "Notification Area Icons" (`NotificationSettings.qml` in the tray package) is Windows' window
+  for the icons of the notification area: every item with hide-when-inactive / always hide /
+  always show, which are the tray's `hiddenItems` and `shownItems`. It opens from the Customize…
+  link of the hidden-icons popup and from the tray's own right-click menu (that is the XP path).
+  Its two lists must be `property list<string>`, not `property var`: an empty JavaScript array
+  does not convert into an empty `QStringList`, so clearing them would silently do nothing -
+  which is what Restore defaults and removing the last item need.
+- The Customize… link used to open the tray's KCM page; `ExpandedRepresentation` now emits
+  `customizeRequested()` for it when no applet of the tray is expanded, and `main.qml` (which
+  owns the ExpandedRepresentation instance) shows our window.
+- "Panel properties…" in the panel's menu triggers the containment's `configure` action, which
+  is what Plasma's own "Open Panel Configuration" does: it brings up the shell's panel
+  configuration (position, alignment, width, visibility, opacity, height).
 - The VM's tray is the base ATP build: only its `package/` (QML and config) is ours, so
   `rsync .../systemtray/package/ /usr/share/plasma/plasmoids/io.gitgud.wackyideas.systemtray/`
   and a plasmashell restart is enough to try a QML change. A new key in `main.xml` is read from
