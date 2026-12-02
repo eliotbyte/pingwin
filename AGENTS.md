@@ -4,6 +4,8 @@
 
 1. Read `VISION.md` and `docs/experience/README.md` once: we carry over the *experience* of
    Windows (menus, names, keys, paths to a setting, cursors, fonts, feel), not a pixel clone.
+   **What to build is defined by the interface spec `docs/experience/spec/README.md`**
+   (requirements with ids: `KEY-001`, `MENU-DESK`, ...). Tasks and code follow it.
 2. Work goes by tasks: **`docs/experience/tasks/README.md`** has the queue, the cycle of one
    task, how to check on the stand and the report template. Take the first `rework`, then
    the first `todo`; never mark a task `done` yourself - the reviewer does.
@@ -11,42 +13,39 @@
    Russian Windows wording), not from KDE.
 4. Everything below is reference: read the section of the area you touch before touching it.
 
-The stand in one screen:
+The stand in one screen (details: `docs/experience/tasks/README.md`, "Стенд"):
 
 ```bash
-tools/vm/run.sh kubuntu-26.04 --headless                       # in the background
-tools/vm/ssh.sh kubuntu-26.04 'bash /mnt/repo/tools/vm/setup-atp.sh ours'
-tools/vm/gallery.sh --scene panel-menu                          # all five styles
-tools/vm/sheet.py --scene panel-menu                            # previous | current
+tools/vm/run.sh neon-6.8 --headless                            # in the background
+tools/vm/ssh.sh neon-6.8 'bash /mnt/repo/tools/vm/setup-atp.sh ours'
+tools/vm/gallery.sh neon-6.8 --scene panel-menu                # all five styles
+tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | current | Windows
 ```
 
-`scenes.py` keeps the shot it replaces as `<scene>.prev.png`; `sheet.py` puts both side by
-side per style in `research/vm/kubuntu-26.04/sheets/`. Look at every row of the sheet.
+## Test VMs
 
-## Visual work: check against Windows, not against the previous screenshot
+| VM | Made by | What it is |
+|---|---|---|
+| `neon-6.8` | `tools/vm/create-neon.sh` | Ubuntu 24.04 cloud image + KDE neon User (Plasma 6.8). `setup-atp.sh all` builds the ATP components at Plasma/6.8 and **this whole tree** from `/mnt/repo` (`full_tree`). The main VM. |
+| `kubuntu-26.04` | `tools/vm/create.sh` | Plasma 6.6 with upstream ATP; `ours` adds only QML-identical parts. For 6.6 compatibility only. |
+| `win10`, `win11` | `tools/vm/create-windows.sh` | Reference Windows 10 22H2 ru / 11 24H2 en, driven only over QMP (`tools/vm/reference.py`, `tools/vm/vmctl.py`). Nothing from them goes into git. |
 
-The goal is that a Windows user recognises the style at a glance. "It loads and nothing
-crashed" is not done. Before committing anything that changes how something looks:
-
-- Shoot it on the stand (`tools/vm/gallery.sh --style F/V/M --scene ID`) and open the shot
-  next to a reference of the real Windows version (`research/*/real`, `research/*/assets`,
-  `~/VMs/*-files/`). In the commit message, name what still differs from the reference.
-- Look at the whole screenshot, not only the part you changed. Every time:
-  - everything on the panel is inside the screen (tray, clock, Show Desktop at the right edge);
-  - the window frame, cursor and colours belong to this style, not the previous one
-    (a style must set all of them - see `styles/*.json`);
-  - dark mode is dark everywhere: panel, tray area, Start, dialogs;
-  - no duplicate items in menus, no `&` drawn in menu text, shortcuts right-aligned;
-  - one language per screen (strings go through `i18n()`, nothing half translated by hand).
-- Do the behaviour of the Windows version the style copies: Start is centred only in 11;
-  10 has it at the left. When unsure, look it up in the reference VM, do not guess.
-- Copying a file from another style (theme `colors`, SVGs, token sets) is a starting point
-  only: change every colour that belongs to the old style before committing.
-- Qt applications are part of the style: `explorer` and `explorer-menu` scenes show Dolphin
-  with our QStyle. Shoot them after any QStyle change.
-- Prefer finishing one style until it is convincing over adding a feature to all four at once.
-- Keep this file a reference: fix or delete a note that turned out wrong instead of adding
-  a new one next to it, and do not make a separate "Notes:" commit for every feature.
+- neon logs in with **plasmalogin** (Plasma Login Manager), not SDDM: autologin and the
+  session live in `/etc/plasmalogin.conf` (`[Autologin] User= Session=`); cloud-init writes
+  it, `setup-atp.sh session` switches it to `aerothemeplasma`. The session's Wayland
+  socket there is `wayland-1` (the greeter holds `wayland-0`); `scenes.py` finds it itself.
+- neon names some -dev packages differently (`plasma5support-dev`, `plasma-activities-dev`)
+  and has no Qt 6 Kvantum; `deps` maps or skips them. `apt-cache` output is localised in
+  the VMs: parse it under `LC_ALL=C`, and never pipe it into `grep -q` under `pipefail`.
+- A locked neon screen: `sudo loginctl unlock-sessions` over ssh (`session` turns autolock
+  off for the future).
+- Windows 10 Setup refuses any answer file without a product key, even one that only sets
+  the language: `win10` was installed by hand over QMP (no key, local account `Тест`
+  without a password). `win11` installs from the answer file, stopping once on the product
+  key page ("I don't have a product key"). We never put a product key anywhere.
+- Windows shots are 1024x768 (the basic display driver offers no 1366x768): same height as
+  the stand. Widgets are switched off in `win11` (policy `AllowNewsAndInterests=0`): their
+  news feed got into the scenes.
 
 ## Where things get built
 
@@ -276,7 +275,7 @@ crashed" is not done. Before committing anything that changes how something look
   like "the decoration is ignored". Check by swapping a solid colour in first.
 - `plasma-apply-aurorae` only reloads when the theme name changes - apply Breeze and back.
 - Over SSH, GUI tools in the VM need the session env
-  (`WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/$(id -u) DBUS_SESSION_BUS_ADDRESS=...`).
+  (`WAYLAND_DISPLAY=wayland-0` on Kubuntu, `wayland-1` on neon, `XDG_RUNTIME_DIR=/run/user/$(id -u) DBUS_SESSION_BUS_ADDRESS=...`).
   `plasma-apply-lookandfeel` still fails there (xcb); it applies `[kdeglobals][Icons]` and
   `[kwinrc][org.kde.kdecoration2]` only from inside a real session, so in the VM set those
   keys with `kwriteconfig6` for a quick look.

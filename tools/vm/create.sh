@@ -14,6 +14,12 @@
 #
 # The first boot installs DESKTOP_PACKAGE (default kubuntu-desktop) and
 # reboots into Plasma with automatic login. Watch it with run.sh.
+#
+# An extra apt repository (KDE neon for Plasma 6.8) is added before anything
+# is installed when both are set:
+#   EXTRA_APT="deb http://archive.neon.kde.org/user noble main"
+#   EXTRA_APT_KEY=path/to/armored.key   (check its fingerprint first)
+# See tools/vm/create-neon.sh.
 set -euo pipefail
 
 NAME=${1:?name}
@@ -45,6 +51,19 @@ printf 'login: %s\npassword: %s\n' "$USER_NAME" "$password" > "$DIR/credentials"
 chmod 600 "$DIR/credentials"
 hash=$(openssl passwd -6 "$password")
 
+apt_block=""
+if [[ -n ${EXTRA_APT:-} ]]; then
+    [[ -f ${EXTRA_APT_KEY:-} ]] || { echo "EXTRA_APT needs EXTRA_APT_KEY" >&2; exit 1; }
+    apt_block=$(printf 'apt:
+  sources:
+    extra.list:
+      source: "%s"
+      key: |
+%s
+' \
+        "$EXTRA_APT" "$(sed 's/^/        /' "$EXTRA_APT_KEY")")
+fi
+
 qemu-img create -q -f qcow2 -F qcow2 -b "$BASE" "$DIR/disk.qcow2" "${DISK_GB}G"
 
 seed=$(mktemp -d)
@@ -66,6 +85,7 @@ users:
     ssh_authorized_keys:
       - $(cat "$DIR/id_ed25519.pub")
 ssh_pwauth: false
+$apt_block
 locale: ru_RU.UTF-8
 timezone: Europe/Moscow
 keyboard:
@@ -89,6 +109,13 @@ write_files:
       [Autologin]
       User=$USER_NAME
       Session=plasma
+  # Plasma 6.8 on neon logs in with plasmalogin (Plasma Login Manager), not SDDM.
+  - path: /etc/plasmalogin.conf
+    content: |
+      [Autologin]
+      User=$USER_NAME
+      Session=plasma
+      Relogin=true
 runcmd:
   - [systemctl, set-default, graphical.target]
   - [mkdir, -p, /mnt/repo]

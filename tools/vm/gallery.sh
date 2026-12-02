@@ -33,7 +33,7 @@ while [[ $# -gt 0 ]]; do
         *) NAME=$1; shift ;;
     esac
 done
-NAME=${NAME:-kubuntu-26.04}
+NAME=${NAME:-neon-6.8}
 
 if [[ -n $TIMER ]]; then
     unit=$HOME/.config/systemd/user/aerothemeplasma-gallery

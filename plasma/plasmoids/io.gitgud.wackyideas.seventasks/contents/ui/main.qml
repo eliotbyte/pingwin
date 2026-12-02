@@ -78,7 +78,6 @@ PlasmoidItem {
 
             }
         },
-        PlasmaCore.Action { separator: true },
         PlasmaCore.Action {
             text: i18n("Show labels on task buttons")
             icon.name: "format-text-bold"

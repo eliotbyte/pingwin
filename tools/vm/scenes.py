@@ -20,6 +20,7 @@ run at the stand's screen size (run.sh does 1366x768).
 """
 import argparse
 import json
+import re
 import os
 import shlex
 import subprocess
@@ -31,8 +32,11 @@ sys.path.insert(0, HERE)
 from qmp import QMP, png_size  # noqa: E402
 
 REPO = os.path.realpath(os.path.join(HERE, "..", ".."))
+# The session's Wayland socket: wayland-0 on Kubuntu, wayland-1 on neon (its
+# login screen, plasmalogin, holds wayland-0).
 SESSION_ENV = ("export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus "
-               "WAYLAND_DISPLAY=wayland-0 XDG_RUNTIME_DIR=/run/user/$(id -u);")
+               "XDG_RUNTIME_DIR=/run/user/$(id -u) "
+               "WAYLAND_DISPLAY=$(ls /run/user/$(id -u) | grep -E '^wayland-[0-9]+$' | tail -1);")
 
 # Widgets of the VM's bottom panel the scenes click on: Start and our clock.
 # ATP's Start orb in the AeroThemePlasma session, Kickoff in a plain Plasma one.
@@ -75,6 +79,15 @@ def ssh(name, script, check=True):
     if check and r.returncode:
         sys.exit(f"ssh {name}: {script}\n{r.stdout}{r.stderr}")
     return r.stdout
+
+
+def plasma_version(name, cache={}):
+    """(major, minor) of the VM's Plasma, from the package (no display needed)."""
+    if name not in cache:
+        out = ssh(name, "dpkg-query -W -f='${Version}' plasma-workspace", check=False)
+        m = re.search(r"(?:\d+:)?(\d+)\.(\d+)", out)
+        cache[name] = (int(m.group(1)), int(m.group(2))) if m else (0, 0)
+    return cache[name]
 
 
 def style_lookandfeel(family, variant, mode):
@@ -173,6 +186,8 @@ def styles_installed(name):
 
 def apply(name, s):
     print(f"== {s['family']}/{s['variant']}/{s['mode']}", flush=True)
+    # An idle VM may have locked its screen: every shot would be the lock screen.
+    ssh(name, "sudo -n loginctl unlock-sessions", check=False)
     ssh(name, f"aeroshell-style apply --family {shlex.quote(s['family'])} "
               f"--variant {shlex.quote(s['variant'])} --mode {shlex.quote(s['mode'])}")
     apply_visuals(name, s)
@@ -337,7 +352,7 @@ def main():
             entry = manifest["styles"].setdefault(sid, {})
             entry.update({k: s[k] for k in ("family", "variant", "mode", "label")})
             shots = entry.setdefault("scenes", {})
-            skipped = SKIP.get(s["family"], set())
+            skipped = SKIP.get(s["family"], set()) if plasma_version(a.name) < (6, 8) else set()
             for scene in scenes:
                 if scene in skipped:
                     shots.pop(scene, None)

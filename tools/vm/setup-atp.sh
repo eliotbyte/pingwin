@@ -6,8 +6,11 @@
 #   tools/vm/ssh.sh NAME bash /mnt/repo/tools/vm/setup-atp.sh [base|ours|all|session]
 #
 #   base  upstream ATP and its components at the Plasma/<version> branches
-#         (what users have today)
-#   ours  only our parts from /mnt/repo (current working tree)
+#         (what users have today). On Plasma 6.8 everything but the
+#         aerothemeplasma tree itself: ours replaces it.
+#   ours  our tree from /mnt/repo (current working tree). On Plasma 6.8
+#         (the neon-6.8 VM) the whole tree, built from its own CMakeLists;
+#         on 6.6/6.7 only the version-independent parts plus QML copies.
 #   all   both (default)
 #   session  log the VM into the AeroThemePlasma session from the next boot,
 #            without its first-run wizard (run after base; then reboot)
@@ -28,28 +31,48 @@ echo "Plasma $plasma -> branch $BRANCH"
 
 log() { echo "== $*"; }
 
+# No pipe into grep -q here: with pipefail, grep closing early fails the pipe.
+has_candidate() {
+    local c
+    c=$(LC_ALL=C apt-cache policy "$1" 2>/dev/null) || return 1
+    [[ $c == *"Candidate: "* && $c != *"Candidate: (none)"* ]]
+}
+
 deps() {
     log "build dependencies"
-    # From INSTALL.md (Ubuntu section) plus what our parts need.
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y \
-        build-essential cmake ninja-build curl git rsync python3 \
-        libqt6virtualkeyboard6 libqt6multimedia6 libqt6core5compat6 libplasma5support6 \
-        libkdecorations3-dev libkf6colorscheme-dev libkf6i18n-dev libkf6iconthemes-dev \
-        libkf6kcmutils-dev libkirigami-dev libkf6kio-dev libkf6notifications-dev libkf6svg-dev \
-        libkf6crash-dev libkf6globalaccel-dev libplasma-dev libplasmaactivities-dev \
-        libxcb-composite0-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-damage0-dev libepoxy-dev \
-        libqt6svg6-dev kwin-dev plasma-wayland-protocols libkf6qqc2desktopstyle-dev \
-        libplasma5support-dev libkf6auth-dev libkf6newstuff-dev libkf6notifyconfig-dev \
-        libkf6attica-dev libkf6runner-dev libkf6dbusaddons-dev libkf6sonnet-dev libkf6xmlgui-dev \
-        libkf6coreaddons-dev libkf6widgetsaddons-dev libkf6guiaddons-dev qt6-base-dev \
-        qt6-5compat-dev qml-module-org-kde-qqc2desktopstyle libplasmaactivitiesstats-dev \
-        plasma-workspace-dev libkf6statusnotifieritem-dev \
-        qml6-module-org-kde-kirigamiaddons-sounds \
-        liblayershellqtinterface-dev libpolkit-qt6-1-dev qt6-base-private-dev \
-        qt6-declarative-private-dev qt6-wayland-dev qt6-wayland-private-dev \
-        libkf6package-dev libkf6config-dev qt6-declarative-dev \
-        libksysguard-dev libplasmaactivitiesstats-dev libkf6service-dev libkf6windowsystem-dev libdrm-dev wayland-protocols \
-        qt-style-kvantum \
+    # From INSTALL.md (Ubuntu section) plus what our parts need. Ubuntu names;
+    # KDE neon (Plasma 6.8 VM) calls a few of them differently (ALT below), and
+    # has no Qt 6 Kvantum - a package with no candidate is skipped with a note.
+    local want=(
+        build-essential cmake ninja-build curl git rsync
+        python3 libqt6virtualkeyboard6 libqt6multimedia6 libqt6core5compat6 libplasma5support6 libkdecorations3-dev
+        libkf6colorscheme-dev libkf6i18n-dev libkf6iconthemes-dev libkf6kcmutils-dev libkirigami-dev libkf6kio-dev
+        libkf6notifications-dev libkf6svg-dev libkf6crash-dev libkf6globalaccel-dev libplasma-dev libplasmaactivities-dev
+        libxcb-composite0-dev libxcb-randr0-dev libxcb-shm0-dev libxcb-damage0-dev libepoxy-dev libqt6svg6-dev
+        kwin-dev plasma-wayland-protocols libkf6qqc2desktopstyle-dev libplasma5support-dev libkf6auth-dev libkf6newstuff-dev
+        libkf6notifyconfig-dev libkf6attica-dev libkf6runner-dev libkf6dbusaddons-dev libkf6sonnet-dev libkf6xmlgui-dev
+        libkf6coreaddons-dev libkf6widgetsaddons-dev libkf6guiaddons-dev qt6-base-dev qt6-5compat-dev qml-module-org-kde-qqc2desktopstyle
+        libplasmaactivitiesstats-dev plasma-workspace-dev libkf6statusnotifieritem-dev qml6-module-org-kde-kirigamiaddons-sounds liblayershellqtinterface-dev libpolkit-qt6-1-dev
+        qt6-base-private-dev qt6-declarative-private-dev qt6-wayland-dev qt6-wayland-private-dev libkf6package-dev libkf6config-dev
+        qt6-declarative-dev libksysguard-dev libplasmaactivitiesstats-dev libkf6service-dev libkf6windowsystem-dev libdrm-dev
+        wayland-protocols qt-style-kvantum
+    )
+    declare -A ALT=(
+        [libplasma5support6]=plasma5support [libplasma5support-dev]=plasma5support-dev
+        [libplasmaactivities-dev]=plasma-activities-dev
+        [libplasmaactivitiesstats-dev]=plasma-activities-stats-dev
+    )
+    local pkgs=() p
+    for p in "${want[@]}"; do
+        if has_candidate "$p"; then
+            pkgs+=("$p")
+        elif [[ -n ${ALT[$p]:-} ]] && has_candidate "${ALT[$p]}"; then
+            pkgs+=("${ALT[$p]}")
+        else
+            echo "   (no package $p here, skipped)"
+        fi
+    done
+    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkgs[@]}" \
         > "$WORK/apt.log" 2>&1 || { tail -20 "$WORK/apt.log"; exit 1; }
 }
 
@@ -85,7 +108,27 @@ base() {
     build_repo aeroshell-sddm-kcm https://gitgud.io/aeroshell/aeroshell-sddm-kcm.git master
     build_repo aerothemeplasma-icons https://gitgud.io/aeroshell/atp/aerothemeplasma-icons master
     build_repo aerothemeplasma-sounds https://gitgud.io/aeroshell/atp/aerothemeplasma-sounds master
-    build_repo aerothemeplasma https://gitgud.io/wackyideas/aerothemeplasma.git "$BRANCH" -DCMAKE_INSTALL_LIBEXECDIR=lib
+    # This tree is written for 6.8: there it is built whole by `ours`.
+    if [[ $BRANCH != Plasma/6.8 ]]; then
+        build_repo aerothemeplasma https://gitgud.io/wackyideas/aerothemeplasma.git "$BRANCH" -DCMAKE_INSTALL_LIBEXECDIR=lib
+    fi
+}
+
+# Plasma 6.8: this repository is the whole AeroThemePlasma tree, so build and
+# install all of it, tests included. Incremental: a second run rebuilds only
+# what changed.
+full_tree() {
+    log "the whole tree from /mnt/repo (Plasma 6.8)"
+    local build=$WORK/full-build
+    cmake -S "$WORK/ours-src" -B "$build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr \
+        -DCMAKE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=ON > "$WORK/full.log" 2>&1 &&
+        cmake --build "$build" >> "$WORK/full.log" 2>&1 &&
+        (cd "$build" && QT_QPA_PLATFORM=offscreen ctest --output-on-failure -R aeroshell) >> "$WORK/full.log" 2>&1 &&
+        sudo cmake --install "$build" >> "$WORK/full.log" 2>&1 ||
+        { tail -40 "$WORK/full.log"; exit 1; }
+    grep -E "tests passed|Failed" "$WORK/full.log" || true
+    rm -rf "$HOME/.local/share/aurorae/themes/XPLuna" "$HOME/.local/share/aurorae/themes/XPLuna-Dark"
+    sudo fc-cache -f >/dev/null 2>&1 || true
 }
 
 ours() {
@@ -93,6 +136,10 @@ ours() {
     log "our parts from /mnt/repo"
     [[ -d /mnt/repo/libs ]] || { echo "/mnt/repo is not mounted" >&2; exit 1; }
     rsync -a --delete --exclude .git --exclude build --exclude research /mnt/repo/ "$WORK/ours-src/"
+    if [[ $BRANCH == Plasma/6.8 ]]; then
+        full_tree
+        return
+    fi
     # Only the parts that do not depend on the Plasma version: a small
     # wrapper project around libs/ and plasma/look-and-feel/.
     mkdir -p "$WORK/ours"
@@ -179,10 +226,19 @@ xp_shell() {
 session() {
     log "AeroThemePlasma session at login"
     [[ -f /usr/share/wayland-sessions/aerothemeplasma.desktop ]] || { echo "run base first" >&2; exit 1; }
-    sudo sed -i 's/^Session=plasma$/Session=aerothemeplasma/' /etc/sddm.conf.d/*.conf
+    # SDDM on Kubuntu, plasmalogin on neon (Plasma 6.8).
+    sudo sed -i 's/^Session=plasma$/Session=aerothemeplasma/' /etc/sddm.conf.d/*.conf /etc/plasmalogin.conf 2>/dev/null || true
     # startatp-wayland is built with LIBEXECDIR=lib, but Ubuntu has Plasma's
     # helper in the multiarch libexec: without this the session exits at once.
     sudo sed -i "s|/usr/lib/plasma-dbus-run-session-if-needed|/usr/lib/$(gcc -print-multiarch)/libexec/plasma-dbus-run-session-if-needed|" /usr/bin/startatp-wayland
+    # A test VM must not lock or blank the screen while the stand shoots it
+    # (a locked one: `sudo loginctl unlock-sessions` over ssh).
+    kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
+    kwriteconfig6 --file kscreenlockerrc --group Daemon --key LockOnResume false
+    kwriteconfig6 --file powerdevilrc --group AC --group Display --key DimDisplayWhenIdle false
+    kwriteconfig6 --file powerdevilrc --group AC --group Display --key TurnOffDisplayWhenIdle false
+    kwriteconfig6 --file powerdevilrc --group AC --group SuspendAndShutdown --key AutoSuspendAction 0
+    qdbus6 org.kde.screensaver /ScreenSaver configure >/dev/null 2>&1 || true
     # The wizard waits for clicks; apply styles with aeroshell-style instead.
     mkdir -p "$HOME/.config/autostart"
     printf '[Desktop Entry]\nType=Application\nName=atpootb\nHidden=true\n' > "$HOME/.config/autostart/x-atpootb.desktop"

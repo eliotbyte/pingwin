@@ -4,8 +4,10 @@
     tools/vm/sheet.py [VM] [--scene ID ...] [--style ID ...] [--scale 0.5]
 
 For every scene: one row per style, the previous shot on the left and the
-current one on the right (scenes.py keeps the shot it replaces as
-<scene>.prev.png). Rows without a previous shot show the current one only.
+current one in the middle (scenes.py keeps the shot it replaces as
+<scene>.prev.png), and on the right real Windows of that style when a
+reference VM has the scene (tools/vm/reference.py: win10 for style 10, win11
+for style 11).
 Written to research/vm/VM/sheets/<scene>.png; the paths are printed.
 
 The usual loop: shoot the scenes a task names (tools/vm/gallery.sh --scene ...),
@@ -22,6 +24,8 @@ from PIL import Image, ImageDraw, ImageFont
 HERE = os.path.dirname(os.path.abspath(__file__))
 REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
 GAP = 12
+# Style folder prefix -> reference VM shot by tools/vm/reference.py.
+REFERENCE = {"10-": "win10", "11-": "win11"}
 LABEL = 28
 
 
@@ -35,7 +39,7 @@ def font(size):
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
-    ap.add_argument("name", nargs="?", default="kubuntu-26.04")
+    ap.add_argument("name", nargs="?", default="neon-6.8")
     ap.add_argument("--scene", action="append", help="repeatable; default: every scene shot")
     ap.add_argument("--style", action="append", help="style folder, e.g. xp-blue-light; repeatable")
     ap.add_argument("--scale", type=float, default=0.5)
@@ -59,27 +63,32 @@ def main():
             if not os.path.exists(now):
                 continue
             prev = os.path.join(root, s, scene + ".prev.png")
-            pair = [Image.open(p).convert("RGB") for p in ((prev, now) if os.path.exists(prev) else (now,))]
-            pair = [im.resize((round(im.width * a.scale), round(im.height * a.scale))) for im in pair]
-            rows.append((s, pair, os.path.exists(prev)))
+            ref = next((os.path.join(REPO, "research", "vm", vm, "scenes", "reference", scene + ".png")
+                        for prefix, vm in REFERENCE.items() if s.startswith(prefix)), None)
+            cells = [prev if os.path.exists(prev) else None, now, ref if ref and os.path.exists(ref) else None]
+            cells = [Image.open(p).convert("RGB") if p else None for p in cells]
+            cells = [im.resize((round(im.width * a.scale), round(im.height * a.scale))) if im else None for im in cells]
+            rows.append((s, cells))
         if not rows:
             print(f"{scene}: no shots", file=sys.stderr)
             continue
-        cell_w = max(im.width for _, pair, _ in rows for im in pair)
-        cell_h = max(im.height for _, pair, _ in rows for im in pair)
-        width = GAP + 2 * (cell_w + GAP)
+        cell_w = max(im.width for _, cells in rows for im in cells if im)
+        cell_h = max(im.height for _, cells in rows for im in cells if im)
+        width = GAP + 3 * (cell_w + GAP)
         height = LABEL + sum(LABEL + cell_h + GAP for _ in rows)
         sheet = Image.new("RGB", (width, height), (40, 40, 44))
         draw = ImageDraw.Draw(sheet)
-        draw.text((GAP, 4), f"{scene}: before | after", font=big, fill=(255, 255, 255))
+        draw.text((GAP, 4), f"{scene}: before | after | real Windows", font=big, fill=(255, 255, 255))
         y = LABEL
-        for s, pair, has_prev in rows:
-            draw.text((GAP, y + 4), s + ("" if has_prev else "  (no previous shot)"), font=small, fill=(220, 220, 220))
+        for s, cells in rows:
+            draw.text((GAP, y + 4), s, font=small, fill=(220, 220, 220))
             y += LABEL
-            x = GAP if has_prev else GAP + cell_w + GAP
-            for im in pair:
-                sheet.paste(im, (x, y))
-                x += cell_w + GAP
+            for i, im in enumerate(cells):
+                x = GAP + i * (cell_w + GAP)
+                if im:
+                    sheet.paste(im, (x, y))
+                else:
+                    draw.text((x + 8, y + 8), ("no previous shot", "", "no reference")[i], font=small, fill=(140, 140, 140))
             y += cell_h + GAP
         path = os.path.join(out_dir, scene + ".png")
         sheet.save(path)

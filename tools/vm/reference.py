@@ -1,0 +1,159 @@
+#!/usr/bin/env python3
+"""Shoot the reference Windows VMs with the same scene ids as our stand.
+
+    tools/vm/reference.py VM [--scene ID ...] [--settle 1.5]
+    tools/vm/reference.py win10
+    tools/vm/reference.py win11 --scene start --scene desktop-menu
+
+The VMs come from tools/vm/create-windows.sh and are driven only through
+QEMU (QMP): screenshots, keys and the USB tablet; nothing runs inside them.
+Shots go to research/vm/VM/scenes/reference/<scene>.png (research/ is not
+published: these are pictures of Windows, see VISION.md). tools/vm/sheet.py
+--reference VM puts them next to ours.
+
+Scenes rely on Windows defaults (taskbar at the bottom, Start left in 10 and
+centred in 11). They start from a clean desktop: Win+D, Esc.
+"""
+
+import argparse
+import os
+import sys
+import time
+
+HERE = os.path.dirname(os.path.abspath(__file__))
+sys.path.insert(0, HERE)
+from qmp import QMP, png_size  # noqa: E402
+
+REPO = os.path.abspath(os.path.join(HERE, "..", ".."))
+TASKBAR = {"win10": 40, "win11": 48}
+
+
+def screen(q, tmp):
+    q.screendump(tmp)
+    size = png_size(tmp)
+    os.remove(tmp)
+    return size
+
+
+def reset(q, scr):
+    for _ in range(3):
+        q.key("esc")
+        time.sleep(0.2)
+    q.key("meta_l", "d")      # show the desktop (twice would bring windows back)
+    time.sleep(0.8)
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+    time.sleep(0.3)
+
+
+def close_front(q):
+    q.key("alt", "f4")
+    time.sleep(0.8)
+
+
+def desktop(q, scr, vm):
+    pass
+
+
+def start(q, scr, vm):
+    q.key("meta_l")
+    time.sleep(1.2)
+
+
+# What a person types to find Notepad, as keys: win10 is Russian with the
+# Russian layout active ("блокнот"), win11 English ("notepad").
+SEARCH_KEYS = {"win10": ["comma", "k", "j", "r", "y", "j", "n"], "win11": list("notepad")}
+
+
+def start_type(q, scr, vm):
+    q.key("meta_l")
+    time.sleep(1.2)
+    for k in SEARCH_KEYS.get(vm, SEARCH_KEYS["win11"]):
+        q.key(k)
+        time.sleep(0.08)
+    time.sleep(2.0)
+
+
+def start_menu_rclick(q, scr, vm):
+    """Win+X: the same menu as a right click on Start, and it does not depend
+    on where Start is."""
+    q.key("meta_l", "x")
+    time.sleep(2.0)
+
+
+def desktop_menu(q, scr, vm):
+    q.click(scr[0] * 2 // 3, scr[1] // 3, scr, button="right")
+    time.sleep(1.0)
+
+
+def panel_menu(q, scr, vm):
+    # 10: empty space right of the task buttons; 11: right of the centred group.
+    # Empty taskbar between the pinned apps and the tray at 1024 px.
+    x = scr[0] * 645 // 1000 if vm == "win10" else scr[0] * 7 // 10
+    q.click(x, scr[1] - TASKBAR.get(vm, 40) // 2, scr, button="right")
+    time.sleep(1.0)
+
+
+def clock(q, scr, vm):
+    q.click(scr[0] - 60, scr[1] - TASKBAR.get(vm, 40) // 2, scr)
+    time.sleep(1.2)
+
+
+def explorer(q, scr, vm):
+    q.key("meta_l", "e")
+    time.sleep(5.0)
+
+
+def explorer_menu(q, scr, vm):
+    explorer(q, scr, vm)
+    q.click(scr[0] // 2, scr[1] * 2 // 3, scr, button="right")
+    time.sleep(1.8)
+
+
+def run_dialog(q, scr, vm):
+    q.key("meta_l", "r")
+    time.sleep(1.2)
+
+
+SCENES = {
+    "desktop": desktop,
+    "start": start,
+    "start-type": start_type,
+    "start-menu-rclick": start_menu_rclick,
+    "desktop-menu": desktop_menu,
+    "panel-menu": panel_menu,
+    "clock": clock,
+    "explorer": explorer,
+    "explorer-menu": explorer_menu,
+    "run-dialog": run_dialog,
+}
+
+
+def main():
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("vm")
+    ap.add_argument("--scene", action="append", choices=list(SCENES))
+    ap.add_argument("--settle", type=float, default=1.0)
+    a = ap.parse_args()
+
+    out = os.path.join(REPO, "research", "vm", a.vm, "scenes", "reference")
+    os.makedirs(out, exist_ok=True)
+    for scene in a.scene or list(SCENES):
+        with QMP(a.vm) as q:
+            scr = screen(q, os.path.join(out, ".size.png"))
+            reset(q, scr)
+            SCENES[scene](q, scr, a.vm)
+        time.sleep(a.settle)
+        path = os.path.join(out, scene + ".png")
+        with QMP(a.vm) as q:
+            q.screendump(path)
+            # leave no window behind for the next scene
+            for _ in range(2):
+                q.key("esc")
+                time.sleep(0.2)
+            if scene.startswith("explorer"):
+                close_front(q)
+        print(path, flush=True)
+
+
+if __name__ == "__main__":
+    main()
