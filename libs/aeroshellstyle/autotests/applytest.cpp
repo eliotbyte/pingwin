@@ -231,8 +231,32 @@ private Q_SLOTS:
         QCOMPARE(calls.size(), 2);
         QCOMPARE(calls.last().service, u"org.kde.plasmashell"_s);
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"p.height = 30;"_s));
+        // XP keeps Start at the left, and the script says so, so that coming
+        // from a centred style puts it back
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('startCentred', false)"_s));
         QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
         QCOMPARE(plan.actions.last().family, u"xp"_s);
+    }
+
+    void planPanelStartNotABool()
+    {
+        const QJsonObject apply{{u"panel"_s, QJsonObject{{u"startCentred"_s, u"yes"_s}}}};
+        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
+        QCOMPARE(plan.warnings.size(), 1);
+        QVERIFY(plan.warnings.first().contains(u"startCentred"_s));
+        // just the reconfigure: no script with a made-up value
+        QCOMPARE(ofKind(plan, ApplyAction::Kind::DBusCall).size(), 1);
+    }
+
+    void panelDefaultsFromStyle()
+    {
+        const QJsonObject ten = m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s);
+        QCOMPARE(ten.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), true);
+        const QJsonObject eleven = m_repoCatalog.applySettings(u"11"_s, u"default"_s, u"light"_s);
+        QCOMPARE(eleven.value(u"panel"_s).toObject().value(u"height"_s).toInt(), 48);
+        QCOMPARE(eleven.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), true);
+        const QJsonObject xp = m_repoCatalog.applySettings(u"xp"_s, u"blue"_s, u"light"_s);
+        QCOMPARE(xp.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), false);
     }
 
     void planBadPanelHeight()

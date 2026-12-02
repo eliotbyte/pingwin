@@ -102,8 +102,15 @@
   the containment silently fails to load - the whole panel disappears. That is why the panel
   height in it is `panelHeight`. `PlasmaCore.Action { separator: true }` does not exist and has
   the same effect (no separators in the containment's actions).
-- `startCentred` is written by the dialog but nothing in the layout reads it yet, so the Start
-  button does not move; spacers in the panel layout (`LayoutManager.js`) are still to do.
+- `startCentred` moves Start and the task buttons to the middle of the panel (Windows 10/11),
+  the tray, clock and show-desktop staying at its right; XP and 7 keep it at the left, and
+  `apply.panel.startCentred` in `styles/*.json` writes the default. The shift is margins in the
+  layout, not spacer applets (`org.kde.plasma.spacer` is not installed on a minimal Kubuntu):
+  `centredLayout` in `main.qml` gives the first item a left margin of `(width - group) / 2` and
+  the item after `seventasks` the rest of the slack, and the trailing `lastSpacer` gives up
+  exactly that much. Slack is computed from the children's widths without `lastSpacer` - reading
+  its own width there feeds back and the margins shrink to half. Only when Start is the first
+  item; with something left of it nothing moves.
 - The stand scene `taskbar-settings` (`tools/vm/scenes.py`) right-clicks the empty panel and
   presses `t`, the item's Qt mnemonic from "Taskbar settings…"; renaming the item breaks the
   scene.

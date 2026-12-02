@@ -189,14 +189,36 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     reconfigure.method = u"reconfigure"_s;
     plan.actions << reconfigure;
 
-    // 8. Taskbar height. Only plasmashell can resize a live panel, through its
-    // scripting interface. Side panels are left alone: their size is a width.
-    // ATP's panel keeps its own thickness setting and applies it on every
-    // start of the shell, so that has to be written too.
+    // 8. The taskbar: its height and where its Start button sits. Only
+    // plasmashell can change a live panel, through its scripting interface.
+    // Side panels are left alone: their size is a width, and Windows has no
+    // taskbar on a side. ATP's panel keeps its own thickness setting and
+    // applies it on every start of the shell, so that has to be written too.
     const QJsonObject panel = apply.value(u"panel").toObject();
-    if (panel.contains(u"height")) {
-        const int height = panel.value(u"height").toInt();
-        if (height > 0) {
+    if (panel.contains(u"height") || panel.contains(u"startCentred")) {
+        QStringList statements;
+        bool valid = false;
+        if (panel.contains(u"height")) {
+            const int height = panel.value(u"height").toInt();
+            if (height > 0) {
+                statements << u"p.height = %1;"_s.arg(height);
+                statements << u"if (p.type == 'io.gitgud.wackyideas.panel') { p.currentConfigGroup = ['General']; p.writeConfig('panelThickness', %1); }"_s.arg(height);
+                valid = true;
+            } else {
+                plan.warnings << u"apply.panel.height must be a positive number of pixels"_s;
+            }
+        }
+        if (panel.contains(u"startCentred")) {
+            const QJsonValue centred = panel.value(u"startCentred");
+            if (centred.isBool()) {
+                statements << u"if (p.type == 'io.gitgud.wackyideas.panel') { p.currentConfigGroup = ['General']; p.writeConfig('startCentred', %1); }"_s
+                                  .arg(centred.toBool() ? u"true"_s : u"false"_s);
+                valid = true;
+            } else {
+                plan.warnings << u"apply.panel.startCentred must be true or false"_s;
+            }
+        }
+        if (valid) {
             ApplyAction resize;
             resize.kind = ApplyAction::Kind::DBusCall;
             resize.service = u"org.kde.plasmashell"_s;
@@ -204,11 +226,9 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
             resize.interface = u"org.kde.PlasmaShell"_s;
             resize.method = u"evaluateScript"_s;
             resize.dbusArguments = {
-                u"panels().forEach(function (p) { if (p.location != 'top' && p.location != 'bottom') return; p.height = %1; "
-                  "if (p.type == 'io.gitgud.wackyideas.panel') { p.currentConfigGroup = ['General']; p.writeConfig('panelThickness', %1); } });"_s.arg(height)};
+                u"panels().forEach(function (p) { if (p.location != 'top' && p.location != 'bottom') return; "
+                + statements.join(u' ') + u" });"_s};
             plan.actions << resize;
-        } else {
-            plan.warnings << u"apply.panel.height must be a positive number of pixels"_s;
         }
     }
 

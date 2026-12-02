@@ -24,7 +24,7 @@
                 }
             }
         },
-        "panel": { "height": 30 },
+        "panel": { "height": 30, "startCentred": false },
         "cursor": {
             "theme": "XPLuna-Cursors",
             "size": 32

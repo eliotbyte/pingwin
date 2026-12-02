@@ -91,6 +91,10 @@ ContainmentItem {
     property int fixedWidth: 0
     property int fixedHeight: 0
     property bool hasSpacer
+    // Windows 10 and 11 keep Start and the task buttons in the middle of the
+    // taskbar; XP and 7 have Start at its left. The style sets the default,
+    // the taskbar settings window changes it.
+    property bool startCentred: Plasmoid.configuration.startCentred === true
     // True when a widget is being drag and dropped within the panel.
     property bool dragAndDropping: false
     // True when e.g. the task manager is drag and dropping tasks.
@@ -112,6 +116,66 @@ ContainmentItem {
             }
         }
         hasSpacer = false;
+    }
+
+    // Where the middle of the taskbar goes (Windows 10/11) and what stays at
+    // its right: Start and the task buttons in the centre, tray and clock at
+    // the right edge. The layout ends in one flexible spacer, so the middle is
+    // made by a left margin on the first item and the right end is held there
+    // by a second margin on the first item after the task buttons; the spacer
+    // gives up exactly as much as the two take.
+    readonly property var centredLayout: {
+        const none = {left: 0, right: 0, rightIndex: -1};
+        if (!startCentred || !isHorizontal || !currentLayout || currentLayout.width <= 0) {
+            return none;
+        }
+        const children = currentLayout.children;
+        if (children.length < 2) {
+            return none;
+        }
+        // Only when Start is the leftmost item: with something left of it there
+        // is no Windows layout to copy.
+        const firstName = children[0].applet && children[0].applet.Plasmoid ? children[0].applet.Plasmoid.pluginName : "";
+        if (firstName !== "io.gitgud.wackyideas.SevenStart") {
+            return none;
+        }
+        const nameOf = function (child) {
+            return child.applet && child.applet.Plasmoid ? child.applet.Plasmoid.pluginName : "";
+        };
+        let groupEnd = 0;
+        for (let i = 1; i < children.length; ++i) {
+            if (nameOf(children[i]) === "io.gitgud.wackyideas.seventasks") {
+                groupEnd = i;
+            }
+        }
+        const first = children[0];
+        const last = children[groupEnd];
+        const groupWidth = last.x + last.width - first.x;
+        if (groupWidth <= 0 || groupWidth >= currentLayout.width) {
+            return none;
+        }
+        // What the layout has left over, not counting the margins set here:
+        // the trailing spacer is the only child that gives way.
+        let used = 0;
+        for (let i = 0; i < children.length; ++i) {
+            if (children[i] !== lastSpacer) {
+                used += children[i].width;
+            }
+        }
+        const slack = currentLayout.width - used - Math.max(0, children.length - 1) * currentLayout.columnSpacing;
+        const left = Math.max(0, Math.min(Math.round((currentLayout.width - groupWidth) / 2), Math.round(slack)));
+        // Everything after the task buttons is held to the right edge.
+        const rightIndex = groupEnd + 1 < children.length && children[groupEnd + 1] !== lastSpacer ? groupEnd + 1 : -1;
+        const right = rightIndex < 0 ? 0 : Math.max(0, Math.round(slack) - left);
+        return {left: left, right: right, rightIndex: rightIndex};
+    }
+
+    function centredShiftFor(index) {
+        const layout = root.centredLayout;
+        if (index === 0) {
+            return layout.left;
+        }
+        return index === layout.rightIndex ? layout.right : 0;
     }
 
     function plasmoidLocationString(): string {
@@ -287,7 +351,7 @@ ContainmentItem {
 
                 Layout.topMargin: getMargins('top')
                 Layout.bottomMargin: getMargins('bottom')
-                Layout.leftMargin: 0//getMargins('left')
+                Layout.leftMargin: root.centredShiftFor(container.appletIndex)
                 Layout.rightMargin: 0//getMargins('right')
 
                 // Always fill width/height, in order to still shrink the applet when there is not enough space.

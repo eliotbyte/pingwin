@@ -27,6 +27,12 @@ Window {
     height: column.implicitHeight + Kirigami.Units.gridUnit * 2
     color: Kirigami.Theme.backgroundColor
 
+    // Windows closes these dialogs with Esc; a plain Window does not.
+    Shortcut {
+        sequences: ["Escape"]
+        onActivated: dialog.visible = false
+    }
+
     ColumnLayout {
         id: column
         anchors.fill: parent

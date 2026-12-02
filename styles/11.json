@@ -27,7 +27,8 @@
             }
         },
         "panel": {
-            "height": 48
+            "height": 48,
+            "startCentred": true
         },
         "fonts": {
             "general": [
