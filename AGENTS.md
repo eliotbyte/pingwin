@@ -89,9 +89,9 @@
   items it shows for our panel come from the panel containment's `Plasmoid.contextualActions`
   (`plasma/plasmoids/io.gitgud.wackyideas.panel/contents/ui/main.qml`). No plasma-workspace
   fork is needed; checked in the VM, our item sits next to Plasma's own.
-- The tree has two settings paths: the containment's `contextualActions` (the one that works)
-  and the earlier `PanelMenu.qml` popup with its hidden `MouseArea` (z: -1), which duplicates
-  it. Reconcile them before adding items, or there will be two menus.
+- The old `PanelMenu.qml` popup (a hidden `MouseArea` with z: -1 behind the applets) is
+  gone: it duplicated the containment's menu item. Put new options in `contextualActions` and
+  in the settings window, not in a popup of our own.
 - "Taskbar settings…" opens `TaskbarSettingsDialog.qml`, a plain `Window` with OK / Cancel /
   Apply: Start button left or centred, panel height, icons vs icons and text, the Start menu's
   search box. Another plasmoid's config is reached through `appletsModel` ->

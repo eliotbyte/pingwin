@@ -669,26 +669,9 @@ ContainmentItem {
     }
 //END UI elements
 
-    // Right-click on the empty part of the panel opens the taskbar settings;
-    // the applets sit above this and keep their own menus.
-    MouseArea {
-        anchors.fill: parent
-        acceptedButtons: Qt.RightButton
-        z: -1
-        onClicked: panelMenu.popup()
-    }
-
-    PanelMenu {
-        id: panelMenu
-        panelRoot: root
-    }
-
     // ---- taskbar settings in the panel's own menu ----
     // The right click on the empty part of the panel is Plasma's panel menu, and
     // the items it shows come from the containment: ours are added here.
-    property var tasksConfig: null
-    property var startConfig: null
-
     function appletConfig(type) {
         for (let i = 0; i < appletsModel.count; ++i) {
             const item = appletsModel.get(i);
@@ -698,18 +681,6 @@ ContainmentItem {
             }
         }
         return null;
-    }
-
-    function refreshAppletConfigs() {
-        tasksConfig = appletConfig("io.gitgud.wackyideas.seventasks");
-        startConfig = appletConfig("io.gitgud.wackyideas.SevenStart");
-    }
-
-    Component.onCompleted: refreshAppletConfigs()
-
-    Connections {
-        target: appletsModel
-        function onCountChanged() { root.refreshAppletConfigs() }
     }
 
     // Windows has one item here that opens a window with the options; the
