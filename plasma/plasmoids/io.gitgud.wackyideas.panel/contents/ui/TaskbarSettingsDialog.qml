@@ -64,8 +64,8 @@ Window {
                         PC3.RadioButton {
                             required property var modelData
                             text: modelData.t
-                            checked: dialog.height === modelData.v
-                            onClicked: dialog.height = modelData.v
+                            checked: dialog.panelHeight === modelData.v
+                            onClicked: dialog.panelHeight = modelData.v
                         }
                     }
                 }
@@ -123,7 +123,7 @@ Window {
     property bool labels: false
     property bool search: true
     property bool startCentred: false
-    property int height: 40
+    property int panelHeight: 40
 
     // Read what the panel and its applets have now.
     function reload() {
@@ -131,7 +131,7 @@ Window {
         const start = panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.SevenStart") : null;
         labels = tasks ? tasks.showLabels === true : false;
         search = start ? start.showSearch !== false : true;
-        height = Plasmoid.configuration.panelThickness || 40;
+        panelHeight = Plasmoid.configuration.panelThickness || 40;
         startCentred = Plasmoid.configuration.startCentred === true;
     }
 
@@ -146,11 +146,11 @@ Window {
             start.showSearch = search;
             start.writeConfig();
         }
-        Plasmoid.configuration.panelThickness = height;
+        Plasmoid.configuration.panelThickness = panelHeight;
         Plasmoid.configuration.startCentred = startCentred;
         Plasmoid.configuration.writeConfig();
         if (panelRoot && panelRoot.panel) {
-            panelRoot.panel.thickness = height;
+            panelRoot.panel.thickness = panelHeight;
         }
     }
 }

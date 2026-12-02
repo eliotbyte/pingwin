@@ -89,6 +89,7 @@ export const PLASMA_SCENES = [
   {id: 'start', title: 'Меню «Пуск»'},
   {id: 'desktop-menu', title: 'Меню рабочего стола'},
   {id: 'panel-menu', title: 'Настройки панели задач'},
+  {id: 'taskbar-settings', title: 'Окно настроек панели'},
   {id: 'explorer', title: 'Файлы'},
   {id: 'explorer-hover', title: 'Файлы: наведение'},
   {id: 'explorer-menu', title: 'Меню файла'},

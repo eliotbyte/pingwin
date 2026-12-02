@@ -208,6 +208,17 @@ def panel_menu(q, scr):
     time.sleep(0.8)
 
 
+def taskbar_settings(q, scr):
+    """The panel's menu, then "Taskbar settings…": the window with the options."""
+    x = scr[0] // 2
+    y = scr[1] - PANEL["height"] // 2
+    q.click(x, y, scr, button="right")
+    time.sleep(0.9)
+    # The item's mnemonic; Qt assigns &T because the text starts with "Taskbar".
+    q.key("t")
+    time.sleep(1.4)
+
+
 def clock(q, scr):
     q.click(*widget_xy(CLOCK, scr), scr)
     time.sleep(0.4)
@@ -217,6 +228,7 @@ def clock(q, scr):
 SCENES = {
     "desktop": desktop,
     "panel-menu": panel_menu,
+    "taskbar-settings": taskbar_settings,
     "start-hover": start_hover,
     "start": start,
     "desktop-menu": desktop_menu,
