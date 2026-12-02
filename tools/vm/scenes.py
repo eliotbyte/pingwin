@@ -140,6 +140,10 @@ def apply_visuals(name, s):
         if decoration["theme"].startswith("__aurorae__svg__"):
             script.append(f"/usr/lib/x86_64-linux-gnu/libexec/plasma-apply-aurorae "
                           f"{shlex.quote(decoration['theme'])} >/dev/null 2>&1")
+        # Aurorae reloads by itself; a switch to another decoration library
+        # (SMOD, Breeze) needs KWin to reread kwinrc.
+        script.append("qdbus6 org.kde.KWin /KWin reconfigure >/dev/null 2>&1 || "
+                      "dbus-send --session --dest=org.kde.KWin --type=method_call /KWin org.kde.KWin.reconfigure")
     ssh(name, "; ".join(script) if script else "true", check=False)
     # Plasma caches every theme's SVGs per theme name, and KIconLoader caches
     # icons per theme: without clearing both a switched style keeps drawing the
@@ -219,6 +223,25 @@ def taskbar_settings(q, scr):
     time.sleep(1.4)
 
 
+def open_dolphin():
+    """Dolphin in the home folder: a Qt widgets window, drawn by our QStyle."""
+    ssh(VM["name"], "pkill -x dolphin; (setsid dolphin --new-window ~ >/dev/null 2>&1 &)", check=False)
+    time.sleep(4)
+
+
+def explorer(q, scr):
+    open_dolphin()
+    q.move(scr[0] - 10, scr[1] // 3, scr)
+
+
+def explorer_menu(q, scr):
+    """The context menu of Dolphin's view: menu items, mnemonics, shortcuts."""
+    open_dolphin()
+    # Dolphin opens in the middle; the lower part of its view is empty space.
+    q.click(scr[0] // 2, scr[1] * 2 // 3, scr, button="right")
+    time.sleep(0.8)
+
+
 def clock(q, scr):
     q.click(*widget_xy(CLOCK, scr), scr)
     time.sleep(0.4)
@@ -233,7 +256,11 @@ SCENES = {
     "start": start,
     "desktop-menu": desktop_menu,
     "clock": clock,
+    "explorer": explorer,
+    "explorer-menu": explorer_menu,
 }
+# The VM the scenes run in, for the ones that start a program over ssh.
+VM = {"name": None}
 # Scenes a style cannot play on this Plasma, with the reason recorded in the
 # manifest: the 7 face of Start needs the 6.8 workspace (its menu is a
 # PlasmaCore.Dialog built with 6.8-only properties and does not come up on 6.6).
@@ -243,7 +270,7 @@ SKIP = {
 
 # The rest of PLASMA_SCENES need windows placed like the stand's (explorer,
 # two-windows, thumbnail, jumplist, dialog, settings, style-picker): not yet.
-NOT_YET = ["explorer", "explorer-hover", "explorer-menu", "two-windows", "thumbnail",
+NOT_YET = ["explorer-hover", "two-windows", "thumbnail",
            "jumplist", "dialog", "settings", "style-picker"]
 
 
@@ -278,6 +305,7 @@ def main():
     ap.add_argument("--scene", action="append", choices=list(SCENES), help="repeatable; default: all")
     ap.add_argument("--settle", type=float, default=1.2, help="seconds to wait before each shot")
     a = ap.parse_args()
+    VM["name"] = a.name
 
     installed, active = styles_installed(a.name)
     if a.style:

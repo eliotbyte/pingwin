@@ -32,15 +32,21 @@ Rectangle {
     width: parent.width - x
     height: parent.height
 
+    // Light: measured on Luna. Dark: the same steps over XPLunaDark's navy
+    // taskbar, so the area stays a shade lighter than the rest of the panel.
+    readonly property var stops: Style.dark
+        ? ["#0d1e3c", "#3a5c8e", "#263f69", "#213a63", "#29467a", "#1d3460", "#0d1e3c"]
+        : ["#095bc9", "#19b9f3", "#1290e8", "#0d8dea", "#0f9fee", "#1580d8", "#095bc9"]
+
     gradient: Gradient {
-        GradientStop { position: 0.0; color: "#095bc9" }
-        GradientStop { position: 0.06; color: "#19b9f3" }
-        GradientStop { position: 0.2; color: "#1290e8" }
-        GradientStop { position: 0.6; color: "#0d8dea" }
-        GradientStop { position: 0.85; color: "#0f9fee" }
-        GradientStop { position: 0.95; color: "#1580d8" }
-        GradientStop { position: 1.0; color: "#095bc9" }
+        GradientStop { position: 0.0; color: strip.stops[0] }
+        GradientStop { position: 0.06; color: strip.stops[1] }
+        GradientStop { position: 0.2; color: strip.stops[2] }
+        GradientStop { position: 0.6; color: strip.stops[3] }
+        GradientStop { position: 0.85; color: strip.stops[4] }
+        GradientStop { position: 0.95; color: strip.stops[5] }
+        GradientStop { position: 1.0; color: strip.stops[6] }
     }
-    Rectangle { width: 1; height: parent.height; color: "#095bc9" }
-    Rectangle { x: 1; width: 1; height: parent.height; color: "#22bce6" }
+    Rectangle { width: 1; height: parent.height; color: strip.stops[0] }
+    Rectangle { x: 1; width: 1; height: parent.height; color: strip.stops[1] }
 }

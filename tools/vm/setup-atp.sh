@@ -140,7 +140,7 @@ xp_shell() {
     local panel=io.gitgud.wackyideas.panel start=io.gitgud.wackyideas.SevenStart
     local upstream="$WORK/aerothemeplasma/plasma/plasmoids"
     [[ -d $upstream/$start ]] || return 0 # no base here
-    sudo cp "$ours/$panel/contents/ui/main.qml" "$ours/$panel/contents/ui/XpTray.qml" "$plasmoids/$panel/contents/ui/"
+    sudo cp "$ours/$panel"/contents/ui/*.qml "$plasmoids/$panel/contents/ui/"
     if [[ $BRANCH == Plasma/6.6 ]]; then
         sudo cp "$upstream/$start/contents/ui/CompactRepresentation.qml" "$plasmoids/$start/contents/ui/"
         sudo patch -s -d "$plasmoids/$start/contents/ui" -p1 < "$WORK/ours-src/tools/vm/patches/sevenstart-xp-plasma6.6.patch"

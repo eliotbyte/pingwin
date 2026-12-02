@@ -1,5 +1,30 @@
 # Notes for AI agents
 
+## Visual work: check against Windows, not against the previous screenshot
+
+The goal is that a Windows user recognises the style at a glance. "It loads and nothing
+crashed" is not done. Before committing anything that changes how something looks:
+
+- Shoot it on the stand (`tools/vm/gallery.sh --style F/V/M --scene ID`) and open the shot
+  next to a reference of the real Windows version (`research/*/real`, `research/*/assets`,
+  `~/VMs/*-files/`). In the commit message, name what still differs from the reference.
+- Look at the whole screenshot, not only the part you changed. Every time:
+  - everything on the panel is inside the screen (tray, clock, Show Desktop at the right edge);
+  - the window frame, cursor and colours belong to this style, not the previous one
+    (a style must set all of them - see `styles/*.json`);
+  - dark mode is dark everywhere: panel, tray area, Start, dialogs;
+  - no duplicate items in menus, no `&` drawn in menu text, shortcuts right-aligned;
+  - one language per screen (strings go through `i18n()`, nothing half translated by hand).
+- Do the behaviour of the Windows version the style copies: Start is centred only in 11;
+  10 has it at the left. When unsure, look it up in the reference VM, do not guess.
+- Copying a file from another style (theme `colors`, SVGs, token sets) is a starting point
+  only: change every colour that belongs to the old style before committing.
+- Qt applications are part of the style: `explorer` and `explorer-menu` scenes show Dolphin
+  with our QStyle. Shoot them after any QStyle change.
+- Prefer finishing one style until it is convincing over adding a feature to all four at once.
+- Keep this file a reference: fix or delete a note that turned out wrong instead of adding
+  a new one next to it, and do not make a separate "Notes:" commit for every feature.
+
 ## Where things get built
 
 - The checkout pins `PROJECT_VERSION 6.8.0` and asks Plasma for that version, so the full
@@ -52,7 +77,10 @@
   background is no longer XP cream.  Win10/11 use a four-square start button in
   CompactRepresentation (Plasma 6.8 directly; 6.6 via the second patch); it opens
   `WinStartMenu.qml` (search, app list, favourite tiles, power) instead of the SevenStart dash.
-  Window decoration and title buttons are still SMOD/Aero placeholders.
+  Their window decoration is Breeze for now (a placeholder, but every style must name its
+  decoration, cursor and `widgetStyle` - a style that leaves one out keeps the previous
+  style's, which is how Win11 windows once had the XP Luna frame). The Win10/Win11 Plasma
+  themes' `colors` are their colour schemes; they used to be a copy of XP's (cream windows).
 - Style 7 has its QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
   indicator plus `chrome`: tabs, headers, menus, tool buttons, status bar) and `m_ours`
   accepts any style with tokens. Apply it with
@@ -102,14 +130,18 @@
   the containment silently fails to load - the whole panel disappears. That is why the panel
   height in it is `panelHeight`. `PlasmaCore.Action { separator: true }` does not exist and has
   the same effect (no separators in the containment's actions).
-- `startCentred` moves Start and the task buttons to the middle of the panel (Windows 10/11),
-  the tray, clock and show-desktop staying at its right; XP and 7 keep it at the left, and
+- `startCentred` moves Start and the task buttons to the middle of the panel (Windows 11 only:
+  Windows 10 has Start at the left), the tray, clock and show-desktop staying at its right;
+  XP, 7 and 10 keep it at the left, and
   `apply.panel.startCentred` in `styles/*.json` writes the default. The shift is margins in the
   layout, not spacer applets (`org.kde.plasma.spacer` is not installed on a minimal Kubuntu):
   `panelLayout` in `main.qml` gives the first item a left margin of `(width - group) / 2` and
   the item after `seventasks` the rest of the slack, and the trailing `lastSpacer` gives up
-  exactly that much. Slack is computed from the children's widths without `lastSpacer` - reading
-  its own width there feeds back and the margins shrink to half. Centring only when Start is the
+  exactly that much. Slack and the group's width are computed from the children's widths only,
+  never from `x` or `lastSpacer`'s width: both already include the margins, the result feeds
+  back into a GridLayout polish loop and the tray is pushed off the screen. Indices are the
+  containers' `appletIndex`, not positions in `currentLayout.children` (the Repeater is a child
+  too). Centring only when Start is the
   first item; the right margin is set in every style, and the same margin is what puts XP's
   notification area and clock at the right edge instead of right after the task buttons.
 - The tray's hidden area has two behaviours: Plasma's popup above the tray (Windows 7+), and
@@ -134,9 +166,8 @@
 - The Customize… link used to open the tray's KCM page; `ExpandedRepresentation` now emits
   `customizeRequested()` for it when no applet of the tray is expanded, and `main.qml` (which
   owns the ExpandedRepresentation instance) shows our window.
-- "Panel properties…" in the panel's menu triggers the containment's `configure` action, which
-  is what Plasma's own "Open Panel Configuration" does: it brings up the shell's panel
-  configuration (position, alignment, width, visibility, opacity, height).
+- The panel's menu has one item of ours, "Taskbar settings…". Plasma adds its own "Open Panel
+  Configuration" next to it; a second item of ours that triggered `configure` was a duplicate.
 - The VM's tray is the base ATP build: only its `package/` (QML and config) is ours, so
   `rsync .../systemtray/package/ /usr/share/plasma/plasmoids/io.gitgud.wackyideas.systemtray/`
   and a plasmashell restart is enough to try a QML change. A new key in `main.xml` is read from

@@ -28,10 +28,13 @@
         },
         "panel": {
             "height": 40,
-            "startCentred": true,
+            "startCentred": false,
             "showDesktopButton": true
         },
         "tray": { "hiddenArea": "popup", "hideInactive": true },
+        "icons": "breeze",
+        "widgetStyle": "aeroshell",
+        "cursor": { "theme": "breeze_cursors", "size": 24 },
         "fonts": {
             "general": [
                 "Segoe UI",
@@ -191,6 +194,18 @@
                         },
                         "kdeglobals/Icons": {
                             "Theme": "breeze"
+                        },
+                        "kdeglobals/KDE": {
+                            "widgetStyle": "aeroshell"
+                        },
+                        "kcminputrc/Mouse": {
+                            "cursorTheme": "breeze_cursors"
+                        },
+                        "kwinrc/org.kde.kdecoration2": {
+                            "library": "org.kde.breeze",
+                            "theme": "Breeze",
+                            "ButtonsOnLeft": "",
+                            "ButtonsOnRight": "IAX"
                         },
                         "Wallpaper": {
                             "Image": "Ten"

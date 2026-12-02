@@ -702,8 +702,17 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
                 item->icon.paint(painter, iconRect);
                 x += qMax(14, item->maxIconWidth) + 4;
             }
+            // "Text\tShortcut": the label with its mnemonic (the & is not
+            // drawn, its letter is underlined only when the style says so),
+            // the shortcut right-aligned before the submenu arrow.
+            const int mnemonic = proxy()->styleHint(SH_UnderlineShortcut, item, widget) ? Qt::TextShowMnemonic : Qt::TextHideMnemonic;
+            const qsizetype tab = item->text.indexOf(u'\t');
+            const QString label = tab >= 0 ? item->text.left(tab) : item->text;
             const QRect textRect(x, item->rect.top(), item->rect.right() - x - 4, item->rect.height());
-            painter->drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft, item->text);
+            painter->drawText(textRect, Qt::AlignVCenter | Qt::AlignLeft | mnemonic, label);
+            if (tab >= 0) {
+                painter->drawText(textRect.adjusted(0, 0, -14, 0), Qt::AlignVCenter | Qt::AlignRight, item->text.mid(tab + 1));
+            }
             if (item->menuItemType == QStyleOptionMenuItem::SubMenu) {
                 painter->setPen(textColor);
                 painter->drawText(item->rect.adjusted(0, 0, -6, 0), Qt::AlignVCenter | Qt::AlignRight, u"▶"_s);
@@ -720,7 +729,8 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
             }
             painter->setPen(selected ? (m_info.isDark() ? QColor(Qt::white) : m_tokens.chrome.menuSelectedText)
                                      : (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : m_tokens.chrome.menuText));
-            painter->drawText(item->rect, Qt::AlignCenter, item->text);
+            const int mnemonic = proxy()->styleHint(SH_UnderlineShortcut, item, widget) ? Qt::TextShowMnemonic : Qt::TextHideMnemonic;
+            painter->drawText(item->rect, Qt::AlignCenter | mnemonic, item->text);
             return;
         }
     }

@@ -256,7 +256,8 @@ private Q_SLOTS:
     void panelDefaultsFromStyle()
     {
         const QJsonObject ten = m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s);
-        QCOMPARE(ten.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), true);
+        // Windows 10 keeps Start at the left; only 11 centres it
+        QCOMPARE(ten.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), false);
         const QJsonObject eleven = m_repoCatalog.applySettings(u"11"_s, u"default"_s, u"light"_s);
         QCOMPARE(eleven.value(u"panel"_s).toObject().value(u"height"_s).toInt(), 48);
         QCOMPARE(eleven.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), true);

@@ -91,8 +91,8 @@ ContainmentItem {
     property int fixedWidth: 0
     property int fixedHeight: 0
     property bool hasSpacer
-    // Windows 10 and 11 keep Start and the task buttons in the middle of the
-    // taskbar; XP and 7 have Start at its left. The style sets the default,
+    // Windows 11 keeps Start and the task buttons in the middle of the
+    // taskbar; XP, 7 and 10 have Start at its left. The style sets the default,
     // the taskbar settings window changes it.
     property bool startCentred: Plasmoid.configuration.startCentred === true
     // True when a widget is being drag and dropped within the panel.
@@ -119,17 +119,20 @@ ContainmentItem {
     }
 
     // How the strip is placed in the panel: Start and the task buttons either at
-    // the left (XP, 7) or in the middle (10, 11), and in every style the tray,
+    // the left (XP, 7, 10) or in the middle (11), and in every style the tray,
     // the clock and the Show Desktop button at the right edge, as Windows has
     // them. The layout ends in one flexible spacer, so both are made by margins:
     // one on the first item, one on the first item after the task buttons, and
     // the spacer gives up exactly as much as the two take.
     readonly property var panelLayout: {
-        const none = {left: 0, right: 0, rightIndex: -1};
+        const none = {left: 0, leftIndex: -1, right: 0, rightIndex: -1};
         if (!isHorizontal || !currentLayout || currentLayout.width <= 0) {
             return none;
         }
-        const children = currentLayout.children;
+        // Only what the GridLayout places: applet containers and lastSpacer
+        // (the Repeater is a child too, but takes no cell and no spacing).
+        const children = Array.from(currentLayout.children).filter(
+            c => c === lastSpacer || (c.isAppletContainer === true && c.visible));
         if (children.length < 2) {
             return none;
         }
@@ -158,23 +161,31 @@ ContainmentItem {
         if (slack <= 0) {
             return none;
         }
-        // Windows 10 and 11 keep Start and the task buttons in the middle; XP
-        // and 7 leave them at the left. Only with Start as the leftmost item:
+        // Windows 11 keeps Start and the task buttons in the middle; XP, 7
+        // and 10 leave them at the left. Only with Start as the leftmost item:
         // with something left of it there is no Windows layout to copy.
+        // Widths only, never x: the items' x already includes the margins set
+        // here, and reading it feeds back (a GridLayout polish loop, the group
+        // ends up half-centred and the right part is pushed off the screen).
         let left = 0;
         if (startCentred && nameOf(children[0]) === "io.gitgud.wackyideas.SevenStart") {
-            const groupWidth = children[groupEnd].x + children[groupEnd].width - children[0].x;
+            let groupWidth = groupEnd * currentLayout.columnSpacing;
+            for (let i = 0; i <= groupEnd; ++i) {
+                groupWidth += children[i].width;
+            }
             if (groupWidth > 0 && groupWidth < currentLayout.width) {
                 left = Math.max(0, Math.min(Math.round((currentLayout.width - groupWidth) / 2), slack));
             }
         }
         // Everything after the task buttons is held to the right edge.
-        return {left: left, right: Math.max(0, slack - left), rightIndex: groupEnd + 1};
+        // Indices in appletsModel, which is what a container knows about itself.
+        return {left: left, leftIndex: children[0].appletIndex,
+                right: Math.max(0, slack - left), rightIndex: children[groupEnd + 1].appletIndex};
     }
 
     function panelShiftFor(index) {
         const layout = root.panelLayout;
-        if (index === 0) {
+        if (index === layout.leftIndex) {
             return layout.left;
         }
         return index === layout.rightIndex ? layout.right : 0;
@@ -684,8 +695,8 @@ ContainmentItem {
     }
 
     // Windows has one item here that opens a window with the options; the
-    // options themselves are in TaskbarSettingsDialog.qml. The second item opens
-    // the shell's own panel configuration, for what we have not taken over yet.
+    // options themselves are in TaskbarSettingsDialog.qml. Plasma adds its own
+    // "Open Panel Configuration" next to it, so no second item of ours here.
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
             text: i18n("Taskbar settings…")
@@ -693,16 +704,6 @@ ContainmentItem {
             onTriggered: {
                 settingsDialog.reload();
                 settingsDialog.visible = true;
-            }
-        },
-        PlasmaCore.Action {
-            text: i18n("Panel properties…")
-            icon.name: "preferences-system"
-            onTriggered: {
-                const configure = Plasmoid.internalAction("configure");
-                if (configure) {
-                    configure.trigger();
-                }
             }
         }
     ]
