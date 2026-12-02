@@ -684,7 +684,8 @@ ContainmentItem {
     }
 
     // Windows has one item here that opens a window with the options; the
-    // options themselves are in TaskbarSettingsDialog.qml.
+    // options themselves are in TaskbarSettingsDialog.qml. The second item opens
+    // the shell's own panel configuration, for what we have not taken over yet.
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
             text: i18n("Taskbar settings…")
@@ -692,6 +693,16 @@ ContainmentItem {
             onTriggered: {
                 settingsDialog.reload();
                 settingsDialog.visible = true;
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Panel properties…")
+            icon.name: "preferences-system"
+            onTriggered: {
+                const configure = Plasmoid.internalAction("configure");
+                if (configure) {
+                    configure.trigger();
+                }
             }
         }
     ]

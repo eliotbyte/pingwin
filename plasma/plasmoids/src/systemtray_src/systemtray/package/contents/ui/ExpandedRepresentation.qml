@@ -18,6 +18,9 @@ import org.kde.kirigami 2.20 as Kirigami
 Item {
     id: popup
 
+    // Windows' "Customize notifications": its own window, not the KCM page.
+    signal customizeRequested()
+
     property int flyoutWidth: hiddenItemsView.visible ? hiddenItemsView.width + Kirigami.Units.smallSpacing*2 : (intendedWidth != -1 ? intendedWidth : Math.max(Kirigami.Units.iconSizes.small * 19, container.flyoutImplicitWidth + dialog.margins.right + Kirigami.Units.smallSpacing*2))
     property int flyoutHeight: hiddenItemsView.visible ?
     hiddenItemsView.implicitHeight + trayHeading.height + Kirigami.Units.largeSpacing  :
@@ -165,13 +168,17 @@ Item {
                     //enabled: parent.hoveredLink
                     cursorShape: Qt.PointingHandCursor
                     onClicked: {
-                        if(container.activeApplet) {
+                        if (container.activeApplet) {
                             if(typeof container.activeApplet.fullRepresentationItem.overrideFunction === "function") {
                                 container.activeApplet.fullRepresentationItem.overrideFunction();
                                 return;
                             }
+                            trayHeading.applet.plasmoid.internalAction("configure").trigger();
+                        } else {
+                            // Windows has a window of its own for the icons of
+                            // the notification area, not the tray's KCM page.
+                            popup.customizeRequested();
                         }
-                        trayHeading.applet.plasmoid.internalAction("configure").trigger();
                     }
                     //z: 9999
                 }

@@ -62,6 +62,20 @@ ContainmentItem {
         updateTimer.restart();
     }
 
+    // Windows XP puts "Customize Notifications" in the notification area's own
+    // right-click menu; 7 and later have the same link in the tray's popup.
+    // Both open the window below.
+    Plasmoid.contextualActions: [
+        PlasmaCore.Action {
+            text: i18n("Customize Notifications…")
+            icon.name: "configure"
+            onTriggered: {
+                notificationSettings.reload();
+                notificationSettings.visible = true;
+            }
+        }
+    ]
+
     KSvg.Svg {
         id: buttonIcons
         imagePath: Qt.resolvedUrl("svgs/icons.svg");
@@ -446,6 +460,12 @@ ContainmentItem {
             mainItem: ExpandedRepresentation {
                 id: expandedRepresentation
 
+                onCustomizeRequested: {
+                    systemTrayState.expanded = false;
+                    notificationSettings.reload();
+                    notificationSettings.visible = true;
+                }
+
                 Keys.onEscapePressed: {
                     systemTrayState.expanded = false
                 }
@@ -460,6 +480,12 @@ ContainmentItem {
                 LayoutMirroring.enabled: Qt.application.layoutDirection === Qt.RightToLeft
                 LayoutMirroring.childrenInherit: true
             }
+        }
+
+        // "Customize notifications": Windows' own window for the icons of the
+        // notification area, opened from the Customize… of the popup above.
+        NotificationSettings {
+            id: notificationSettings
         }
     }
 }
