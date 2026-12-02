@@ -611,4 +611,74 @@ ContainmentItem {
         id: panelMenu
         panelRoot: root
     }
+
+    // ---- taskbar settings in the panel's own menu ----
+    // The right click on the empty part of the panel is Plasma's panel menu, and
+    // the items it shows come from the containment: ours are added here.
+    property var tasksConfig: null
+    property var startConfig: null
+
+    function appletConfig(type) {
+        for (let i = 0; i < appletsModel.count; ++i) {
+            const item = appletsModel.get(i);
+            const applet = item ? item.applet : null;
+            if (applet && applet.plasmoid && applet.plasmoid.pluginName === type) {
+                return applet.plasmoid.configuration;
+            }
+        }
+        return null;
+    }
+
+    function refreshAppletConfigs() {
+        tasksConfig = appletConfig("io.gitgud.wackyideas.seventasks");
+        startConfig = appletConfig("io.gitgud.wackyideas.SevenStart");
+    }
+
+    Component.onCompleted: refreshAppletConfigs()
+
+    Connections {
+        target: appletsModel
+        function onCountChanged() { root.refreshAppletConfigs() }
+    }
+
+    Plasmoid.contextualActions: [
+        // A separator is not a PlasmaCore.Action; the items simply follow the
+        // panel's own ones.
+        PlasmaCore.Action {
+            text: i18n("Show labels on task buttons")
+            icon.name: "format-text-bold"
+            checkable: true
+            checked: root.tasksConfig ? root.tasksConfig.showLabels === true : false
+            onTriggered: {
+                if (root.tasksConfig) {
+                    root.tasksConfig.showLabels = checked;
+                    root.tasksConfig.writeConfig();
+                }
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Search box in the Start menu")
+            icon.name: "edit-find"
+            checkable: true
+            checked: root.startConfig ? root.startConfig.showSearch !== false : true
+            onTriggered: {
+                if (root.startConfig) {
+                    root.startConfig.showSearch = checked;
+                    root.startConfig.writeConfig();
+                }
+            }
+        },
+        PlasmaCore.Action {
+            text: i18n("Taskbar height: thin")
+            onTriggered: { Plasmoid.configuration.panelThickness = 30; Plasmoid.configuration.writeConfig(); root.panel.thickness = 30; }
+        },
+        PlasmaCore.Action {
+            text: i18n("Taskbar height: normal")
+            onTriggered: { Plasmoid.configuration.panelThickness = 40; Plasmoid.configuration.writeConfig(); root.panel.thickness = 40; }
+        },
+        PlasmaCore.Action {
+            text: i18n("Taskbar height: large")
+            onTriggered: { Plasmoid.configuration.panelThickness = 48; Plasmoid.configuration.writeConfig(); root.panel.thickness = 48; }
+        }
+    ]
 }
