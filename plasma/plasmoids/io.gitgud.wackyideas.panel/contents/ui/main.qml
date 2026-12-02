@@ -118,40 +118,32 @@ ContainmentItem {
         hasSpacer = false;
     }
 
-    // Where the middle of the taskbar goes (Windows 10/11) and what stays at
-    // its right: Start and the task buttons in the centre, tray and clock at
-    // the right edge. The layout ends in one flexible spacer, so the middle is
-    // made by a left margin on the first item and the right end is held there
-    // by a second margin on the first item after the task buttons; the spacer
-    // gives up exactly as much as the two take.
-    readonly property var centredLayout: {
+    // How the strip is placed in the panel: Start and the task buttons either at
+    // the left (XP, 7) or in the middle (10, 11), and in every style the tray,
+    // the clock and the Show Desktop button at the right edge, as Windows has
+    // them. The layout ends in one flexible spacer, so both are made by margins:
+    // one on the first item, one on the first item after the task buttons, and
+    // the spacer gives up exactly as much as the two take.
+    readonly property var panelLayout: {
         const none = {left: 0, right: 0, rightIndex: -1};
-        if (!startCentred || !isHorizontal || !currentLayout || currentLayout.width <= 0) {
+        if (!isHorizontal || !currentLayout || currentLayout.width <= 0) {
             return none;
         }
         const children = currentLayout.children;
         if (children.length < 2) {
             return none;
         }
-        // Only when Start is the leftmost item: with something left of it there
-        // is no Windows layout to copy.
-        const firstName = children[0].applet && children[0].applet.Plasmoid ? children[0].applet.Plasmoid.pluginName : "";
-        if (firstName !== "io.gitgud.wackyideas.SevenStart") {
-            return none;
-        }
         const nameOf = function (child) {
             return child.applet && child.applet.Plasmoid ? child.applet.Plasmoid.pluginName : "";
         };
-        let groupEnd = 0;
-        for (let i = 1; i < children.length; ++i) {
+        // The task buttons end the left part of the strip.
+        let groupEnd = -1;
+        for (let i = 0; i < children.length; ++i) {
             if (nameOf(children[i]) === "io.gitgud.wackyideas.seventasks") {
                 groupEnd = i;
             }
         }
-        const first = children[0];
-        const last = children[groupEnd];
-        const groupWidth = last.x + last.width - first.x;
-        if (groupWidth <= 0 || groupWidth >= currentLayout.width) {
+        if (groupEnd < 0 || groupEnd + 1 >= children.length || children[groupEnd + 1] === lastSpacer) {
             return none;
         }
         // What the layout has left over, not counting the margins set here:
@@ -162,16 +154,26 @@ ContainmentItem {
                 used += children[i].width;
             }
         }
-        const slack = currentLayout.width - used - Math.max(0, children.length - 1) * currentLayout.columnSpacing;
-        const left = Math.max(0, Math.min(Math.round((currentLayout.width - groupWidth) / 2), Math.round(slack)));
+        const slack = Math.round(currentLayout.width - used - Math.max(0, children.length - 1) * currentLayout.columnSpacing);
+        if (slack <= 0) {
+            return none;
+        }
+        // Windows 10 and 11 keep Start and the task buttons in the middle; XP
+        // and 7 leave them at the left. Only with Start as the leftmost item:
+        // with something left of it there is no Windows layout to copy.
+        let left = 0;
+        if (startCentred && nameOf(children[0]) === "io.gitgud.wackyideas.SevenStart") {
+            const groupWidth = children[groupEnd].x + children[groupEnd].width - children[0].x;
+            if (groupWidth > 0 && groupWidth < currentLayout.width) {
+                left = Math.max(0, Math.min(Math.round((currentLayout.width - groupWidth) / 2), slack));
+            }
+        }
         // Everything after the task buttons is held to the right edge.
-        const rightIndex = groupEnd + 1 < children.length && children[groupEnd + 1] !== lastSpacer ? groupEnd + 1 : -1;
-        const right = rightIndex < 0 ? 0 : Math.max(0, Math.round(slack) - left);
-        return {left: left, right: right, rightIndex: rightIndex};
+        return {left: left, right: Math.max(0, slack - left), rightIndex: groupEnd + 1};
     }
 
-    function centredShiftFor(index) {
-        const layout = root.centredLayout;
+    function panelShiftFor(index) {
+        const layout = root.panelLayout;
         if (index === 0) {
             return layout.left;
         }
@@ -329,7 +331,12 @@ ContainmentItem {
                 property bool isMarginSeparator: ((applet.plasmoid?.constraintHints & Plasmoid.MarginAreasSeparator) == Plasmoid.MarginAreasSeparator)
                 property int appletIndex: index // To make sure it's always readable even inside other models
                 property bool inThickArea: false
-                visible: applet.plasmoid?.status !== PlasmaCore.Types.HiddenStatus || (!Plasmoid.immutable && Plasmoid.userConfiguring) || Containment.corona.editMode;
+                // The Show Desktop button can be switched off in the taskbar
+                // settings; the applet stays in the layout, so its place is kept.
+                readonly property bool switchedOff: applet.plasmoid?.pluginName === "io.gitgud.wackyideas.win7showdesktop"
+                                                    && Plasmoid.configuration.showDesktopButton === false
+                visible: (applet.plasmoid?.status !== PlasmaCore.Types.HiddenStatus && !container.switchedOff)
+                         || (!Plasmoid.immutable && Plasmoid.userConfiguring) || Containment.corona.editMode;
 
                 //when the applet moves caused by its resize, don't animate.
                 //this is completely heuristic, but looks way less "jumpy"
@@ -351,7 +358,7 @@ ContainmentItem {
 
                 Layout.topMargin: getMargins('top')
                 Layout.bottomMargin: getMargins('bottom')
-                Layout.leftMargin: root.centredShiftFor(container.appletIndex)
+                Layout.leftMargin: root.panelShiftFor(container.appletIndex)
                 Layout.rightMargin: 0//getMargins('right')
 
                 // Always fill width/height, in order to still shrink the applet when there is not enough space.

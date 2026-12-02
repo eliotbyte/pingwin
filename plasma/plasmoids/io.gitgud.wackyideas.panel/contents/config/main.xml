@@ -18,6 +18,10 @@
     <entry name="startCentred" type="Bool">
       <default>false</default>
     </entry>
+    <entry name="showDesktopButton" type="Bool">
+      <label>Whether the panel shows the Show Desktop button at its right end.</label>
+      <default>true</default>
+    </entry>
 
     <entry name="panelFloatingApplets" type="Bool">
       <default>true</default>

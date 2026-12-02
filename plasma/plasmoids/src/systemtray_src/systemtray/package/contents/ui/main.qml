@@ -37,6 +37,31 @@ ContainmentItem {
     readonly property alias hiddenLayout: expandedRepresentation.hiddenLayout
     readonly property bool oneRowOrColumn: tasksGrid.rowsOrColumns === 1
 
+    // Windows XP slides the hidden icons out into the taskbar itself; Windows 7
+    // and later open a small window above the tray. The style sets which one,
+    // the taskbar settings window changes it.
+    readonly property bool inlineHiddenArea: Plasmoid.configuration.hiddenArea === "panel"
+    // True while XP's hidden icons are out in the panel.
+    property bool inlineExpanded: false
+
+    function toggleHiddenArea() {
+        if (inlineHiddenArea) {
+            inlineExpanded = !inlineExpanded;
+            shownItemsModel.invalidateFilter();
+            updateTimer.restart();
+        } else {
+            systemTrayState.expanded = !systemTrayState.expanded;
+        }
+    }
+
+    onInlineHiddenAreaChanged: {
+        inlineExpanded = false;
+        // The same items change side (panel row or popup), so both filters have
+        // to be told: without this the popup comes up empty after a style
+        // switch until the shell restarts.
+        updateTimer.restart();
+    }
+
     KSvg.Svg {
         id: buttonIcons
         imagePath: Qt.resolvedUrl("svgs/icons.svg");
@@ -56,6 +81,18 @@ ContainmentItem {
 
         SystemTrayState {
             id: systemTrayState
+        }
+
+        // How many items sit in the hidden area. In XP's mode the popup's own
+        // grid is deliberately empty, so the arrow asks this model instead.
+        KItemModels.KSortFilterProxyModel {
+            id: hiddenCheckModel
+            sourceModel: Plasmoid.systemTrayModel
+            filterRoleName: "effectiveStatus"
+            filterRowCallback: (sourceRow, sourceParent) => {
+                let value = sourceModel.data(sourceModel.index(sourceRow, 0, sourceParent), filterRole);
+                return value === PlasmaCore.Types.PassiveStatus;
+            }
         }
 
 
@@ -166,7 +203,10 @@ ContainmentItem {
 
                 filterRowCallback: (sourceRow, sourceParent) => {
                     let value = sourceModel.data(sourceModel.index(sourceRow, 0, sourceParent), filterRole);
-                    return value === PlasmaCore.Types.ActiveStatus;
+                    // In XP's tray the hidden icons come out into the panel, so
+                    // while they are out they belong to the main row.
+                    return value === PlasmaCore.Types.ActiveStatus
+                        || (root.inlineHiddenArea && root.inlineExpanded && value === PlasmaCore.Types.PassiveStatus);
                 }
             }
             property int unsortedCount: unsortedItems.count;
@@ -256,7 +296,10 @@ ContainmentItem {
                 Layout.alignment: vertical ? Qt.AlignVCenter : Qt.AlignHCenter
                 Layout.topMargin: !vertical ? 1 : 0
                 iconSize: tasksGrid.itemSize
-                visible: root.hiddenLayout.itemCount > 0
+                visible: root.inlineHiddenArea ? hiddenCheckModel.count > 0 : root.hiddenLayout.itemCount > 0 || root.inlineExpanded
+                inlineMode: root.inlineHiddenArea
+                expanded: root.inlineHiddenArea ? root.inlineExpanded : systemTrayState.expanded
+                onActivated: root.toggleHiddenArea()
             }
             GridView {
                 id: tasksGrid

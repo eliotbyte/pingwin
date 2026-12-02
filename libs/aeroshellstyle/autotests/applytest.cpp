@@ -234,6 +234,11 @@ private Q_SLOTS:
         // XP keeps Start at the left, and the script says so, so that coming
         // from a centred style puts it back
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('startCentred', false)"_s));
+        // ... and its notification area: icons come out in the taskbar itself,
+        // unused ones are hidden, the Show Desktop button is there
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('hiddenArea', 'panel')"_s));
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('showAllItems', false)"_s));
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('showDesktopButton', true)"_s));
         QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
         QCOMPARE(plan.actions.last().family, u"xp"_s);
     }
@@ -257,6 +262,21 @@ private Q_SLOTS:
         QCOMPARE(eleven.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), true);
         const QJsonObject xp = m_repoCatalog.applySettings(u"xp"_s, u"blue"_s, u"light"_s);
         QCOMPARE(xp.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), false);
+
+        // The notification area: XP's icons come out in the taskbar, 7/10/11
+        // open a window; unused icons are hidden in all four
+        QCOMPARE(xp.value(u"tray"_s).toObject().value(u"hiddenArea"_s).toString(), u"panel"_s);
+        QCOMPARE(eleven.value(u"tray"_s).toObject().value(u"hiddenArea"_s).toString(), u"popup"_s);
+        QCOMPARE(ten.value(u"tray"_s).toObject().value(u"hideInactive"_s).toBool(), true);
+    }
+
+    void planTrayHiddenAreaMustBeKnown()
+    {
+        const QJsonObject apply{{u"tray"_s, QJsonObject{{u"hiddenArea"_s, u"sideways"_s}}}};
+        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
+        QCOMPARE(plan.warnings.size(), 1);
+        QVERIFY(plan.warnings.first().contains(u"hiddenArea"_s));
+        QCOMPARE(ofKind(plan, ApplyAction::Kind::DBusCall).size(), 1);
     }
 
     void planBadPanelHeight()

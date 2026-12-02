@@ -19,14 +19,21 @@ PlasmaCore.ToolTipArea {
     property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     property int iconSize: Kirigami.Units.smallMedium
     property int expanderSize: Kirigami.Units.iconSizes.smallMedium - Kirigami.Units.smallSpacing / 2
+    // True when the hidden icons come out in the panel itself (Windows XP)
+    // instead of in the popup above the tray.
+    property bool inlineMode: false
+    // True while they are out.
+    property bool expanded: false
+    signal activated()
+
     implicitWidth: expanderSize+1
     implicitHeight: expanderSize
     activeFocusOnTab: true
 
     Accessible.name: subText
-    Accessible.description: i18n("Show all the items in the system tray in a popup")
+    Accessible.description: inlineMode ? i18n("Show the hidden icons in the taskbar") : i18n("Show all the items in the system tray in a popup")
     Accessible.role: Accessible.Button
-    Accessible.onPressAction: systemTrayState.expanded = !systemTrayState.expanded
+    Accessible.onPressAction: tooltip.activated()
 
     Keys.onPressed: event => {
         switch (event.key) {
@@ -34,11 +41,11 @@ PlasmaCore.ToolTipArea {
         case Qt.Key_Enter:
         case Qt.Key_Return:
         case Qt.Key_Select:
-            systemTrayState.expanded = !systemTrayState.expanded;
+            tooltip.activated();
         }
     }
 
-    subText: systemTrayState.expanded ? i18n("Close popup") : i18n("Show hidden icons")
+    subText: expanded ? i18n("Hide hidden icons") : i18n("Show hidden icons")
 
     property bool wasExpanded
 
@@ -51,9 +58,10 @@ PlasmaCore.ToolTipArea {
 
     TapHandler {
         onTapped: {
-            systemTrayState.expanded = !systemTrayState.expanded;
-            //systemTrayState.expanded = !tooltip.wasExpanded;
-            expandedRepresentation.hiddenLayout.currentIndex = -1;
+            tooltip.activated();
+            if (!tooltip.inlineMode) {
+                expandedRepresentation.hiddenLayout.currentIndex = -1;
+            }
         }
     }
 
@@ -71,7 +79,7 @@ PlasmaCore.ToolTipArea {
             anchors.fill: parent
             imagePath: Qt.resolvedUrl("svgs/systray.svg")
             prefix: {
-                if(tooltip.containsPress || (systemTrayState.expanded && expandedRepresentation.hiddenLayout.visible)) return "pressed";
+                if(tooltip.containsPress || tooltip.expanded) return "pressed";
                 if(tooltip.containsMouse) return "hover";
                 return "normal"; // The normal state actually just makes the button invisible.
             }
@@ -79,15 +87,21 @@ PlasmaCore.ToolTipArea {
         imagePath: "widgets/arrows"
         //svg: arrowSvg
         elementId: {
-            // Depending on the taskbar orientation, choose different arrow orientation from the SVG.
-            if (Plasmoid.location === PlasmaCore.Types.TopEdge) {
-                return "down-arrow";
-            } else if (Plasmoid.location === PlasmaCore.Types.LeftEdge) {
-                return "right-arrow";
-            } else if (Plasmoid.location === PlasmaCore.Types.RightEdge) {
-                return "left-arrow";
-            } else {
-                return "up-arrow";
+            // The arrow points out of the panel edge; with the icons out it
+            // points back in, the way Windows flips its chevron.
+            if (tooltip.expanded) {
+                switch (Plasmoid.location) {
+                case PlasmaCore.Types.TopEdge: return "up-arrow";
+                case PlasmaCore.Types.LeftEdge: return "left-arrow";
+                case PlasmaCore.Types.RightEdge: return "right-arrow";
+                default: return "down-arrow";
+                }
+            }
+            switch (Plasmoid.location) {
+            case PlasmaCore.Types.TopEdge: return "down-arrow";
+            case PlasmaCore.Types.LeftEdge: return "right-arrow";
+            case PlasmaCore.Types.RightEdge: return "left-arrow";
+            default: return "up-arrow";
             }
         }
     }

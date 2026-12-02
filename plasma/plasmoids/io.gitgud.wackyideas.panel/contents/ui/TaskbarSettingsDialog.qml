@@ -89,6 +89,32 @@ Window {
                         onClicked: dialog.labels = true
                     }
                 }
+
+                PC3.Label { text: i18n("Hidden icons:") }
+                RowLayout {
+                    PC3.RadioButton {
+                        text: i18n("in the taskbar")
+                        checked: dialog.hiddenInline
+                        onClicked: dialog.hiddenInline = true
+                    }
+                    PC3.RadioButton {
+                        text: i18n("in a window")
+                        checked: !dialog.hiddenInline
+                        onClicked: dialog.hiddenInline = false
+                    }
+                }
+            }
+
+            PC3.CheckBox {
+                text: i18n("Hide inactive icons")
+                checked: dialog.hideInactive
+                onToggled: dialog.hideInactive = checked
+            }
+
+            PC3.CheckBox {
+                text: i18n("Show the Show Desktop button")
+                checked: dialog.showDesktopButton
+                onToggled: dialog.showDesktopButton = checked
             }
 
             Kirigami.Separator {}
@@ -130,15 +156,28 @@ Window {
     property bool search: true
     property bool startCentred: false
     property int panelHeight: 40
+    property bool hideInactive: true
+    property bool hiddenInline: false
+    property bool showDesktopButton: true
+
+    function trayConfig() {
+        return panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.systemtray") : null;
+    }
 
     // Read what the panel and its applets have now.
     function reload() {
         const tasks = panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.seventasks") : null;
         const start = panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.SevenStart") : null;
+        const tray = trayConfig();
         labels = tasks ? tasks.showLabels === true : false;
         search = start ? start.showSearch !== false : true;
         panelHeight = Plasmoid.configuration.panelThickness || 40;
         startCentred = Plasmoid.configuration.startCentred === true;
+        // Windows' "Hide inactive icons": Plasma keeps every icon in the panel
+        // unless it is told otherwise, which is this key inverted.
+        hideInactive = tray ? tray.showAllItems !== true : true;
+        hiddenInline = tray ? tray.hiddenArea === "panel" : false;
+        showDesktopButton = Plasmoid.configuration.showDesktopButton !== false;
     }
 
     function apply() {
@@ -152,8 +191,15 @@ Window {
             start.showSearch = search;
             start.writeConfig();
         }
+        const tray = trayConfig();
+        if (tray) {
+            tray.showAllItems = !hideInactive;
+            tray.hiddenArea = hiddenInline ? "panel" : "popup";
+            tray.writeConfig();
+        }
         Plasmoid.configuration.panelThickness = panelHeight;
         Plasmoid.configuration.startCentred = startCentred;
+        Plasmoid.configuration.showDesktopButton = showDesktopButton;
         Plasmoid.configuration.writeConfig();
         if (panelRoot && panelRoot.panel) {
             panelRoot.panel.thickness = panelHeight;

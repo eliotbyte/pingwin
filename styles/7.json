@@ -54,8 +54,10 @@
         },
         "panel": {
             "height": 40,
-            "startCentred": false
+            "startCentred": false,
+            "showDesktopButton": true
         },
+        "tray": { "hiddenArea": "popup", "hideInactive": true },
         "kvantum": "Windows7Aero",
         "cursor": {
             "theme": "aero-drop",

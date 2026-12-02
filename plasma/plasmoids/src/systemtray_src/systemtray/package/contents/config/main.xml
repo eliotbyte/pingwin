@@ -29,6 +29,10 @@
         <label>If true, all systray entries will be always in the main area, outside the popup.</label>
         <default>false</default>
     </entry>
+    <entry name="hiddenArea" type="String">
+        <label>Where the icons of the hidden area appear: "panel" is Windows XP, whose icons slide out into the taskbar itself; "popup" is Windows 7 and later, a small window above the tray.</label>
+        <default>popup</default>
+    </entry>
     <entry name="knownItems" type="StringList" hidden="true">
       <default>org.kde.plasma.battery,org.kde.plasma.keyboardlayout,org.kde.plasma.networkmanagement,org.kde.plasma.volume,org.kde.plasma.notifications</default>
     </entry>

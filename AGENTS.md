@@ -106,11 +106,28 @@
   the tray, clock and show-desktop staying at its right; XP and 7 keep it at the left, and
   `apply.panel.startCentred` in `styles/*.json` writes the default. The shift is margins in the
   layout, not spacer applets (`org.kde.plasma.spacer` is not installed on a minimal Kubuntu):
-  `centredLayout` in `main.qml` gives the first item a left margin of `(width - group) / 2` and
+  `panelLayout` in `main.qml` gives the first item a left margin of `(width - group) / 2` and
   the item after `seventasks` the rest of the slack, and the trailing `lastSpacer` gives up
   exactly that much. Slack is computed from the children's widths without `lastSpacer` - reading
-  its own width there feeds back and the margins shrink to half. Only when Start is the first
-  item; with something left of it nothing moves.
+  its own width there feeds back and the margins shrink to half. Centring only when Start is the
+  first item; the right margin is set in every style, and the same margin is what puts XP's
+  notification area and clock at the right edge instead of right after the task buttons.
+- The tray's hidden area has two behaviours: Plasma's popup above the tray (Windows 7+), and
+  XP's, where the icons come out in the panel itself. The key is `hiddenArea`
+  ("popup"/"panel") in the tray's `main.xml`, written by `apply.tray.hiddenArea`.
+- Hidden icons cannot be in the panel row and in the popup's grid at once: each creates its own
+  delegate for the same applet and the popup then comes up empty until the shell restarts. That
+  is why `HiddenItemsView` returns false for every row while `hiddenArea` is "panel" (the panel
+  row shows them then - `shownItemsModel` takes Passive items while `inlineExpanded`), and why
+  the arrow takes its count from `hiddenCheckModel` in XP's mode: the popup's grid is empty
+  there on purpose.
+- "Hide inactive icons" in the taskbar settings is Plasma's `showAllItems` inverted; "Show the
+  Show Desktop button" is `showDesktopButton` on the panel, which only hides that applet's
+  container (it stays in the layout, so the order is kept).
+- The VM's tray is the base ATP build: only its `package/` (QML and config) is ours, so
+  `rsync .../systemtray/package/ /usr/share/plasma/plasmoids/io.gitgud.wackyideas.systemtray/`
+  and a plasmashell restart is enough to try a QML change. A new key in `main.xml` is read from
+  the file; the C++ side needs a full build only if it reads the key itself.
 - The stand scene `taskbar-settings` (`tools/vm/scenes.py`) right-clicks the empty panel and
   presses `t`, the item's Qt mnemonic from "Taskbar settings…"; renaming the item breaks the
   scene.

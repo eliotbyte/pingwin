@@ -24,7 +24,8 @@
                 }
             }
         },
-        "panel": { "height": 30, "startCentred": false },
+        "panel": { "height": 30, "startCentred": false, "showDesktopButton": true },
+        "tray": { "hiddenArea": "panel", "hideInactive": true },
         "cursor": {
             "theme": "XPLuna-Cursors",
             "size": 32

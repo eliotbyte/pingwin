@@ -53,6 +53,7 @@ const QStringList knownApplyKeys = {
     u"windowRules"_s,
     u"effects"_s,
     u"panel"_s,
+    u"tray"_s,
 };
 
 // "fonts" key -> kdeglobals group/key
@@ -189,15 +190,23 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     reconfigure.method = u"reconfigure"_s;
     plan.actions << reconfigure;
 
-    // 8. The taskbar: its height and where its Start button sits. Only
-    // plasmashell can change a live panel, through its scripting interface.
-    // Side panels are left alone: their size is a width, and Windows has no
-    // taskbar on a side. ATP's panel keeps its own thickness setting and
-    // applies it on every start of the shell, so that has to be written too.
+    // 8. The taskbar: its height, where its Start button sits and what its
+    // right end and notification area do. Only plasmashell can change a live
+    // panel, through its scripting interface. Side panels are left alone: their
+    // size is a width, and Windows has no taskbar on a side. ATP's panel keeps
+    // its own thickness setting and applies it on every start of the shell, so
+    // that has to be written too.
     const QJsonObject panel = apply.value(u"panel").toObject();
-    if (panel.contains(u"height") || panel.contains(u"startCentred")) {
+    const QJsonObject tray = apply.value(u"tray").toObject();
+    if (panel.contains(u"height") || panel.contains(u"startCentred") || panel.contains(u"showDesktopButton") || !tray.isEmpty()) {
         QStringList statements;
         bool valid = false;
+        const auto panelKey = [&statements](const QString &key, const QString &value) {
+            statements << u"if (p.type == 'io.gitgud.wackyideas.panel') { p.currentConfigGroup = ['General']; p.writeConfig('%1', %2); }"_s.arg(key, value);
+        };
+        const auto trayKey = [&statements](const QString &key, const QString &value) {
+            statements << u"p.widgets().forEach(function (w) { if (w.type.indexOf('systemtray') >= 0) { w.currentConfigGroup = ['General']; w.writeConfig('%1', %2); } });"_s.arg(key, value);
+        };
         if (panel.contains(u"height")) {
             const int height = panel.value(u"height").toInt();
             if (height > 0) {
@@ -216,6 +225,34 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
                 valid = true;
             } else {
                 plan.warnings << u"apply.panel.startCentred must be true or false"_s;
+            }
+        }
+        if (panel.contains(u"showDesktopButton")) {
+            const QJsonValue button = panel.value(u"showDesktopButton");
+            if (button.isBool()) {
+                panelKey(u"showDesktopButton"_s, button.toBool() ? u"true"_s : u"false"_s);
+                valid = true;
+            } else {
+                plan.warnings << u"apply.panel.showDesktopButton must be true or false"_s;
+            }
+        }
+        if (tray.contains(u"hiddenArea")) {
+            const QString area = tray.value(u"hiddenArea").toString();
+            if (area == u"panel" || area == u"popup") {
+                trayKey(u"hiddenArea"_s, u"'%1'"_s.arg(area));
+                valid = true;
+            } else {
+                plan.warnings << u"apply.tray.hiddenArea must be \"panel\" or \"popup\""_s;
+            }
+        }
+        if (tray.contains(u"hideInactive")) {
+            const QJsonValue hide = tray.value(u"hideInactive");
+            if (hide.isBool()) {
+                // Windows' wording is the opposite of Plasma's key.
+                trayKey(u"showAllItems"_s, hide.toBool() ? u"false"_s : u"true"_s);
+                valid = true;
+            } else {
+                plan.warnings << u"apply.tray.hideInactive must be true or false"_s;
             }
         }
         if (valid) {

@@ -65,6 +65,13 @@ ScrollView {
             sourceModel: Plasmoid.systemTrayModel
             filterRoleName: "effectiveStatus"
             filterRowCallback: (sourceRow, sourceParent) => {
+                // In Windows XP's tray the hidden icons come out in the panel
+                // itself, and the tray's main row shows them: this grid has to
+                // let them go, or two delegates would want the same icon and
+                // neither gets it.
+                if (Plasmoid.configuration.hiddenArea === "panel") {
+                    return false;
+                }
                 let value = sourceModel.data(sourceModel.index(sourceRow, 0, sourceParent), filterRole);
                 return value === PlasmaCore.Types.PassiveStatus
             }

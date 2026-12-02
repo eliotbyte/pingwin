@@ -28,8 +28,10 @@
         },
         "panel": {
             "height": 40,
-            "startCentred": true
+            "startCentred": true,
+            "showDesktopButton": true
         },
+        "tray": { "hiddenArea": "popup", "hideInactive": true },
         "fonts": {
             "general": [
                 "Segoe UI",
