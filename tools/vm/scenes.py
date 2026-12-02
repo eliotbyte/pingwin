@@ -200,6 +200,14 @@ def desktop_menu(q, scr):
     q.click(scr[0] * 2 // 3, scr[1] // 3, scr, button="right")
 
 
+def panel_menu(q, scr):
+    """Right click on the empty part of the panel: the taskbar settings."""
+    x = scr[0] // 2
+    y = scr[1] - PANEL["height"] // 2
+    q.click(x, y, scr, button="right")
+    time.sleep(0.8)
+
+
 def clock(q, scr):
     q.click(*widget_xy(CLOCK, scr), scr)
     time.sleep(0.4)
@@ -208,6 +216,7 @@ def clock(q, scr):
 
 SCENES = {
     "desktop": desktop,
+    "panel-menu": panel_menu,
     "start-hover": start_hover,
     "start": start,
     "desktop-menu": desktop_menu,
