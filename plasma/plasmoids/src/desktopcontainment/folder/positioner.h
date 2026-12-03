@@ -74,8 +74,12 @@ public:
      * proxyData which can be used later by updatePositions.
      * @param flags is used for handling if the PerStripe value is updated
      * on load.
+     *
+     * Invokable: FolderView.qml calls it on its own onCompleted (it used to
+     * fail there: "Property 'loadAndApplyPositionsConfig' of object
+     * Positioner is not a function", a plain C++ method the QML cannot see).
      */
-    void loadAndApplyPositionsConfig(const QString &resolution = QString());
+    Q_INVOKABLE void loadAndApplyPositionsConfig(const QString &resolution = QString());
 
     /**
      * Saves the positions in m_positions to a configuration file
