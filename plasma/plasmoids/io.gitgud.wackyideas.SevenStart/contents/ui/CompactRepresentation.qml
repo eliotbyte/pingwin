@@ -70,6 +70,13 @@ Item {
         value: root.Layout.maximumHeight
     }
 
+    // Windows toggles Start: a second press of Win closes the menu. A click on
+    // the applet, though, emits Plasmoid.activated *and* the orb's
+    // TapHandler, so showMenu() runs twice in one gesture and a plain toggle
+    // would close what it just opened. Two calls closer than this are one
+    // gesture; a second press of Win comes later.
+    property double lastShow: 0
+
     function showMenu() {
         if (windowsStart) {
             winStart.toggle();
@@ -79,8 +86,17 @@ Item {
             xpStart.toggle();
             return;
         }
-        // Not a toggle: a click on the applet also emits Plasmoid.activated, so
-        // showMenu() runs twice and a toggle would close what it just opened.
+
+        const now = Date.now();
+        if (now - lastShow < 200) {
+            return;
+        }
+        lastShow = now;
+
+        if (dashWindow.visible) {
+            dashWindow.visible = false;
+            return;
+        }
         dashWindow.visible = true;
         dashWindow.showingAllPrograms = false;
         dashWindow.m_searchField.focus = true;
