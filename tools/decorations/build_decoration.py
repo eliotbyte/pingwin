@@ -9,7 +9,9 @@ the cut pieces land in the theme as embedded PNGs, as the XP Start button's
 
   caption 29 px (WP_CAPTION, two states: active, inactive), round top corners
   5 px; frame 5 px left, right and bottom (WP_FRAMELEFT/RIGHT/BOTTOM);
-  21x21 caption buttons 5 px from the top, close 4 px from the right edge,
+  21x21 caption buttons 5 px from the top, close 5 px from the right edge
+  and the window icon 6 px from the left one (Aurorae's TitleEdgeLeft/Right
+  count from the window's outer edge, not from the border),
   3 px between buttons (OFFSET -25/-49/-73, 5); eight button states
   (normal, hot, pressed, disabled; the same inactive); 13x13 glyphs;
   title Trebuchet MS 10 bold, white with a 1 px #0a1883 shadow
@@ -42,7 +44,8 @@ CORNER = 5            # rounded caption corner, inside the 5 px border
 BUTTON = 21           # caption button
 GLYPH = 13            # caption button glyph (96 DPI)
 BUTTON_TOP = 5        # OFFSET y of every caption button
-BUTTON_RIGHT = 4      # close button: OFFSET -25 = 4 px gap + 21 px button
+BUTTON_RIGHT = 5      # close button to the window's outer right edge (as far as from the top)
+ICON_LEFT = 6         # window icon to the window's outer left edge
 BUTTON_SPACING = 3    # -25, -49, -73: 24 px apart
 CAPTION_STRETCH = 30  # a column of the caption's stretched middle (SIZINGMARGINS 28 | 35)
 
@@ -218,8 +221,8 @@ BorderRight={BORDER}
 BorderBottom={BORDER}
 TitleEdgeTop={BUTTON_TOP}
 TitleEdgeBottom={CAPTION - BUTTON_TOP - BUTTON}
-TitleEdgeLeft=1
-TitleEdgeRight={BUTTON_RIGHT - BORDER if BUTTON_RIGHT > BORDER else 0}
+TitleEdgeLeft={ICON_LEFT}
+TitleEdgeRight={BUTTON_RIGHT}
 TitleHeight={BUTTON}
 TitleBorderLeft=4
 TitleBorderRight=4

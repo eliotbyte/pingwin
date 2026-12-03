@@ -121,5 +121,12 @@ $SU_CMD cmake --install build || exit 1
 cp build/install_manifest.txt "$CUR_DIR/manifest/aerothemeplasma_install_manifest.txt"
 cd "$CUR_DIR/repos"
 
+# Trebuchet MS: the Windows XP window title font. Microsoft's core font,
+# downloaded from its "Core fonts for the Web" package, not shipped here.
+if [[ "$(command -v cabextract)" ]]; then
+    bash "$CUR_DIR/tools/fonts/install-trebuchet.sh" || echo "Trebuchet MS was not installed: XP window titles use a fallback font."
+else
+    echo "Install cabextract and run tools/fonts/install-trebuchet.sh for the XP window title font (Trebuchet MS)."
+fi
 
 echo "Done."

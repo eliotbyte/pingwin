@@ -185,6 +185,12 @@ $ sudo pacman -S libplasma
 
 On Arch Linux, use [this script](https://gitgud.io/aeroshell/aeroshell-workspace/-/blob/Plasma/6.8/scripts/install_fonts_arch.sh) to extract fonts and install them as an Arch package from a valid Windows 7 ISO. A 32-bit Windows 7 ISO is recommended for faster download speeds.
 
+The Windows XP style titles its windows in Trebuchet MS. `install.sh` installs it with
+`tools/fonts/install-trebuchet.sh` when `cabextract` is present: the script downloads
+Microsoft's "Core fonts for the Web" `trebuc32.exe` (the file `ttf-mscorefonts-installer`
+uses), checks its SHA-256 and unpacks the four Trebuchet MS faces. Run it yourself any time
+(`--user` installs into `~/.local/share/fonts`).
+
 ## First run <a name="firstrun"></a>
 
 Once the installation is complete, an AeroThemePlasma session can be started from SDDM by selecting it in the sessions list. You can choose between using Wayland and X11, assuming the X11 session is built and/or installed on the system. 

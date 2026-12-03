@@ -59,7 +59,7 @@ deps() {
         libplasmaactivitiesstats-dev plasma-workspace-dev libkf6statusnotifieritem-dev qml6-module-org-kde-kirigamiaddons-sounds liblayershellqtinterface-dev libpolkit-qt6-1-dev
         qt6-base-private-dev qt6-declarative-private-dev qt6-wayland-dev qt6-wayland-private-dev libkf6package-dev libkf6config-dev
         qt6-declarative-dev libksysguard-dev libplasmaactivitiesstats-dev libkf6service-dev libkf6windowsystem-dev libdrm-dev
-        wayland-protocols qt-style-kvantum
+        wayland-protocols qt-style-kvantum cabextract
     )
     declare -A ALT=(
         [libplasma5support6]=plasma5support [libplasma5support-dev]=plasma5support-dev
@@ -145,6 +145,7 @@ full_tree() {
     grep -E "tests passed|Failed" "$WORK/full.log" || true
     rm -rf "$HOME/.local/share/aurorae/themes/XPLuna" "$HOME/.local/share/aurorae/themes/XPLuna-Dark"
     sudo fc-cache -f >/dev/null 2>&1 || true
+    bash "$WORK/ours-src/tools/fonts/install-trebuchet.sh" || echo "   (Trebuchet MS not installed, XP titles fall back)"
     session_path
 }
 

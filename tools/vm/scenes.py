@@ -142,10 +142,12 @@ def apply_visuals(name, s):
         # The image wallpaper picks images_dark by itself when the scheme is
         # dark, but only for a wallpaper it has not cached before: ask for the
         # right folder outright.
+        # The largest picture in the folder, whatever its name and format
+        # (XPLuna has one 1920x1080.png, the others JPEGs).
         folder = "images_dark" if s["mode"] == "dark" else "images"
-        for picture in (f"{folder}/2560x1600.jpg", f"{folder}/1920x1200.jpg"):
-            path = f"/usr/share/wallpapers/{wallpaper}/contents/{picture}"
-            script.append(f"[ -f {path} ] && plasma-apply-wallpaperimage {shlex.quote(path)}")
+        pictures = shlex.quote(f"/usr/share/wallpapers/{wallpaper}/contents/{folder}")
+        script.append(f'pic=$(ls -S {pictures}/* 2>/dev/null | head -n1); '
+                      f'[ -n "$pic" ] && plasma-apply-wallpaperimage "$pic"')
     decoration = lookandfeel.get("kwinrc/org.kde.kdecoration2", {})
     if "theme" in decoration:
         script.append(f"kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "

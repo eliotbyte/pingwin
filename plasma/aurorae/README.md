@@ -18,10 +18,10 @@ palette (glyphs stay white).
 |---|---|
 | caption | 29 px, `FRAMECAPTION` (active, inactive), round top corners inside the 5 px border |
 | frame | 5 px at the sides and bottom (`FRAMELEFT`/`FRAMERIGHT`/`FRAMEBOTTOM`) |
-| caption buttons | 21x21, 5 px from the top, close 4 px from the right edge, 3 px apart (`OFFSET` -25/-49/-73, 5) |
+| caption buttons | 21x21, 5 px from the top, close 5 px from the window's outer right edge, 3 px apart (`OFFSET` -25/-49/-73, 5) |
 | button states | 8: normal, hot, pressed, disabled, then the same for an inactive window |
 | glyphs | 13x13 (`*GLYPH_BMP`), centred in the button |
-| window icon | left of the title (`ButtonsOnLeft=M`), 16 px |
+| window icon | left of the title (`ButtonsOnLeft=M`), 16 px, 6 px from the outer left edge |
 | title text | Trebuchet MS 10 bold (`styles/xp.json` `fonts.windowTitle`), white, 1 px shadow `#0a1883`; inactive `#d8e4f8` |
 
 The 9-slice corners are 5 px, the caption's rounded corner radius: Aurorae
