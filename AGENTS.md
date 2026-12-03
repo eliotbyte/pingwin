@@ -288,6 +288,31 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   was not, so `FolderView.qml` failed at every shell start and the desktop never re-applied its
   saved icon positions.
 
+## The task button's menus (T04)
+
+- A `PlasmaExtras.Menu` (`QMenuProxy`) opened from inside the mouse **press** that caused it
+  closes itself again at once, on that same press: `status` goes Open then Closed, nothing is
+  ever on screen - and nothing is logged. Open it when the button comes *up*
+  (`onPressedChanged: if (!pressed) …`). The old KDE menu on Shift+right click went through a
+  `Timer { interval: 0 }`, which was only sometimes late enough (it came up in one style and
+  not in another on the same build). Windows opens its jump lists on release too.
+- `action.shortcut: "Alt+F4"` on a `PlasmaExtras.MenuItem` is silently dropped - a
+  `QKeySequence` does not convert from a string in QML, and no error is printed. A tab in the
+  item's text gives the right-aligned shortcut column Windows shows:
+  `text: i18n("&Close") + "\tAlt+F4"`.
+- Windows **10** has no window menu behind Shift+right click on a task button (it opens the
+  "Все окна каскадом…" arrangement menu); Windows **11** does. MENU-WIN asks for the window
+  menu in all five styles, so the spec wins - and `reference.py` shoots win10's
+  `task-window-menu` with Alt+Space, where 10 does have that same menu (`task_menu` itself
+  must click the button at x+20 inside `WIDGETS[seventasks]`: the applet fills the panel, so
+  its buttons start at its *left* edge, not at its right one).
+- `TasksMenu.qml`'s width is a property (`menuWidth`): 250 px matches the win10 reference and
+  the short 10/11 wording ("Закрепить на панели задач"), 320 is what XP and 7 need for
+  "Закрепить программу в панели задач" - at the old 238 the `Label` elided it to
+  "Закрепить программу в панел…".
+- Both menus are light in dark XP, like the jump list itself: they are QMenu and our own
+  dialog, not Plasma's dark QML popups. The panel menu (T03) is dark there because it is.
+
 ## Translations
 
 - `tools/i18n/plasmoid-po.sh PACKAGE_DIR` collects every `i18n()` string of the
