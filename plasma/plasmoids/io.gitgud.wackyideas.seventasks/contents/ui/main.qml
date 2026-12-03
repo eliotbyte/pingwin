@@ -19,7 +19,6 @@ import org.kde.kitemmodels as KItemModels
 import org.kde.taskmanager as TaskManager
 import aeroshell.taskmanager as TaskManagerApplet
 import org.kde.plasma.workspace.dbus as DBus
-import org.kde.plasma.plasma5support as Plasma5Support
 
 import org.kde.kquickcontrolsaddons
 import org.kde.kwindowsystem
@@ -40,85 +39,36 @@ PlasmoidItem {
     property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     property bool iconsOnly: !Plasmoid.configuration.showLabels //Plasmoid.pluginName === "org.kde.plasma.icontasks"
 
-    // Used to run separate programs through this plasmoid.
-    Plasma5Support.DataSource {
-        id: menu_executable
-        engine: "executable"
-        connectedSources: []
-        onNewData: (sourceName, data) => {
-            var exitCode = data["exit code"]
-            var exitStatus = data["exit status"]
-            var stdout = data["stdout"]
-            var stderr = data["stderr"]
-            exited(sourceName, exitCode, exitStatus, stdout, stderr)
-            disconnectSource(sourceName)
+    // Plasma offers the widget under the cursor its own "configure" action,
+    // which is what puts "Настроить виджет «SevenTasks»…" into the panel menu,
+    // and libplasma shows it on a locked widget as well (it asks
+    // KAuthorized::authorize("plasma/allow_configure_when_locked"), which allows
+    // it by default). A locked taskbar - the styles' default - must not offer
+    // it: the taskbar's options are in the panel menu and in the settings
+    // window. libplasma writes the action's own visibility whenever the
+    // widget's immutability changes (applet.cpp, flushPendingConstraints), and
+    // that write would undo a Binding, so the value is set again on the signal
+    // the write is followed by.
+    function updateConfigureAction() {
+        const action = Plasmoid.internalAction("configure");
+        if (action) {
+            action.visible = !Plasmoid.containment.immutable;
         }
-        function exec(cmd) {
-            if (cmd) {
-                connectSource(cmd)
-            }
-        }
-        signal exited(string cmd, int exitCode, int exitStatus, string stdout, string stderr)
     }
 
-    // Runs a Plasma desktop script: what belongs to another applet (the Start
-    // menu's search box) or to the panel (its height) is not reachable from
-    // this applet any other way.
-    function panelScript(script) {
-        menu_executable.exec("qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript '"
-                             + script + "'");
+    Connections {
+        target: Plasmoid
+        function onImmutabilityChanged() { tasks.updateConfigureAction(); }
     }
 
-    // Windows' taskbar menu (T03) has the task manager, the desktop and the
-    // taskbar's own settings; these are the same options in another place, so a
-    // locked taskbar (the styles' default) does not show them.
-    Plasmoid.contextualActions: [
-        PlasmaCore.Action {
-            visible: !Plasmoid.containment.immutable
-            text: i18n("Task Manager")
-            icon.name: "ksysguardd"
-            onTriggered: {
-                menu_executable.exec("kstart ksysguard");
+    Connections {
+        target: Plasmoid.containment
+        function onImmutabilityChanged() { tasks.updateConfigureAction(); }
+    }
 
-            }
-        },
-        PlasmaCore.Action {
-            visible: !Plasmoid.containment.immutable
-            text: i18n("Show labels on task buttons")
-            icon.name: "format-text-bold"
-            checkable: true
-            checked: Plasmoid.configuration.showLabels
-            onTriggered: {
-                Plasmoid.configuration.showLabels = checked;
-                Plasmoid.configuration.writeConfig();
-            }
-        },
-        PlasmaCore.Action {
-            visible: !Plasmoid.containment.immutable
-            text: i18n("Search box in the Start menu")
-            icon.name: "edit-find"
-            // Its state lives in the Start applet, which this one cannot read:
-            // the script flips it, so this is a plain toggle.
-            onTriggered: panelScript("panels().forEach(function (p) { p.widgets().forEach(function (w) { "
-                                     + "if (w.type.indexOf(\"SevenStart\") >= 0) { w.currentConfigGroup = [\"General\"]; "
-                                     + "w.writeConfig(\"showSearch\", !w.readConfig(\"showSearch\", true)); } }); });")
-        },
-        PlasmaCore.Action {
-            visible: !Plasmoid.containment.immutable
-            text: i18n("Taskbar height: thin")
-            onTriggered: panelScript("panels().forEach(function (p) { p.height = 30; p.currentConfigGroup = [\"General\"]; p.writeConfig(\"panelThickness\", 30); });")
-        },
-        PlasmaCore.Action {
-            visible: !Plasmoid.containment.immutable
-            text: i18n("Taskbar height: normal")
-            onTriggered: panelScript("panels().forEach(function (p) { p.height = 40; p.currentConfigGroup = [\"General\"]; p.writeConfig(\"panelThickness\", 40); });")
-        },
-        PlasmaCore.Action {
-            visible: !Plasmoid.containment.immutable
-            text: i18n("Taskbar height: large")
-            onTriggered: panelScript("panels().forEach(function (p) { p.height = 48; p.currentConfigGroup = [\"General\"]; p.writeConfig(\"panelThickness\", 48); });")
-        }
-    ]
+    // The taskbar's options (task manager, labels, the Start menu's search box,
+    // the panel height) are in the panel's menu and in the settings window, as
+    // Windows has them; the applet needs no menu of its own.
 
     NotificationManager.Notifications {
         id: historyModel
@@ -660,6 +610,7 @@ PlasmoidItem {
         tasks.requestLayout.connect(iconGeometryTimer.restart);
         //tasks.windowsHovered.connect(backend.windowsHovered);
         //tasks.activateWindowView.connect(backend.activateWindowView);
+        updateConfigureAction();
     }
 
     Component.onDestruction: {
