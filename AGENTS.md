@@ -457,14 +457,20 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 - `plasma/cursors/XPLuna-Cursors` comes from the XP install CD's `AMD64/*.CU_` cabins
   (`tools/cursors/make_cursors.py`); Xcursor themes need their files in a `cursors/`
   subfolder of the theme or `plasma-apply-cursortheme` will not list them.
-- `plasma/aurorae/XPLuna` and `XPLuna-Dark` are Aurorae decorations built by
-  `tools/decorations/build_decoration.py` from the measured Luna frames. XP uses Aurorae
+- `plasma/aurorae/XPLuna` and `XPLuna-Dark` are Aurorae decorations cut by
+  `tools/decorations/build_decoration.py` from the Luna bitmaps themselves (`Window::*` of
+  `luna.msstyles`, embedded as PNG pieces; the dark one recoloured). The older hand-drawn
+  vector frame looked flat, with square buttons cut off at the caption's edge. XP uses Aurorae
   rather than SMOD: the frame is a flat 29 px caption, and Aurorae ships with KWin.
   `kwinrc` needs `library=org.kde.kwin.aurorae.v2` and `theme=__aurorae__svg__XPLuna`.
 - FrameSVG gotcha: element gradients must be defined once in `<defs>` and referenced by the
   *same* id; a typo makes FrameSvg paint nothing at all (not just the gradient), which looks
   like "the decoration is ignored". Check by swapping a solid colour in first.
 - `plasma-apply-aurorae` only reloads when the theme name changes - apply Breeze and back.
+- KWin reads the caption font (`kdeglobals [WM] activeFont`) once: after writing fonts the
+  applier sends `org.kde.KDEPlatformTheme.refreshFonts` (`dbus-send --type=signal`), which is
+  what makes XP's bold Trebuchet title appear without a new login. A font in
+  `apply.fonts` may carry a third element, `"bold"`.
 - Over SSH, GUI tools in the VM need the session env
   (`WAYLAND_DISPLAY=wayland-0` on Kubuntu, `wayland-1` on neon, `XDG_RUNTIME_DIR=/run/user/$(id -u) DBUS_SESSION_BUS_ADDRESS=...`).
   `plasma-apply-lookandfeel` still fails there (xcb); it applies `[kdeglobals][Icons]` and

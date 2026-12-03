@@ -1,14 +1,23 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" width="470" height="94" viewBox="0 0 470 94">
-  <defs>
-    <linearGradient id="act-caption" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="29"><stop offset="0.0%" stop-color="#3f5f96"/><stop offset="11.1%" stop-color="#6d92c8"/><stop offset="22.2%" stop-color="#5b80b8"/><stop offset="33.3%" stop-color="#4a6ea8"/><stop offset="44.4%" stop-color="#3a5a8e"/><stop offset="55.6%" stop-color="#2f4a78"/><stop offset="66.7%" stop-color="#2c456f"/><stop offset="77.8%" stop-color="#35507f"/><stop offset="88.9%" stop-color="#22304a"/><stop offset="100.0%" stop-color="#1b2740"/></linearGradient>
-    <linearGradient id="act-border" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="5" y2="0"><stop offset="0.0%" stop-color="#0e1420"/><stop offset="25.0%" stop-color="#16233a"/><stop offset="50.0%" stop-color="#1d2c46"/><stop offset="75.0%" stop-color="#243654"/><stop offset="100.0%" stop-color="#2a3a55"/></linearGradient>
-    <linearGradient id="act-bottom" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="5"><stop offset="0.0%" stop-color="#1a2740"/><stop offset="25.0%" stop-color="#16223a"/><stop offset="50.0%" stop-color="#121d33"/><stop offset="75.0%" stop-color="#0e172a"/><stop offset="100.0%" stop-color="#0a1120"/></linearGradient>
-    <linearGradient id="ina-caption" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="29"><stop offset="0.0%" stop-color="#2a3550"/><stop offset="11.1%" stop-color="#3d4a68"/><stop offset="22.2%" stop-color="#394663"/><stop offset="33.3%" stop-color="#354160"/><stop offset="44.4%" stop-color="#313d5c"/><stop offset="55.6%" stop-color="#2e3a58"/><stop offset="66.7%" stop-color="#2e3a58"/><stop offset="77.8%" stop-color="#33405f"/><stop offset="88.9%" stop-color="#2b3550"/><stop offset="100.0%" stop-color="#283249"/></linearGradient>
-    <linearGradient id="ina-border" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="5" y2="0"><stop offset="0.0%" stop-color="#1a2131"/><stop offset="25.0%" stop-color="#222b3d"/><stop offset="50.0%" stop-color="#253046"/><stop offset="75.0%" stop-color="#283349"/><stop offset="100.0%" stop-color="#283349"/></linearGradient>
-    <linearGradient id="ina-bottom" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="5"><stop offset="0.0%" stop-color="#1e2740"/><stop offset="25.0%" stop-color="#1b2338"/><stop offset="50.0%" stop-color="#181f30"/><stop offset="75.0%" stop-color="#151b29"/><stop offset="100.0%" stop-color="#121722"/></linearGradient>
-  </defs>
-  <rect id="hint-stretch-borders" x="0" y="0" width="5" height="5" fill="none"/>
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="60" height="66" viewBox="0 0 60 66">
+  <image id="decoration-topleft" x="0" y="0" width="5" height="29" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAdCAYAAABi6qYTAAAA2klEQVR42m2QS3LDMAxDH0g56eQ0neYAXXWRs3SmM7l70k8ki1lIbuzY2gEEQIiw8TQHx9M5FuTxdI7hcMDTQAJ4+/gKH/aMtxuYsElZ8i9yo+aMvb5/hu9eAIixEmNtyny5QqnUUgCw/HNZVTKNPTYEtZOL0uYPUrJGCIRjnvbIDKIN0b/SMU89Q8tMAMUTKTdwSJZ2yAxzB4TC1nYEZkpt+6x1296RsHY6mZhqEbT8KSoUD3vU6EqB1DNrfVq+8aPV6QAiYluZ5qDmAjaz178CEZTr98bpXNwBACs9+FBtyd8AAAAASUVORK5CYII="/>
+  <image id="decoration-top" x="7" y="0" width="2" height="29" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAAdCAYAAACANr1qAAAAc0lEQVR42nWOQQ4CMQwDxyEn7vAV3sF7+PaCkNrGHLqFveDTSI7t6HZ/WIi8Xs4AZDPYkNvTKERWb9Oq3ifYxmXSowAIdn0hFQEFQS0rjjcBqR/vKUJ7XKcFx0JDIIEgJ4hU8O8N12quAkO27TXXx3jDgA9SVydJjZZIjwAAAABJRU5ErkJggg=="/>
+  <image id="decoration-topright" x="11" y="0" width="5" height="29" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAdCAYAAABi6qYTAAAA8UlEQVR42m2RsU4DMRBE344dQBEVET9BBYroaYCv4BNoUvDbKA2X3Nm7FHdxcklcWPJ4dmd2Fq6d9ccmXt6+4xTT8vGBu9WK9fumfWjY7allD4LXz58AyKXriOrEUOm2vwBk7wdw8FrI90uenr8iR3EiHC8DXsvYs0m6EV7Z77YjaKSZTZlGctLtCWhHlimd9QTC6xHU1LMxzXSRRx5vQyQ0PYWMA9trIeUbpEndQihNhQhEJhYOdRSb+WxCJoPJkvJibkmWWwZjILJpzjhYUrMU4ZezH+bXtbUL91Z2BIHzUDR0f9S+n4ORxg3WoW+Z/gP7zlaeI9NnQgAAAABJRU5ErkJggg=="/>
+  <image id="decoration-left" x="18" y="0" width="5" height="8" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAICAYAAAAx8TU7AAAAMElEQVR42mM0tir4z8LJysDKy8bAzM7E8PP7TwYmBgYGBgaG/wzIACrIiE2QgeaCAJpeBgsGsuBgAAAAAElFTkSuQmCC"/>
+  <image id="decoration-center" x="25" y="0" width="8" height="8" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAD0lEQVR42mNgGAUMDAwMAAEIAAEoUqMqAAAAAElFTkSuQmCC"/>
+  <image id="decoration-right" x="35" y="0" width="5" height="8" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAICAYAAAAx8TU7AAAANUlEQVR42mO09Kv//+fnd4Zf3z4z/P72heHPz+8MTAxQwMjACGMiBJEB7QQZGRj+M/yHCwIAf/kPth6i0aIAAAAASUVORK5CYII="/>
+  <image id="decoration-bottomleft" x="42" y="0" width="5" height="5" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAASElEQVR42lXIuw2AMAxAwWfiSCCxDR1TsX0S4g8NBVx5cpxX6lape6WshdEGysvnJNJJS9R94r0jtoAIZKJmnbCbLzVrhP/zAW8dIp0iAscdAAAAAElFTkSuQmCC"/>
+  <image id="decoration-bottom" x="49" y="0" width="2" height="5" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAAFCAYAAABvsz2cAAAAK0lEQVR42mO09Kv/z8DAwMDy5+d3BgYGBgaW39+/MPz//5+B5dfXzwwoUgCDnxC0MkDdSgAAAABJRU5ErkJggg=="/>
+  <image id="decoration-bottomright" x="53" y="0" width="5" height="5" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAARklEQVR42l2KsRGAMAzEFC5LsQQrMXRy9pkYP0U6VEpq53Urw3lssGyS4RwZTuUCCVoDoD82QKLq3QHoy+Y+JFS1ZYbz5wPQ6Co6qdyphwAAAABJRU5ErkJggg=="/>
+  <image id="decoration-inactive-topleft" x="0" y="33" width="5" height="29" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAdCAYAAABi6qYTAAAArklEQVR42o2RSw7CMBBDn4d+VNF7ISGB4CLA/aXGLJJCWrIgi0TjeGxnAo2lujhdH56Owxc8356e5pFhEPFhzCN9ZwgyOA5BOOWWxXSX+8v9QUQIJ2OcmYEgGZwtYjVKVYoM2igZzJbJD7N+jUpOJCRtmQqVi127yiZFYUoFyGdUDqz9H+aqV7mvgvuce00pGuFbzE0s1BiI/p1SE7RNVxekrNkBpGUhFKTyzU3NN1IgKQCKLwpeAAAAAElFTkSuQmCC"/>
+  <image id="decoration-inactive-top" x="7" y="33" width="2" height="29" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAAdCAYAAACANr1qAAAAZElEQVR42m2OMRKDQAwDV4fLFHkcPd/I2zN3iMI+SBg6z0qypHX7GCDerwWAUBMSxLc7SR97Hh5F7DwaADaNk0iASjo9QAiBeJLQ9Ej3VJHyKCuEiazSFf95aObUSfYaP/r4Nx+82RuRvJ9WZQAAAABJRU5ErkJggg=="/>
+  <image id="decoration-inactive-topright" x="11" y="33" width="5" height="29" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAdCAYAAABi6qYTAAAAvElEQVR42n2QS27DMAxE39CCixRIrhWgnyDb3qFoNrl9HE4XklM7MqqFIDxyhkPB1jl/XX08/XjJ4nVXOOxH3s6XRyEQDEXsXoLje1VETnectTqOAUDxZGjCcYCPz28Xp3Ea/Dcr5kemcU4L6FWiBqU1lIRCRKj37Do7WC21MajrbE0aAkWZoXq5UL0XhdAg1DzmrG2jdYIaKQRaes7rPXciqq+0Eb594QOa/H/N4nQP815lTpPpbfntNvELV0w20hZbKJcAAAAASUVORK5CYII="/>
+  <image id="decoration-inactive-left" x="18" y="33" width="5" height="8" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAICAYAAAAx8TU7AAAAI0lEQVR42mP0DSz4z8XFxsDIzMjAwPCfgYGBgYGJAQsYWEEABEgDO800RUYAAAAASUVORK5CYII="/>
+  <image id="decoration-inactive-center" x="25" y="33" width="8" height="8" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAgAAAAICAYAAADED76LAAAAD0lEQVR42mNgGAUMDAwMAAEIAAEoUqMqAAAAAElFTkSuQmCC"/>
+  <image id="decoration-inactive-right" x="35" y="33" width="5" height="8" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAICAYAAAAx8TU7AAAAJElEQVR42mOMiC37z8DAwPDv33+Gv79+M3z5/IOBiQELGFhBALaHCwYoMmNDAAAAAElFTkSuQmCC"/>
+  <image id="decoration-inactive-bottomleft" x="42" y="33" width="5" height="5" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAPUlEQVR42lXLMQ6AIBREwSH+WHA3C27i3bUwRMHCRGXL2by0lLXnPEtTQgfhv8c+bFd7v4Cz1iEI2LdjwBuy+w0EDVKihQAAAABJRU5ErkJggg=="/>
+  <image id="decoration-inactive-bottom" x="49" y="33" width="2" height="5" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAAFCAYAAABvsz2cAAAAKElEQVR42mOMiC37z8DAwMDEAAUs//79hzD+/voNYXz5/IOBgYGBAQDqJQsGgRIlPwAAAABJRU5ErkJggg=="/>
+  <image id="decoration-inactive-bottomright" x="53" y="33" width="5" height="5" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAUAAAAFCAYAAACNbyblAAAAMklEQVR42m3IsQ0AIAgEwNc4pI1ruDgUBMLjAHjljX1uAQBZSA+oGCY+Flk906OnirV8Y6ET0p3tdZEAAAAASUVORK5CYII="/>
   <rect id="hint-top-margin" x="0" y="0" width="1" height="29" fill="none"/>
   <rect id="hint-left-margin" x="0" y="0" width="5" height="1" fill="none"/>
   <rect id="hint-right-margin" x="0" y="0" width="5" height="1" fill="none"/>
@@ -21,35 +30,5 @@
   <rect id="decoration-inactive-hint-left-margin" x="0" y="0" width="5" height="1" fill="none"/>
   <rect id="decoration-inactive-hint-right-margin" x="0" y="0" width="5" height="1" fill="none"/>
   <rect id="decoration-inactive-hint-bottom-margin" x="0" y="0" width="1" height="5" fill="none"/>
-  <g id="decoration-topleft">
-    <path d="M0,29 L0,5 Q0,0 5,0 L5,0 L5,29 Z" fill="url(#act-caption)"/>
-    <path d="M0,29 L0,5 Q0,0 5,0 L5,0" fill="none" stroke="#0e1420" stroke-width="1"/>
-  </g>
-  <g id="decoration-top"><rect x="5" y="0" width="100" height="29" fill="url(#act-caption)"/></g>
-  <g id="decoration-topright">
-    <path d="M105,0 L105,0 Q110,0 110,5 L110,29 L105,29 Z" fill="url(#act-caption)"/>
-    <path d="M105,0 L105,0 Q110,0 110,5 L110,29" fill="none" stroke="#0e1420" stroke-width="1"/>
-  </g>
-  <g id="decoration-left"><rect x="0" y="29" width="5" height="60" fill="url(#act-border)"/></g>
-  <g id="decoration-center"><rect x="5" y="29" width="100" height="60" fill="none"/></g>
-  <g id="decoration-right"><rect x="105" y="29" width="5" height="60" fill="url(#act-border)"/></g>
-  <g id="decoration-bottomleft"><rect x="0" y="89" width="5" height="5" fill="url(#act-bottom)"/></g>
-  <g id="decoration-bottom"><rect x="5" y="89" width="100" height="5" fill="url(#act-bottom)"/></g>
-  <g id="decoration-bottomright"><rect x="105" y="89" width="5" height="5" fill="url(#act-bottom)"/></g>
-
-  <g id="decoration-inactive-topleft">
-    <path d="M120,29 L120,5 Q120,0 125,0 L125,0 L125,29 Z" fill="url(#ina-caption)"/>
-    <path d="M120,29 L120,5 Q120,0 125,0 L125,0" fill="none" stroke="#1a2131" stroke-width="1"/>
-  </g>
-  <g id="decoration-inactive-top"><rect x="125" y="0" width="100" height="29" fill="url(#ina-caption)"/></g>
-  <g id="decoration-inactive-topright">
-    <path d="M225,0 L225,0 Q230,0 230,5 L230,29 L225,29 Z" fill="url(#ina-caption)"/>
-    <path d="M225,0 L225,0 Q230,0 230,5 L230,29" fill="none" stroke="#1a2131" stroke-width="1"/>
-  </g>
-  <g id="decoration-inactive-left"><rect x="120" y="29" width="5" height="60" fill="url(#ina-border)"/></g>
-  <g id="decoration-inactive-center"><rect x="125" y="29" width="100" height="60" fill="none"/></g>
-  <g id="decoration-inactive-right"><rect x="225" y="29" width="5" height="60" fill="url(#ina-border)"/></g>
-  <g id="decoration-inactive-bottomleft"><rect x="120" y="89" width="5" height="5" fill="url(#ina-bottom)"/></g>
-  <g id="decoration-inactive-bottom"><rect x="125" y="89" width="100" height="5" fill="url(#ina-bottom)"/></g>
-  <g id="decoration-inactive-bottomright"><rect x="225" y="89" width="5" height="5" fill="url(#ina-bottom)"/></g>
+  <rect id="hint-stretch-borders" x="0" y="0" width="5" height="5" fill="none"/>
 </svg>

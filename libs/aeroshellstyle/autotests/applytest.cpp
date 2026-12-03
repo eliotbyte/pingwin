@@ -186,6 +186,7 @@ private Q_SLOTS:
         QCOMPARE(programs,
                  (QStringList{
                      u"plasma-apply-lookandfeel --apply org.aeroshell.7.aero.light"_s,
+                     u"dbus-send --session --type=signal /KDEPlatformTheme org.kde.KDEPlatformTheme.refreshFonts"_s,
                      u"plasma-apply-cursortheme aero-drop --size 32"_s,
                      u"aeroshell_update_default_rules aeroshell.rules"_s,
                  }));
@@ -202,10 +203,10 @@ private Q_SLOTS:
         QCOMPARE(plan.actions.first().program, u"plasma-apply-lookandfeel"_s);
         QCOMPARE(plan.actions.first().arguments, (QStringList{u"--apply"_s, u"org.aeroshell.xp.blue.light"_s}));
 
-        // Luna typography: Tahoma 8 pt everywhere, Trebuchet MS 10 pt titles
+        // Luna typography: Tahoma 8 pt everywhere, Trebuchet MS 10 pt bold titles
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"smallestReadableFont"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
-        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s)->value, u"Trebuchet MS,10,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s)->value, u"Trebuchet MS,10,-1,5,700,0,0,0,0,0,0,0,0,0,0,1"_s);
 
         // XP has no Kvantum theme, but it does have icons, a Qt style, cursors
         // and a sound scheme
@@ -222,7 +223,8 @@ private Q_SLOTS:
         for (const auto &a : ofKind(plan, ApplyAction::Kind::Run)) {
             programs << a.program;
         }
-        QCOMPARE(programs, (QStringList{u"plasma-apply-lookandfeel"_s, u"plasma-apply-cursortheme"_s}));
+        // fonts are written, so running programs are told to read them again
+        QCOMPARE(programs, (QStringList{u"plasma-apply-lookandfeel"_s, u"dbus-send"_s, u"plasma-apply-cursortheme"_s}));
         const auto cursor = ofKind(plan, ApplyAction::Kind::Run).last();
         QCOMPARE(cursor.arguments, (QStringList{u"XPLuna-Cursors"_s, u"--size"_s, u"32"_s}));
 
@@ -313,6 +315,14 @@ private Q_SLOTS:
         QCOMPARE(plan.actions.size(), 3);
     }
 
+    void planFontWeightMustBeBold()
+    {
+        const QJsonObject apply{{u"fonts"_s, QJsonObject{{u"windowTitle"_s, QJsonArray{u"Trebuchet MS"_s, 10, u"heavy"_s}}}}};
+        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
+        QCOMPARE(plan.warnings.size(), 1);
+        QVERIFY(!findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s));
+    }
+
     void execute()
     {
         const ApplyPlan plan = withoutDBus(buildApplyPlan(u"7"_s, u"aero"_s, u"light"_s, m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"light"_s)));
@@ -323,7 +333,7 @@ private Q_SLOTS:
         });
         QVERIFY(result.ok);
         QCOMPARE(result.messages, QStringList{u"plasma-apply-cursortheme: not found"_s});
-        QCOMPARE(ran.size(), 3);
+        QCOMPARE(ran.size(), 4); // look-and-feel, the font signal, cursors, window rules
         QVERIFY(!ran.contains(u"kvantummanager"_s));
         QCOMPARE(readEntry(u"Kvantum/kvantum.kvconfig"_s, u"General"_s, u"theme"_s), u"Windows7Aero"_s);
 

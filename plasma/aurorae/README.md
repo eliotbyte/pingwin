@@ -3,25 +3,30 @@
 Windows XP Luna window decoration, in two themes: `XPLuna` (light, Luna Blue)
 and `XPLuna-Dark` (the same shape in the colours of Aeroshell XP Blue Dark).
 
-## Geometry and colours, all measured
+## What it is made of
 
-Taken from the `Window::*` bitmaps of `luna.msstyles` (Windows XP x64), parsed
-into `research/xp/luna-blue` by `tools/win-research/msstyles_xp.py`:
+XP's own frame art: the `Window::*` bitmaps of `luna.msstyles` (Windows XP
+x64), parsed into `research/xp/luna-blue` by
+`tools/win-research/msstyles_xp.py`, cut by
+`tools/decorations/build_decoration.py` into the pieces Aurorae stretches and
+embedded in the SVGs as PNGs - the same way the XP Start button's
+`start-*.png` are the `Window::StartButton` frames. The light theme uses
+them as they are, the dark one recoloured into the Aeroshell XP Blue Dark
+palette (glyphs stay white).
 
-| What | Value |
+| What | Value (`properties.json`) |
 |---|---|
-| caption height | 29 px (`FRAMECAPTION` frame) |
-| caption buttons | 21x21, 4 px from the top, gap 3 px, order minimize, maximize, close |
-| frame border | 5 px at the sides and bottom |
-| active caption | `#0058eb` -> `#3f97ff` (1 px highlight) -> `#0050e2` -> `#026afe` -> `#0043cf` |
-| inactive caption | `#688de0` -> `#9bb7ea` -> `#7993de` -> `#82a9e9` |
-| side border | `#0019cf` -> `#0731d8` -> `#1255e7` -> `#166aee`, inner line `#0855dd` |
-| bottom border | `#0048f1` -> `#003dd8` -> `#002ebf` -> `#001ea0` -> `#00138c` |
-| title text | white, 1 px shadow `#0a1883`; inactive `#d8e4f8` |
-| close button | red `#e45f3e`; minimize/maximize blue `#3b77f5` |
+| caption | 29 px, `FRAMECAPTION` (active, inactive), round top corners inside the 5 px border |
+| frame | 5 px at the sides and bottom (`FRAMELEFT`/`FRAMERIGHT`/`FRAMEBOTTOM`) |
+| caption buttons | 21x21, 5 px from the top, close 4 px from the right edge, 3 px apart (`OFFSET` -25/-49/-73, 5) |
+| button states | 8: normal, hot, pressed, disabled, then the same for an inactive window |
+| glyphs | 13x13 (`*GLYPH_BMP`), centred in the button |
+| window icon | left of the title (`ButtonsOnLeft=M`), 16 px |
+| title text | Trebuchet MS 10 bold (`styles/xp.json` `fonts.windowTitle`), white, 1 px shadow `#0a1883`; inactive `#d8e4f8` |
 
-The glyphs are redrawn from the measured 19x19 bitmaps (an X, a square, a bar
-and the restore pair), not copied.
+The 9-slice corners are 5 px, the caption's rounded corner radius: Aurorae
+sizes the top corners by the side border, so the caption's 28/35 px sizing
+margins cannot be kept; only its middle column is stretched.
 
 ## Rebuilding
 
@@ -29,9 +34,10 @@ and the restore pair), not copied.
 tools/decorations/build_decoration.py --out plasma/aurorae
 ```
 
-Writes both themes: `decoration.svg` (9-piece frame, `decoration` and
-`decoration-inactive`), `close/minimize/maximize/restore.svg` (5 states each),
-the `.rc` with the measured layout and `metadata.desktop`.
+Needs `research/xp/luna-blue/images` (not in the repository) or `--luna DIR`.
+Writes both themes: `decoration.svg` (`decoration` and `decoration-inactive`),
+`close/minimize/maximize/restore.svg` (eight states each), the `.rc` and
+`metadata.desktop`.
 
 ## Why Aurorae and not SMOD
 
@@ -46,7 +52,7 @@ KWin picks the theme by `kwinrc`:
 [org.kde.kdecoration2]
 library=org.kde.kwin.aurorae.v2
 theme=__aurorae__svg__XPLuna
-ButtonsOnLeft=
+ButtonsOnLeft=M
 ButtonsOnRight=IAX
 ```
 

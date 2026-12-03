@@ -41,7 +41,7 @@
             "small": ["Tahoma", 8],
             "toolbar": ["Tahoma", 8],
             "menu": ["Tahoma", 8],
-            "windowTitle": ["Trebuchet MS", 10]
+            "windowTitle": ["Trebuchet MS", 10, "bold"]
         }
     },
 
@@ -161,7 +161,7 @@
                         "kwinrc/org.kde.kdecoration2": {
                             "library": "org.kde.kwin.aurorae.v2",
                             "theme": "__aurorae__svg__XPLuna",
-                            "ButtonsOnLeft": "",
+                            "ButtonsOnLeft": "M",
                             "ButtonsOnRight": "IAX"
                         },
                         "plasmarc/Theme": {
@@ -187,7 +187,7 @@
                         "kwinrc/org.kde.kdecoration2": {
                             "library": "org.kde.kwin.aurorae.v2",
                             "theme": "__aurorae__svg__XPLuna-Dark",
-                            "ButtonsOnLeft": "",
+                            "ButtonsOnLeft": "M",
                             "ButtonsOnRight": "IAX"
                         },
                         "plasmarc/Theme": {

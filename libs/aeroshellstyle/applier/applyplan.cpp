@@ -71,12 +71,12 @@ constexpr FontSlot fontSlots[] = {
 };
 } // namespace
 
-QString fontEntry(const QString &family, double pointSize)
+QString fontEntry(const QString &family, double pointSize, bool bold = false)
 {
     // family, point size, pixel size, style hint, weight, style, underline,
     // strike out, fixed pitch, unused, capitalization, letter spacing type,
     // letter spacing, word spacing, stretch, style strategy (Qt 6 QFont::toString)
-    return u"%1,%2,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s.arg(family, QString::number(pointSize));
+    return u"%1,%2,-1,5,%3,0,0,0,0,0,0,0,0,0,0,1"_s.arg(family, QString::number(pointSize), bold ? u"700"_s : u"400"_s);
 }
 
 QString ApplyAction::describe() const
@@ -109,13 +109,25 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
 
     // 2. Fonts
     const QJsonObject fonts = apply.value(u"fonts").toObject();
+    bool wroteFont = false;
     for (const auto &slot : fontSlots) {
         const QJsonArray font = fonts.value(slot.name).toArray();
-        if (font.size() >= 2 && font[0].isString() && font[1].isDouble()) {
-            plan.actions << write(u"kdeglobals"_s, slot.group, slot.key, fontEntry(font[0].toString(), font[1].toDouble()));
+        // ["family", size] or ["family", size, "bold"] (XP's caption is
+        // Trebuchet MS 10 bold).
+        const bool weightOk = font.size() < 3 || font[2].toString() == u"bold";
+        if (font.size() >= 2 && font.size() <= 3 && font[0].isString() && font[1].isDouble() && weightOk) {
+            plan.actions << write(u"kdeglobals"_s, slot.group, slot.key, fontEntry(font[0].toString(), font[1].toDouble(), font.size() == 3));
+            wroteFont = true;
         } else if (fonts.contains(slot.name)) {
-            plan.warnings << u"apply.fonts.%1 must be [\"family\", size]"_s.arg(slot.name);
+            plan.warnings << u"apply.fonts.%1 must be [\"family\", size] or [\"family\", size, \"bold\"]"_s.arg(slot.name);
         }
+    }
+    // Running Qt programs - KWin's decoration among them, whose caption font
+    // is [WM] activeFont - read fonts once; this is the signal Plasma's own
+    // font settings send so that they read them again. Without it the window
+    // titles keep the previous style's font until the next login.
+    if (wroteFont) {
+        plan.actions << run(u"dbus-send"_s, {u"--session"_s, u"--type=signal"_s, u"/KDEPlatformTheme"_s, u"org.kde.KDEPlatformTheme.refreshFonts"_s});
     }
 
     // 2b. Icon theme and Qt style. The global style writes these itself, but
