@@ -18,6 +18,8 @@ import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.plasma.private.mpris as Mpris
 import org.kde.kwindowsystem
 
+import org.aeroshell.style
+
 import org.kde.taskmanager as TaskManager
 
 import "code/layoutmetrics.js" as LayoutManager
@@ -59,7 +61,10 @@ PlasmaCore.Dialog {
     property int taskY: 0
 
     readonly property int menuItemHeight: Kirigami.Units.smallSpacing*5
-    readonly property int menuWidth: 238
+    // As wide as Windows' jump list of that style. 10's is 250 px (measured on
+    // the win10 reference); XP and 7 say "Pin this program to taskbar", the
+    // longest line in the list, and need the room for it.
+    readonly property int menuWidth: windows10Labels ? 250 : 320
     readonly property int slide: Kirigami.Units.smallSpacing*3
     property bool finishedAnimating: false
 
@@ -67,6 +72,10 @@ PlasmaCore.Dialog {
     property bool alsoCloseTask: false
     property bool secondaryColumn: false
     property bool ownsAudioStreams: false
+
+    // Windows 10 and 11 pin an app "to the taskbar", XP and 7 pin "this
+    // program to the taskbar" (glossary.md).
+    readonly property bool windows10Labels: Style.family === "10" || Style.family === "11"
 
     property color backgroundColorStatic: "#f1f6fb"
     property color backgroundColorGradient: "white"
@@ -389,10 +398,10 @@ PlasmaCore.Dialog {
             });
             muteItem.clicked.connect(function() {
                 tasksMenu.visualParent.toggleMuted();
-                muteItem.text = !muteItem.checked ? "Unmute" : "Mute";
+                muteItem.text = !muteItem.checked ? i18n("Unmute") : i18n("Mute");
                 muteItem.icon = !muteItem.checked ? "audio-volume-muted" : "audio-volume-high";
             });
-            muteItem.text = muteItem.checked ? "Unmute" : "Mute";
+            muteItem.text = muteItem.checked ? i18n("Unmute") : i18n("Mute");
             muteItem.icon = muteItem.checked ? "audio-volume-muted" : "audio-volume-high";
             secondaryColumn = true;
         }
@@ -490,7 +499,8 @@ PlasmaCore.Dialog {
 
             TasksMenuItemWrapper {
                 id: launcherToggleAction
-                text: "Pin program to taskbar"
+                text: tasksMenu.windows10Labels ? i18n("Pin to taskbar")
+                                                : i18n("Pin this program to taskbar")
                 icon: "window-pin"
                 visible: visualParent
                 && get(atm.IsLauncher) !== true
@@ -519,7 +529,8 @@ PlasmaCore.Dialog {
                 && Plasmoid.immutability !== PlasmaCore.Types.SystemImmutable
                 && !launcherToggleAction.visible)
 
-                text: i18n("Unpin program from taskbar")
+                text: tasksMenu.windows10Labels ? i18n("Unpin from taskbar")
+                                                : i18n("Unpin this program from taskbar")
                 icon: "window-unpin"
                 onClicked: {
                     delayedMenu(150, function() {
@@ -536,7 +547,7 @@ PlasmaCore.Dialog {
 
                 enabled: visualParent && get(atm.IsClosable) === true
 
-                text: get(atm.IsGroupParent) ? "Close all windows" : "Close window"
+                text: get(atm.IsGroupParent) ? i18n("Close all windows") : i18n("Close window")
                 //icon: "window-close" RIP ????-2024......
                 icon: "window-close"
                 // I'M BACK'

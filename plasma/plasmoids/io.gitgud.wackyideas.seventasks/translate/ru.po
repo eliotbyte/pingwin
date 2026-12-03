@@ -1,0 +1,394 @@
+# Russian translations for io.gitgud.wackyideas.seventasks package.
+# Copyright (C) 2026 THE io.gitgud.wackyideas.seventasks'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.gitgud.wackyideas.seventasks package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: io.gitgud.wackyideas.seventasks\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 22:40+0300\n"
+"PO-Revision-Date: 2026-12-03 22:40+0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Appearance"
+msgstr "Оформление"
+
+msgid "Behavior"
+msgstr "Поведение"
+
+msgctxt "Invalid number of new messages, overlay, keep short"
+msgid "—"
+msgstr "—"
+
+msgctxt "Over 9 new messages, overlay, keep short"
+msgid "9+"
+msgstr "9+"
+
+msgid "Window previews"
+msgstr "Предварительный просмотр окон"
+
+msgid "Enabled"
+msgstr "Включено"
+
+msgid "Use Window Peek to peek at a single application"
+msgstr "Показывать одно окно приложения при наведении"
+
+msgid "Caption alignment:"
+msgstr "Выравнивание подписей:"
+
+msgid "Left"
+msgstr "Слева"
+
+msgid "Center"
+msgstr "По центру"
+
+msgid "Right"
+msgstr "Справа"
+
+msgid "Show mute button when an app is playing audio"
+msgstr "Показывать кнопку отключения звука, когда приложение воспроизводит звук"
+
+msgid "General"
+msgstr "Общие"
+
+msgid "Show labels next to task icons"
+msgstr "Показывать подписи рядом со значками задач"
+
+msgid "Disable hot tracking"
+msgstr "Отключить подсветку при наведении"
+
+msgid "Use traditional context menus instead of jumplists"
+msgstr "Использовать обычные контекстные меню вместо списков переходов"
+
+msgid "Group:"
+msgstr "Группировка:"
+
+msgid "Do not group"
+msgstr "Не группировать"
+
+msgid "By program name"
+msgstr "По имени программы"
+
+msgid "Clicking grouped task:"
+msgstr "Щелчок по группе:"
+
+msgctxt "Completes the sentence 'Clicking grouped task cycles through tasks' "
+msgid "Cycles through tasks"
+msgstr "Переключает задачи по кругу"
+
+msgctxt ""
+"Completes the sentence 'Clicking grouped task shows tooltip window "
+"thumbnails' "
+msgid "Shows small window previews"
+msgstr "Показывает маленькие эскизы окон"
+
+msgctxt ""
+"Completes the sentence 'Clicking grouped task shows windows side by side' "
+msgid "Shows large window previews"
+msgstr "Показывает крупные эскизы окон"
+
+msgctxt "Completes the sentence 'Clicking grouped task shows textual list' "
+msgid "Shows textual list"
+msgstr "Показывает список окон"
+
+msgid ""
+"The compositor does not support displaying windows side by side, so a "
+"textual list will be displayed instead."
+msgstr ""
+"Композитор не поддерживает отображение окон рядом, поэтому вместо этого "
+"будет показан список окон."
+
+msgid "Group only when the Task Manager is full"
+msgstr "Группировать, только когда панель заполнена"
+
+msgid "Sort:"
+msgstr "Сортировка:"
+
+msgid "Do not sort"
+msgstr "Не сортировать"
+
+msgid "Manually"
+msgstr "Вручную"
+
+msgid "Alphabetically"
+msgstr "По алфавиту"
+
+msgid "By desktop"
+msgstr "По рабочему столу"
+
+msgid "By activity"
+msgstr "По комнате"
+
+msgid "Group tasks together"
+msgstr "Группировать задачи"
+
+msgid "Keep launchers separate"
+msgstr "Держать закреплённые программы отдельно"
+
+msgid "Hide launchers after application startup"
+msgstr "Скрывать закреплённые программы после запуска"
+
+msgctxt "Part of a sentence: 'Clicking active task minimizes the task'"
+msgid "Clicking active task:"
+msgstr "Щелчок по активной задаче:"
+
+msgctxt "Part of a sentence: 'Clicking active task minimizes the task'"
+msgid "Minimizes the task"
+msgstr "Свёртывает задачу"
+
+msgid "Middle-clicking any task:"
+msgstr "Щелчок средней кнопкой мыши:"
+
+msgctxt "Part of a sentence: 'Middle-clicking any task does nothing'"
+msgid "Does nothing"
+msgstr "Ничего не делает"
+
+msgctxt "Part of a sentence: 'Middle-clicking any task closes window or group'"
+msgid "Closes window or group"
+msgstr "Закрывает окно или группу"
+
+msgctxt "Part of a sentence: 'Middle-clicking any task opens a new window'"
+msgid "Opens a new window"
+msgstr "Открывает новое окно"
+
+msgctxt ""
+"Part of a sentence: 'Middle-clicking any task minimizes/restores window or "
+"group'"
+msgid "Minimizes/Restores window or group"
+msgstr "Свёртывает/восстанавливает окно или группу"
+
+msgctxt "Part of a sentence: 'Middle-clicking any task toggles grouping'"
+msgid "Toggles grouping"
+msgstr "Включает и отключает группировку"
+
+msgctxt ""
+"Part of a sentence: 'Middle-clicking any task brings it to the current "
+"virtual desktop'"
+msgid "Brings it to the current virtual desktop"
+msgstr "Перемещает на текущий рабочий стол"
+
+msgctxt "Part of a sentence: 'Mouse wheel cycles through tasks'"
+msgid "Mouse wheel:"
+msgstr "Колесо мыши:"
+
+msgctxt "Part of a sentence: 'Mouse wheel cycles through tasks'"
+msgid "Cycles through tasks"
+msgstr "Переключает задачи по кругу"
+
+msgid "Skip minimized tasks"
+msgstr "Пропускать свёрнутые задачи"
+
+msgid "Show only tasks:"
+msgstr "Показывать только задачи:"
+
+msgid "From current screen"
+msgstr "С текущего экрана"
+
+msgid "From current desktop"
+msgstr "С текущего рабочего стола"
+
+msgid "From current activity"
+msgstr "С текущей комнаты"
+
+msgid "That are minimized"
+msgstr "Которые свёрнуты"
+
+msgid "When panel is hidden:"
+msgstr "Когда панель скрыта:"
+
+msgid "Unhide when a window wants attention"
+msgstr "Показывать, когда окно требует внимания"
+
+msgid "New tasks appear:"
+msgstr "Новые задачи появляются:"
+
+msgid "On the bottom"
+msgstr "Снизу"
+
+msgid "To the right"
+msgstr "Справа"
+
+msgid "To the left"
+msgstr "Слева"
+
+msgid "On the Top"
+msgstr "Сверху"
+
+msgid "Places"
+msgstr "Закрепленные"
+
+msgid "Recent Files"
+msgstr "Недавние файлы"
+
+msgid "Actions"
+msgstr "Действия"
+
+msgctxt "Play previous track"
+msgid "Previous Track"
+msgstr "Предыдущая дорожка"
+
+msgctxt "Pause playback"
+msgid "Pause"
+msgstr "Пауза"
+
+msgctxt "Start playback"
+msgid "Play"
+msgstr "Воспроизвести"
+
+msgctxt "Play next track"
+msgid "Next Track"
+msgstr "Следующая дорожка"
+
+msgctxt "Stop playback"
+msgid "Stop"
+msgstr "Остановить"
+
+msgctxt "Quit media player app"
+msgid "Quit"
+msgstr "Выход"
+
+msgctxt "Open or bring to the front window of media player app"
+msgid "Restore"
+msgstr "Восстановить"
+
+msgid "Mute"
+msgstr "Выключить звук"
+
+msgid "Open New Window"
+msgstr "Открыть новое окно"
+
+msgid "Move to &Desktop"
+msgstr "Переместить на &рабочий стол"
+
+msgid "Move &To Current Desktop"
+msgstr "Переместить на &текущий рабочий стол"
+
+msgid "&All Desktops"
+msgstr "&Все рабочие столы"
+
+msgid "&New Desktop"
+msgstr "&Новый рабочий стол"
+
+msgid "Show in &Activities"
+msgstr "Показать на &рабочих столах"
+
+msgid "Add To Current Activity"
+msgstr "Добавить на текущий рабочий стол"
+
+msgid "All Activities"
+msgstr "Все рабочие столы"
+
+msgid "Move to %1"
+msgstr "Переместить в %1"
+
+msgid "&Pin to Task Manager"
+msgstr "&Закрепить на панели задач"
+
+msgid "On All Activities"
+msgstr "На всех рабочих столах"
+
+msgid "On The Current Activity"
+msgstr "На текущем рабочем столе"
+
+msgid "Unpin from Task Manager"
+msgstr "Открепить от панели задач"
+
+msgid "More"
+msgstr "Дополнительно"
+
+msgid "&Move"
+msgstr "&Переместить"
+
+msgid "Re&size"
+msgstr "&Размер"
+
+msgid "Ma&ximize"
+msgstr "&Развернуть"
+
+msgid "Mi&nimize"
+msgstr "&Свернуть"
+
+msgid "Keep &Above Others"
+msgstr "&Поверх всех окон"
+
+msgid "Keep &Below Others"
+msgstr "&Позади всех окон"
+
+msgid "&Fullscreen"
+msgstr "&Полноэкранный режим"
+
+msgid "Allow this program to be grouped"
+msgstr "Разрешить группировку этой программы"
+
+msgctxt "@item:inmenu"
+msgid "&Close All"
+msgstr "&Закрыть все окна"
+
+msgid "&Close"
+msgstr "&Закрыть"
+
+msgctxt "@info:usagetip %1 application name"
+msgid "Launch %1"
+msgstr "Запустить %1"
+
+msgctxt "@info:usagetip %1 task name"
+msgid "Show Task tooltip for %1"
+msgstr "Показать подсказку задачи для %1"
+
+msgctxt "@info:usagetip %1 task name"
+msgid "Show windows side by side for %1"
+msgstr "Показать окна %1 рядом"
+
+msgctxt "@info:usagetip %1 task name"
+msgid "Open textual list of windows for %1"
+msgstr "Открыть список окон %1"
+
+msgid "Activate %1"
+msgstr "Активировать %1"
+
+msgid "Close all windows"
+msgstr "Закрыть все окна"
+
+msgid "Close window"
+msgstr "Закрыть окно"
+
+msgid "Frequent"
+msgstr "Часто используемые"
+
+msgid "Recent"
+msgstr "Последние"
+
+msgid "Tasks"
+msgstr "Задачи"
+
+msgid "Media"
+msgstr "Мультимедиа"
+
+msgid "Unmute"
+msgstr "Включить звук"
+
+msgid "Pin to taskbar"
+msgstr "Закрепить на панели задач"
+
+msgid "Pin this program to taskbar"
+msgstr "Закрепить программу в панели задач"
+
+msgid "Unpin from taskbar"
+msgstr "Открепить от панели задач"
+
+msgid "Unpin this program from taskbar"
+msgstr "Изъять программу из панели задач"
+
+msgid "&Restore"
+msgstr "&Восстановить"
+
+msgid "&Size"
+msgstr "&Размер"

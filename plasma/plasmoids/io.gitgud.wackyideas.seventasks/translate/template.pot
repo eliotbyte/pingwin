@@ -1,0 +1,391 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.gitgud.wackyideas.seventasks package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: io.gitgud.wackyideas.seventasks\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 23:12+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Behavior"
+msgstr ""
+
+msgctxt "Invalid number of new messages, overlay, keep short"
+msgid "—"
+msgstr ""
+
+msgctxt "Over 9 new messages, overlay, keep short"
+msgid "9+"
+msgstr ""
+
+msgid "Window previews"
+msgstr ""
+
+msgid "Enabled"
+msgstr ""
+
+msgid "Use Window Peek to peek at a single application"
+msgstr ""
+
+msgid "Caption alignment:"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Center"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
+msgid "Show mute button when an app is playing audio"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Show labels next to task icons"
+msgstr ""
+
+msgid "Disable hot tracking"
+msgstr ""
+
+msgid "Use traditional context menus instead of jumplists"
+msgstr ""
+
+msgid "Group:"
+msgstr ""
+
+msgid "Do not group"
+msgstr ""
+
+msgid "By program name"
+msgstr ""
+
+msgid "Clicking grouped task:"
+msgstr ""
+
+msgctxt "Completes the sentence 'Clicking grouped task cycles through tasks' "
+msgid "Cycles through tasks"
+msgstr ""
+
+msgctxt ""
+"Completes the sentence 'Clicking grouped task shows tooltip window "
+"thumbnails' "
+msgid "Shows small window previews"
+msgstr ""
+
+msgctxt ""
+"Completes the sentence 'Clicking grouped task shows windows side by side' "
+msgid "Shows large window previews"
+msgstr ""
+
+msgctxt "Completes the sentence 'Clicking grouped task shows textual list' "
+msgid "Shows textual list"
+msgstr ""
+
+msgid ""
+"The compositor does not support displaying windows side by side, so a "
+"textual list will be displayed instead."
+msgstr ""
+
+msgid "Group only when the Task Manager is full"
+msgstr ""
+
+msgid "Sort:"
+msgstr ""
+
+msgid "Do not sort"
+msgstr ""
+
+msgid "Manually"
+msgstr ""
+
+msgid "Alphabetically"
+msgstr ""
+
+msgid "By desktop"
+msgstr ""
+
+msgid "By activity"
+msgstr ""
+
+msgid "Group tasks together"
+msgstr ""
+
+msgid "Keep launchers separate"
+msgstr ""
+
+msgid "Hide launchers after application startup"
+msgstr ""
+
+msgctxt "Part of a sentence: 'Clicking active task minimizes the task'"
+msgid "Clicking active task:"
+msgstr ""
+
+msgctxt "Part of a sentence: 'Clicking active task minimizes the task'"
+msgid "Minimizes the task"
+msgstr ""
+
+msgid "Middle-clicking any task:"
+msgstr ""
+
+msgctxt "Part of a sentence: 'Middle-clicking any task does nothing'"
+msgid "Does nothing"
+msgstr ""
+
+msgctxt "Part of a sentence: 'Middle-clicking any task closes window or group'"
+msgid "Closes window or group"
+msgstr ""
+
+msgctxt "Part of a sentence: 'Middle-clicking any task opens a new window'"
+msgid "Opens a new window"
+msgstr ""
+
+msgctxt ""
+"Part of a sentence: 'Middle-clicking any task minimizes/restores window or "
+"group'"
+msgid "Minimizes/Restores window or group"
+msgstr ""
+
+msgctxt "Part of a sentence: 'Middle-clicking any task toggles grouping'"
+msgid "Toggles grouping"
+msgstr ""
+
+msgctxt ""
+"Part of a sentence: 'Middle-clicking any task brings it to the current "
+"virtual desktop'"
+msgid "Brings it to the current virtual desktop"
+msgstr ""
+
+msgctxt "Part of a sentence: 'Mouse wheel cycles through tasks'"
+msgid "Mouse wheel:"
+msgstr ""
+
+msgctxt "Part of a sentence: 'Mouse wheel cycles through tasks'"
+msgid "Cycles through tasks"
+msgstr ""
+
+msgid "Skip minimized tasks"
+msgstr ""
+
+msgid "Show only tasks:"
+msgstr ""
+
+msgid "From current screen"
+msgstr ""
+
+msgid "From current desktop"
+msgstr ""
+
+msgid "From current activity"
+msgstr ""
+
+msgid "That are minimized"
+msgstr ""
+
+msgid "When panel is hidden:"
+msgstr ""
+
+msgid "Unhide when a window wants attention"
+msgstr ""
+
+msgid "New tasks appear:"
+msgstr ""
+
+msgid "On the bottom"
+msgstr ""
+
+msgid "To the right"
+msgstr ""
+
+msgid "To the left"
+msgstr ""
+
+msgid "On the Top"
+msgstr ""
+
+msgid "Places"
+msgstr ""
+
+msgid "Recent Files"
+msgstr ""
+
+msgid "Actions"
+msgstr ""
+
+msgctxt "Play previous track"
+msgid "Previous Track"
+msgstr ""
+
+msgctxt "Pause playback"
+msgid "Pause"
+msgstr ""
+
+msgctxt "Start playback"
+msgid "Play"
+msgstr ""
+
+msgctxt "Play next track"
+msgid "Next Track"
+msgstr ""
+
+msgctxt "Stop playback"
+msgid "Stop"
+msgstr ""
+
+msgctxt "Quit media player app"
+msgid "Quit"
+msgstr ""
+
+msgctxt "Open or bring to the front window of media player app"
+msgid "Restore"
+msgstr ""
+
+msgid "Mute"
+msgstr ""
+
+msgid "Open New Window"
+msgstr ""
+
+msgid "Move to &Desktop"
+msgstr ""
+
+msgid "Move &To Current Desktop"
+msgstr ""
+
+msgid "&All Desktops"
+msgstr ""
+
+msgid "&New Desktop"
+msgstr ""
+
+msgid "Show in &Activities"
+msgstr ""
+
+msgid "Add To Current Activity"
+msgstr ""
+
+msgid "All Activities"
+msgstr ""
+
+msgid "Move to %1"
+msgstr ""
+
+msgid "&Pin to Task Manager"
+msgstr ""
+
+msgid "On All Activities"
+msgstr ""
+
+msgid "On The Current Activity"
+msgstr ""
+
+msgid "Unpin from Task Manager"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "&Move"
+msgstr ""
+
+msgid "Re&size"
+msgstr ""
+
+msgid "Ma&ximize"
+msgstr ""
+
+msgid "Mi&nimize"
+msgstr ""
+
+msgid "Keep &Above Others"
+msgstr ""
+
+msgid "Keep &Below Others"
+msgstr ""
+
+msgid "&Fullscreen"
+msgstr ""
+
+msgid "Allow this program to be grouped"
+msgstr ""
+
+msgctxt "@item:inmenu"
+msgid "&Close All"
+msgstr ""
+
+msgid "&Close"
+msgstr ""
+
+msgctxt "@info:usagetip %1 application name"
+msgid "Launch %1"
+msgstr ""
+
+msgctxt "@info:usagetip %1 task name"
+msgid "Show Task tooltip for %1"
+msgstr ""
+
+msgctxt "@info:usagetip %1 task name"
+msgid "Show windows side by side for %1"
+msgstr ""
+
+msgctxt "@info:usagetip %1 task name"
+msgid "Open textual list of windows for %1"
+msgstr ""
+
+msgid "Activate %1"
+msgstr ""
+
+msgid "Close all windows"
+msgstr ""
+
+msgid "Close window"
+msgstr ""
+
+msgid "Frequent"
+msgstr ""
+
+msgid "Recent"
+msgstr ""
+
+msgid "Tasks"
+msgstr ""
+
+msgid "Media"
+msgstr ""
+
+msgid "Unmute"
+msgstr ""
+
+msgid "Pin to taskbar"
+msgstr ""
+
+msgid "Pin this program to taskbar"
+msgstr ""
+
+msgid "Unpin from taskbar"
+msgstr ""
+
+msgid "Unpin this program from taskbar"
+msgstr ""
+
+msgid "&Restore"
+msgstr ""
+
+msgid "&Size"
+msgstr ""
