@@ -227,12 +227,18 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   takes Plasma's own "Add or Manage Widgets…" and "Open Panel Configuration" out of the menu, plus
   it on every widget (`Plasmoid.applets`): libplasma asks the *corona* for a widget's immutability,
   not its containment (`Applet::immutability()`), so a locked panel still offers each widget's
-  "Configure …" otherwise. Whatever Plasma adds for the widget under the cursor stays - "Настроить
-  виджет «SevenTasks»…" is there with the taskbar locked too - and our panel has no empty area to
-  right-click (the task manager stretches over the whole middle), so that one item remains.
-- A widget's own `Plasmoid.contextualActions` are the same list in the panel menu: the task
-  manager's four (task manager, labels, search box, heights) repeat T03's menu and the settings
-  window, so they carry `visible: !Plasmoid.containment.immutable` and are gone when locked.
+  "Configure …" otherwise. Plasma's own item for the widget under the cursor - "Настроить виджет
+  «SevenTasks»…" - is the applet's `internalAction("configure")`, and libplasma keeps it visible on
+  a locked widget: it asks `KAuthorized::authorize("plasma/allow_configure_when_locked")`, which
+  allows configuring while locked by default. Worse, on every immutability change
+  `flushPendingConstraints()` writes that action's `visible` itself, so a QML `Binding` on it holds
+  at shell start and is destroyed on the first toggle. The task manager hides it in
+  `updateConfigureAction()`, called from `Component.onCompleted` and from the `immutabilityChanged`
+  of both the applet and its containment (that signal comes *after* the write).
+- A widget's own `Plasmoid.contextualActions` are the same list in the panel menu. The task manager
+  has none: its six old items (task manager, labels, the Start menu's search box, three heights)
+  repeated T03's menu and the settings window and were English, so T03 removed them, with
+  `panelScript()` and the executable data source only they used.
 - `Plasmoid.contextualActions: condition ? [] : [ ... ]` does not parse; gate each action with
   `visible` instead (or the whole applet fails to load).
 - The VM's tray is the base ATP build: only its `package/` (QML and config) is ours, so
