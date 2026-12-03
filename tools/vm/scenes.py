@@ -261,8 +261,14 @@ def taskbar_settings(q, scr):
     y = scr[1] - PANEL["height"] // 2
     q.click(x, y, scr, button="right")
     time.sleep(0.9)
-    # The item's mnemonic; Qt assigns &T because the text starts with "Taskbar".
-    q.key("t")
+    # The item is the second from the end: Plasma adds "Open Panel Configuration"
+    # after ours. Its mnemonic is no use - the menu is translated (ours reads
+    # "Параметры панели задач…") - and Up from nothing selects the last item.
+    q.key("up")
+    time.sleep(0.2)
+    q.key("up")
+    time.sleep(0.2)
+    q.key("ret")
     time.sleep(1.4)
 
 
