@@ -326,6 +326,36 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   list means the last action is the row - it is dropped. Do not tell it by its text or its
   `view-more-symbolic` icon.
 
+## The right click menu of Start (T05)
+
+- A QML `Menu` (`PlasmaComponents3.Menu`, Qt Quick Controls) opened from an item in the panel is
+  **clipped to the panel window** - 40 px - and shows one row with a scrollbar. A menu that hangs
+  off the panel has to be a `PlasmaCore.Dialog`, a window of its own (Plasma's own panel menus
+  are dialogs for the same reason). `PlasmaComponents3.MenuItem` outside a Menu has no size at
+  all (its background comes from the QMenu that lays it out), so the rows of such a dialog are
+  ours: `StartMenuRow.qml` is a Rectangle + Label + MouseArea.
+- A `PlasmaCore.Dialog` takes the size of its `mainItem`'s **implicit** size, once, when it is
+  shown: a later change does not resize it, and the dialog's own `width`/`height` leaves the
+  content at the default 200x300 with "QML Dialog: trying to show an empty dialog" in the
+  journal. `backgroundHints` cannot be set in a binding (PlasmaCore.Types has no name for the
+  solid variant and a number there is "unknown enumeration"): assign `backgroundHints = 2` in
+  `Component.onCompleted`, as TasksMenu does.
+- A second dialog takes the focus, and a dialog with `hideOnWindowDeactivate: true` closes on
+  that - so the submenu of "Shut down or sign out" is a second window opened only after the menu
+  stopped hiding itself (`hideOnWindowDeactivate = false`), and the flag goes back when it
+  closes. Its y is clamped to the panel, or the last item hangs below the screen.
+- Colours: `Kirigami.Theme` inside an applet is the **panel's** theme (white text in the 7
+  style), and a PlasmaCore.Dialog's palette is the application's, not the Plasma theme's. The
+  menu paints its own light background and black text, like the jump list (TasksMenu.qml).
+- An applet in a panel takes the right click with a `MouseArea { acceptedButtons: Qt.RightButton }`
+  over its representation, and the panel's own applet menu - Configure, the panel's items - does
+  not appear at all. A `TapHandler` is no use there: `CompactRepresentation.qml` imports
+  QtQuick 2.0, and "TapHandler is not a type" leaves the applet as its error icon.
+- `Sessions.SessionManagement` (`org.kde.plasma.private.sessions`) gives `canLogout`,
+  `canSuspend`, `canShutdown`, `canReboot` and the `request…()` calls the XP and 10/11 Start
+  menus use. It can be a child of an `Item`, not of a `PlasmaCore.Dialog` (whose default
+  property takes only QQuickItem) - a dialog of a dialog is the same: declare them as siblings.
+
 ## Translations
 
 - `tools/i18n/plasmoid-po.sh PACKAGE_DIR` collects every `i18n()` string of the
