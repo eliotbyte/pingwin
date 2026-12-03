@@ -145,6 +145,7 @@ full_tree() {
     grep -E "tests passed|Failed" "$WORK/full.log" || true
     rm -rf "$HOME/.local/share/aurorae/themes/XPLuna" "$HOME/.local/share/aurorae/themes/XPLuna-Dark"
     sudo fc-cache -f >/dev/null 2>&1 || true
+    session_path
 }
 
 ours() {
@@ -244,14 +245,21 @@ xp_shell() {
     done
 }
 
+# startatp-wayland is built with LIBEXECDIR=lib, but Ubuntu/neon have Plasma's
+# helper in the multiarch libexec: without this the session exits at once and
+# plasmalogin's autologin loops on a black screen. `ours` installs the script
+# again, so it runs this too.
+session_path() {
+    [[ -f /usr/bin/startatp-wayland ]] || return 0
+    sudo sed -i "s|/usr/lib/plasma-dbus-run-session-if-needed|/usr/lib/$(gcc -print-multiarch)/libexec/plasma-dbus-run-session-if-needed|" /usr/bin/startatp-wayland
+}
+
 session() {
     log "AeroThemePlasma session at login"
     [[ -f /usr/share/wayland-sessions/aerothemeplasma.desktop ]] || { echo "run base first" >&2; exit 1; }
     # SDDM on Kubuntu, plasmalogin on neon (Plasma 6.8).
     sudo sed -i 's/^Session=plasma$/Session=aerothemeplasma/' /etc/sddm.conf.d/*.conf /etc/plasmalogin.conf 2>/dev/null || true
-    # startatp-wayland is built with LIBEXECDIR=lib, but Ubuntu has Plasma's
-    # helper in the multiarch libexec: without this the session exits at once.
-    sudo sed -i "s|/usr/lib/plasma-dbus-run-session-if-needed|/usr/lib/$(gcc -print-multiarch)/libexec/plasma-dbus-run-session-if-needed|" /usr/bin/startatp-wayland
+    session_path
     # A test VM must not lock or blank the screen while the stand shoots it
     # (a locked one: `sudo loginctl unlock-sessions` over ssh).
     kwriteconfig6 --file kscreenlockerrc --group Daemon --key Autolock false
