@@ -226,14 +226,17 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   and a plasmashell restart is enough to try a QML change. A new key in `main.xml` is read from
   the file; the C++ side needs a full build only if it reads the key itself.
 - The stand scene `taskbar-settings` (`tools/vm/scenes.py`) right-clicks the empty panel and
-  presses `t`, the item's Qt mnemonic from "Taskbar settings…"; renaming the item breaks the
-  scene.
+  walks up the menu to the item: it is the second from the end (Plasma adds "Open Panel
+  Configuration" after ours). It used to press `t`, the mnemonic Qt gave "Taskbar settings…"
+  while the interface was English; once the menu is translated (`Параметры панели задач…`) `t`
+  picks another item and every shot shows the context menu instead of the window.
 - The tray's `RangeError: Maximum call stack size exceeded` on Plasma 6.8 is **not** from our
   main.qml: a pristine upstream copy of it (gitgud wackyideas/aerothemeplasma, Plasma/6.8) shows
-  it too, and it goes away only when the `tasksGrid` `GridView` is taken out - a minimal
-  `GridView` (no Layout properties, fixed size, empty model) in its place brings it back, a
-  plain `Item` does not. Sorting, the filters and `onChanged`'s `invalidateFilter()` were each
-  ruled out by hand. Still open; see the T00 report.
+  it too, and it seemed to go away when the `tasksGrid` `GridView` was taken out - a minimal
+  `GridView` (no Layout properties, fixed size, empty model) in its place brought it back, a
+  plain `Item` did not; that was a change of timing, not the cause. Sorting, the filters and
+  `onChanged`'s `invalidateFilter()` were each ruled out by hand. Resolved in T00 round 3 -
+  see below.
 - Elaborated on 03.12 (T00, round 2): it is **not** the panel's layout either. With
   `panelLayout` returning zero margins, with the tray's `Layout.minimumWidth` fixed, with
   `mainLayout` turned from a `GridLayout` into an `Item`, with Plasma's own `icontasks` or a
@@ -245,6 +248,17 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   bug, rewrite the strip on `Flow`" is unproven. Find the recursion from a backtrace before
   changing the tray's layout: attach gdb to plasmashell and break on
   `QV4::ExecutionEngine::throwRangeError`.
+- Found on 03.12 (T00, round 3), and the `GridView` had nothing to do with it: the popup
+  `PlasmaCore.Dialog` of the tray positions itself in `setDialogPosition()`, which assigns `y`,
+  and `onYChanged` calls `setDialogPosition()` again. At shell start the dialog is still 1x1 at
+  0,0, so `y = 0 - 1 - 10 = -11` and the top-edge clamp moves it to 10: two assignments per
+  call, each emitting `yChanged`, and `firstTimePopup` is set only after the call - the cycle
+  never settles (1054 `QWindow::setY` calls, then `RangeError`). Fixed with a re-entrancy flag
+  in `setDialogPosition()` (`295d537`); upstream has the same code. To see such a stack: run
+  plasmashell under gdb from a systemd drop-in, `set breakpoint pending on` before the break on
+  `QV4::ExecutionEngine::throwRangeError(QString const&)`, and set
+  `Environment=QV4_FORCE_INTERPRETER=1` - with the JIT on, gdb stops unwinding at the first
+  compiled JS frame and the backtrace is 11 frames of nothing.
 - Our second proxy on `Plasmoid.systemTrayModel` (`hiddenCheckModel`) costs a
   `QML KSortFilterProxyModel: Binding loop detected for property "sourceModel"` and a
   `TypeError: Cannot read property '<applet id>' of undefined` per icon in `getItemOrder()`
