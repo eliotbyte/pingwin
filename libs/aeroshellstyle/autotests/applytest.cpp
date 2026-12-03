@@ -239,6 +239,8 @@ private Q_SLOTS:
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('hiddenArea', 'panel')"_s));
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('showAllItems', false)"_s));
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('showDesktopButton', true)"_s));
+        // ... and the taskbar is locked, as Windows has it by default
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('locked', true)"_s));
         QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
         QCOMPARE(plan.actions.last().family, u"xp"_s);
     }
@@ -253,6 +255,15 @@ private Q_SLOTS:
         QCOMPARE(ofKind(plan, ApplyAction::Kind::DBusCall).size(), 1);
     }
 
+    void planPanelLockNotABool()
+    {
+        const QJsonObject apply{{u"panel"_s, QJsonObject{{u"locked"_s, u"yes"_s}}}};
+        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
+        QCOMPARE(plan.warnings.size(), 1);
+        QVERIFY(plan.warnings.first().contains(u"locked"_s));
+        QCOMPARE(ofKind(plan, ApplyAction::Kind::DBusCall).size(), 1);
+    }
+
     void panelDefaultsFromStyle()
     {
         const QJsonObject ten = m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s);
@@ -263,6 +274,10 @@ private Q_SLOTS:
         QCOMPARE(eleven.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), true);
         const QJsonObject xp = m_repoCatalog.applySettings(u"xp"_s, u"blue"_s, u"light"_s);
         QCOMPARE(xp.value(u"panel"_s).toObject().value(u"startCentred"_s).toBool(), false);
+
+        // Every style locks the taskbar, as Windows does out of the box
+        QCOMPARE(xp.value(u"panel"_s).toObject().value(u"locked"_s).toBool(), true);
+        QCOMPARE(eleven.value(u"panel"_s).toObject().value(u"locked"_s).toBool(), true);
 
         // The notification area: XP's icons come out in the taskbar, 7/10/11
         // open a window; unused icons are hidden in all four

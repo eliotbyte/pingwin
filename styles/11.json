@@ -32,7 +32,8 @@
         "panel": {
             "height": 48,
             "startCentred": true,
-            "showDesktopButton": true
+            "showDesktopButton": true,
+            "locked": true
         },
         "tray": { "hiddenArea": "popup", "hideInactive": true },
         "icons": "breeze",

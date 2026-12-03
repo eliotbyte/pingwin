@@ -58,7 +58,8 @@
         "panel": {
             "height": 40,
             "startCentred": false,
-            "showDesktopButton": true
+            "showDesktopButton": true,
+            "locked": true
         },
         "tray": { "hiddenArea": "popup", "hideInactive": true },
         "kvantum": "Windows7Aero",

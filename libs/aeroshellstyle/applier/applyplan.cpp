@@ -198,7 +198,7 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     // that has to be written too.
     const QJsonObject panel = apply.value(u"panel").toObject();
     const QJsonObject tray = apply.value(u"tray").toObject();
-    if (panel.contains(u"height") || panel.contains(u"startCentred") || panel.contains(u"showDesktopButton") || !tray.isEmpty()) {
+    if (panel.contains(u"height") || panel.contains(u"startCentred") || panel.contains(u"showDesktopButton") || panel.contains(u"locked") || !tray.isEmpty()) {
         QStringList statements;
         bool valid = false;
         const auto panelKey = [&statements](const QString &key, const QString &value) {
@@ -234,6 +234,15 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
                 valid = true;
             } else {
                 plan.warnings << u"apply.panel.showDesktopButton must be true or false"_s;
+            }
+        }
+        if (panel.contains(u"locked")) {
+            const QJsonValue locked = panel.value(u"locked");
+            if (locked.isBool()) {
+                panelKey(u"locked"_s, locked.toBool() ? u"true"_s : u"false"_s);
+                valid = true;
+            } else {
+                plan.warnings << u"apply.panel.locked must be true or false"_s;
             }
         }
         if (tray.contains(u"hiddenArea")) {
