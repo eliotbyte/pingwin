@@ -257,9 +257,20 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   for them - a plain string name makes KConfig escape the `]` (`[services\x5d\x5b...]`).
 - The set is the same in all four styles (Win+E -> Dolphin, Ctrl+Shift+Esc -> System Monitor,
   Win+D, Win+L). Verified in the VM: Win+E opens Dolphin right after `aeroshell-style apply`.
-- Win alone does not open our Start: "activate application launcher" is a plasmashell action of
-  the *default* launcher applet, which this panel does not have, so writing it changes nothing.
-  A global shortcut for SevenStart needs a KGlobalAccel registration of its own - still open.
+- Win alone opens our Start: KWin's single-Meta press triggers plasmashell's "activate application
+  launcher", and plasmashell opens the applet whose `metadata.json` lists
+  `org.kde.plasma.launchermenu` in `X-Plasma-Provides`. Our SevenStart now does (T02), so Meta
+  works in XP light/dark, 7, 10 and 11; `tools/vm/setup-atp.sh ours` copies that `metadata.json`
+  into the package, without it Meta does nothing at all. The applet's own `[Shortcuts] global`
+  key in the appletsrc is **not** a way to get there: Plasma 6.8 does not register it (writing it
+  by hand or through `w.writeConfig()` from a plasma script leaves Ctrl+Esc dead), so Ctrl+Esc is
+  bound to the same plasmashell action - `apply.shortcuts` writes
+  `[plasmashell] activate application launcher=Meta\tAlt+F1\tCtrl+Esc,Meta\tAlt+F1,Вызвать меню
+  «Пуск»` (several shortcuts in one entry are tab-separated). After that write the shell must be
+  restarted, KGlobalAccel reads the file then.
+- Win toggles: `showMenu()` closes the dash when it is open, with a 200 ms guard - one click on
+  the applet emits both `Plasmoid.activated` and the orb's `TapHandler`, so two calls arrive in
+  one gesture and an unguarded toggle would close what it just opened.
 
 ## Style application
 

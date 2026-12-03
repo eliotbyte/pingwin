@@ -214,6 +214,11 @@ xp_shell() {
         sudo cp "$ours/$start/contents/ui/CompactRepresentation.qml" "$plasmoids/$start/contents/ui/"
     fi
     sudo cp "$ours/$start"/contents/ui/Xp*.qml "$ours/$start"/contents/ui/WinStartMenu.qml "$plasmoids/$start/contents/ui/"
+    # The SevenStart metadata - X-Plasma-Provides with the launcher menu of the
+    # style (T02: KWin's single Meta press asks plasmashell for the applet that
+    # provides org.kde.plasma.launchermenu). Its .desktop file names the
+    # package, so the applet is found by this file alone.
+    sudo cp "$upstream/$start/metadata.json" "$plasmoids/$start/metadata.json"
     # Our translations (tools/i18n/plasmoid-po.sh) live inside the packages.
     local p
     for p in "$panel" "$start"; do
