@@ -1,0 +1,187 @@
+# Russian translations for io.gitgud.wackyideas.digitalclocklite package.
+# Copyright (C) 2026 THE io.gitgud.wackyideas.digitalclocklite'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.gitgud.wackyideas.digitalclocklite package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: io.gitgud.wackyideas.digitalclocklite\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:28+0300\n"
+"PO-Revision-Date: 2026-12-03 16:28+0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Appearance"
+msgstr "Оформление"
+
+msgid "Calendar"
+msgstr "Календарь"
+
+msgid "Time Zones"
+msgstr "Часовые пояса"
+
+msgid "No events for today"
+msgstr "На сегодня событий нет"
+
+msgid "No events for this day"
+msgstr "На этот день событий нет"
+
+msgid "Change date and time settings..."
+msgstr "Изменение даты и времени..."
+
+msgid "Information"
+msgstr "Сведения"
+
+msgid "Show date"
+msgstr "Отображать дату"
+
+msgid "Hide date on shorter taskbars"
+msgstr "Скрывать дату на низкой панели задач"
+
+msgid "Show seconds"
+msgstr "Отображать секунды"
+
+msgid "Show pin button"
+msgstr "Показывать кнопку закрепления"
+
+msgctxt "Checkbox label; means 24h clock format, without am/pm"
+msgid "Use 24-hour Clock"
+msgstr "Использовать 24-часовой формат"
+
+msgid "Show local time zone"
+msgstr "Отображать местный часовой пояс"
+
+msgid "Time zone city"
+msgstr "Город часового пояса"
+
+msgid "Time zone code"
+msgstr "Обозначение часового пояса"
+
+msgid "Date format:"
+msgstr "Формат даты:"
+
+msgid "Long Date"
+msgstr "Длинная дата"
+
+msgid "Short Date"
+msgstr "Короткая дата"
+
+msgid "ISO Date"
+msgstr "Дата ISO"
+
+msgid "Custom Date"
+msgstr "Своя дата"
+
+msgid "Custom format:"
+msgstr "Свой формат:"
+
+msgid "Use default font"
+msgstr "Использовать шрифт по умолчанию"
+
+msgctxt "@info The selected font family (%1) and font size (%2)"
+msgid "%1 %2 pt"
+msgstr "%1 %2 пт"
+
+msgid "Select Font..."
+msgstr "Выбор шрифта..."
+
+msgid "Bold"
+msgstr "Полужирный"
+
+msgid "Italic"
+msgstr "Курсив"
+
+msgctxt "@title:window"
+msgid "Select Font"
+msgstr "Выбор шрифта"
+
+msgid "Show week numbers in Calendar"
+msgstr "Показывать номера недель в календаре"
+
+msgid "First day of week:"
+msgstr "Первый день недели:"
+
+msgid "Use Region Defaults"
+msgstr "Как в региональных настройках"
+
+msgid "Available Calendar Plugins"
+msgstr "Доступные модули календаря"
+
+msgid ""
+"Tip: if you travel frequently, add your home time zone to this list. It will "
+"only appear when you change the systemwide time zone to something else."
+msgstr ""
+"Совет: если вы часто бываете в поездках, добавьте свой домашний часовой пояс "
+"в этот список. Он появится, только когда общесистемный часовой пояс будет "
+"другим."
+
+msgid "Clock is currently using this time zone"
+msgstr "Часы сейчас показывают это время"
+
+msgctxt ""
+"@label This list item shows a time zone city name that is identical to the "
+"local time zone's city, and will be hidden in the timezone display in the "
+"plasmoid's popup"
+msgid "Hidden while this is the local time zone's city"
+msgstr "Скрыт, пока это город местного часового пояса"
+
+msgid "Switch Systemwide Time Zone…"
+msgstr "Сменить общесистемный часовой пояс…"
+
+msgid "Remove this time zone"
+msgstr "Удалить этот часовой пояс"
+
+msgid "Systemwide Time Zone"
+msgstr "Общесистемный часовой пояс"
+
+msgid "Additional Time Zones"
+msgstr "Дополнительные часовые пояса"
+
+msgid ""
+"Add more time zones to display all of them in the applet's pop-up, or use "
+"one of them for the clock itself"
+msgstr ""
+"Добавьте часовые пояса, чтобы видеть их все во всплывающем окне часов и "
+"выбрать один из них для самих часов"
+
+msgid "Add Time Zones…"
+msgstr "Добавить часовые пояса…"
+
+msgid "Switch displayed time zone by scrolling over clock applet"
+msgstr "Сменять отображаемый часовой пояс прокруткой над часами"
+
+msgid ""
+"Using this feature does not change the systemwide time zone. When you "
+"travel, switch the systemwide time zone instead."
+msgstr ""
+"Эта настройка не меняет общесистемный часовой пояс. В поездке лучше "
+"переключить общесистемный часовой пояс."
+
+msgid "Add More Timezones"
+msgstr "Добавить часовые пояса"
+
+msgid ""
+"At least one time zone needs to be enabled. Your local timezone was enabled "
+"automatically."
+msgstr ""
+"Должен быть включён хотя бы один часовой пояс. Ваш местный часовой пояс "
+"включён автоматически."
+
+msgid "%1, %2 (%3)"
+msgstr "%1, %2 (%3)"
+
+msgid "%1, %2"
+msgstr "%1, %2"
+
+msgid "Adjust Date and Time…"
+msgstr "Настройка даты и времени…"
+
+msgid "Set Time Format…"
+msgstr "Задать формат времени…"

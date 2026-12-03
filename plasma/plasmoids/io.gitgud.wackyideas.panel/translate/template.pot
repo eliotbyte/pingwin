@@ -1,0 +1,99 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.gitgud.wackyideas.panel package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: io.gitgud.wackyideas.panel\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:26+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Remove"
+msgstr ""
+
+msgid "Configure…"
+msgstr ""
+
+msgid "Show Alternatives…"
+msgstr ""
+
+msgid "Spacer width"
+msgstr ""
+
+msgid "Taskbar settings…"
+msgstr ""
+
+msgid "Taskbar and Start Menu Properties"
+msgstr ""
+
+msgid "Taskbar"
+msgstr ""
+
+msgid "Start button:"
+msgstr ""
+
+msgid "left"
+msgstr ""
+
+msgid "centred"
+msgstr ""
+
+msgid "Height:"
+msgstr ""
+
+msgid "thin"
+msgstr ""
+
+msgid "normal"
+msgstr ""
+
+msgid "large"
+msgstr ""
+
+msgid "Task buttons:"
+msgstr ""
+
+msgid "icons only"
+msgstr ""
+
+msgid "icons and text"
+msgstr ""
+
+msgid "Hidden icons:"
+msgstr ""
+
+msgid "in the taskbar"
+msgstr ""
+
+msgid "in a window"
+msgstr ""
+
+msgid "Hide inactive icons"
+msgstr ""
+
+msgid "Show the Show Desktop button"
+msgstr ""
+
+msgid "Start menu"
+msgstr ""
+
+msgid "Search box in the Start menu"
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
+
+msgid "Apply"
+msgstr ""

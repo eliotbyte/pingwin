@@ -1,0 +1,284 @@
+# Russian translations for io.gitgud.wackyideas.SevenStart package.
+# Copyright (C) 2026 THE io.gitgud.wackyideas.SevenStart'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.gitgud.wackyideas.SevenStart package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:26+0300\n"
+"PO-Revision-Date: 2026-12-03 16:25+0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Remove from Favorites"
+msgstr "Удалить из избранного"
+
+msgid "Add to Favorites"
+msgstr "Добавить в избранное"
+
+# Plasma's own "Activities"; Windows does not name them at all (LANG-003).
+msgid "On All Activities"
+msgstr "На всех рабочих столах"
+
+msgid "On The Current Activity"
+msgstr "На текущем рабочем столе"
+
+msgid "Show In Favorites"
+msgstr "Показать в избранном"
+
+msgid "General"
+msgstr "Общие"
+
+msgid "Side panel"
+msgstr "Боковая панель"
+
+msgid "Unpin from Start Menu"
+msgstr "Изъять из меню «Пуск»"
+
+msgid "Pin to Start Menu"
+msgstr "Закрепить в меню «Пуск»"
+
+msgid "On the Current Activity"
+msgstr "На текущем рабочем столе"
+
+msgid "Orb texture"
+msgstr "Текстура кнопки «Пуск»"
+
+msgid "Orb size (0 for default/no scaling):"
+msgstr "Размер кнопки «Пуск» (0 — по умолчанию, без масштабирования):"
+
+msgid "Behavior"
+msgstr "Поведение"
+
+msgid "Show applications as:"
+msgstr "Показывать приложения:"
+
+msgid "Name only"
+msgstr "только название"
+
+msgid "Description only"
+msgstr "только описание"
+
+msgid "Name (Description)"
+msgstr "название (описание)"
+
+msgid "Description (Name)"
+msgstr "описание (название)"
+
+msgid "Switch categories on hover"
+msgstr "Переключать категории при наведении"
+
+msgid "Expand search to bookmarks, files and emails"
+msgstr "Искать также в закладках, файлах и сообщениях электронной почты"
+
+msgid "Enable floating orb for shorter taskbars"
+msgstr "Выдвигать кнопку «Пуск» над низкой панелью задач"
+
+msgid "Show recent programs"
+msgstr "Отображать недавние программы"
+
+msgid "Display full name"
+msgstr "Показывать полное название"
+
+msgid "Display generic folder icons for categories"
+msgstr "Показывать общие значки папок для категорий"
+
+msgid "Number of recent programs to display:"
+msgstr "Число отображаемых недавних программ:"
+
+msgid "Tweaks"
+msgstr "Тонкая настройка"
+
+msgid "Apply uneven padding on the search text box"
+msgstr "Асимметричные поля у поля поиска"
+
+msgid "Offset floating orb into the taskbar"
+msgstr "Смещать выдвинутую кнопку «Пуск» в панель задач"
+
+msgid "Enable shadow"
+msgstr "Включить тень"
+
+msgid "Choose runner for the 'Run' entry"
+msgstr "Программа для пункта «Выполнить»"
+
+msgid "KRunner"
+msgstr "KRunner"
+
+msgid "Execbin"
+msgstr "Execbin"
+
+msgid "Customize how links, icons, and menus look and behave."
+msgstr "Настройка внешнего вида и поведения ссылок, значков и меню."
+
+msgid "Unpin from taskbar"
+msgstr "Открепить от панели задач"
+
+msgid "Pin to taskbar"
+msgstr "Закрепить на панели задач"
+
+msgctxt "@item:inmenu Open icon chooser dialog"
+msgid "Choose..."
+msgstr "Выбрать..."
+
+msgctxt "@item:inmenu Reset icon to default"
+msgid "Reset"
+msgstr "Сброс"
+
+msgid "Start"
+msgstr "Пуск"
+
+msgid "Edit Applications..."
+msgstr "Изменить приложения..."
+
+msgid "Task Manager"
+msgstr "Диспетчер задач"
+
+msgid " Search programs and files"
+msgstr " Найти программы и файлы"
+
+msgid ""
+"Closes all open programs, shuts down Linux, and then turns off your computer."
+msgstr ""
+"Закрывает все открытые программы, завершает работу системы и выключает "
+"компьютер."
+
+msgid "Home directory"
+msgstr "Домашняя папка"
+
+msgid "Open your personal folder."
+msgstr "Открывает вашу личную папку."
+
+msgid "Documents"
+msgstr "Документы"
+
+msgid "Access letters, reports, notes and other kinds of documents."
+msgstr "Доступ к письмам, отчетам, заметкам и другим документам."
+
+msgid "Pictures"
+msgstr "Изображения"
+
+msgid "View and organize digital pictures"
+msgstr "Просмотр и упорядочивание цифровых изображений"
+
+msgid "Music"
+msgstr "Музыка"
+
+msgid "Play music and other audio files."
+msgstr "Воспроизведение музыки и других звуковых файлов."
+
+msgid "Videos"
+msgstr "Видео"
+
+msgid "Watch home movies and other digital videos."
+msgstr "Просмотр домашнего видео и других цифровых видеозаписей."
+
+msgid "Downloads"
+msgstr "Загрузки"
+
+msgid "Find Internet downloads and links to favorite websites."
+msgstr "Загруженные из Интернета файлы и ссылки на избранные веб-сайты."
+
+msgid "Games"
+msgstr "Игры"
+
+msgid "Play and manage games on your computer."
+msgstr "Игры на компьютере и управление ими."
+
+msgid "Recent Items"
+msgstr "Недавние элементы"
+
+msgid "Computer"
+msgstr "Компьютер"
+
+msgid "See the disk drives and other hardware connected to your computer."
+msgstr "Просмотр дисков и другого оборудования, подключенного к компьютеру."
+
+msgid "Network"
+msgstr "Сеть"
+
+msgid "Access the computers and devices that are on your network."
+msgstr "Доступ к компьютерам и устройствам вашей сети."
+
+msgid "Control Panel"
+msgstr "Панель управления"
+
+msgid "Change settings and customize the functionality of your computer."
+msgstr "Изменение параметров и настройка компьютера."
+
+msgid "Devices and Printers"
+msgstr "Устройства и принтеры"
+
+msgid "View and manage devices, printers and print jobs"
+msgstr "Просмотр устройств, принтеров и заданий печати и управление ими"
+
+msgid "Default Programs"
+msgstr "Программы по умолчанию"
+
+msgid ""
+"Choose default programs for web browsing, e-mail, playing music, and other "
+"activities."
+msgstr ""
+"Выбор программ для просмотра веб-страниц, электронной почты, воспроизведения "
+"музыки и других задач."
+
+msgid "Help and Support"
+msgstr "Справка и поддержка"
+
+msgid ""
+"Find Help topics, tutorials, troubleshooting, and other support services."
+msgstr ""
+"Разделы справки, учебники, средства устранения неполадок и другие службы "
+"поддержки."
+
+msgid "Run"
+msgstr "Выполнить"
+
+msgid "Run..."
+msgstr "Выполнить..."
+
+msgid "Opens a program, folder, document, or web site."
+msgstr "Открывает программу, папку, документ или веб-сайт."
+
+msgid "Search apps and files"
+msgstr "Поиск приложений и файлов"
+
+msgid "Turn Off"
+msgstr "Завершение работы"
+
+msgid "Log Off"
+msgstr "Выход из системы"
+
+msgid "Search programs and files"
+msgstr "Найти программы и файлы"
+
+msgid "Back"
+msgstr "Назад"
+
+msgid "All Programs"
+msgstr "Все программы"
+
+msgid "My Documents"
+msgstr "Мои документы"
+
+msgid "My Pictures"
+msgstr "Мои рисунки"
+
+msgid "My Music"
+msgstr "Моя музыка"
+
+msgid "My Computer"
+msgstr "Мой компьютер"
+
+msgid "Printers and Faxes"
+msgstr "Принтеры и факсы"
+
+msgid "Turn Off Computer"
+msgstr "Выключение"

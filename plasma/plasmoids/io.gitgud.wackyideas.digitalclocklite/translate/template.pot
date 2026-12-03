@@ -1,0 +1,177 @@
+# SOME DESCRIPTIVE TITLE.
+# Copyright (C) YEAR THE PACKAGE'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.gitgud.wackyideas.digitalclocklite package.
+# FIRST AUTHOR <EMAIL@ADDRESS>, YEAR.
+#
+#, fuzzy
+msgid ""
+msgstr ""
+"Project-Id-Version: io.gitgud.wackyideas.digitalclocklite\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:29+0300\n"
+"PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
+"Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
+"Language-Team: LANGUAGE <LL@li.org>\n"
+"Language: \n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgid "Appearance"
+msgstr ""
+
+msgid "Calendar"
+msgstr ""
+
+msgid "Time Zones"
+msgstr ""
+
+msgid "No events for today"
+msgstr ""
+
+msgid "No events for this day"
+msgstr ""
+
+msgid "Change date and time settings..."
+msgstr ""
+
+msgid "Information"
+msgstr ""
+
+msgid "Show date"
+msgstr ""
+
+msgid "Hide date on shorter taskbars"
+msgstr ""
+
+msgid "Show seconds"
+msgstr ""
+
+msgid "Show pin button"
+msgstr ""
+
+msgctxt "Checkbox label; means 24h clock format, without am/pm"
+msgid "Use 24-hour Clock"
+msgstr ""
+
+msgid "Show local time zone"
+msgstr ""
+
+msgid "Time zone city"
+msgstr ""
+
+msgid "Time zone code"
+msgstr ""
+
+msgid "Date format:"
+msgstr ""
+
+msgid "Long Date"
+msgstr ""
+
+msgid "Short Date"
+msgstr ""
+
+msgid "ISO Date"
+msgstr ""
+
+msgid "Custom Date"
+msgstr ""
+
+msgid "Custom format:"
+msgstr ""
+
+msgid "Use default font"
+msgstr ""
+
+msgctxt "@info The selected font family (%1) and font size (%2)"
+msgid "%1 %2 pt"
+msgstr ""
+
+msgid "Select Font..."
+msgstr ""
+
+msgid "Bold"
+msgstr ""
+
+msgid "Italic"
+msgstr ""
+
+msgctxt "@title:window"
+msgid "Select Font"
+msgstr ""
+
+msgid "Show week numbers in Calendar"
+msgstr ""
+
+msgid "First day of week:"
+msgstr ""
+
+msgid "Use Region Defaults"
+msgstr ""
+
+msgid "Available Calendar Plugins"
+msgstr ""
+
+msgid ""
+"Tip: if you travel frequently, add your home time zone to this list. It will "
+"only appear when you change the systemwide time zone to something else."
+msgstr ""
+
+msgid "Clock is currently using this time zone"
+msgstr ""
+
+msgctxt ""
+"@label This list item shows a time zone city name that is identical to the "
+"local time zone's city, and will be hidden in the timezone display in the "
+"plasmoid's popup"
+msgid "Hidden while this is the local time zone's city"
+msgstr ""
+
+msgid "Switch Systemwide Time Zone…"
+msgstr ""
+
+msgid "Remove this time zone"
+msgstr ""
+
+msgid "Systemwide Time Zone"
+msgstr ""
+
+msgid "Additional Time Zones"
+msgstr ""
+
+msgid ""
+"Add more time zones to display all of them in the applet's pop-up, or use "
+"one of them for the clock itself"
+msgstr ""
+
+msgid "Add Time Zones…"
+msgstr ""
+
+msgid "Switch displayed time zone by scrolling over clock applet"
+msgstr ""
+
+msgid ""
+"Using this feature does not change the systemwide time zone. When you "
+"travel, switch the systemwide time zone instead."
+msgstr ""
+
+msgid "Add More Timezones"
+msgstr ""
+
+msgid ""
+"At least one time zone needs to be enabled. Your local timezone was enabled "
+"automatically."
+msgstr ""
+
+msgid "%1, %2 (%3)"
+msgstr ""
+
+msgid "%1, %2"
+msgstr ""
+
+msgid "Adjust Date and Time…"
+msgstr ""
+
+msgid "Set Time Format…"
+msgstr ""

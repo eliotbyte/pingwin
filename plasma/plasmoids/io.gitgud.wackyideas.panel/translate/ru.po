@@ -1,0 +1,103 @@
+# Russian translations for io.gitgud.wackyideas.panel package.
+# Copyright (C) 2026 THE io.gitgud.wackyideas.panel'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.gitgud.wackyideas.panel package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: io.gitgud.wackyideas.panel\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:25+0300\n"
+"PO-Revision-Date: 2026-12-03 16:25+0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Remove"
+msgstr "Удалить"
+
+msgid "Configure…"
+msgstr "Настроить…"
+
+msgid "Show Alternatives…"
+msgstr "Показать варианты…"
+
+msgid "Spacer width"
+msgstr "Ширина разделителя"
+
+# The source has the «…» of an item that opens the window, Windows writes the
+# item's name itself without one: renaming the item is T03, here it is only
+# translated.
+msgid "Taskbar settings…"
+msgstr "&Параметры панели задач…"
+
+msgid "Taskbar and Start Menu Properties"
+msgstr "Свойства панели задач и меню «Пуск»"
+
+msgid "Taskbar"
+msgstr "Панель задач"
+
+msgid "Start button:"
+msgstr "Кнопка «Пуск»:"
+
+msgid "left"
+msgstr "слева"
+
+msgid "centred"
+msgstr "по центру"
+
+msgid "Height:"
+msgstr "Высота:"
+
+msgid "thin"
+msgstr "малая"
+
+msgid "normal"
+msgstr "обычная"
+
+msgid "large"
+msgstr "большая"
+
+msgid "Task buttons:"
+msgstr "Кнопки панели задач:"
+
+msgid "icons only"
+msgstr "только значки"
+
+msgid "icons and text"
+msgstr "значки и текст"
+
+msgid "Hidden icons:"
+msgstr "Скрытые значки:"
+
+msgid "in the taskbar"
+msgstr "на панели задач"
+
+msgid "in a window"
+msgstr "в окне"
+
+msgid "Hide inactive icons"
+msgstr "Скрывать неиспользуемые значки"
+
+msgid "Show the Show Desktop button"
+msgstr "Отображать кнопку «Свернуть все окна»"
+
+msgid "Start menu"
+msgstr "Меню «Пуск»"
+
+msgid "Search box in the Start menu"
+msgstr "Поле поиска в меню «Пуск»"
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "Apply"
+msgstr "Применить"

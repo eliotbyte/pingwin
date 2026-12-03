@@ -1,0 +1,168 @@
+# Russian translations for io.gitgud.wackyideas.systemtray package.
+# Copyright (C) 2026 THE io.gitgud.wackyideas.systemtray'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.gitgud.wackyideas.systemtray package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: io.gitgud.wackyideas.systemtray\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-03 16:27+0300\n"
+"PO-Revision-Date: 2026-12-03 16:27+0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "General"
+msgstr "Общие"
+
+msgid "Entries"
+msgstr "Элементы"
+
+msgid "Shown when relevant"
+msgstr "Отображается при необходимости"
+
+msgid "Always shown"
+msgstr "Отображать всегда"
+
+msgid "Always hidden"
+msgstr "Скрывать всегда"
+
+msgid "Disabled"
+msgstr "Отключено"
+
+msgid "Application Status"
+msgstr "Состояние приложений"
+
+msgid "Communications"
+msgstr "Связь"
+
+msgid "System Services"
+msgstr "Системные службы"
+
+msgid "Hardware Control"
+msgstr "Управление оборудованием"
+
+msgid "Miscellaneous"
+msgstr "Прочее"
+
+msgctxt "@action:button"
+msgid "I understand the risks"
+msgstr "Я понимаю риск"
+
+msgid ""
+"If you choose to disable certain icons and notifications, you won't be "
+"notified about changes or updates. To view hidden icons at any time, click "
+"the arrow next to the notification area on the taskbar"
+msgstr ""
+"Если скрыть некоторые значки и уведомления, вы не будете получать извещения "
+"об изменениях и обновлениях. Чтобы в любой момент увидеть скрытые значки, "
+"нажмите стрелку рядом с областью уведомлений на панели задач"
+
+msgctxt "Name of the system tray entry"
+msgid "Icons"
+msgstr "Значки"
+
+msgid "Behaviors"
+msgstr "Поведение"
+
+msgid "Shortcut"
+msgstr "Ярлык"
+
+msgid "Always show all icons and notifications on the taskbar"
+msgstr "Всегда отображать все значки и уведомления на панели задач"
+
+msgid "Show pin button"
+msgstr "Показывать кнопку закрепления"
+
+msgctxt "The arrangement of system tray icons in the Panel"
+msgid "Panel icon size:"
+msgstr "Размер значков на панели:"
+
+msgid "Small"
+msgstr "Малый"
+
+msgid "Scale with Panel height"
+msgstr "Масштабировать по высоте панели"
+
+msgid "Scale with Panel width"
+msgstr "Масштабировать по ширине панели"
+
+msgid "Automatically enabled when in Touch Mode"
+msgstr "Включается автоматически в режиме сенсорного ввода"
+
+msgctxt "@label:listbox The spacing between system tray icons in the Panel"
+msgid "Panel icon spacing:"
+msgstr "Интервал между значками на панели:"
+
+msgctxt "@item:inlistbox Icon spacing"
+msgid "Small"
+msgstr "Малый"
+
+msgctxt "@item:inlistbox Icon spacing"
+msgid "Normal"
+msgstr "Обычный"
+
+msgctxt "@item:inlistbox Icon spacing"
+msgid "Large"
+msgstr "Большой"
+
+msgctxt "@info:usagetip under a combobox when Touch Mode is on"
+msgid "Automatically set to Large when in Touch Mode"
+msgstr "Автоматически становится большим в режиме сенсорного ввода"
+
+msgid "Customize..."
+msgstr "Настроить..."
+
+msgid "Show the hidden icons in the taskbar"
+msgstr "Показывать скрытые значки на панели задач"
+
+msgid "Show all the items in the system tray in a popup"
+msgstr "Показывать все элементы области уведомлений в отдельном окне"
+
+msgid "Hide hidden icons"
+msgstr "Скрыть скрытые значки"
+
+msgid "Show hidden icons"
+msgstr "Показать скрытые значки"
+
+msgid "Customize Notifications…"
+msgstr "&Настроить уведомления…"
+
+msgid "Notification Area Icons"
+msgstr "Значки области уведомлений"
+
+msgid "Choose which icons appear in the notification area, and when."
+msgstr "Выберите, какие значки отображаются в области уведомлений и когда."
+
+msgid "Icon"
+msgstr "Значок"
+
+msgid "Hide when inactive"
+msgstr "Скрывать при неактивности"
+
+msgid "Always hide"
+msgstr "Скрывать всегда"
+
+msgid "Always show"
+msgstr "Отображать всегда"
+
+msgid "%1: hide when inactive"
+msgstr "%1: скрывать при неактивности"
+
+msgid "%1: always hide"
+msgstr "%1: скрывать всегда"
+
+msgid "%1: always show"
+msgstr "%1: отображать всегда"
+
+msgid "Restore defaults"
+msgstr "Восстановить по умолчанию"
+
+msgid "OK"
+msgstr "ОК"
