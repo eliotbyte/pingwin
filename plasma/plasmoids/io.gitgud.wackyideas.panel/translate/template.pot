@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:26+0300\n"
+"POT-Creation-Date: 2026-12-03 20:05+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -29,7 +29,22 @@ msgstr ""
 msgid "Spacer width"
 msgstr ""
 
-msgid "Taskbar settings…"
+msgid "Properties"
+msgstr ""
+
+msgid "Taskbar settings"
+msgstr ""
+
+msgid "Start Task Manager"
+msgstr ""
+
+msgid "Task Manager"
+msgstr ""
+
+msgid "Show desktop"
+msgstr ""
+
+msgid "Lock the taskbar"
 msgstr ""
 
 msgid "Taskbar and Start Menu Properties"

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:25+0300\n"
+"POT-Creation-Date: 2026-12-03 20:05+0300\n"
 "PO-Revision-Date: 2026-12-03 16:25+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -30,11 +30,23 @@ msgstr "Показать варианты…"
 msgid "Spacer width"
 msgstr "Ширина разделителя"
 
-# The source has the «…» of an item that opens the window, Windows writes the
-# item's name itself without one: renaming the item is T03, here it is only
-# translated.
-msgid "Taskbar settings…"
-msgstr "&Параметры панели задач…"
+msgid "Properties"
+msgstr "&Свойства"
+
+msgid "Taskbar settings"
+msgstr "П&араметры панели задач"
+
+msgid "Start Task Manager"
+msgstr "Запустить &диспетчер задач"
+
+msgid "Task Manager"
+msgstr "&Диспетчер задач"
+
+msgid "Show desktop"
+msgstr "&Показать рабочий стол"
+
+msgid "Lock the taskbar"
+msgstr "&Закрепить панель задач"
 
 msgid "Taskbar and Start Menu Properties"
 msgstr "Свойства панели задач и меню «Пуск»"
@@ -101,3 +113,9 @@ msgstr "Отмена"
 
 msgid "Apply"
 msgstr "Применить"
+
+# The source has the «…» of an item that opens the window, Windows writes the
+# item's name itself without one: renaming the item is T03, here it is only
+# translated.
+#~ msgid "Taskbar settings…"
+#~ msgstr "&Параметры панели задач…"
