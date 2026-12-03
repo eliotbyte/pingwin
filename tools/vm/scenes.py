@@ -215,6 +215,12 @@ def start(q, scr):
     q.click(*widget_xy(START, scr), scr)
 
 
+def start_menu_rclick(q, scr):
+    """Right click on the Start button: Windows' menu of system tools (MENU-START)."""
+    q.click(*widget_xy(START, scr), scr, button="right")
+    time.sleep(1.0)
+
+
 def start_key(q, scr):
     """Press and release Win: the Start menu opens (KEY-001).
 
@@ -327,6 +333,7 @@ SCENES = {
     "taskbar-settings": taskbar_settings,
     "start-hover": start_hover,
     "start": start,
+    "start-menu-rclick": start_menu_rclick,
     "start-key": start_key,
     "start-type": start_type,
     "desktop-menu": desktop_menu,
