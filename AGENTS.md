@@ -130,10 +130,17 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   themes' `colors` are their colour schemes; they used to be a copy of XP's (cream windows).
 - Style 7 has its QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
   indicator plus `chrome`: tabs, headers, menus, tool buttons, status bar) and `m_ours`
-  accepts any style with tokens. Apply it with
-  `aeroshell-style apply --family 7 --variant aero --mode light`; the panel becomes Seven-Black
-  and Qt apps get Aero-coloured controls and chrome. The Aero window decoration/title buttons
-  and exact window-frame geometry still come from SMOD, not QStyle.
+  accepts any style with tokens. Its look-and-feel block, though, names
+  `kdeglobals/KDE/widgetStyle: kvantum` (`apply.kvantum: Windows7Aero`), so Qt apps in 7
+  are drawn by **Kvantum**, not by `libs/aeroshellstyle/qstyle`, and the 7 tokens (menus
+  included) only show when aeroshell is chosen as the widget style by hand. A disabled
+  menu item in 7 was grey before the token existed because Kvantum greys it itself.
+  The Aero window decoration/title buttons and exact window-frame geometry still come
+  from SMOD, not QStyle.
+- `chrome.menuDisabledText` is the grey of a disabled menu item (a maximized window's
+  "Restore"): `CE_MenuItem` reads `State_Enabled` now and paints the label, the check mark
+  and the submenu arrow with it, the hover highlight staying. XP says `#aca899`, dark XP
+  `#7a7a80` (`variants.blue.modes.dark.tokens.chrome`), 7/10/11 `#6d6d6d`.
 - `plasma/desktoptheme/XPLuna/widgets/button.svg` is the first Plasma 9-slice asset
   (normal/hover/pressed/focus/disabled/toolbutton). Check it with
   `KSvg::ImageSet("XPLuna", "/usr/share/plasma/desktoptheme")` + `KSvg::FrameSvg`
@@ -312,6 +319,12 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   "Закрепить программу в панел…".
 - Both menus are light in dark XP, like the jump list itself: they are QMenu and our own
   dialog, not Plasma's dark QML popups. The panel menu (T03) is dark there because it is.
+- The jump list shows no "N more Places…" row: Windows has none, and the row is a C++
+  action (`i18ncp` in the plasmashell domain) that our `ru.po` cannot reach. `TasksMenu.qml`
+  has `placeActions()`: the backend appends that row only when it truncates a list of more
+  than seven places, so `backend.placesActions(url, true, …)` being longer than the returned
+  list means the last action is the row - it is dropped. Do not tell it by its text or its
+  `view-more-symbolic` icon.
 
 ## Translations
 
