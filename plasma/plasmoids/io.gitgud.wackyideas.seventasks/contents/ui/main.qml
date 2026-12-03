@@ -69,8 +69,12 @@ PlasmoidItem {
                              + script + "'");
     }
 
+    // Windows' taskbar menu (T03) has the task manager, the desktop and the
+    // taskbar's own settings; these are the same options in another place, so a
+    // locked taskbar (the styles' default) does not show them.
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
+            visible: !Plasmoid.containment.immutable
             text: i18n("Task Manager")
             icon.name: "ksysguardd"
             onTriggered: {
@@ -79,6 +83,7 @@ PlasmoidItem {
             }
         },
         PlasmaCore.Action {
+            visible: !Plasmoid.containment.immutable
             text: i18n("Show labels on task buttons")
             icon.name: "format-text-bold"
             checkable: true
@@ -89,6 +94,7 @@ PlasmoidItem {
             }
         },
         PlasmaCore.Action {
+            visible: !Plasmoid.containment.immutable
             text: i18n("Search box in the Start menu")
             icon.name: "edit-find"
             // Its state lives in the Start applet, which this one cannot read:
@@ -98,14 +104,17 @@ PlasmoidItem {
                                      + "w.writeConfig(\"showSearch\", !w.readConfig(\"showSearch\", true)); } }); });")
         },
         PlasmaCore.Action {
+            visible: !Plasmoid.containment.immutable
             text: i18n("Taskbar height: thin")
             onTriggered: panelScript("panels().forEach(function (p) { p.height = 30; p.currentConfigGroup = [\"General\"]; p.writeConfig(\"panelThickness\", 30); });")
         },
         PlasmaCore.Action {
+            visible: !Plasmoid.containment.immutable
             text: i18n("Taskbar height: normal")
             onTriggered: panelScript("panels().forEach(function (p) { p.height = 40; p.currentConfigGroup = [\"General\"]; p.writeConfig(\"panelThickness\", 40); });")
         },
         PlasmaCore.Action {
+            visible: !Plasmoid.containment.immutable
             text: i18n("Taskbar height: large")
             onTriggered: panelScript("panels().forEach(function (p) { p.height = 48; p.currentConfigGroup = [\"General\"]; p.writeConfig(\"panelThickness\", 48); });")
         }

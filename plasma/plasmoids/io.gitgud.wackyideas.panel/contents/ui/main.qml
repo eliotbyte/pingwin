@@ -9,6 +9,7 @@ import org.aeroshell.style
 import QtQuick
 import QtQuick.Layouts
 import org.kde.plasma.plasmoid
+import org.kde.plasma.plasma5support as Plasma5Support
 
 import org.kde.plasma.core as PlasmaCore
 import org.kde.ksvg as KSvg
@@ -95,6 +96,11 @@ ContainmentItem {
     // taskbar; XP, 7 and 10 have Start at its left. The style sets the default,
     // the taskbar settings window changes it.
     property bool startCentred: Plasmoid.configuration.startCentred === true
+    // Windows' "Lock the taskbar", on by default: the panel cannot be moved or
+    // configured, and neither can the widgets in it. The style sets it, the
+    // panel's own menu and the taskbar settings window change it.
+    readonly property bool locked: Plasmoid.configuration.locked !== false
+    onLockedChanged: applyLock()
     // True when a widget is being drag and dropped within the panel.
     property bool dragAndDropping: false
     // True when e.g. the task manager is drag and dropping tasks.
@@ -694,19 +700,109 @@ ContainmentItem {
         return null;
     }
 
-    // Windows has one item here that opens a window with the options; the
-    // options themselves are in TaskbarSettingsDialog.qml. Plasma adds its own
-    // "Open Panel Configuration" next to it, so no second item of ours here.
+    // A widget of this panel by its plugin name, as the Plasma::Applet it is.
+    function appletPlasmoid(type) {
+        const widgets = Plasmoid.applets;
+        for (let i = 0; i < widgets.length; ++i) {
+            if (widgets[i].pluginName === type) {
+                return widgets[i];
+            }
+        }
+        return null;
+    }
+
+    // "Lock the taskbar" is Plasma's immutability, on the panel and on every
+    // widget in it. On the panel it takes Plasma's own "Add or Manage Widgets…"
+    // and "Open Panel Configuration" out of the panel menu; on the widgets their
+    // "Configure …" and "Alternatives". libplasma asks the corona for a widget's
+    // immutability, not its containment (applet.cpp, Applet::immutability()), so
+    // the widgets have to be told one by one.
+    function applyLock() {
+        const immutability = locked ? PlasmaCore.Types.UserImmutable : PlasmaCore.Types.Mutable;
+        Plasmoid.immutability = immutability;
+        const widgets = Plasmoid.applets;
+        for (let i = 0; i < widgets.length; ++i) {
+            if (widgets[i].immutability !== immutability) {
+                widgets[i].immutability = immutability;
+            }
+        }
+    }
+
+    // "Show desktop": the same as a click on the Show Desktop button at the right
+    // end of the panel, so its action is called rather than KWin's MinimizeAll
+    // again.
+    function showDesktop() {
+        const applet = appletPlasmoid("io.gitgud.wackyideas.win7showdesktop");
+        if (applet) {
+            applet.activated();
+        }
+    }
+
+    function runTaskManager() {
+        // Ctrl+Shift+Esc in apply.shortcuts starts the same program; the data
+        // source runs it and drops the source again when it has finished.
+        executable.connectSource("plasma-systemmonitor");
+    }
+
+    // Windows 10 and 11 call the item that opens the window "Taskbar settings",
+    // XP and 7 "Properties"; 7's task manager item says "Start Task Manager".
+    readonly property string settingsText: (Style.family === "xp" || Style.family === "7")
+        ? i18n("Properties") : i18n("Taskbar settings")
+    readonly property string taskManagerText: Style.family === "7"
+        ? i18n("Start Task Manager") : i18n("Task Manager")
+
+    Plasma5Support.DataSource {
+        id: executable
+        engine: "executable"
+        connectedSources: []
+        onNewData: sourceName => disconnectSource(sourceName)
+    }
+
+    // Windows' right click on the empty part of the taskbar: show the desktop,
+    // the task manager, the lock and the window with the options. Plasma adds
+    // its own panel and widget items next to these; with the panel locked they
+    // are gone (see applyLock). The items have no icons, as in Windows.
     Plasmoid.contextualActions: [
         PlasmaCore.Action {
-            text: i18n("Taskbar settings…")
-            icon.name: "configure"
+            text: i18n("Show desktop")
+            onTriggered: root.showDesktop()
+        },
+        PlasmaCore.Action {
+            isSeparator: true
+        },
+        PlasmaCore.Action {
+            text: root.taskManagerText
+            onTriggered: root.runTaskManager()
+        },
+        PlasmaCore.Action {
+            isSeparator: true
+        },
+        PlasmaCore.Action {
+            text: i18n("Lock the taskbar")
+            checkable: true
+            checked: root.locked
+            onTriggered: {
+                Plasmoid.configuration.locked = !root.locked;
+                Plasmoid.configuration.writeConfig();
+            }
+        },
+        PlasmaCore.Action {
+            text: root.settingsText
             onTriggered: {
                 settingsDialog.reload();
                 settingsDialog.visible = true;
             }
         }
     ]
+
+    // Widgets that arrive after the start (dragged in, or the panel's own
+    // applets while the shell loads) get the lock too.
+    Connections {
+        target: appletsModel
+        function onCountChanged() { root.applyLock(); }
+    }
+
+    Component.onCompleted: applyLock()
 
     TaskbarSettingsDialog {
         id: settingsDialog

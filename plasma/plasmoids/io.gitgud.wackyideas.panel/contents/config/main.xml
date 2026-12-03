@@ -22,6 +22,10 @@
       <label>Whether the panel shows the Show Desktop button at its right end.</label>
       <default>true</default>
     </entry>
+    <entry name="locked" type="Bool">
+      <label>Whether the taskbar is locked: the panel and its widgets cannot be moved, resized or configured.</label>
+      <default>true</default>
+    </entry>
 
     <entry name="panelFloatingApplets" type="Bool">
       <default>true</default>
