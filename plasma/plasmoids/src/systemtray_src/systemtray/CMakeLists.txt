@@ -65,6 +65,19 @@ add_library(io.gitgud.wackyideas.systemtray MODULE ${systemtray_SRCS})
 
 install(TARGETS io.gitgud.wackyideas.systemtray DESTINATION ${KDE_INSTALL_PLUGINDIR}/plasma/applets)
 
+# The same as in plasma/plasmoids/CMakeLists.txt: a C++ applet's i18n() looks
+# its domain up under QLibraryInfo's translations path (/usr/share/locale), not
+# in the package's own contents/locale, so the tray's "Customize Notifications"
+# stayed English. The tray package is not under plasma/plasmoids/ as a
+# directory of its own, hence this rule here.
+file(GLOB tray_pos RELATIVE ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/locale
+     ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/locale/*/LC_MESSAGES/*.mo)
+foreach(tray_po IN LISTS tray_pos)
+    get_filename_component(tray_locale_dir ${tray_po} DIRECTORY)
+    install(FILES ${CMAKE_CURRENT_SOURCE_DIR}/package/contents/locale/${tray_po}
+            DESTINATION ${KDE_INSTALL_LOCALEDIR}/${tray_locale_dir})
+endforeach()
+
 target_link_libraries(io.gitgud.wackyideas.systemtray systemtraymodel_static)
 
 ecm_add_qml_module(systemtrayplugin URI io.gitgud.wackyideas.private.systemtray GENERATE_PLUGIN_SOURCE)
