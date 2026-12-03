@@ -389,6 +389,14 @@ ContainmentItem {
             y: 0
             property int flyoutMargin: Kirigami.Units.largeSpacing + Kirigami.Units.smallSpacing/2
             property bool firstTimePopup: false
+            // setDialogPosition() assigns x and y, and each of them emits a
+            // change signal whose handler (onYChanged) calls it again. While the
+            // popup is still 1x1 at 0,0 - as it is when the applet becomes
+            // ready at shell start - the clamp then moves y a second time, from
+            // the computed -11 to the top of the screen, so every call re-enters
+            // and never settles: "RangeError: Maximum call stack size exceeded"
+            // (T00). One call at a time is enough; the result is the same.
+            property bool positioning: false
 
             hideOnWindowDeactivate: !Plasmoid.configuration.pin
             visible: systemTrayState.expanded
@@ -400,6 +408,10 @@ ContainmentItem {
             onHeightChanged: setDialogPosition();
 
             function setDialogPosition() {
+                if (positioning)
+                    return;
+                positioning = true;
+
                 var rootPos = root.mapToGlobal(root.x, root.y);
                 var pos = root.mapToGlobal(currentHighlight.x, currentHighlight.y);
                 var availScreen = Plasmoid.containment.availableScreenRect;
@@ -438,6 +450,7 @@ ContainmentItem {
                     if(pos.y > dialog.y) dialog.y -= flyoutMargin;
                     else dialog.y += flyoutMargin;
                 }*/
+                positioning = false;
             }
             onYChanged: {
                 if(!firstTimePopup) { setDialogPosition(); }
