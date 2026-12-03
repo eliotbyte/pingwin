@@ -261,11 +261,10 @@ def taskbar_settings(q, scr):
     y = scr[1] - PANEL["height"] // 2
     q.click(x, y, scr, button="right")
     time.sleep(0.9)
-    # The item is the second from the end: Plasma adds "Open Panel Configuration"
-    # after ours. Its mnemonic is no use - the menu is translated (ours reads
-    # "Параметры панели задач…") - and Up from nothing selects the last item.
-    q.key("up")
-    time.sleep(0.2)
+    # The mnemonic is no use - the menu is translated ("Свойства" in XP and 7,
+    # "Параметры панели задач" in 10 and 11); Up from nothing selects the last
+    # item, and with the taskbar locked (the styles' default) ours is the last
+    # one: Plasma's "Open Panel Configuration" is hidden.
     q.key("up")
     time.sleep(0.2)
     q.key("ret")
