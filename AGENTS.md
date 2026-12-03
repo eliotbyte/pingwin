@@ -142,6 +142,12 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   is a QML error ("Property value set multiple times").
 - Known: `OrbFallback` sizes the orb from the panel height instead of Windows 7's 30x30, and
   the only orb texture in the tree is 54 px, so it looks soft on a 40 px panel.
+- `OrbButton` must give its own implicit size (`implicitWidth/Height: button.implicitWidth`):
+  the applet's `Layout.minimumWidth` is the Loader's implicit width, and a bare `Item` around
+  the StartButton leaves it 0, so the applet is 0 px wide, the orb is drawn centred on a point
+  off the left edge and a click at the panel's left end misses it. Give the orb its size from
+  the panel (`Plasmoid.containment.thickness`), not from its own height - the height comes back
+  from the applet's layout and Qt reports a `scaledWidth` binding loop in the StartButton.
 
 ## Panel and taskbar settings
 
@@ -207,6 +213,20 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 - The stand scene `taskbar-settings` (`tools/vm/scenes.py`) right-clicks the empty panel and
   presses `t`, the item's Qt mnemonic from "Taskbar settings…"; renaming the item breaks the
   scene.
+- The tray's `RangeError: Maximum call stack size exceeded` on Plasma 6.8 is **not** from our
+  main.qml: a pristine upstream copy of it (gitgud wackyideas/aerothemeplasma, Plasma/6.8) shows
+  it too, and it goes away only when the `tasksGrid` `GridView` is taken out - a minimal
+  `GridView` (no Layout properties, fixed size, empty model) in its place brings it back, a
+  plain `Item` does not. Sorting, the filters and `onChanged`'s `invalidateFilter()` were each
+  ruled out by hand. Still open; see the T00 report.
+- Our second proxy on `Plasmoid.systemTrayModel` (`hiddenCheckModel`) costs a
+  `QML KSortFilterProxyModel: Binding loop detected for property "sourceModel"` and a
+  `TypeError: Cannot read property '<applet id>' of undefined` per icon in `getItemOrder()`
+  (there `orderObject` is still `undefined`: `property var orderObject: {}` is read as an empty
+  block, not an object). Count the hidden items without a second proxy if it is touched.
+- A C++ method our QML calls must be `Q_INVOKABLE`: `Positioner::loadAndApplyPositionsConfig`
+  was not, so `FolderView.qml` failed at every shell start and the desktop never re-applied its
+  saved icon positions.
 
 ## Stand screenshots
 
@@ -243,6 +263,11 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 
 ## Style application
 
+- `aeroshell-style apply` over a bare `ssh.sh` call fails on the first step
+  (`error: plasma-apply-lookandfeel: exit code -1`, exit 1) and applies **nothing**: it needs
+  the session (`WAYLAND_DISPLAY=wayland-1`, `XDG_RUNTIME_DIR`, `DBUS_SESSION_BUS_ADDRESS`, as
+  in `scenes.py`'s `SESSION_ENV`). Use `gallery.sh`/`scenes.py`, or export those first - a
+  style that "did not change" after a manual apply is usually this.
 - `apply.icons` and `apply.widgetStyle` (both in `styles/xp.json`) are written by the applier
   itself into `kdeglobals` `[Icons] Theme` and `[KDE] widgetStyle`. The global style writes them
   too, but through Plasma's look-and-feel manager, which does nothing outside a session - over
