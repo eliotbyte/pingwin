@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:19+0300\n"
+"POT-Creation-Date: 2026-12-04 00:15+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -133,12 +133,6 @@ msgstr ""
 msgid "Start"
 msgstr ""
 
-msgid "Edit Applications..."
-msgstr ""
-
-msgid "Task Manager"
-msgstr ""
-
 msgid "All Programs"
 msgstr ""
 
@@ -243,6 +237,60 @@ msgid "Run..."
 msgstr ""
 
 msgid "Opens a program, folder, document, or web site."
+msgstr ""
+
+msgid "Apps and Features"
+msgstr ""
+
+msgid "Installed apps"
+msgstr ""
+
+msgid "Power Options"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Network Connections"
+msgstr ""
+
+msgid "Disk Management"
+msgstr ""
+
+msgid "Command Prompt"
+msgstr ""
+
+msgid "Terminal"
+msgstr ""
+
+msgid "Start Task Manager"
+msgstr ""
+
+msgid "Task Manager"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "File Explorer"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Shut down or sign out"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Sleep"
+msgstr ""
+
+msgid "Restart"
 msgstr ""
 
 msgid "Search apps and files"

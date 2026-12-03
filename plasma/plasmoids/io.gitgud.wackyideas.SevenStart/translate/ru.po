@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:18+0300\n"
+"POT-Creation-Date: 2026-12-04 00:15+0300\n"
 "PO-Revision-Date: 2026-12-03 16:25+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -135,12 +135,6 @@ msgstr "Сброс"
 msgid "Start"
 msgstr "Пуск"
 
-msgid "Edit Applications..."
-msgstr "Изменить приложения..."
-
-msgid "Task Manager"
-msgstr "Диспетчер задач"
-
 msgid "All Programs"
 msgstr "Все программы"
 
@@ -253,6 +247,60 @@ msgstr "Выполнить..."
 msgid "Opens a program, folder, document, or web site."
 msgstr "Открывает программу, папку, документ или веб-сайт."
 
+msgid "Apps and Features"
+msgstr "Приложения и возможности"
+
+msgid "Installed apps"
+msgstr "Установленные приложения"
+
+msgid "Power Options"
+msgstr "Управление электропитанием"
+
+msgid "System"
+msgstr "Система"
+
+msgid "Network Connections"
+msgstr "Сетевые подключения"
+
+msgid "Disk Management"
+msgstr "Управление дисками"
+
+msgid "Command Prompt"
+msgstr "Командная строка"
+
+msgid "Terminal"
+msgstr "Терминал"
+
+msgid "Start Task Manager"
+msgstr "Запустить диспетчер задач"
+
+msgid "Task Manager"
+msgstr "Диспетчер задач"
+
+msgid "Settings"
+msgstr "Параметры"
+
+msgid "File Explorer"
+msgstr "Проводник"
+
+msgid "Search"
+msgstr "Найти"
+
+msgid "Shut down or sign out"
+msgstr "Завершение работы или выход из системы"
+
+msgid "Desktop"
+msgstr "Рабочий стол"
+
+msgid "Sign out"
+msgstr "Выход"
+
+msgid "Sleep"
+msgstr "Спящий режим"
+
+msgid "Restart"
+msgstr "Перезагрузка"
+
 msgid "Search apps and files"
 msgstr "Поиск приложений и файлов"
 
@@ -285,3 +333,6 @@ msgstr "Принтеры и факсы"
 
 msgid "Turn Off Computer"
 msgstr "Выключение"
+
+#~ msgid "Edit Applications..."
+#~ msgstr "Изменить приложения..."
