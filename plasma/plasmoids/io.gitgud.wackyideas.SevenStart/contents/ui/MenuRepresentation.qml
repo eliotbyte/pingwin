@@ -693,7 +693,7 @@ PlasmaCore.Dialog {
 				}
 				Text {
 					id: showingAllProgramsText
-					text: "    All Programs"
+					text: "    " + i18n("All Programs")
 					font.pixelSize: 12
 					anchors.left: arrowDirection.right
 					anchors.leftMargin: Kirigami.Units.mediumSpacing
@@ -1210,7 +1210,7 @@ PlasmaCore.Dialog {
 
 				Text {
 					id: shutDownText
-					text: i18nd("plasma_lookandfeel_org.kde.lookandfeel", "Shut down")
+					text: i18n("Shut down")
 
 					font.pixelSize: 12
 					color: searching ? shutdownTextColor : Kirigami.Theme.textColor

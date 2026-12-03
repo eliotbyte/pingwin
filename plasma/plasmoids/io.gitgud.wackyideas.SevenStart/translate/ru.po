@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 16:26+0300\n"
+"POT-Creation-Date: 2026-12-03 22:18+0300\n"
 "PO-Revision-Date: 2026-12-03 16:25+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -141,6 +141,9 @@ msgstr "Изменить приложения..."
 msgid "Task Manager"
 msgstr "Диспетчер задач"
 
+msgid "All Programs"
+msgstr "Все программы"
+
 msgid " Search programs and files"
 msgstr " Найти программы и файлы"
 
@@ -149,6 +152,9 @@ msgid ""
 msgstr ""
 "Закрывает все открытые программы, завершает работу системы и выключает "
 "компьютер."
+
+msgid "Shut down"
+msgstr "Завершение работы"
 
 msgid "Home directory"
 msgstr "Домашняя папка"
@@ -261,9 +267,6 @@ msgstr "Найти программы и файлы"
 
 msgid "Back"
 msgstr "Назад"
-
-msgid "All Programs"
-msgstr "Все программы"
 
 msgid "My Documents"
 msgstr "Мои документы"
