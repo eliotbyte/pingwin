@@ -42,6 +42,17 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   then fail with `Task.qml: Cannot assign to non-existent property "windowTitle"` (a red
   error icon next to Start). `deps` installs only missing packages, `--no-upgrade`, for this
   reason; never `apt upgrade` the VM. If it happened anyway, run `setup-atp.sh all`.
+- `setup-atp.sh ours` overwrites `/usr/bin/startatp-wayland`, and `all`/`ours` do not re-run
+  `session`, so the script points at `/usr/lib/plasma-dbus-run-session-if-needed` again while
+  plasma-workspace 6.8.4 keeps that helper in `/usr/lib/$(gcc -print-multiarch)/libexec/`.
+  plasmalogin's autologin then loops (black screen, session starts and dies at once, journal
+  shows `Auth: plasmalogin-helper exited with 127`): run `bash /mnt/repo/tools/vm/setup-atp.sh
+  session` after every `ours` before rebooting the VM.
+- The QMP socket of a VM that has been up for days can die while QEMU goes on running: `ss`
+  shows the socket listening but connecting gives `ECONNREFUSED` and `vmctl.py`/`scenes.py`
+  cannot take a shot. The guest is fine over ssh. Restart the VM (`sudo systemctl poweroff`
+  in it, then `tools/vm/run.sh NAME --headless`) - a dead chardev does not come back on a
+  guest reboot.
 - A locked neon screen: `sudo loginctl unlock-sessions` over ssh (`session` turns autolock
   off for the future).
 - Windows 10 Setup refuses any answer file without a product key, even one that only sets
@@ -224,6 +235,18 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   `GridView` (no Layout properties, fixed size, empty model) in its place brings it back, a
   plain `Item` does not. Sorting, the filters and `onChanged`'s `invalidateFilter()` were each
   ruled out by hand. Still open; see the T00 report.
+- Elaborated on 03.12 (T00, round 2): it is **not** the panel's layout either. With
+  `panelLayout` returning zero margins, with the tray's `Layout.minimumWidth` fixed, with
+  `mainLayout` turned from a `GridLayout` into an `Item`, with Plasma's own `icontasks` or a
+  non-filling `minimizeall` in place of `seventasks` - still 2 `RangeError` per shell start
+  (style 7). Not the model (`Plasmoid.systemTrayModel` directly), not the delegate (a bare
+  `Rectangle`), not `activeModel.sort()`. The rule from ~18 restarts: the error is gone **only**
+  when the `GridView`'s `cellWidth`, `cellHeight`, `implicitWidth` and `implicitHeight` are all
+  constant, i.e. when its geometry never changes while it has icons. Any later change of that
+  geometry recurses - as a binding or set imperatively with `Qt.callLater` alike - so it is
+  Qt 6.12's `GridView` under `QtQuick.Layouts`, not our bindings. The way out is a strip without
+  `GridView` (`Flow` + `Repeater` over `activeModel`, `ItemLoader` as the delegate), which T00's
+  reviewer still has to sanction because it changes the tray's layout.
 - Our second proxy on `Plasmoid.systemTrayModel` (`hiddenCheckModel`) costs a
   `QML KSortFilterProxyModel: Binding loop detected for property "sourceModel"` and a
   `TypeError: Cannot read property '<applet id>' of undefined` per icon in `getItemOrder()`
