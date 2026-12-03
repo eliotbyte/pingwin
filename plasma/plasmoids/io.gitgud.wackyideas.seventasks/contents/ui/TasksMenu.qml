@@ -234,7 +234,7 @@ PlasmaCore.Dialog {
             {
                 title:   i18n("Frequent"),
                 group:   "places",
-                actions: backend.placesActions(launcherUrl, showAllPlaces, tasksMenu)
+                actions: placeActions(launcherUrl)
             },
             {
                 title:   i18n("Recent"),
@@ -405,6 +405,20 @@ PlasmaCore.Dialog {
             muteItem.icon = muteItem.checked ? "audio-volume-muted" : "audio-volume-high";
             secondaryColumn = true;
         }
+    }
+
+    // Windows' jump list has no "N more Places…" row at all: it lists the
+    // frequent places and stops. The backend appends that row as the last
+    // action of a list it truncates to five, and only when it holds more than
+    // seven places; asking for the full list tells a truncated one from a
+    // complete one without matching a translated string.
+    function placeActions(launcherUrl) {
+        var actions = backend.placesActions(launcherUrl, showAllPlaces, tasksMenu);
+        if (!showAllPlaces && actions.length > 0
+                && backend.placesActions(launcherUrl, true, tasksMenu).length > 7) {
+            actions.pop();
+        }
+        return actions;
     }
 
     function delayedMenu(delay, func) {
