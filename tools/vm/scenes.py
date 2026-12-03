@@ -296,6 +296,31 @@ def clock(q, scr):
     q.move(scr[0] // 2, scr[1] // 3, scr)  # keep the pointer off the popup
 
 
+def task_button(q, scr, shift=False):
+    """Right click on the task button of a running Dolphin (MENU-TB-B, MENU-WIN).
+
+    The tasks applet fills the rest of the panel and its buttons start at the
+    applet's left edge - not at its right one; Dolphin is the only window reset()
+    leaves open, so its button is the first (and only) one there. Clicking 20 px
+    into the applet lands on that button whatever its width (an icon only button
+    is as wide as the panel is high, one with a label much wider).
+    """
+    open_dolphin()
+    read_panel(VM["name"])  # the applet's width follows its buttons
+    x, y, w, h = WIDGETS["io.gitgud.wackyideas.seventasks"]
+    q.click(round(x + 20), round(scr[1] - PANEL["height"] + y + h / 2), scr,
+            button="right", modifiers=["shift"] if shift else ())
+    time.sleep(1.0)
+
+
+def task_menu(q, scr):
+    task_button(q, scr)
+
+
+def task_window_menu(q, scr):
+    task_button(q, scr, shift=True)
+
+
 SCENES = {
     "desktop": desktop,
     "panel-menu": panel_menu,
@@ -308,6 +333,8 @@ SCENES = {
     "clock": clock,
     "explorer": explorer,
     "explorer-menu": explorer_menu,
+    "task-menu": task_menu,
+    "task-window-menu": task_window_menu,
 }
 # The VM the scenes run in, for the ones that start a program over ssh.
 VM = {"name": None}

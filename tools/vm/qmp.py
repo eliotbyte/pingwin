@@ -70,12 +70,26 @@ class QMP:
     def button(self, down, button="left"):
         self.cmd("input-send-event", events=[{"type": "btn", "data": {"down": down, "button": button}}])
 
-    def click(self, x, y, screen, button="left"):
+    def hold(self, *names, down=True):
+        """Press (down=True) or release keys on their own: a modifier a click
+        is made with, e.g. Shift for a window menu."""
+        self.cmd("input-send-event", events=[
+            {"type": "key", "data": {"down": down, "key": {"type": "qcode", "data": n}}} for n in names])
+
+    def click(self, x, y, screen, button="left", modifiers=()):
+        """Click; `modifiers` (qcode names) are held around it, as Shift is
+        for the window menu of a task button."""
         self.move(x, y, screen)
         time.sleep(0.15)
+        if modifiers:
+            self.hold(*modifiers, down=True)
+            time.sleep(0.15)
         self.button(True, button)
         time.sleep(0.05)
         self.button(False, button)
+        if modifiers:
+            time.sleep(0.15)
+            self.hold(*modifiers, down=False)
 
     def key(self, *names):
         """Press keys together, e.g. key('esc') or key('ctrl', 'alt', 't')."""

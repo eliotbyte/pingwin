@@ -114,6 +114,38 @@ def run_dialog(q, scr, vm):
     time.sleep(1.2)
 
 
+# Where the Explorer button sits in the taskbar, screen x (1024 px wide):
+# win10 has Start, the search box, Task view, then the pinned apps, Explorer
+# second; win11 has a centred group of icons, Explorer second there as well.
+TASK_BUTTON = {"win10": 478, "win11": 535}
+
+
+def task_button(q, scr, vm, shift=False):
+    """The jump list of a running Explorer (right click on its taskbar button),
+    and with Shift its window menu: what MENU-TB-B and MENU-WIN look like in
+    Windows.
+
+    Windows 10 has no window menu behind Shift+right click on a task button -
+    that opens its "Все окна каскадом…" arrangement menu, which we do not copy
+    - so its shot is the same menu from Alt+Space, where 10 does have it.
+    """
+    explorer(q, scr, vm)
+    if shift and vm == "win10":
+        q.key("alt", "spc")
+    else:
+        q.click(TASK_BUTTON.get(vm, 478), scr[1] - TASKBAR.get(vm, 40) // 2, scr,
+                button="right", modifiers=["shift"] if shift else ())
+    time.sleep(1.5)
+
+
+def task_menu(q, scr, vm):
+    task_button(q, scr, vm)
+
+
+def task_window_menu(q, scr, vm):
+    task_button(q, scr, vm, shift=True)
+
+
 SCENES = {
     "desktop": desktop,
     "start": start,
@@ -125,6 +157,8 @@ SCENES = {
     "explorer": explorer,
     "explorer-menu": explorer_menu,
     "run-dialog": run_dialog,
+    "task-menu": task_menu,
+    "task-window-menu": task_window_menu,
 }
 
 
@@ -150,7 +184,7 @@ def main():
             for _ in range(2):
                 q.key("esc")
                 time.sleep(0.2)
-            if scene.startswith("explorer"):
+            if scene.startswith(("explorer", "task-")):
                 close_front(q)
         print(path, flush=True)
 
