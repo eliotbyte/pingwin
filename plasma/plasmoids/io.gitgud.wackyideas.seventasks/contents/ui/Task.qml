@@ -351,6 +351,19 @@ TaskManagerApplet.SmartLauncherItem { }
         contextMenu = tasksRoot.createContextMenu(task, modelIndex(), args);
         contextMenu.show();
     }
+
+    function showWindowMenu() {
+        if (task.toolTipVisible) task.hideImmediately();
+        windowMenu.openRelative();
+    }
+
+    // Shift+right click on the button: Windows' window menu, not Plasma's.
+    property PlasmaExtras.Menu windowMenu: WindowMenu {
+        visualParent: task
+        taskItem: task
+        modelIndex: task.modelIndex()
+        taskManager: tasksModel
+    }
     property PlasmaExtras.Menu moreMenu: PlasmaExtras.Menu {
         id: moreActionsMenu
         visualParent: task
@@ -465,7 +478,7 @@ TaskManagerApplet.SmartLauncherItem { }
 
             enabled: model.IsClosable
 
-            text: model.IsGroupParent ? "Close all windows" : "Close window"
+            text: model.IsGroupParent ? i18n("Close all windows") : i18n("Close window")
             icon: "window-close"
 
             onClicked: {
@@ -603,7 +616,15 @@ TaskManagerApplet.SmartLauncherItem { }
         acceptedDevices: PointerDevice.Mouse | PointerDevice.TouchPad | PointerDevice.Stylus
         acceptedModifiers: Qt.ShiftModifier
         gesturePolicy: TapHandler.WithinBounds // Release grab when menu appears
-        onPressedChanged: if (pressed && !jumpListDebouncer.running) contextMenuTimer.start()
+        onPressedChanged: {
+            // Shift+right click: the window menu (MENU-WIN), as in Windows. A
+            // launcher or a starting task has no window to move, size or close.
+            // Opened when the button comes up: a QMenu shown while it is still
+            // held closes itself again on the press it was opened during.
+            if (!pressed && !jumpListDebouncer.running && !model.IsLauncher && !model.IsStartup) {
+                showWindowMenu();
+            }
+        }
     }
 
     Timer {
