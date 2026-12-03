@@ -494,7 +494,11 @@ Item {
             anchors.fill: parent
             mainText: {
                     var now = currentClock.dateTime;
-                    return Qt.formatDate(now, "dddd, MMMM dd, yyyy");
+                    // The locale's own long date, not an English "dddd, MMMM
+                    // dd, yyyy": that one mixed a weekday from the C locale
+                    // with a Russian month name. On ru it reads «четверг,
+                    // 3 декабря 2026 г.», as Windows 7's clock tooltip does.
+                    return Qt.locale().toString(now, Locale.LongFormat);
             }
         }
     }

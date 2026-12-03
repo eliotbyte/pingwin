@@ -157,7 +157,11 @@ PlasmaCore.Dialog {
 				width: paintedWidth
 				horizontalAlignment: Text.AlignHCenter
 
-				text: agenda.todayDateString("dddd") + ", " + Qt.locale().standaloneMonthName(monthView.today.getMonth()) + agenda.todayDateString(" dd") + ", " + agenda.todayDateString("yyyy")
+				// The locale's own long date («четверг, 3 декабря 2026 г.» on
+				// ru), as Windows 7 shows it. The old string glued a weekday
+				// from the C locale, a Russian month name and an English
+				// "dd, yyyy" order into «Thursday, декабря 03, 2026».
+				text: Qt.locale().toString(monthView.today, Locale.LongFormat)
 
 				color: stylePalette.linkColor //heading_ma.containsPress ? "#90e7ff" : (heading_ma.containsMouse ? "#b6ffff" : Kirigami.Theme.textColor)
 				font.underline: heading_ma.containsMouse
