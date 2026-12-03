@@ -340,6 +340,14 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   journal. `backgroundHints` cannot be set in a binding (PlasmaCore.Types has no name for the
   solid variant and a number there is "unknown enumeration"): assign `backgroundHints = 2` in
   `Component.onCompleted`, as TasksMenu does.
+- A `Column`'s `implicitHeight` is only as fresh as its last layout pass, and a dialog that is
+  hidden never gets one: the first right click after a shell start sized the menu from a stale
+  0, so it came up as a 0-pixel window with "trying to show an empty dialog" in the journal
+  (T05 rework). Sum the rows' `implicitHeight` in a function and give the `mainItem` that as
+  its `implicitHeight` - a row's `implicitHeight` is a plain binding, so the sum is right
+  before anything has been laid out. And no `anchors.fill` inside the `mainItem`: a child that
+  fills a parent whose size comes from its children is "Possible anchor loop detected on fill"
+  (18 of them per open); size the background with `width: item.width; height: item.height`.
 - A second dialog takes the focus, and a dialog with `hideOnWindowDeactivate: true` closes on
   that - so the submenu of "Shut down or sign out" is a second window opened only after the menu
   stopped hiding itself (`hideOnWindowDeactivate = false`), and the flag goes back when it

@@ -46,12 +46,34 @@ Item {
     readonly property var available: appletRoot ? appletRoot.availablePrograms : ({})
     readonly property bool powerOpen: powerDialog.visible
 
+    // A dark style (XP's dark mode) gets a dark menu with light text, as the
+    // panel's own menu is; 10 and 11 are light in our styles and stay light.
+    readonly property bool dark: Style.dark
+    readonly property color backgroundColor: dark ? "#2b2b30" : "#f1f6fb"
+
     // Wide enough for the longest item - "Shut down or sign out" with its arrow.
     readonly property int menuWidth: Math.max(Math.round(Kirigami.Units.gridUnit * 18),
                                               menuColumn.implicitWidth)
 
     function installed(name) {
         return !!(available && available[name]);
+    }
+
+    // What a column of rows needs, summed from the rows themselves. A column's
+    // implicitHeight is only as fresh as its last layout pass, and a dialog
+    // takes its mainItem's size once, when it is shown: a stale 0 there is a
+    // 0-pixel window and "trying to show an empty dialog" in the journal, which
+    // is what the first right click after a shell start got. A row's
+    // implicitHeight is a plain binding, so this sum is right at any time.
+    function columnHeight(column) {
+        let height = 0;
+        for (let i = 0; i < column.children.length; ++i) {
+            const row = column.children[i];
+            if (row.visible) {
+                height += row.implicitHeight;
+            }
+        }
+        return height;
     }
 
     // Above the Start button, its left edge where the button's is. The dialog
@@ -62,6 +84,9 @@ Item {
         powerDialog.visible = false;
         anchorX = globalX;
         anchorY = globalY;
+        if (menuFocus.implicitHeight <= 0) {
+            return; // no item has a program on this system: nothing to show
+        }
         menuDialog.reposition();
         menuDialog.visible = true;
         Qt.callLater(() => menuDialog.reposition());
@@ -108,11 +133,11 @@ Item {
             id: menuFocus
             focus: true
 
-            // The menu paints its own light background, as the jump list does:
-            // the dialog's Plasma background and Kirigami's colours here are the
+            // The menu paints its own background, as the jump list does: the
+            // dialog's Plasma background and Kirigami's colours here are the
             // panel's (dark in the 7 style), not a menu's.
             implicitWidth: startMenu.menuWidth
-            implicitHeight: menuColumn.implicitHeight
+            implicitHeight: startMenu.columnHeight(menuColumn)
 
             Keys.onPressed: event => {
                 if (event.key === Qt.Key_Escape) {
@@ -120,14 +145,19 @@ Item {
                 }
             }
 
+            // Sized from the item, not `anchors.fill: parent`: a child that
+            // fills a parent whose size comes from its children is the anchor
+            // loop Qt warns about.
             Rectangle {
-                anchors.fill: parent
-                color: "#f1f6fb"
+                width: menuFocus.width
+                height: menuFocus.height
+                color: startMenu.backgroundColor
             }
 
             Column {
                 id: menuColumn
                 width: startMenu.menuWidth
+                height: menuFocus.implicitHeight
 
                 StartMenuRow {
                     width: menuColumn.width
@@ -294,16 +324,18 @@ Item {
 
         mainItem: FocusScope {
             implicitWidth: startMenu.menuWidth
-            implicitHeight: powerColumn.implicitHeight
+            implicitHeight: startMenu.columnHeight(powerColumn)
 
             Rectangle {
-                anchors.fill: parent
-                color: "#f1f6fb"
+                width: parent.width
+                height: parent.height
+                color: startMenu.backgroundColor
             }
 
             Column {
                 id: powerColumn
                 width: startMenu.menuWidth
+                height: parent.height
 
                 StartMenuRow {
                     width: powerColumn.width

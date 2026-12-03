@@ -8,6 +8,7 @@ import QtQuick
 
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.components as PlasmaComponents3
+import org.aeroshell.style
 
 /*
  * One line of the Start button's right click menu: a Windows menu row, with the
@@ -22,8 +23,15 @@ Item {
 
     property string text: ""
     property bool separator: false
-    // Vista/7's menu highlight; the jump list uses the same light palette.
-    property color highlightColor: "#cde8ff"
+
+    // The colours of the jump list (TasksMenu.qml) in the light styles, and of
+    // the panel's own menu in a dark one (XP's dark mode): a dark menu has light
+    // text, the panel menu's separator grey and its blue highlight. 10 and 11
+    // are light in our styles, so this is Style.dark and nothing else.
+    readonly property bool dark: Style.dark
+    property color textColor: dark ? "#f0efe8" : "#000000"
+    property color separatorColor: dark ? "#4a4a50" : "#dce3ea"
+    property color highlightColor: dark ? "#316ac5" : "#cde8ff"
     signal clicked
 
     implicitWidth: label.implicitWidth + Kirigami.Units.largeSpacing * 2
@@ -38,8 +46,7 @@ Item {
         anchors.leftMargin: Kirigami.Units.smallSpacing
         anchors.rightMargin: Kirigami.Units.smallSpacing
         height: 1
-        color: "#c8d0da"
-        opacity: 0.5
+        color: row.separatorColor
     }
 
     // The colours of the jump list (TasksMenu.qml): a light menu with black
@@ -61,7 +68,7 @@ Item {
         anchors.rightMargin: Kirigami.Units.largeSpacing
         visible: !row.separator
         text: row.text
-        color: "#000000"
+        color: row.textColor
         elide: Text.ElideRight
     }
 
