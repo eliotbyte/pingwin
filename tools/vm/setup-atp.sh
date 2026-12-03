@@ -38,6 +38,10 @@ has_candidate() {
     [[ $c == *"Candidate: "* && $c != *"Candidate: (none)"* ]]
 }
 
+installed() {
+    [[ $(dpkg-query -W -f='${db:Status-Status}' "$1" 2>/dev/null) == installed ]]
+}
+
 deps() {
     log "build dependencies"
     # From INSTALL.md (Ubuntu section) plus what our parts need. Ubuntu names;
@@ -64,7 +68,11 @@ deps() {
     )
     local pkgs=() p
     for p in "${want[@]}"; do
-        if has_candidate "$p"; then
+        if [[ -n ${ALT[$p]:-} ]] && installed "${ALT[$p]}"; then
+            continue
+        elif installed "$p"; then
+            continue
+        elif has_candidate "$p"; then
             pkgs+=("$p")
         elif [[ -n ${ALT[$p]:-} ]] && has_candidate "${ALT[$p]}"; then
             pkgs+=("${ALT[$p]}")
@@ -72,8 +80,16 @@ deps() {
             echo "   (no package $p here, skipped)"
         fi
     done
-    sudo DEBIAN_FRONTEND=noninteractive apt-get install -y "${pkgs[@]}" \
-        > "$WORK/apt.log" 2>&1 || { tail -20 "$WORK/apt.log"; exit 1; }
+    # Only what is missing, and never an upgrade: `base` installs its own
+    # libplasma over the distribution's, and an apt-get install of an already
+    # installed -dev package upgrades it together with its runtime library
+    # whenever the distribution has a newer one. That is how neon's 6.8.4
+    # (03.12) overwrote ATP's libplasma and the task buttons stopped loading
+    # (Task.qml: no property "windowTitle").
+    if (( ${#pkgs[@]} )); then
+        sudo DEBIAN_FRONTEND=noninteractive apt-get install -y --no-upgrade "${pkgs[@]}" \
+            > "$WORK/apt.log" 2>&1 || { tail -20 "$WORK/apt.log"; exit 1; }
+    fi
 }
 
 build_repo() { # name url branch [cmake args...]

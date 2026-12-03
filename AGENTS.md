@@ -37,6 +37,11 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 - neon names some -dev packages differently (`plasma5support-dev`, `plasma-activities-dev`)
   and has no Qt 6 Kvantum; `deps` maps or skips them. `apt-cache` output is localised in
   the VMs: parse it under `LC_ALL=C`, and never pipe it into `grep -q` under `pipefail`.
+- `base` installs ATP's own libplasma and aeroshell-workspace over neon's packages, so a neon
+  upgrade of `kf6-plasma-framework`/`plasma-workspace` silently undoes them: the task buttons
+  then fail with `Task.qml: Cannot assign to non-existent property "windowTitle"` (a red
+  error icon next to Start). `deps` installs only missing packages, `--no-upgrade`, for this
+  reason; never `apt upgrade` the VM. If it happened anyway, run `setup-atp.sh all`.
 - A locked neon screen: `sudo loginctl unlock-sessions` over ssh (`session` turns autolock
   off for the future).
 - Windows 10 Setup refuses any answer file without a product key, even one that only sets
