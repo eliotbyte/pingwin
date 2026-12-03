@@ -219,17 +219,31 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 - The Customize… link used to open the tray's KCM page; `ExpandedRepresentation` now emits
   `customizeRequested()` for it when no applet of the tray is expanded, and `main.qml` (which
   owns the ExpandedRepresentation instance) shows our window.
-- The panel's menu has one item of ours, "Taskbar settings…". Plasma adds its own "Open Panel
-  Configuration" next to it; a second item of ours that triggered `configure` was a duplicate.
+- The panel's menu (T03) is Windows' taskbar menu: Show desktop, Task manager, Lock the taskbar
+  and the window with the options, with `PlasmaCore.Action { isSeparator: true }` between them
+  (`separator: true` does not exist). The names follow `Style.family`: XP and 7 say "Свойства",
+  10 and 11 "Параметры панели задач", 7's task manager is "Запустить диспетчер задач".
+- "Lock the taskbar" is Plasma's immutability on the containment (`Plasmoid.immutability`), which
+  takes Plasma's own "Add or Manage Widgets…" and "Open Panel Configuration" out of the menu, plus
+  it on every widget (`Plasmoid.applets`): libplasma asks the *corona* for a widget's immutability,
+  not its containment (`Applet::immutability()`), so a locked panel still offers each widget's
+  "Configure …" otherwise. Whatever Plasma adds for the widget under the cursor stays - "Настроить
+  виджет «SevenTasks»…" is there with the taskbar locked too - and our panel has no empty area to
+  right-click (the task manager stretches over the whole middle), so that one item remains.
+- A widget's own `Plasmoid.contextualActions` are the same list in the panel menu: the task
+  manager's four (task manager, labels, search box, heights) repeat T03's menu and the settings
+  window, so they carry `visible: !Plasmoid.containment.immutable` and are gone when locked.
+- `Plasmoid.contextualActions: condition ? [] : [ ... ]` does not parse; gate each action with
+  `visible` instead (or the whole applet fails to load).
 - The VM's tray is the base ATP build: only its `package/` (QML and config) is ours, so
   `rsync .../systemtray/package/ /usr/share/plasma/plasmoids/io.gitgud.wackyideas.systemtray/`
   and a plasmashell restart is enough to try a QML change. A new key in `main.xml` is read from
   the file; the C++ side needs a full build only if it reads the key itself.
 - The stand scene `taskbar-settings` (`tools/vm/scenes.py`) right-clicks the empty panel and
-  walks up the menu to the item: it is the second from the end (Plasma adds "Open Panel
-  Configuration" after ours). It used to press `t`, the mnemonic Qt gave "Taskbar settings…"
-  while the interface was English; once the menu is translated (`Параметры панели задач…`) `t`
-  picks another item and every shot shows the context menu instead of the window.
+  presses Up once, then Enter: with the taskbar locked (the styles' default) our item is the last
+  one in the menu - Plasma's "Open Panel Configuration" is hidden. It used to press `t`, the
+  mnemonic Qt gave "Taskbar settings…" while the interface was English; once the menu is
+  translated (`Свойства` / `Параметры панели задач`) `t` picks another item.
 - The tray's `RangeError: Maximum call stack size exceeded` on Plasma 6.8 is **not** from our
   main.qml: a pristine upstream copy of it (gitgud wackyideas/aerothemeplasma, Plasma/6.8) shows
   it too, and it seemed to go away when the `tasksGrid` `GridView` was taken out - a minimal
