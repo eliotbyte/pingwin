@@ -309,9 +309,13 @@ PlasmoidItem {
     }
 
     // "Desktop": the same as a click on the Show Desktop button at the right end
-    // of the panel, as in the panel's own menu (T03).
+    // of the panel, as in the panel's own menu (T03). The widgets are the
+    // containment's - this applet has none of its own.
     function showDesktop() {
-        const widgets = Plasmoid.applets;
+        const widgets = Plasmoid.containment ? Plasmoid.containment.applets : null;
+        if (!widgets) {
+            return;
+        }
         for (let i = 0; i < widgets.length; ++i) {
             if (widgets[i].pluginName === "io.gitgud.wackyideas.win7showdesktop") {
                 widgets[i].activated();
