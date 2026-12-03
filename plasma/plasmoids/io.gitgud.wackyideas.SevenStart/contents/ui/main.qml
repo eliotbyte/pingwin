@@ -57,7 +57,7 @@ PlasmoidItem {
         return url;
     }
 
-    CompactRepresentation { id: compactRepresentation; anchors.fill: parent }
+    CompactRepresentation { id: compactRepresentation; anchors.fill: parent; appletRoot: kicker }
 
     // Used to run separate programs through this plasmoid.
     Plasma5Support.DataSource {
@@ -78,6 +78,15 @@ PlasmoidItem {
     	    }
     	}
     	signal exited(string cmd, int exitCode, int exitStatus, string stdout, string stderr)
+    }
+
+    Connections {
+        target: menu_executable
+        function onExited(cmd, exitCode, exitStatus, stdout, stderr) {
+            if (cmd === kicker.programProbe) {
+                kicker.readAvailable(stdout);
+            }
+        }
     }
 
     SidePanelModels {
@@ -269,27 +278,54 @@ PlasmoidItem {
         kicker.hideOnWindowDeactivate = true;
     }
 
-    Plasmoid.contextualActions: [
-        PlasmaCore.Action {
-            text: i18n("Edit Applications...")
-            icon.name: "application-menu"
-            onTriggered:  menu_executable.exec("kstart kmenuedit");
-        },
-        PlasmaCore.Action {
-            text: i18n("Task Manager")
-            icon.name: "ksysguardd"
-            onTriggered: {
-                menu_executable.exec("kstart ksysguard");
+    // ---- The menu of a right click on Start (T05, MENU-START) ----
 
+    // Which of the programs behind that menu this system has. One shell run at
+    // start rather than a `command -v` per item: the answer is printed as a
+    // list of names, and an item whose name is not in it is not shown at all -
+    // Windows' "no replacement, no item" rule. The two KCMs hang off kcmshell6
+    // and a .so file, not of a program in $PATH.
+    property var availablePrograms: ({})
+    readonly property string programProbe: "sh -c 'for c in plasma-discover kinfocenter partitionmanager konsole plasma-systemmonitor systemsettings dolphin krunner kcmshell6; do command -v \"$c\" >/dev/null 2>&1 && printf \"%s \" \"$c\"; done; for k in kcm_powerdevilprofilesconfig kcm_networkmanagement; do ls /usr/lib/*/qt6/plugins/plasma/kcms/systemsettings/\"$k\".so >/dev/null 2>&1 && printf \"%s \" \"$k\"; done; printf \"\\n\"'"
+
+    function runCommand(command) {
+        menu_executable.exec(command);
+    }
+
+    function readAvailable(stdout) {
+        const found = {};
+        stdout.split(/\s+/).forEach(name => {
+            if (name.length > 0) {
+                found[name] = true;
+            }
+        });
+        kicker.availablePrograms = found;
+    }
+
+    // "Search" opens Start with the cursor in its search box; the dash does that
+    // by itself, the 10/11 and XP menus focus their search field when they open.
+    function showMenu() {
+        compactRepresentation.showMenu();
+    }
+
+    // "Desktop": the same as a click on the Show Desktop button at the right end
+    // of the panel, as in the panel's own menu (T03).
+    function showDesktop() {
+        const widgets = Plasmoid.applets;
+        for (let i = 0; i < widgets.length; ++i) {
+            if (widgets[i].pluginName === "io.gitgud.wackyideas.win7showdesktop") {
+                widgets[i].activated();
+                return;
             }
         }
-    ]
+    }
 
     Component.onCompleted: {
         windowSystem.focusIn.connect(enableHideOnWindowDeactivate);
         kicker.hideOnWindowDeactivate = true;
 
         dragHelper.dropped.connect(resetDragSource);
+        menu_executable.exec(kicker.programProbe);
     }
 
 }

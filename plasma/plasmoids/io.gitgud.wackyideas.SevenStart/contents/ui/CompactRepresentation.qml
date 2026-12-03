@@ -25,6 +25,7 @@ import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.aeroshell.style
+import org.kde.plasma.private.sessions as Sessions
 
 
 Item {
@@ -39,6 +40,9 @@ Item {
     readonly property color windowsLogoColor: Style.family === "11" ? "#0067c0" : "#ffffff"
 
     property QtObject dashWindow: null
+    // The applet itself (main.qml): the menu of a right click asks it to run
+    // programs and to open the Start menu for "Search".
+    property QtObject appletRoot: null
 
     Layout.minimumWidth: startWidth
     Layout.maximumWidth: startWidth
@@ -76,6 +80,26 @@ Item {
     // would close what it just opened. Two calls closer than this are one
     // gesture; a second press of Win comes later.
     property double lastShow: 0
+
+    // Windows' right click on Start: the menu of system tools (MENU-START).
+    // Taking the press here keeps Plasma's own applet menu away - it would come
+    // with "Configure Seven Start…" and the panel's items in it.
+    MouseArea {
+        anchors.fill: parent
+        acceptedButtons: Qt.RightButton
+        onPressed: {
+            const pos = root.mapToGlobal(0, 0);
+            startMenu.showAt(pos.x, pos.y);
+        }
+    }
+
+    Sessions.SessionManagement { id: sessionManagement }
+
+    StartMenu {
+        id: startMenu
+        appletRoot: root.appletRoot
+        session: sessionManagement
+    }
 
     function showMenu() {
         if (windowsStart) {
