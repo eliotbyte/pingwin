@@ -215,6 +215,34 @@ def start(q, scr):
     q.click(*widget_xy(START, scr), scr)
 
 
+def start_key(q, scr):
+    """Press and release Win: the Start menu opens (KEY-001).
+
+    With X-Plasma-Provides in our SevenStart metadata.json plasmashell's
+    "activate application launcher" action finds our applet, so a single Meta
+    press gets here. The pointer is parked off the panel first, so the shot is
+    of the menu, not of a tooltip.
+    """
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+    q.key("meta_l")
+    time.sleep(1.2)
+
+
+def start_type(q, scr):
+    """Win, then type: the letters go into the Start menu's search box (KEY-009).
+
+    Typed one key at a time, as a person would: the menu has to be up and the
+    search field focused before the first letter lands.
+    """
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+    q.key("meta_l")
+    time.sleep(1.0)
+    for ch in "konsole":
+        q.key(ch)
+        time.sleep(0.08)
+    time.sleep(1.0)
+
+
 def desktop_menu(q, scr):
     q.click(scr[0] * 2 // 3, scr[1] // 3, scr, button="right")
 
@@ -269,6 +297,8 @@ SCENES = {
     "taskbar-settings": taskbar_settings,
     "start-hover": start_hover,
     "start": start,
+    "start-key": start_key,
+    "start-type": start_type,
     "desktop-menu": desktop_menu,
     "clock": clock,
     "explorer": explorer,
@@ -280,7 +310,7 @@ VM = {"name": None}
 # manifest: the 7 face of Start needs the 6.8 workspace (its menu is a
 # PlasmaCore.Dialog built with 6.8-only properties and does not come up on 6.6).
 SKIP = {
-    "7": {"start", "start-hover"},
+    "7": {"start", "start-hover", "start-key", "start-type"},
 }
 
 # The rest of PLASMA_SCENES need windows placed like the stand's (explorer,
