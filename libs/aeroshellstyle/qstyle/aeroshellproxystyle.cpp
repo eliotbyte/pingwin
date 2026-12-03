@@ -675,11 +675,17 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
                 return;
             }
             const bool selected = item->state & State_Selected;
+            const bool enabled = item->state & State_Enabled;
             if (selected) {
                 painter->fillRect(item->rect, m_info.isDark() ? QColor(QStringLiteral("#316ac5")) : m_tokens.chrome.menuSelected);
             }
-            const QColor textColor = selected ? (m_info.isDark() ? QColor(Qt::white) : m_tokens.chrome.menuSelectedText)
-                                              : (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : m_tokens.chrome.menuText);
+            // Windows greys a menu item it cannot use now (a maximized window
+            // has no Restore and no Move): the label, the check mark and the
+            // submenu arrow all take the disabled colour, the highlight under
+            // the cursor stays.  Dark XP names its own grey in the style.
+            const QColor textColor = !enabled ? m_tokens.chrome.menuDisabledText
+                                              : selected ? (m_info.isDark() ? QColor(Qt::white) : m_tokens.chrome.menuSelectedText)
+                                                         : (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : m_tokens.chrome.menuText);
             painter->setPen(textColor);
             painter->setFont(item->font);
             int x = item->rect.left() + 4;

@@ -140,6 +140,7 @@ ChromeTokens ChromeTokens::fromJson(const QJsonObject &json)
     t.menuBorder = color(json, "menuBorder", t.menuBorder);
     t.menuSelected = color(json, "menuSelected", t.menuSelected);
     t.menuText = color(json, "menuText", t.menuText);
+    t.menuDisabledText = color(json, "menuDisabledText", t.menuDisabledText);
     t.menuSelectedText = color(json, "menuSelectedText", t.menuSelectedText);
     t.menuSeparator = color(json, "menuSeparator", t.menuSeparator);
 

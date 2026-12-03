@@ -136,6 +136,9 @@
                 "mark": "#21a121",
                 "markDisabled": "#c9c9c2"
             }
+        },
+        "chrome": {
+            "menuDisabledText": "#aca899"
         }
     },
 
@@ -271,6 +274,9 @@
                                 "mark": "#77d177",
                                 "markDisabled": "#6a6a70"
                             }
+                        },
+                        "chrome": {
+                            "menuDisabledText": "#7a7a80"
                         }
                     }
                 }

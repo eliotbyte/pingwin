@@ -233,6 +233,7 @@
             "menuBorder": "#a0b4c8",
             "menuSelected": "#cce8ff",
             "menuText": "#000000",
+            "menuDisabledText": "#6d6d6d",
             "menuSelectedText": "#000000",
             "menuSeparator": "#c5d7e8",
             "toolHotTop": "#f2f9ff",

@@ -88,6 +88,7 @@ struct AEROSHELLSTYLE_EXPORT ChromeTokens {
     QColor menuBorder = QColor(QStringLiteral("#d5d2c5"));
     QColor menuSelected = QColor(QStringLiteral("#316ac5"));
     QColor menuText = QColor(QStringLiteral("#000000"));
+    QColor menuDisabledText = QColor(QStringLiteral("#6d6d6d"));
     QColor menuSelectedText = QColor(QStringLiteral("#ffffff"));
     QColor menuSeparator = QColor(QStringLiteral("#d5d2c5"));
 
