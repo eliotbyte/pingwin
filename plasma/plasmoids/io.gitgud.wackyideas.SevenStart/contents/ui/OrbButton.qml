@@ -21,6 +21,15 @@ Item {
 
     signal clicked
 
+    // The panel's layout takes the button's width from the Loader's implicit
+    // width. A plain Item has none, so the applet came out 0 px wide, the orb
+    // was drawn centred on that zero-size point (half of it off the left edge
+    // of the screen) and a click on the panel's left end missed it: the menu
+    // never opened. The StartButton is the only child with a size of its own,
+    // so the orb's implicit size is its.
+    implicitWidth: button.implicitWidth
+    implicitHeight: button.implicitHeight
+
     function repositionWindow() {
         button.repositionWindow()
     }
