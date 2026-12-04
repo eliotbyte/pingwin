@@ -364,6 +364,30 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   menus use. It can be a child of an `Item`, not of a `PlasmaCore.Dialog` (whose default
   property takes only QQuickItem) - a dialog of a dialog is the same: declare them as siblings.
 
+## Тишина (T22)
+
+- Стиль гасит шум Plasma блоком `apply.quiet`, одинаковым во всех четырёх стилях; его
+  пишет применятель, ничего не удаляется и не выключается пакетами:
+  - `apply.quiet.kded` -> `kded5rc`, `[Module-<id>] autoload=false`: `kded_plasma_welcome`
+    (окно «Помощник первого запуска» на первом входе и страница «что нового» после
+    обновления), `donationmessage` (в декабре просит пожертвование), `distroreleasenotifier`
+    («Доступно обновление» при каждом старте kded), `browserintegrationreminder`
+    (напоминание о Plasma Browser Integration). После записи применятель зовёт
+    `org.kde.kded6 /kded org.kde.kded6.reconfigure`: kded читает файл только при старте.
+  - KF6-ный kded6 читает **kded5rc**, а не kded6rc — файл так и называется (проверено
+    `isModuleAutoloaded` на neon 6.8).
+  - `apply.quiet.config.PlasmaDiscoverUpdates [Global] RequiredNotificationInterval=86400`:
+    уведомитель Discover не выключен, а показывает одно уведомление об обновлениях в сутки
+    (это и его значение по умолчанию; UPD-003).
+  - `apply.quiet.applets` -> настройка самого апплета в `plasma-<оболочка>-appletsrc`,
+    группой `[Containments][N][Applets][M]([Applets][K])[Configuration][General]`:
+    `org.kde.plasma.devicenotifier` `popupOnNewDevice=false` — при подключении флешки не
+    выезжает окно выбора действия. Вложенные апплеты лотка не видны скриптам plasmashell
+    (`panels()[0].widgetById` их не находит), поэтому применятель обходит файл по `plugin=`.
+- Сцены стенда `login`, `shell-restart`, `usb` (`tools/vm/scenes.py`) снимают тишину:
+  `login` перезагружает ВМ и снимает через 30 с после подъёма оболочки, `shell-restart` —
+  через 30 с после перезапуска plasmashell.
+
 ## Translations
 
 - `tools/i18n/plasmoid-po.sh PACKAGE_DIR` collects every `i18n()` string of the
