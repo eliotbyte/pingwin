@@ -111,12 +111,33 @@ PlasmaCore.Dialog {
     width: 648
     height: 600
 
-    // Windows 10 opens the menu at the screen's left edge, its bottom on the
-    // taskbar: left of Start's own button, which is the panel's first item.
+    // Windows 10 opens the menu out of the panel, wherever the panel is
+    // (TB-012): above it at the screen's left edge for a bottom panel, below it
+    // for a top one, and beside it at the top of the screen for a panel on
+    // either side - measured on the reference Windows 10, whose menu opens at
+    // x = 48, y = 0 from a left taskbar and at the taskbar's left edge, y = 0
+    // from a right one.
     function place() {
         const pos = button.mapToGlobal(0, 0);
-        x = Math.max(0, pos.x);
-        y = Math.max(0, pos.y - height);
+        const edge = plasmoidItem.Plasmoid.location;
+        // The panel's thickness is the button's own side across the panel
+        // (`Plasmoid.containment.thickness` comes back undefined here, and a
+        // NaN x left the menu to KWin, which clamped it to the screen's edge).
+        const thickness = (edge === PlasmaCore.Types.LeftEdge || edge === PlasmaCore.Types.RightEdge)
+                          ? button.width : button.height;
+        if (edge === PlasmaCore.Types.TopEdge) {
+            x = Math.max(0, pos.x);
+            y = pos.y + thickness;
+        } else if (edge === PlasmaCore.Types.LeftEdge) {
+            x = pos.x + thickness;
+            y = 0;
+        } else if (edge === PlasmaCore.Types.RightEdge) {
+            x = pos.x - width;
+            y = 0;
+        } else {
+            x = Math.max(0, pos.x);
+            y = Math.max(0, pos.y - height);
+        }
     }
     function toggle() {
         visible = !visible;

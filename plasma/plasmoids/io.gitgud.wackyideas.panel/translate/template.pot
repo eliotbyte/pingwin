@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 20:05+0300\n"
+"POT-Creation-Date: 2026-12-04 22:24+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -74,6 +74,21 @@ msgstr ""
 msgid "large"
 msgstr ""
 
+msgid "Taskbar location on screen:"
+msgstr ""
+
+msgid "Bottom"
+msgstr ""
+
+msgid "Top"
+msgstr ""
+
+msgid "Left"
+msgstr ""
+
+msgid "Right"
+msgstr ""
+
 msgid "Task buttons:"
 msgstr ""
 
@@ -90,6 +105,9 @@ msgid "in the taskbar"
 msgstr ""
 
 msgid "in a window"
+msgstr ""
+
+msgid "Use small taskbar buttons"
 msgstr ""
 
 msgid "Hide inactive icons"

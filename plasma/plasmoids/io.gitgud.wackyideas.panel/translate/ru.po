@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 20:05+0300\n"
+"POT-Creation-Date: 2026-12-04 22:23+0300\n"
 "PO-Revision-Date: 2026-12-03 16:25+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -75,6 +75,21 @@ msgstr "обычная"
 msgid "large"
 msgstr "большая"
 
+msgid "Taskbar location on screen:"
+msgstr "Положение панели задач на экране:"
+
+msgid "Bottom"
+msgstr "Внизу"
+
+msgid "Top"
+msgstr "Вверху"
+
+msgid "Left"
+msgstr "Слева"
+
+msgid "Right"
+msgstr "Справа"
+
 msgid "Task buttons:"
 msgstr "Кнопки панели задач:"
 
@@ -92,6 +107,9 @@ msgstr "на панели задач"
 
 msgid "in a window"
 msgstr "в окне"
+
+msgid "Use small taskbar buttons"
+msgstr "Использовать маленькие кнопки панели задач"
 
 msgid "Hide inactive icons"
 msgstr "Скрывать неиспользуемые значки"

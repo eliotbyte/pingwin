@@ -14,6 +14,7 @@ import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
 import org.kde.plasma.components as PC3
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 
 Window {
     id: dialog
@@ -23,7 +24,7 @@ Window {
 
     flags: Qt.Dialog
     title: i18n("Taskbar and Start Menu Properties")
-    width: Kirigami.Units.gridUnit * 26
+    width: Kirigami.Units.gridUnit * 32
     height: column.implicitHeight + Kirigami.Units.gridUnit * 2
     color: Kirigami.Theme.backgroundColor
 
@@ -76,6 +77,23 @@ Window {
                     }
                 }
 
+                PC3.Label { text: i18n("Taskbar location on screen:") }
+                Flow {
+                    spacing: Kirigami.Units.smallSpacing
+                    Repeater {
+                        model: [{t: i18n("Bottom"), v: PlasmaCore.Types.BottomEdge},
+                                {t: i18n("Top"), v: PlasmaCore.Types.TopEdge},
+                                {t: i18n("Left"), v: PlasmaCore.Types.LeftEdge},
+                                {t: i18n("Right"), v: PlasmaCore.Types.RightEdge}]
+                        PC3.RadioButton {
+                            required property var modelData
+                            text: modelData.t
+                            checked: dialog.panelLocation === modelData.v
+                            onClicked: dialog.panelLocation = modelData.v
+                        }
+                    }
+                }
+
                 PC3.Label { text: i18n("Task buttons:") }
                 RowLayout {
                     PC3.RadioButton {
@@ -103,6 +121,15 @@ Window {
                         onClicked: dialog.hiddenInline = false
                     }
                 }
+            }
+
+            // Windows 10 and 11: a lower taskbar with smaller icons (TB-015).
+            // XP and 7 have no such item in this window.
+            PC3.CheckBox {
+                visible: Style.family === "10" || Style.family === "11"
+                text: i18n("Use small taskbar buttons")
+                checked: dialog.smallButtons
+                onToggled: dialog.smallButtons = checked
             }
 
             PC3.CheckBox {
@@ -159,6 +186,8 @@ Window {
     property bool hideInactive: true
     property bool hiddenInline: false
     property bool showDesktopButton: true
+    property bool smallButtons: false
+    property int panelLocation: PlasmaCore.Types.BottomEdge
 
     function trayConfig() {
         return panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.systemtray") : null;
@@ -178,6 +207,8 @@ Window {
         hideInactive = tray ? tray.showAllItems !== true : true;
         hiddenInline = tray ? tray.hiddenArea === "panel" : false;
         showDesktopButton = Plasmoid.configuration.showDesktopButton !== false;
+        smallButtons = Plasmoid.configuration.smallButtons === true;
+        panelLocation = panelRoot && panelRoot.panel ? panelRoot.panel.location : PlasmaCore.Types.BottomEdge;
     }
 
     function apply() {
@@ -200,9 +231,15 @@ Window {
         Plasmoid.configuration.panelThickness = panelHeight;
         Plasmoid.configuration.startCentred = startCentred;
         Plasmoid.configuration.showDesktopButton = showDesktopButton;
+        Plasmoid.configuration.smallButtons = smallButtons;
         Plasmoid.configuration.writeConfig();
         if (panelRoot && panelRoot.panel) {
-            panelRoot.panel.thickness = panelHeight;
+            // The thickness follows the small-buttons switch, and the panel
+            // moves to the chosen edge: both at once, nothing logs out.
+            panelRoot.applyThickness();
+            if (panelRoot.panel.location !== panelLocation) {
+                panelRoot.panel.location = panelLocation;
+            }
         }
     }
 }
