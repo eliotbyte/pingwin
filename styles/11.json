@@ -36,6 +36,23 @@
             "locked": true
         },
         "tray": { "hiddenArea": "popup", "hideInactive": true },
+        "quiet": {
+            "kded": ["browserintegrationreminder", "distroreleasenotifier", "donationmessage", "kded_plasma_welcome"],
+            "config": {
+                "PlasmaDiscoverUpdates": {
+                    "Global": {
+                        "RequiredNotificationInterval": "86400"
+                    }
+                }
+            },
+            "applets": {
+                "org.kde.plasma.devicenotifier": {
+                    "General": {
+                        "popupOnNewDevice": "false"
+                    }
+                }
+            }
+        },
         "icons": "breeze",
         "widgetStyle": "aeroshell",
         "cursor": { "theme": "breeze_cursors", "size": 24 },

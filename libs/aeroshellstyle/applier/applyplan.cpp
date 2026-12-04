@@ -5,6 +5,7 @@
 
 #include <QDBusConnection>
 #include <QDBusMessage>
+#include <QDir>
 #include <QJsonArray>
 #include <QProcess>
 #include <QStandardPaths>
@@ -42,6 +43,17 @@ ApplyAction write(const QString &file, const QString &group, const QString &key,
     return a;
 }
 
+ApplyAction applet(const QString &plugin, const QString &group, const QString &key, const QString &value)
+{
+    ApplyAction a;
+    a.kind = ApplyAction::Kind::WriteAppletConfig;
+    a.plugin = plugin;
+    a.group = group;
+    a.key = key;
+    a.value = value;
+    return a;
+}
+
 const QStringList knownApplyKeys = {
     u"icons"_s,
     u"shortcuts"_s,
@@ -54,6 +66,7 @@ const QStringList knownApplyKeys = {
     u"effects"_s,
     u"panel"_s,
     u"tray"_s,
+    u"quiet"_s,
 };
 
 // "fonts" key -> kdeglobals group/key
@@ -86,6 +99,8 @@ QString ApplyAction::describe() const
         return u"run %1 %2%3"_s.arg(program, arguments.join(u' '), required ? u" (required)"_s : QString());
     case Kind::WriteConfig:
         return u"write %1 [%2] %3=%4"_s.arg(file, group, key, value);
+    case Kind::WriteAppletConfig:
+        return u"write applet %1 [%2] %3=%4"_s.arg(plugin, group, key, value);
     case Kind::DBusCall:
         return u"dbus %1 %2 %3.%4"_s.arg(service, path, interface, method)
             + (dbusArguments.isEmpty() ? QString() : u" "_s + dbusArguments.join(u' '));
@@ -164,6 +179,58 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
             plan.actions << write(u"kwinrc"_s, u"Plugins"_s, effect.toString() + u"Enabled"_s, enabled ? u"true"_s : u"false"_s);
         }
     }
+
+    // 5b. Silence. Plasma shows several things of its own that Windows does
+    // not: the welcome centre on the first login and after an update, the
+    // yearly donation request, the "new system release" notice at every
+    // login, the browser integration reminder, and the device notifier
+    // flying out over the taskbar when a disk is plugged in. Each is turned
+    // off through the setting of the program that shows it - nothing is
+    // removed or uninstalled, and the same block is in every style.
+    const QJsonObject quiet = apply.value(u"quiet").toObject();
+    // kded modules: [Module-<name>] autoload=false in kded5rc (the file
+    // KF6's kded6 reads, despite the name).
+    for (const QJsonValue &module : quiet.value(u"kded").toArray()) {
+        if (module.isString()) {
+            plan.actions << write(u"kded5rc"_s, u"Module-%1"_s.arg(module.toString()), u"autoload"_s, u"false"_s);
+        } else {
+            plan.warnings << u"apply.quiet.kded must be a list of module names"_s;
+        }
+    }
+    // kded6 reads the file once at start: this is what makes a switch work
+    // without a new login (the same call kded's own settings page sends).
+    if (quiet.value(u"kded"_s).isArray()) {
+        ApplyAction reload;
+        reload.kind = ApplyAction::Kind::DBusCall;
+        reload.service = u"org.kde.kded6"_s;
+        reload.path = u"/kded"_s;
+        reload.interface = u"org.kde.kded6"_s;
+        reload.method = u"reconfigure"_s;
+        plan.actions << reload;
+    }
+    // Plain config entries: file -> group -> key, the shape apply.shortcuts
+    // uses. The Discover notifier is not off: it keeps one notification
+    // about updates a day (UPD-003), which is its default interval, written
+    // here so that it stays so.
+    const auto writeConfigTree = [&plan](const QJsonObject &tree, auto &&makeAction) {
+        for (auto file = tree.constBegin(); file != tree.constEnd(); ++file) {
+            const QJsonObject groups = file.value().toObject();
+            for (auto group = groups.constBegin(); group != groups.constEnd(); ++group) {
+                const QJsonObject keys = group.value().toObject();
+                for (auto key = keys.constBegin(); key != keys.constEnd(); ++key) {
+                    plan.actions << makeAction(file.key(), group.key(), key.key(), key.value().toString());
+                }
+            }
+        }
+    };
+    writeConfigTree(quiet.value(u"config"_s).toObject(), [](const QString &file, const QString &group, const QString &key, const QString &value) {
+        return write(file, group, key, value);
+    });
+    // Settings of an applet (the device notifier's popup): the applet's own
+    // "Configuration" group in the shell's appletsrc, found by plugin name.
+    writeConfigTree(quiet.value(u"applets"_s).toObject(), [](const QString &plugin, const QString &group, const QString &key, const QString &value) {
+        return applet(plugin, group, key, value);
+    });
 
     // 6. Programs for the rest
     const QJsonObject cursor = apply.value(u"cursor").toObject();
@@ -309,6 +376,43 @@ int runProgram(const QString &program, const QStringList &arguments)
     return QProcess::execute(program, arguments);
 }
 
+namespace
+{
+/// Writes one setting of every applet of a given plugin into the shell's
+/// appletsrc, under the applet's own [Configuration][<group>]. The panel's
+/// applets are reachable from plasmashell's scripting, but the tray's nested
+/// items (the device notifier among them) are not: they live in the tray
+/// applet's own [Applets][N] group, so the file is walked for the plugin name.
+bool writeAppletConfig(const QString &plugin, const QString &groupName, const QString &key, const QString &value)
+{
+    bool found = false;
+    const QStringList files = QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation))
+                                  .entryList({u"plasma-*-appletsrc"_s}, QDir::Files);
+    for (const QString &name : files) {
+        auto config = KSharedConfig::openConfig(name, KConfig::NoGlobals);
+        bool changed = false;
+        const std::function<void(const KConfigGroup &)> walk = [&](const KConfigGroup &group) {
+            if (group.readEntry(u"plugin"_s, QString()) == plugin) {
+                KConfigGroup target = group.group(u"Configuration"_s).group(groupName);
+                target.writeEntry(key, value, KConfig::Notify);
+                found = changed = true;
+            }
+            const QStringList children = group.groupList();
+            for (const QString &child : children) {
+                walk(group.group(child));
+            }
+        };
+        for (const QString &name : config->groupList()) {
+            walk(config->group(name));
+        }
+        if (changed) {
+            config->sync();
+        }
+    }
+    return found;
+}
+} // namespace
+
 ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
 {
     ApplyResult result;
@@ -349,6 +453,12 @@ ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
             group.writeEntry(action.key, action.value, KConfig::Notify);
             if (!written.contains(config)) {
                 written << config;
+            }
+            break;
+        }
+        case ApplyAction::Kind::WriteAppletConfig: {
+            if (!writeAppletConfig(action.plugin, action.group, action.key, action.value)) {
+                result.messages << u"%1: no such applet, %2 not written"_s.arg(action.plugin, action.key);
             }
             break;
         }

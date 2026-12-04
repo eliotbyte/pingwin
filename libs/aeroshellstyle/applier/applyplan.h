@@ -17,6 +17,7 @@ struct ApplyAction {
     enum class Kind {
         Run, ///< run a program
         WriteConfig, ///< write one config entry (with change notification)
+        WriteAppletConfig, ///< write one setting of an applet, by its plugin name
         DBusCall, ///< call a D-Bus method on the session bus
         SaveLastApplied, ///< remember the style in aeroshellrc
     };
@@ -33,6 +34,8 @@ struct ApplyAction {
     QString group;
     QString key;
     QString value;
+    // WriteAppletConfig
+    QString plugin; ///< the applet's plugin name, e.g. org.kde.plasma.devicenotifier
     // DBusCall
     QString service;
     QString path;

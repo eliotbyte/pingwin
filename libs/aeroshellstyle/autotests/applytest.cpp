@@ -38,6 +38,16 @@ const ApplyAction *findWrite(const ApplyPlan &plan, const QString &file, const Q
     return nullptr;
 }
 
+const ApplyAction *findApplet(const ApplyPlan &plan, const QString &plugin, const QString &group, const QString &key)
+{
+    for (const auto &a : plan.actions) {
+        if (a.kind == ApplyAction::Kind::WriteAppletConfig && a.plugin == plugin && a.group == group && a.key == key) {
+            return &a;
+        }
+    }
+    return nullptr;
+}
+
 // Without D-Bus calls, so tests never reconfigure the running KWin.
 ApplyPlan withoutDBus(ApplyPlan plan)
 {
@@ -67,14 +77,23 @@ private Q_SLOTS:
         QStandardPaths::setTestModeEnabled(true);
         m_repoCatalog.load({QStringLiteral(STYLES_DIR)});
         QVERIFY(m_repoCatalog.errors().isEmpty());
+        // The shell's appletsrc, as far as the applier sees it: the tray's
+        // nested items are applets of their own, stored under the tray applet.
+        QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation));
+        QFile appletsrc(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/plasma-test-appletsrc"_s);
+        QVERIFY(appletsrc.open(QIODevice::WriteOnly));
+        appletsrc.write("[Containments][2][Applets][5]\nplugin=io.gitgud.wackyideas.systemtray\n\n"
+                        "[Containments][2][Applets][5][Applets][9]\nplugin=org.kde.plasma.devicenotifier\n");
+        appletsrc.close();
     }
 
     void cleanup()
     {
-        for (const auto &name : {u"kdeglobals"_s, u"kwinrc"_s, u"aeroshellrc"_s}) {
+        for (const auto &name : {u"kdeglobals"_s, u"kwinrc"_s, u"aeroshellrc"_s, u"kded5rc"_s, u"PlasmaDiscoverUpdates"_s}) {
             QFile::remove(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u'/' + name);
             KSharedConfig::openConfig(name, KConfig::NoGlobals)->reparseConfiguration();
         }
+        KSharedConfig::openConfig(u"plasma-test-appletsrc"_s, KConfig::NoGlobals)->reparseConfiguration();
     }
 
     void merge()
@@ -230,7 +249,10 @@ private Q_SLOTS:
 
         // still reconfigured and remembered: the look-and-feel package carries the theme
         const auto calls = ofKind(plan, ApplyAction::Kind::DBusCall);
-        QCOMPARE(calls.size(), 2);
+        // kded for the quiet settings, KWin, then the taskbar
+        QCOMPARE(calls.size(), 3);
+        QCOMPARE(calls.first().service, u"org.kde.kded6"_s);
+        QCOMPARE(calls.at(1).service, u"org.kde.KWin"_s);
         QCOMPARE(calls.last().service, u"org.kde.plasmashell"_s);
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"p.height = 30;"_s));
         // XP keeps Start at the left, and the script says so, so that coming
@@ -245,6 +267,49 @@ private Q_SLOTS:
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('locked', true)"_s));
         QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
         QCOMPARE(plan.actions.last().family, u"xp"_s);
+    }
+
+    void planQuiet()
+    {
+        const ApplyPlan plan = buildApplyPlan(u"7"_s, u"aero"_s, u"light"_s, m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"light"_s));
+        QVERIFY2(plan.warnings.isEmpty(), qPrintable(plan.warnings.join(u'\n')));
+
+        // Plasma's own windows and reminders, off through the kded modules'
+        // setting: the welcome centre, the donation request, the new release
+        // notice at every login and the browser integration reminder
+        for (const auto &module : {u"donationmessage"_s, u"distroreleasenotifier"_s, u"kded_plasma_welcome"_s, u"browserintegrationreminder"_s}) {
+            const ApplyAction *action = findWrite(plan, u"kded5rc"_s, u"Module-%1"_s.arg(module), u"autoload"_s);
+            QVERIFY2(action, qPrintable(module));
+            QCOMPARE(action->value, u"false"_s);
+        }
+
+        // Discover keeps its notifier: one notification about available
+        // updates a day, as UPD-003 asks
+        const ApplyAction *interval = findWrite(plan, u"PlasmaDiscoverUpdates"_s, u"Global"_s, u"RequiredNotificationInterval"_s);
+        QVERIFY(interval);
+        QCOMPARE(interval->value, u"86400"_s);
+
+        // The device notifier no longer flies out over the taskbar when a
+        // disk is plugged in; opening it by hand still shows the disks
+        const ApplyAction *popup = findApplet(plan, u"org.kde.plasma.devicenotifier"_s, u"General"_s, u"popupOnNewDevice"_s);
+        QVERIFY(popup);
+        QCOMPARE(popup->value, u"false"_s);
+    }
+
+    void quietIsTheSameInEveryStyle()
+    {
+        QJsonObject first;
+        for (const QString &family : m_repoCatalog.families()) {
+            const QString variant = m_repoCatalog.variants(family).value(0);
+            const QString mode = m_repoCatalog.modes(family, variant).value(0);
+            const QJsonObject quiet = m_repoCatalog.applySettings(family, variant, mode).value(u"quiet"_s).toObject();
+            QVERIFY2(!quiet.isEmpty(), qPrintable(family));
+            if (first.isEmpty()) {
+                first = quiet;
+            } else {
+                QVERIFY2(quiet == first, qPrintable(family));
+            }
+        }
     }
 
     void planPanelStartNotABool()
