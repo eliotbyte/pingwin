@@ -2020,10 +2020,11 @@ void FolderModel::updateActions()
 
     if (QAction *undo = m_actionCollection.action(QStringLiteral("undo"))) {
         // Windows shows "Отменить <действие>" only while there is something to
-        // undo, and names the action: a plain "Отменить действие" is Plasma's.
+        // undo, and names the action; FileUndoManager's undoText() is that text
+        // already ("Отменить создание ссылки"), so it is not prefixed again.
         const QString undoText = KIO::FileUndoManager::self()->undoText();
         undo->setVisible(KIO::FileUndoManager::self()->isUndoAvailable() && !undoText.isEmpty());
-        undo->setText(undoText.isEmpty() ? i18n("&Undo") : i18n("&Undo %1", undoText));
+        undo->setText(undoText.isEmpty() ? i18n("&Undo") : undoText);
     }
 
     if (QAction *rename = m_actionCollection.action(QStringLiteral("rename"))) {
