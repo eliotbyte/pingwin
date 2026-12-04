@@ -251,6 +251,21 @@ def start_type(q, scr):
     time.sleep(1.0)
 
 
+def start_search(q, scr):
+    """Win, then "kon": the results in place of the menu, the first row selected (ST-002).
+
+    The same typing as start_type, a shorter word: Windows 10 keeps the best
+    matches of the query at the top of the menu itself (T09).
+    """
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+    q.key("meta_l")
+    time.sleep(1.0)
+    for ch in "kon":
+        q.key(ch)
+        time.sleep(0.1)
+    time.sleep(1.0)
+
+
 def desktop_menu(q, scr):
     q.click(scr[0] * 2 // 3, scr[1] // 3, scr, button="right")
 
@@ -406,6 +421,7 @@ SCENES = {
     "start-menu-rclick": start_menu_rclick,
     "start-key": start_key,
     "start-type": start_type,
+    "start-search": start_search,
     "desktop-menu": desktop_menu,
     "clock": clock,
     "explorer": explorer,
