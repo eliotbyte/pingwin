@@ -67,6 +67,7 @@ const QStringList knownApplyKeys = {
     u"panel"_s,
     u"tray"_s,
     u"quiet"_s,
+    u"tasks"_s,
 };
 
 // "fonts" key -> kdeglobals group/key
@@ -277,7 +278,9 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     // that has to be written too.
     const QJsonObject panel = apply.value(u"panel").toObject();
     const QJsonObject tray = apply.value(u"tray").toObject();
-    if (panel.contains(u"height") || panel.contains(u"startCentred") || panel.contains(u"showDesktopButton") || panel.contains(u"locked") || !tray.isEmpty()) {
+    const QJsonObject tasks = apply.value(u"tasks").toObject();
+    if (panel.contains(u"height") || panel.contains(u"startCentred") || panel.contains(u"showDesktopButton") || panel.contains(u"locked") || !tray.isEmpty()
+        || !tasks.isEmpty()) {
         QStringList statements;
         bool valid = false;
         const auto panelKey = [&statements](const QString &key, const QString &value) {
@@ -342,6 +345,31 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
             } else {
                 plan.warnings << u"apply.tray.hideInactive must be true or false"_s;
             }
+        }
+        // The task buttons of each Windows (T21): XP shows the window title and
+        // groups only when the taskbar is full; 7, 10 and 11 show icons only and
+        // always group. The Aero glow that follows the mouse is 7's alone.
+        const auto taskKey = [&statements](const QString &key, const QString &value) {
+            statements << u"p.widgets().forEach(function (w) { if (w.type == 'io.gitgud.wackyideas.seventasks') { w.currentConfigGroup = ['General']; w.writeConfig('%1', %2); } });"_s.arg(key, value);
+        };
+        static const QList<std::pair<QString, QString>> taskBools = {
+            {u"labels"_s, u"showLabels"_s},
+            {u"groupOnlyWhenFull"_s, u"onlyGroupWhenFull"_s},
+            {u"glow"_s, u"disableHottracking"_s},
+        };
+        for (const auto &[jsonKey, configKey] : taskBools) {
+            if (!tasks.contains(jsonKey)) {
+                continue;
+            }
+            const QJsonValue v = tasks.value(jsonKey);
+            if (!v.isBool()) {
+                plan.warnings << u"apply.tasks.%1 must be true or false"_s.arg(jsonKey);
+                continue;
+            }
+            // "glow" is the opposite of the task manager's key.
+            const bool on = configKey == u"disableHottracking" ? !v.toBool() : v.toBool();
+            taskKey(configKey, on ? u"true"_s : u"false"_s);
+            valid = true;
         }
         if (valid) {
             ApplyAction resize;

@@ -18,6 +18,7 @@ import org.kde.ksvg as KSvg
 import org.kde.plasma.workspace.dbus as DBus
 
 import org.kde.plasma.plasmoid
+import org.aeroshell.style
 
 PlasmoidItem {
 	id: root
@@ -39,10 +40,14 @@ PlasmoidItem {
 
 	Plasmoid.backgroundHints: PlasmaCore.Types.NoBackground
 
-	Layout.minimumWidth: Kirigami.Units.iconSizes.medium
+	Layout.minimumWidth: flat && !vertical ? flatSize : Kirigami.Units.iconSizes.medium
 	Layout.minimumHeight: Kirigami.Units.iconSizes.medium
 
-	Layout.maximumWidth: vertical ? Layout.minimumWidth : Math.max(1, Plasmoid.configuration.size)
+	// Windows 10: a 5 px strip with a thin line at its left; 11: 8 px, the line
+	// only under the mouse; 7 keeps its glass button.
+	readonly property bool flat: Style.family === "10" || Style.family === "11"
+	readonly property int flatSize: Style.family === "11" ? 8 : 5
+	Layout.maximumWidth: vertical ? Layout.minimumWidth : (flat ? flatSize : Math.max(1, Plasmoid.configuration.size))
 	Layout.maximumHeight: vertical ? Math.max(1, Plasmoid.configuration.size) : Layout.minimumHeight
 
 	Layout.preferredWidth: Layout.maximumWidth
@@ -214,9 +219,21 @@ PlasmoidItem {
 			anchors {
 				fill: parent;
 			}
+			visible: !root.flat
 			imagePath: Qt.resolvedUrl("svgs/showdesktop.svg")
 			prefix: mouseArea.state
 
+		}
+		Rectangle {
+			visible: root.flat
+			anchors.fill: parent
+			color: mouseArea.containsMouse ? (Style.family === "11" ? "#14000000" : "#1affffff") : "transparent"
+			Rectangle {
+				anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+				width: 1
+				color: Style.family === "11" ? "#858585" : "#5c5c5c"
+				visible: Style.family === "10" || mouseArea.containsMouse
+			}
 		}
 
 	}

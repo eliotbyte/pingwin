@@ -101,7 +101,7 @@ ListView {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: Kirigami.Units.gridUnit-1
-        visible: !taskList.atXBeginning;
+        visible: !taskList.atXBeginning && !tasks.centred;
 
         Shape {
             width: 4
@@ -141,7 +141,7 @@ ListView {
         anchors.top: parent.top
         anchors.bottom: parent.bottom
         width: Kirigami.Units.gridUnit-1
-        visible: !taskList.atXEnd;
+        visible: !taskList.atXEnd && !tasks.centred;
 
         Shape {
             width: 4

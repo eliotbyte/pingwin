@@ -10,6 +10,8 @@ import QtQml 2.15
 
 import org.kde.plasma.plasmoid 2.0
 import org.kde.plasma.components 3.0 as PlasmaComponents3
+import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 
 AbstractItem {
     id: plasmoidContainer
@@ -23,6 +25,24 @@ AbstractItem {
     mainItem: applet && applet.toolTipItem ? applet.toolTipItem : null
     textFormat: applet ? applet.toolTipTextFormat : 0 /* Text.AutoText, the default value */
     active: systemTrayState.activeApplet !== applet
+
+    // An applet in the tray keeps the colours it was created with, not the
+    // panel's: in Windows 10's dark taskbar its symbolic icon is drawn white
+    // only when it is told so (the hidden icons' popup stays light).
+    Binding {
+        target: plasmoidContainer.applet ? plasmoidContainer.applet.Kirigami.Theme : null
+        property: "colorSet"
+        value: Kirigami.Theme.Complementary
+        when: Style.family === "10" && plasmoidContainer.applet !== null && !plasmoidContainer.inHiddenLayout
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+    Binding {
+        target: plasmoidContainer.applet ? plasmoidContainer.applet.Kirigami.Theme : null
+        property: "inherit"
+        value: false
+        when: Style.family === "10" && plasmoidContainer.applet !== null && !plasmoidContainer.inHiddenLayout
+        restoreMode: Binding.RestoreBindingOrValue
+    }
 
     // Fixes issue with KDE Connect not being able to get dragged and dropped
     onHeldChanged: {

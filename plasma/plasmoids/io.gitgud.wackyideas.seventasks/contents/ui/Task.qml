@@ -15,6 +15,7 @@ import org.kde.kirigami 2.20 as Kirigami
 import aeroshell.taskmanager as TaskManagerApplet
 import org.kde.plasma.plasmoid 2.0
 import Qt5Compat.GraphicalEffects
+import org.aeroshell.style
 
 import "code/layoutmetrics.js" as LayoutMetrics
 import "code/tools.js" as TaskTools
@@ -939,7 +940,8 @@ TaskManagerApplet.SmartLauncherItem { }
             }
 
             imagePath: Qt.resolvedUrl("svgs/tabbar.svgz")
-            visible: model.IsLauncher// && !task.containsMouseFalsePositive
+            // Aero's tab behind a pinned program: Windows 7 only.
+            visible: model.IsLauncher && tasksRoot.styleFamily === "7"
             prefix: {
                 if(dragArea.held || dragArea.containsPress) return "pressed-tab";
                 else if(dragArea.containsMouse) return "active-tab";
@@ -1326,14 +1328,33 @@ TaskManagerApplet.SmartLauncherItem { }
                 opacity: 0
             }
         }
+        // Windows 10 and 11: flat buttons, no frame bitmaps (see FlatTaskButton).
+        FlatTaskButton {
+            anchors.fill: parent
+            visible: tasksRoot.flatButtons
+            family: tasksRoot.styleFamily
+            dark: Style.dark
+            launcher: model.IsLauncher === true
+            active: frame.isActive
+            hovered: frame.isHovered || dragArea.containsMouse
+            pressed: dragArea.containsPress
+            attention: attentionIndicator.requiresAttention
+            group: task.childCount > 1
+        }
+
         KSvg.FrameSvgItem {
             id: frame
 
             anchors {
                 fill: parent
-                rightMargin: (task.childCount !== 0) ? groupIndicator.margins.right : 0
+                rightMargin: (task.childCount !== 0 && tasksRoot.styleFamily === "7") ? groupIndicator.margins.right : 0
             }
-            imagePath: Qt.resolvedUrl("svgs/tasks.svg")
+            visible: !tasksRoot.flatButtons
+            // XP draws Luna's TaskBand buttons (tools/decorations/build_taskbuttons.py),
+            // 7 its Aero glass.
+            imagePath: Qt.resolvedUrl(tasksRoot.styleFamily === "xp"
+                                      ? (Style.dark ? "svgs/tasks-xp-dark.svg" : "svgs/tasks-xp.svg")
+                                      : "svgs/tasks.svg")
             property bool isHovered: ((task.highlighted) && Plasmoid.configuration.taskHoverEffect)
             property bool isActive: model.IsActive || dragArea.containsPress || dragArea.held || task.wasActive
             property string basePrefix: {
@@ -1347,6 +1368,7 @@ TaskManagerApplet.SmartLauncherItem { }
             KSvg.FrameSvgItem {
                 id: groupIndicator
                 imagePath: Qt.resolvedUrl("svgs/tasks.svg")
+                visible: tasksRoot.styleFamily === "7"
                 anchors.fill: parent
                 anchors.rightMargin: -groupIndicator.margins.right
                 prefix: {
@@ -1384,6 +1406,10 @@ TaskManagerApplet.SmartLauncherItem { }
             Kirigami.Icon {
                 id: iconBox
                 property int iconSize: {
+                    // Windows 10 and 11 draw 24 px icons on the taskbar.
+                    if(tasksRoot.flatButtons) {
+                        return 24;
+                    }
                     if(tasksRoot.height <= 30) {
                         return Kirigami.Units.iconSizes.small;
                     }

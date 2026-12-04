@@ -27,6 +27,27 @@ ContainmentItem {
     // filled in by the shell (Panel.qml) with the plasma-workspace PanelView
     property var panel: null
 
+    // Windows 10's taskbar is dark on a light system: its text and symbolic
+    // icons (clock, tray) are white. The Win10 Plasma theme is a light one,
+    // so the panel takes the theme's Complementary colours (white on dark)
+    // for itself and everything in it; popups are windows of their own and
+    // stay light.
+    // (Only in 10: setting colorSet at all makes it win over inheritance.)
+    Binding {
+        target: root.Kirigami.Theme
+        property: "colorSet"
+        value: Kirigami.Theme.Complementary
+        when: Style.family === "10"
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+    Binding {
+        target: root.Kirigami.Theme
+        property: "inherit"
+        value: false
+        when: Style.family === "10"
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+
     property int panelThickness: root.panel.thickness
     property bool panelFloating: root.panel.floating
     property bool panelFloatingApplets: root.panel.floatingApplets
@@ -524,7 +545,10 @@ ContainmentItem {
         Rectangle {
             id: gradientRect
             anchors.fill: currentLayout
-            visible: Style.family !== "xp" // XP's taskbar has no such shading
+            // Windows 7's glass is darker outside the task buttons; XP, 10 and 11
+            // have one even colour (in 11 it showed as a grey slab left of the
+            // centred Start button).
+            visible: Style.family === "7"
             anchors.topMargin: plasmoidLocationString() === "south" ? panelSvg.fixedMargins.top : 0
             function updateBottomMargin() {
                 if(plasmoidLocationString() === "north") return panelSvg.fixedMargins.bottom

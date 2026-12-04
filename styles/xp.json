@@ -27,7 +27,8 @@
                 }
             }
         },
-        "panel": { "height": 30, "startCentred": false, "showDesktopButton": true, "locked": true },
+        "panel": { "height": 30, "startCentred": false, "showDesktopButton": false, "locked": true },
+        "tasks": { "labels": true, "groupOnlyWhenFull": true, "glow": false },
         "tray": { "hiddenArea": "panel", "hideInactive": true },
         "quiet": {
             "kded": ["browserintegrationreminder", "distroreleasenotifier", "donationmessage", "kded_plasma_welcome"],

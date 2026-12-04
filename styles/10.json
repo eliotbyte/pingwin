@@ -35,6 +35,7 @@
             "showDesktopButton": true,
             "locked": true
         },
+        "tasks": { "labels": false, "groupOnlyWhenFull": false, "glow": false },
         "tray": { "hiddenArea": "popup", "hideInactive": true },
         "quiet": {
             "kded": ["browserintegrationreminder", "distroreleasenotifier", "donationmessage", "kded_plasma_welcome"],

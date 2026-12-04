@@ -123,7 +123,12 @@ function spaceRequiredToShowText() {
 }
 
 function preferredMinLauncherWidth() {
-    const baseWidth = tasks.vertical ? preferredMinHeight() : (tasks.height > 30 ? 60 : 44);
+    // Windows 10: 48 px buttons; 11: 40 px buttons 4 px apart; 7: 60 (44 small).
+    const family = tasks.styleFamily;
+    const baseWidth = tasks.vertical ? preferredMinHeight()
+        : family === "10" ? 48
+        : family === "11" ? 44
+        : (tasks.height > 30 ? 60 : 44);
     return baseWidth; //Math.min(tasks.height, Kirigami.Units.iconSizes.small * 3);
 
     //return (baseWidth + horizontalMargins())

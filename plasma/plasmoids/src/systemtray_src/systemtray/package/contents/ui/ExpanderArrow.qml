@@ -11,9 +11,26 @@ import org.kde.plasma.plasmoid 2.0
 import org.kde.plasma.core as PlasmaCore
 import org.kde.kirigami 2.20 as Kirigami
 import org.kde.ksvg as KSvg
+import org.aeroshell.style
 
 PlasmaCore.ToolTipArea {
     id: tooltip
+
+    // White on Windows 10's dark taskbar, like the icons (items/PlasmoidItem.qml).
+    Binding {
+        target: tooltip.Kirigami.Theme
+        property: "colorSet"
+        value: Kirigami.Theme.Complementary
+        when: Style.family === "10"
+        restoreMode: Binding.RestoreBindingOrValue
+    }
+    Binding {
+        target: tooltip.Kirigami.Theme
+        property: "inherit"
+        value: false
+        when: Style.family === "10"
+        restoreMode: Binding.RestoreBindingOrValue
+    }
 
     readonly property int arrowAnimationDuration: Kirigami.Units.shortDuration
     property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
@@ -65,9 +82,49 @@ PlasmaCore.ToolTipArea {
         }
     }
 
+    // XP: Luna's round chevron (images/, from tools/decorations/build_taskbuttons.py),
+    // pointing left while the icons are hidden and right once they are out.
+    Image {
+        visible: Style.family === "xp"
+        anchors.centerIn: parent
+        width: 19
+        height: 20
+        source: Qt.resolvedUrl("images/xp-chevron" + (tooltip.expanded ? "-open" : "") + (Style.dark ? "-dark" : "") + ".png")
+        sourceClipRect: Qt.rect(0, 20 * (tooltip.containsPress ? 2 : tooltip.containsMouse ? 1 : 0), 19, 20)
+    }
+
+    // 10 and 11: a thin chevron in the text colour (white on 10's dark taskbar)
+    // and a plain hover plate.
+    Rectangle {
+        visible: Style.family === "10" || Style.family === "11"
+        anchors.centerIn: parent
+        width: Math.min(parent.width, 24)
+        height: Math.min(parent.height - 4, 40)
+        radius: Style.family === "11" ? 4 : 0
+        color: tooltip.containsMouse || tooltip.expanded
+            ? (Style.family === "11" ? "#99ffffff" : "#1affffff") : "transparent"
+        Kirigami.Icon {
+            anchors.centerIn: parent
+            width: 16
+            height: 16
+            isMask: true
+            color: Kirigami.Theme.textColor
+            source: {
+                const out = !tooltip.expanded;
+                switch (Plasmoid.location) {
+                case PlasmaCore.Types.TopEdge: return out ? "arrow-down" : "arrow-up";
+                case PlasmaCore.Types.LeftEdge: return out ? "arrow-right" : "arrow-left";
+                case PlasmaCore.Types.RightEdge: return out ? "arrow-left" : "arrow-right";
+                default: return out ? "arrow-up" : "arrow-down";
+                }
+            }
+        }
+    }
+
     KSvg.SvgItem {
         id: arrow
         z: -1
+        visible: Style.family === "7"
         anchors.centerIn: parent
         width: expanderSize +1
         height: expanderSize

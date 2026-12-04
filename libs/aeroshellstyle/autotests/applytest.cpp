@@ -255,14 +255,21 @@ private Q_SLOTS:
         QCOMPARE(calls.at(1).service, u"org.kde.KWin"_s);
         QCOMPARE(calls.last().service, u"org.kde.plasmashell"_s);
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"p.height = 30;"_s));
+        // XP's task buttons carry the window title and group only when the
+        // taskbar is full; no Aero glow (T21)
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"w.writeConfig('showLabels', true)"_s));
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"w.writeConfig('onlyGroupWhenFull', true)"_s));
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"w.writeConfig('disableHottracking', true)"_s));
         // XP keeps Start at the left, and the script says so, so that coming
         // from a centred style puts it back
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('startCentred', false)"_s));
         // ... and its notification area: icons come out in the taskbar itself,
-        // unused ones are hidden, the Show Desktop button is there
+        // unused ones are hidden; no Show Desktop strip at the right edge
+        // (XP had "Show Desktop" only in Quick Launch, from Windows 7 on it
+        // is the end of the taskbar)
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('hiddenArea', 'panel')"_s));
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('showAllItems', false)"_s));
-        QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('showDesktopButton', true)"_s));
+        QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('showDesktopButton', false)"_s));
         // ... and the taskbar is locked, as Windows has it by default
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('locked', true)"_s));
         QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);

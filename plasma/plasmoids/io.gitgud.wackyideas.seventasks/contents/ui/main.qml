@@ -23,6 +23,7 @@ import org.kde.plasma.workspace.dbus as DBus
 import org.kde.kquickcontrolsaddons
 import org.kde.kwindowsystem
 import org.kde.notificationmanager as NotificationManager
+import org.aeroshell.style
 
 import "code/layoutmetrics.js" as LayoutMetrics
 import "code/tools.js" as TaskTools
@@ -38,6 +39,14 @@ PlasmoidItem {
     readonly property bool shouldShrinkToZero: tasksModel.count === 0
     property bool vertical: Plasmoid.formFactor === PlasmaCore.Types.Vertical
     property bool iconsOnly: !Plasmoid.configuration.showLabels //Plasmoid.pluginName === "org.kde.plasma.icontasks"
+    // The style draws the buttons: XP Luna bitmaps, 7 Aero glass, 10/11 flat.
+    readonly property string styleFamily: Style.family
+    readonly property bool flatButtons: styleFamily === "10" || styleFamily === "11"
+    // Windows 11 centres Start and the task buttons (the panel's startCentred):
+    // the widget then takes only the width of its buttons instead of filling
+    // the panel, or there is nothing left for the panel to centre.
+    readonly property bool centred: !vertical && Plasmoid.containment && Plasmoid.containment.configuration
+                                    ? Plasmoid.containment.configuration.startCentred === true : false
 
     // Plasma offers the widget under the cursor its own "configure" action,
     // which is what puts "Настроить виджет «SevenTasks»…" into the panel menu,
@@ -176,7 +185,13 @@ PlasmoidItem {
 
     Plasmoid.constraintHints: Plasmoid.CanFillArea
 
-    Layout.fillWidth: tasks.vertical ? true : Plasmoid.configuration.fill
+    Layout.fillWidth: tasks.vertical ? true : (Plasmoid.configuration.fill && !tasks.centred)
+    // Every button of an icons-only taskbar is one launcher width wide.
+    Layout.preferredWidth: tasks.centred
+        ? Math.max(LayoutMetrics.preferredMinWidth(),
+                   taskList.count * (LayoutMetrics.preferredMinLauncherWidth() + taskList.spacing) + taskList.anchors.leftMargin + 8)
+        : -1
+    Layout.maximumWidth: tasks.centred ? Layout.preferredWidth : Infinity
     Layout.fillHeight: !tasks.vertical ? true : Plasmoid.configuration.fill
     Layout.minimumWidth: {
         if (shouldShrinkToZero) {
