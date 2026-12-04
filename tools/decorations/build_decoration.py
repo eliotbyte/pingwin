@@ -1,11 +1,19 @@
 #!/usr/bin/env python3
-"""Write the XPLuna Aurorae window decoration from the Luna Blue bitmaps.
+"""Write the Aurorae window decorations of the styles from their measurements.
 
-The frame is Windows XP's own art, cut into the pieces Aurorae (KWin's SVG
-decoration engine) stretches: the `Window::*` images of `luna.msstyles`,
-extracted into `research/xp/luna-blue/images` (research/ is not published;
-the cut pieces land in the theme as embedded PNGs, as the XP Start button's
-`start-*.png` do). Metrics are the theme's own (`properties.json`):
+Four themes, one generator, the numbers of each in THEMES below:
+
+  XPLuna, XPLuna-Dark   Windows XP's own Luna Blue art, cut out of the bitmaps
+                        of `luna.msstyles`, extracted into
+                        `research/xp/luna-blue/images` (research/ is not
+                        published; the cut pieces land in the theme as embedded
+                        PNGs, as the XP Start button's `start-*.png` do).
+  Win10, Win11          flat frames drawn here: a white (10) or #f3f3f3 (11)
+                        caption, a 1 px border, three 46 px wide buttons with
+                        1 px glyphs, the close button reddening under the
+                        pointer.
+
+XP's numbers are the theme's own (`properties.json`):
 
   caption 29 px (WP_CAPTION, two states: active, inactive), round top corners
   5 px; frame 5 px left, right and bottom (WP_FRAMELEFT/RIGHT/BOTTOM);
@@ -17,12 +25,27 @@ the cut pieces land in the theme as embedded PNGs, as the XP Start button's
   title Trebuchet MS 10 bold, white with a 1 px #0a1883 shadow
   (inactive #d8e4f8).
 
-The dark theme is the same art recoloured into the Aeroshell XP Blue Dark
+The dark XP theme is the same art recoloured into the Aeroshell XP Blue Dark
 palette (slate blue frame, the glyphs stay white).
+
+10's numbers are measured on the reference Windows 10 (1024x768, Explorer and
+Notepad): a 30 px white caption, 46x30 buttons flush with the top and the right
+edge, hover #e5e5e5, pressed #cccccc, close hover #e81123, pressed #f1707a,
+1 px border #c0c0c0, black title (inactive #999999), 10x10 1 px glyphs.
+11's numbers are measured on the reference Windows 11: a 32 px #f3f3f3 caption,
+46x32 buttons, hover #e7e7e7, pressed #dcdcdc, close hover #c42b1c, 1 px border
+#d0d0d0, title #1b1b1b (inactive #6b6b6b).
+
+Aurorae cannot round a window's corners: a transparent corner pixel shows the
+window's own background, not the wallpaper (the frame is drawn over the window,
+and shaping it would need a mask the engine does not offer). 11 is therefore
+drawn with straight corners, as the task allows; the radius is still in THEMES
+for the day the engine learns to shape.
 
 Usage:
     tools/decorations/build_decoration.py --out plasma/aurorae
-    tools/decorations/build_decoration.py --out plasma/aurorae --luna research/xp/luna-blue/images
+    tools/decorations/build_decoration.py --out plasma/aurorae --theme win10
+    tools/decorations/build_decoration.py --out plasma/aurorae --theme xp --luna research/xp/luna-blue/images
 """
 
 from __future__ import annotations
@@ -33,21 +56,10 @@ import colorsys
 import io
 from pathlib import Path
 
-from PIL import Image
+from PIL import Image, ImageDraw
 
 REPO = Path(__file__).resolve().parents[2]
 LUNA = REPO / "research" / "xp" / "luna-blue" / "images"
-
-CAPTION = 29          # WP_CAPTION image height per state
-BORDER = 5            # WP_FRAMELEFT/RIGHT width, WP_FRAMEBOTTOM height
-CORNER = 5            # rounded caption corner, inside the 5 px border
-BUTTON = 21           # caption button
-GLYPH = 13            # caption button glyph (96 DPI)
-BUTTON_TOP = 5        # OFFSET y of every caption button
-BUTTON_RIGHT = 5      # close button to the window's outer right edge (as far as from the top)
-ICON_LEFT = 6         # window icon to the window's outer left edge
-BUTTON_SPACING = 3    # -25, -49, -73: 24 px apart
-CAPTION_STRETCH = 30  # a column of the caption's stretched middle (SIZINGMARGINS 28 | 35)
 
 # Aurorae button state -> row of the 8-state Luna strip
 BUTTON_ROWS = {
@@ -61,13 +73,82 @@ GLYPH_ROWS = {
     "inactive": 2, "hover-inactive": 5, "pressed-inactive": 5, "deactivated-inactive": 7,
 }
 BUTTONS = {
-    # aurorae name -> (button strip, glyph strip)
+    # aurorae name -> (button strip, glyph strip) for the XP art
     "close": ("CLOSEBUTTON", "CLOSEGLYPH"),
     "maximize": ("CAPTIONBUTTON", "MAXIMIZEGLYPH"),
     "minimize": ("CAPTIONBUTTON", "MINIMIZEGLYPH"),
     "restore": ("CAPTIONBUTTON", "RESTOREGLYPH"),
 }
 
+# Every number of every theme. "raster" themes cut the XP bitmaps; the others
+# are drawn from these colours.
+THEMES = {
+    "xp": {
+        "name": "XPLuna",
+        "comment": "Windows XP Luna window frame",
+        "raster": True, "dark": False,
+        "caption": 29, "border": 5, "corner": 5, "button": 21, "glyph": 13,
+        "button_top": 5, "button_right": 5, "icon_left": 6, "button_spacing": 3,
+        "caption_stretch": 30,
+        "title_height": 21, "button_height": 21,
+        "active_text": "255,255,255,255", "inactive_text": "216,228,248,255",
+        "text_shadow": True,
+        "active_shadow": "10,24,131,255", "inactive_shadow": "60,80,140,255",
+        "left_buttons": "M", "right_buttons": "IAX",
+    },
+    "xp-dark": {
+        "name": "XPLuna-Dark",
+        "comment": "Windows XP Luna window frame",
+        "raster": True, "dark": True,
+        "caption": 29, "border": 5, "corner": 5, "button": 21, "glyph": 13,
+        "button_top": 5, "button_right": 5, "icon_left": 6, "button_spacing": 3,
+        "caption_stretch": 30,
+        "title_height": 21, "button_height": 21,
+        "active_text": "255,255,255,255", "inactive_text": "200,206,222,255",
+        "text_shadow": True,
+        "active_shadow": "0,0,0,255", "inactive_shadow": "20,24,36,255",
+        "left_buttons": "M", "right_buttons": "IAX",
+    },
+    "win10": {
+        "name": "Win10",
+        "comment": "Windows 10 window frame",
+        "raster": False, "dark": False,
+        "caption": 30, "border": 1, "corner": 0, "button": 46, "glyph": 10,
+        "button_top": 0, "button_right": 0, "icon_left": 8, "button_spacing": 0,
+        "title_height": 30, "button_height": 30,
+        "active_text": "0,0,0,255", "inactive_text": "153,153,153,255",
+        "text_shadow": False,
+        "left_buttons": "", "right_buttons": "IAX",
+        "caption_colors": ("#ffffff", "#ffffff"),
+        "border_colors": ("#c0c0c0", "#c0c0c0"),
+        "glyph_colors": ((0, 0, 0, 255), (160, 160, 160, 255)),
+        "face_hover": "#e5e5e5", "face_pressed": "#cccccc",
+        "close_hover": "#e81123", "close_pressed": "#f1707a",
+        "close_glyph": (255, 255, 255, 255),
+        "round_caps": False,
+    },
+    "win11": {
+        "name": "Win11",
+        "comment": "Windows 11 window frame",
+        "raster": False, "dark": False,
+        "caption": 32, "border": 1, "corner": 8, "button": 46, "glyph": 10,
+        "button_top": 0, "button_right": 0, "icon_left": 8, "button_spacing": 0,
+        "title_height": 32, "button_height": 32,
+        "active_text": "27,27,27,255", "inactive_text": "107,107,107,255",
+        "text_shadow": False,
+        "left_buttons": "", "right_buttons": "IAX",
+        "caption_colors": ("#f3f3f3", "#f3f3f3"),
+        "border_colors": ("#d0d0d0", "#d0d0d0"),
+        "glyph_colors": ((38, 38, 38, 255), (138, 138, 138, 255)),
+        "face_hover": "#e7e7e7", "face_pressed": "#dcdcdc",
+        "close_hover": "#c42b1c", "close_pressed": "#b02a1f",
+        "close_glyph": (255, 255, 255, 255),
+        "round_caps": True,
+    },
+}
+
+
+# ---------- the XP art ----------
 
 def load(luna: Path, name: str) -> Image.Image:
     return Image.open(luna / f"BLUE_{name}_BMP.png").convert("RGBA")
@@ -123,21 +204,22 @@ def nine(prefix: str, pieces: dict[str, Image.Image], x0: int, y0: int) -> tuple
 
 
 def frame_pieces(caption: Image.Image, left: Image.Image, right: Image.Image,
-                 bottom: Image.Image) -> dict[str, Image.Image]:
+                 bottom: Image.Image, t) -> dict[str, Image.Image]:
     w = caption.width
+    border = t["border"]
     mid_l = left.height // 2
-    side = left.crop((0, mid_l - 4, BORDER, mid_l + 4))
-    side_r = right.crop((0, mid_l - 4, BORDER, mid_l + 4))
+    side = left.crop((0, mid_l - 4, border, mid_l + 4))
+    side_r = right.crop((0, mid_l - 4, border, mid_l + 4))
     return {
-        "topleft": caption.crop((0, 0, CORNER, CAPTION)),
-        "top": caption.crop((CAPTION_STRETCH, 0, CAPTION_STRETCH + 2, CAPTION)),
-        "topright": caption.crop((w - CORNER, 0, w, CAPTION)),
+        "topleft": caption.crop((0, 0, t["corner"], t["caption"])),
+        "top": caption.crop((t["caption_stretch"], 0, t["caption_stretch"] + 2, t["caption"])),
+        "topright": caption.crop((w - t["corner"], 0, w, t["caption"])),
         "left": side,
         "center": Image.new("RGBA", (8, 8), (0, 0, 0, 0)),
         "right": side_r,
-        "bottomleft": bottom.crop((0, 0, BORDER, BORDER)),
-        "bottom": bottom.crop((bottom.width // 2, 0, bottom.width // 2 + 2, BORDER)),
-        "bottomright": bottom.crop((bottom.width - BORDER, 0, bottom.width, BORDER)),
+        "bottomleft": bottom.crop((0, 0, border, border)),
+        "bottom": bottom.crop((bottom.width // 2, 0, bottom.width // 2 + 2, border)),
+        "bottomright": bottom.crop((bottom.width - border, 0, bottom.width, border)),
     }
 
 
@@ -146,99 +228,228 @@ SVG_HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
             'width="{w}" height="{h}" viewBox="0 0 {w} {h}">\n')
 
 
-def decoration_svg(luna: Path, dark: bool) -> str:
+def xp_decoration_svg(luna: Path, t) -> str:
     parts: list[str] = []
     width = 0
     for row, prefix in ((0, "decoration"), (1, "decoration-inactive")):
         imgs = [state(load(luna, "FRAMECAPTION"), 2, row), state(load(luna, "FRAMELEFT"), 2, row),
                 state(load(luna, "FRAMERIGHT"), 2, row), state(load(luna, "FRAMEBOTTOM"), 2, row)]
-        if dark:
+        if t["dark"]:
             imgs = [darken(i) for i in imgs]
-        pieces, x = nine(prefix, frame_pieces(*imgs), 0, row * (CAPTION + 4))
+        pieces, x = nine(prefix, frame_pieces(*imgs, t), 0, row * (t["caption"] + 4))
         parts += pieces
         width = max(width, x)
-    height = 2 * (CAPTION + 4)
+    height = 2 * (t["caption"] + 4)
     hints = []
     for p in ("", "decoration-", "decoration-inactive-"):
         hints += [
-            f'<rect id="{p}hint-top-margin" x="0" y="0" width="1" height="{CAPTION}" fill="none"/>',
-            f'<rect id="{p}hint-left-margin" x="0" y="0" width="{BORDER}" height="1" fill="none"/>',
-            f'<rect id="{p}hint-right-margin" x="0" y="0" width="{BORDER}" height="1" fill="none"/>',
-            f'<rect id="{p}hint-bottom-margin" x="0" y="0" width="1" height="{BORDER}" fill="none"/>',
+            f'<rect id="{p}hint-top-margin" x="0" y="0" width="1" height="{t["caption"]}" fill="none"/>',
+            f'<rect id="{p}hint-left-margin" x="0" y="0" width="{t["border"]}" height="1" fill="none"/>',
+            f'<rect id="{p}hint-right-margin" x="0" y="0" width="{t["border"]}" height="1" fill="none"/>',
+            f'<rect id="{p}hint-bottom-margin" x="0" y="0" width="1" height="{t["border"]}" fill="none"/>',
         ]
-    hints.append(f'<rect id="hint-stretch-borders" x="0" y="0" width="{BORDER}" height="{BORDER}" fill="none"/>')
+    hints.append(f'<rect id="hint-stretch-borders" x="0" y="0" width="{t["border"]}" height="{t["border"]}" fill="none"/>')
     return SVG_HEAD.format(w=width, h=height) + "  " + "\n  ".join(parts + hints) + "\n</svg>\n"
 
 
-def button_svg(luna: Path, name: str, dark: bool) -> str:
+def xp_button_svg(luna: Path, name: str, t) -> str:
     strip_name, glyph_name = BUTTONS[name]
     strip, glyphs = load(luna, strip_name), load(luna, glyph_name)
+    button, glyph = t["button"], t["glyph"]
     parts, x = [], 0
     for aurorae_state, row in BUTTON_ROWS.items():
         face = state(strip, 8, row)
-        glyph = state(glyphs, 8, GLYPH_ROWS[aurorae_state])
-        if dark:
-            face, glyph = darken(face), darken(glyph, glyph=True)
-        off = (BUTTON - GLYPH) // 2
-        face.alpha_composite(glyph, (off, off))
+        pix = state(glyphs, 8, GLYPH_ROWS[aurorae_state])
+        if t["dark"]:
+            face, pix = darken(face), darken(pix, glyph=True)
+        off = (button - glyph) // 2
+        face.alpha_composite(pix, (off, off))
         # Nine pieces with 3 px corners: the button keeps its rounded white
         # rim at any size Aurorae asks for (it asks for exactly 21x21).
         c = 3
         pieces = {
-            "topleft": face.crop((0, 0, c, c)), "top": face.crop((c, 0, BUTTON - c, c)),
-            "topright": face.crop((BUTTON - c, 0, BUTTON, c)),
-            "left": face.crop((0, c, c, BUTTON - c)), "center": face.crop((c, c, BUTTON - c, BUTTON - c)),
-            "right": face.crop((BUTTON - c, c, BUTTON, BUTTON - c)),
-            "bottomleft": face.crop((0, BUTTON - c, c, BUTTON)), "bottom": face.crop((c, BUTTON - c, BUTTON - c, BUTTON)),
-            "bottomright": face.crop((BUTTON - c, BUTTON - c, BUTTON, BUTTON)),
+            "topleft": face.crop((0, 0, c, c)), "top": face.crop((c, 0, button - c, c)),
+            "topright": face.crop((button - c, 0, button, c)),
+            "left": face.crop((0, c, c, button - c)), "center": face.crop((c, c, button - c, button - c)),
+            "right": face.crop((button - c, c, button, button - c)),
+            "bottomleft": face.crop((0, button - c, c, button)), "bottom": face.crop((c, button - c, button - c, button)),
+            "bottomright": face.crop((button - c, button - c, button, button)),
         }
         p, x = nine(aurorae_state, pieces, x, 0)
         parts += p
     parts.append('<rect id="hint-stretch-borders" x="0" y="0" width="3" height="3" fill="none"/>')
-    return SVG_HEAD.format(w=x, h=BUTTON) + "  " + "\n  ".join(parts) + "\n</svg>\n"
+    return SVG_HEAD.format(w=x, h=button) + "  " + "\n  ".join(parts) + "\n</svg>\n"
 
 
-def rc(dark: bool) -> str:
-    inactive = "200,206,222,255" if dark else "216,228,248,255"
+# ---------- the Windows 10/11 frames ----------
+
+def win_decoration_svg(t) -> str:
+    """A flat frame: the caption's colour and its 1 px border, and nothing in
+    the middle - the window draws itself there."""
+    cap, bd = t["caption"], t["border"]
+    c = max(t["corner"], 1)  # the corner piece at least one pixel wide
+    parts: list[str] = []
+    width = 0
+    for row, prefix in ((0, "decoration"), (1, "decoration-inactive")):
+        face = t["caption_colors"][row]
+        edge = t["border_colors"][row]
+        topleft = Image.new("RGBA", (c, cap), (0, 0, 0, 0))
+        d = ImageDraw.Draw(topleft)
+        d.rectangle((0, 0, c - 1, cap - 1), fill=face)
+        d.line((0, 0, c - 1, 0), fill=edge, width=1)
+        d.line((0, 0, 0, cap - 1), fill=edge, width=1)
+
+        top = Image.new("RGBA", (2, cap), (0, 0, 0, 0))
+        d = ImageDraw.Draw(top)
+        d.rectangle((0, 0, 1, cap - 1), fill=face)
+        d.line((0, 0, 1, 0), fill=edge, width=1)
+
+        topright = Image.new("RGBA", (c, cap), (0, 0, 0, 0))
+        d = ImageDraw.Draw(topright)
+        d.rectangle((0, 0, c - 1, cap - 1), fill=face)
+        d.line((0, 0, c - 1, 0), fill=edge, width=1)
+        d.line((c - 1, 0, c - 1, cap - 1), fill=edge, width=1)
+
+        side = Image.new("RGBA", (bd, 8), edge)
+        bottom = Image.new("RGBA", (16, bd), edge)
+        pieces = {
+            "topleft": topleft, "top": top, "topright": topright,
+            "left": side, "center": Image.new("RGBA", (8, 8), (0, 0, 0, 0)), "right": side,
+            "bottomleft": bottom.crop((0, 0, bd, bd)),
+            "bottom": bottom.crop((8, 0, 10, bd)),
+            "bottomright": bottom.crop((16 - bd, 0, 16, bd)),
+        }
+        p, x = nine(prefix, pieces, 0, row * (cap + 4))
+        parts += p
+        width = max(width, x)
+    height = 2 * (cap + 4)
+    hints = []
+    for p in ("", "decoration-", "decoration-inactive-"):
+        hints += [
+            f'<rect id="{p}hint-top-margin" x="0" y="0" width="1" height="{cap}" fill="none"/>',
+            f'<rect id="{p}hint-left-margin" x="0" y="0" width="{bd}" height="1" fill="none"/>',
+            f'<rect id="{p}hint-right-margin" x="0" y="0" width="{bd}" height="1" fill="none"/>',
+            f'<rect id="{p}hint-bottom-margin" x="0" y="0" width="1" height="{bd}" fill="none"/>',
+        ]
+    hints.append(f'<rect id="hint-stretch-borders" x="0" y="0" width="{bd}" height="{bd}" fill="none"/>')
+    return SVG_HEAD.format(w=width, h=height) + "  " + "\n  ".join(parts + hints) + "\n</svg>\n"
+
+
+def glyph(d: ImageDraw.ImageDraw, name: str, cx: int, cy: int, size: int, colour, round_caps: bool) -> None:
+    """A 1 px caption glyph in Windows' line art: the minimize bar low in the
+    button, the maximize square, the restore's two squares, the close cross."""
+    r = size // 2
+    if round_caps:
+        def line(x0, y0, x1, y1):
+            d.line((x0, y0, x1, y1), fill=colour, width=1)
+            for x, y in ((x0, y0), (x1, y1)):
+                d.point((x, y), fill=colour)
+                d.point((x - 1, y), fill=colour)
+                d.point((x + 1, y), fill=colour)
+                d.point((x, y - 1), fill=colour)
+                d.point((x, y + 1), fill=colour)
+    else:
+        def line(x0, y0, x1, y1):
+            d.line((x0, y0, x1, y1), fill=colour, width=1)
+
+    if name == "close":
+        line(cx - r, cy - r, cx + r, cy + r)
+        line(cx - r, cy + r, cx + r, cy - r)
+    elif name == "minimize":
+        line(cx - r, cy + r, cx + r, cy + r)
+    elif name == "maximize":
+        d.rectangle((cx - r, cy - r, cx + r, cy + r), outline=colour, width=1)
+    elif name == "restore":
+        # The back window's corner and the front square, as Windows draws it.
+        line(cx - 2, cy - r, cx + r, cy - r)
+        line(cx + r, cy - r, cx + r, cy + 2)
+        d.rectangle((cx - r, cy - 2, cx + 3, cy + r - 1), outline=colour, width=1)
+
+
+def win_button_svg(name: str, t) -> str:
+    size, glyph_size = t["button"], t["glyph"]
+    height = t["caption"]
+    parts, x = [], 0
+    for aurorae_state, row in BUTTON_ROWS.items():
+        active = not aurorae_state.endswith("inactive") or aurorae_state in ("active", "hover", "pressed")
+        face = None
+        if aurorae_state in ("hover", "hover-inactive"):
+            face = t["face_hover"]
+        elif aurorae_state in ("pressed", "pressed-inactive"):
+            face = t["face_pressed"]
+        colour = t["glyph_colors"][0 if active else 1]
+        if name == "close" and aurorae_state in ("hover", "pressed", "hover-inactive", "pressed-inactive"):
+            face = t["close_hover"] if aurorae_state.startswith("hover") else t["close_pressed"]
+            colour = t["close_glyph"]
+        img = Image.new("RGBA", (size, height), (0, 0, 0, 0))
+        d = ImageDraw.Draw(img)
+        if face:
+            d.rectangle((0, 0, size - 1, height - 1), fill=face)
+        glyph(d, name, size // 2, height // 2, glyph_size, colour, t["round_caps"])
+        # Nine pieces: the glyph sits in the centre, which Aurorae asks for at
+        # exactly ButtonWidth x ButtonHeight, so it keeps its 1 px lines.
+        c = 3
+        pieces = {
+            "topleft": img.crop((0, 0, c, c)), "top": img.crop((c, 0, size - c, c)),
+            "topright": img.crop((size - c, 0, size, c)),
+            "left": img.crop((0, c, c, height - c)), "center": img.crop((c, c, size - c, height - c)),
+            "right": img.crop((size - c, c, size, height - c)),
+            "bottomleft": img.crop((0, height - c, c, height)), "bottom": img.crop((c, height - c, size - c, height)),
+            "bottomright": img.crop((size - c, height - c, size, height)),
+        }
+        p, x = nine(aurorae_state, pieces, x, 0)
+        parts += p
+    parts.append('<rect id="hint-stretch-borders" x="0" y="0" width="3" height="3" fill="none"/>')
+    return SVG_HEAD.format(w=x, h=height) + "  " + "\n  ".join(parts) + "\n</svg>\n"
+
+
+# ---------- the theme files ----------
+
+def rc(t) -> str:
+    shadow = ""
+    if t["text_shadow"]:
+        shadow = (f"UseTextShadow=true\n"
+                  f"ActiveTextShadowColor={t['active_shadow']}\n"
+                  f"InactiveTextShadowColor={t['inactive_shadow']}\n"
+                  f"TextShadowOffsetX=1\n"
+                  f"TextShadowOffsetY=1\n")
+    else:
+        shadow = "UseTextShadow=false\n"
     return f"""[General]
 TitleAlignment=Left
 TitleVerticalAlignment=CenterCenter
-ActiveTextColor=255,255,255,255
-InactiveTextColor={inactive}
-UseTextShadow=true
-ActiveTextShadowColor={"0,0,0,255" if dark else "10,24,131,255"}
-InactiveTextShadowColor={"20,24,36,255" if dark else "60,80,140,255"}
-TextShadowOffsetX=1
-TextShadowOffsetY=1
-LeftButtons=M
-RightButtons=IAX
+ActiveTextColor={t['active_text']}
+InactiveTextColor={t['inactive_text']}
+{shadow}LeftButtons={t['left_buttons']}
+RightButtons={t['right_buttons']}
 Animation=0
 Shadow=false
 
 [Layout]
-BorderLeft={BORDER}
-BorderRight={BORDER}
-BorderBottom={BORDER}
-TitleEdgeTop={BUTTON_TOP}
-TitleEdgeBottom={CAPTION - BUTTON_TOP - BUTTON}
-TitleEdgeLeft={ICON_LEFT}
-TitleEdgeRight={BUTTON_RIGHT}
-TitleHeight={BUTTON}
+BorderLeft={t['border']}
+BorderRight={t['border']}
+BorderBottom={t['border']}
+TitleEdgeTop={t['button_top']}
+TitleEdgeBottom={t['caption'] - t['button_top'] - t['button_height']}
+TitleEdgeLeft={t['icon_left']}
+TitleEdgeRight={t['button_right']}
+TitleHeight={t['title_height']}
 TitleBorderLeft=4
 TitleBorderRight=4
-ButtonWidth={BUTTON}
-ButtonHeight={BUTTON}
+ButtonWidth={t['button']}
+ButtonHeight={t['button_height']}
 ButtonMarginTop=0
-ButtonSpacing={BUTTON_SPACING}
+ButtonSpacing={t['button_spacing']}
 ButtonWidthMenu=16
 ExplicitButtonSpacer=0
 """
 
 
-def metadata(name: str) -> str:
+def metadata(t) -> str:
+    name = t["name"]
     return f"""[Desktop Entry]
 Name={name}
-Comment=Windows XP Luna window frame
+Comment={t['comment']}
 X-KDE-PluginInfo-Name={name}
 X-KDE-PluginInfo-Author=eliotbyte
 X-KDE-PluginInfo-Email=eliotbyte@proton.me
@@ -248,24 +459,34 @@ X-KDE-PluginInfo-Website=https://gitgud.io/wackyideas/aerothemeplasma
 """
 
 
-def write_theme(out: Path, luna: Path, name: str, dark: bool) -> None:
+def write_theme(out: Path, t, luna: Path) -> None:
+    name = t["name"]
     out.mkdir(parents=True, exist_ok=True)
-    (out / "decoration.svg").write_text(decoration_svg(luna, dark), encoding="utf-8")
-    for button in BUTTONS:
-        (out / f"{button}.svg").write_text(button_svg(luna, button, dark), encoding="utf-8")
-    (out / f"{name}rc").write_text(rc(dark), encoding="utf-8")
-    (out / "metadata.desktop").write_text(metadata(name), encoding="utf-8")
+    if t["raster"]:
+        decoration = xp_decoration_svg(luna, t)
+        buttons = {button: xp_button_svg(luna, button, t) for button in BUTTONS}
+    else:
+        decoration = win_decoration_svg(t)
+        buttons = {button: win_button_svg(button, t) for button in BUTTONS}
+    (out / "decoration.svg").write_text(decoration, encoding="utf-8")
+    for button, svg in buttons.items():
+        (out / f"{button}.svg").write_text(svg, encoding="utf-8")
+    (out / f"{name}rc").write_text(rc(t), encoding="utf-8")
+    (out / "metadata.desktop").write_text(metadata(t), encoding="utf-8")
 
 
 def main() -> int:
     p = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    p.add_argument("--out", type=Path, required=True, help="folder to put XPLuna and XPLuna-Dark in")
+    p.add_argument("--out", type=Path, required=True, help="folder to put the themes in")
+    p.add_argument("--theme", action="append", choices=list(THEMES),
+                   help="theme to write; repeatable; default: all")
     p.add_argument("--luna", type=Path, default=LUNA, help="the extracted luna.msstyles Luna Blue images")
     args = p.parse_args()
 
-    for name, dark in (("XPLuna", False), ("XPLuna-Dark", True)):
-        write_theme(args.out / name, args.luna, name, dark)
-        print(f"wrote {args.out / name}")
+    for key in args.theme or list(THEMES):
+        t = THEMES[key]
+        write_theme(args.out / t["name"], t, args.luna)
+        print(f"wrote {args.out / t['name']}")
     return 0
 
 
