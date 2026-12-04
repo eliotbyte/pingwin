@@ -15,6 +15,8 @@ import org.kde.ksvg 1.0 as KSvg
 import org.kde.kquickcontrolsaddons 2.0 as KQuickControlsAddons
 import org.kde.kirigami 2.20 as Kirigami
 
+import org.aeroshell.style
+
 import io.gitgud.wackyideas.desktopcontainment.folder as Folder
 
 import org.kde.plasma.private.containmentlayoutmanager 1.0 as ContainmentLayoutManager
@@ -397,7 +399,8 @@ ContainmentItem {
 
         PlasmaCore.Action {
             id: configAction
-            text: i18n("Personalize")
+            // Windows 10 and 7 call it "Personalize", XP "Properties".
+            text: (Style.family === "xp" || Style.family === "7") ? i18n("&Properties") : i18n("Personalize")
             icon.name: "preferences-desktop-wallpaper"
             shortcut: "alt+d,alt+s"
             onTriggered: Plasmoid.containment.configureRequested(Plasmoid)

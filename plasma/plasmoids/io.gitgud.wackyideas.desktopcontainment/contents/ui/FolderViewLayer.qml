@@ -13,12 +13,14 @@ import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.config // for KAuthorized
 import org.kde.kirigami 2.20 as Kirigami
 
+import org.aeroshell.style
+
 import io.gitgud.wackyideas.desktopcontainment.folder as Folder
 
 FocusScope {
     id: folderViewLayerComponent
 
-    property var sharedActions: ["refresh", "paste", "undo", "emptyTrash", "newMenu"]
+    property var sharedActions: ["refresh", "paste", "pastelink", "undo", "emptyTrash", "newMenu"]
     property Component folderViewDialogComponent: Qt.createComponent("FolderViewDialog.qml", Qt.Asynchronous, root)
 
     property Item view: folderView
@@ -358,13 +360,15 @@ FocusScope {
 
     PlasmaCore.Action {
         id: viewPropertiesAction
+        // Windows XP's desktop menu has no view item, only "Упорядочить значки".
         text: i18n("View")
+        visible: Style.family !== "xp"
         //icon.name: ""
         menu: viewPropertiesMenu.menu
     }
     PlasmaCore.Action {
         id: viewSortMenu
-        text: i18n("Sort by")
+        text: Style.family === "xp" ? i18n("Arrange &Icons") : i18n("Sort by")
         //icon.name: ""
         menu: viewPropertiesMenu.sortMenu
     }
