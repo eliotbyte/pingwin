@@ -329,6 +329,74 @@ def task_window_menu(q, scr):
     task_button(q, scr, shift=True)
 
 
+# ---------- quiet scenes (T22) ----------
+# What a person sees when nothing was asked for: a new login, a restart of the
+# shell, a USB stick. Each shot is taken 30 s after the session is up, long
+# enough for every notifier to have had its say.
+
+VM_ROOT = os.environ.get("VM_ROOT", os.path.expanduser("~/VMs"))
+USB_IMAGE = "usb.img"
+
+
+def wait_for_shell(name, timeout=240):
+    """Until plasmashell is up again and its panel answers (reboot or restart)."""
+    for _ in range(timeout // 2):
+        time.sleep(2)
+        out = ssh(name, "pgrep -x plasmashell >/dev/null && "
+                        "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript 'print(panels().length)'",
+                  check=False)
+        if out.strip().endswith("1"):
+            return
+    sys.exit(f"{name}: the shell did not come up")
+
+
+def boot_id(name):
+    return ssh(name, "cat /proc/sys/kernel/random/boot_id", check=False).strip()
+
+
+def login(q, scr):
+    """A new login: reboot, wait for the session, shoot 30 s after it is up."""
+    before = boot_id(VM["name"])
+    ssh(VM["name"], "sudo systemctl reboot", check=False)
+    for _ in range(150):
+        time.sleep(2)
+        current = boot_id(VM["name"])
+        if current and current != before:
+            break
+    wait_for_shell(VM["name"])
+    time.sleep(30)
+
+
+def shell_restart(q, scr):
+    """A restart of plasmashell, then 30 s: no windows or notifications of its own."""
+    ssh(VM["name"], "systemctl --user restart plasma-plasmashell.service", check=False)
+    wait_for_shell(VM["name"])
+    time.sleep(30)
+
+
+def usb_stick(q):
+    """A FAT image as a USB stick, plugged in under a running session."""
+    path = os.path.join(VM_ROOT, VM["name"], USB_IMAGE)
+    if not os.path.exists(path):
+        with open(path, "wb") as f:
+            f.truncate(64 * 1024 * 1024)
+        subprocess.run(["mkfs.vfat", "-n", "USBSTICK", path], check=True, capture_output=True)
+    for unplug in (lambda: q.cmd("device_del", id="usbstick"),
+                   lambda: q.cmd("human-monitor-command", **{"command-line": "drive_del usbstick"})):
+        try:
+            unplug()
+        except RuntimeError:
+            pass  # nothing was plugged in
+    q.cmd("human-monitor-command", **{"command-line": f"drive_add 0 if=none,id=usbstick,file={path},format=raw"})
+    q.cmd("device_add", driver="usb-storage", drive="usbstick", id="usbstick")
+
+
+def usb(q, scr):
+    """A USB stick plugged in: no window over the taskbar with actions to choose."""
+    usb_stick(q)
+    time.sleep(6)
+
+
 SCENES = {
     "desktop": desktop,
     "panel-menu": panel_menu,
@@ -344,6 +412,9 @@ SCENES = {
     "explorer-menu": explorer_menu,
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
+    "login": login,
+    "shell-restart": shell_restart,
+    "usb": usb,
 }
 # The VM the scenes run in, for the ones that start a program over ssh.
 VM = {"name": None}
