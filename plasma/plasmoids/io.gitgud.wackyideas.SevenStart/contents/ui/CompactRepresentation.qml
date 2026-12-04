@@ -103,7 +103,11 @@ Item {
 
     function showMenu() {
         if (windowsStart) {
-            winStart.toggle();
+            if (Style.family === "11") {
+                win11Start.toggle();
+            } else {
+                win10Start.toggle();
+            }
             return;
         }
         if (xpStart.active) {
@@ -193,8 +197,18 @@ Item {
         favorites: globalFavorites
     }
 
-    WinStartMenu {
-        id: winStart
+    // Windows 10 and 11 have different Start menus: 10's strip, list and tiles
+    // are one component, 11's own the other (T09, T10).
+    Win10StartMenu {
+        id: win10Start
+        visible: false
+        plasmoidItem: kicker
+        favorites: globalFavorites
+        button: root
+    }
+
+    Win11StartMenu {
+        id: win11Start
         visible: false
         plasmoidItem: kicker
         favorites: globalFavorites

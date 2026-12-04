@@ -59,6 +59,11 @@ KCM.SimpleKCM {
 
     property alias cfg_useExtraRunners: useExtraRunners.checked
 
+    // What the Windows 10 Start menu shows, section by section (ST-012).
+    property alias cfg_startShowFavorites: startShowFavorites.checked
+    property alias cfg_startShowRecent: startShowRecent.checked
+    property alias cfg_startShowAllApps: startShowAllApps.checked
+
     property alias cfg_numberRows: numberRows.value
     property alias cfg_orbWidth: orbWidth.value
 
@@ -195,6 +200,27 @@ KCM.SimpleKCM {
                         from: 0
                         to: 15
                     }
+                }
+            }
+        }
+
+        CustomGroupBox {
+            Layout.fillWidth: true
+
+            title: i18n("Меню «Пуск»")
+
+            ColumnLayout {
+                CheckBox {
+                    id: startShowFavorites
+                    text: i18n("Закреплённое")
+                }
+                CheckBox {
+                    id: startShowRecent
+                    text: i18n("Недавние")
+                }
+                CheckBox {
+                    id: startShowAllApps
+                    text: i18n("Все программы")
                 }
             }
         }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:15+0300\n"
+"POT-Creation-Date: 2026-12-04 04:01+0300\n"
 "PO-Revision-Date: 2026-12-03 16:25+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -93,6 +93,18 @@ msgstr "Показывать общие значки папок для кате�
 
 msgid "Number of recent programs to display:"
 msgstr "Число отображаемых недавних программ:"
+
+msgid "Меню «Пуск»"
+msgstr "Меню «Пуск»"
+
+msgid "Закреплённое"
+msgstr "Закреплённое"
+
+msgid "Недавние"
+msgstr "Недавние"
+
+msgid "Все программы"
+msgstr "Все программы"
 
 msgid "Tweaks"
 msgstr "Тонкая настройка"
@@ -300,6 +312,45 @@ msgstr "Спящий режим"
 
 msgid "Restart"
 msgstr "Перезагрузка"
+
+msgid "Недавно добавленные"
+msgstr "Недавно добавленные"
+
+msgid "Часто используемые"
+msgstr "Часто используемые"
+
+msgid "Начальный экран"
+msgstr "Начальный экран"
+
+msgid "Документы"
+msgstr "Документы"
+
+msgid "Изображения"
+msgstr "Изображения"
+
+msgid "Параметры"
+msgstr "Параметры"
+
+msgid "Завершение работы"
+msgstr "Завершение работы"
+
+msgid "Спящий режим"
+msgstr "Спящий режим"
+
+msgid "Перезагрузка"
+msgstr "Перезагрузка"
+
+msgid "Заблокировать"
+msgstr "Заблокировать"
+
+msgid "Выход"
+msgstr "Выход"
+
+msgid "Открепить от начального экрана"
+msgstr "Открепить от начального экрана"
+
+msgid "Лучшее соответствие"
+msgstr "Лучшее соответствие"
 
 msgid "Search apps and files"
 msgstr "Поиск приложений и файлов"

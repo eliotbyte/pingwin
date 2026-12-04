@@ -8,13 +8,13 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 00:15+0300\n"
+"POT-Creation-Date: 2026-12-04 04:01+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
 "Language: \n"
 "MIME-Version: 1.0\n"
-"Content-Type: text/plain; charset=CHARSET\n"
+"Content-Type: text/plain; charset=UTF-8\n"
 "Content-Transfer-Encoding: 8bit\n"
 
 msgid "Remove from Favorites"
@@ -90,6 +90,18 @@ msgid "Display generic folder icons for categories"
 msgstr ""
 
 msgid "Number of recent programs to display:"
+msgstr ""
+
+msgid "Меню «Пуск»"
+msgstr ""
+
+msgid "Закреплённое"
+msgstr ""
+
+msgid "Недавние"
+msgstr ""
+
+msgid "Все программы"
 msgstr ""
 
 msgid "Tweaks"
@@ -291,6 +303,45 @@ msgid "Sleep"
 msgstr ""
 
 msgid "Restart"
+msgstr ""
+
+msgid "Недавно добавленные"
+msgstr ""
+
+msgid "Часто используемые"
+msgstr ""
+
+msgid "Начальный экран"
+msgstr ""
+
+msgid "Документы"
+msgstr ""
+
+msgid "Изображения"
+msgstr ""
+
+msgid "Параметры"
+msgstr ""
+
+msgid "Завершение работы"
+msgstr ""
+
+msgid "Спящий режим"
+msgstr ""
+
+msgid "Перезагрузка"
+msgstr ""
+
+msgid "Заблокировать"
+msgstr ""
+
+msgid "Выход"
+msgstr ""
+
+msgid "Открепить от начального экрана"
+msgstr ""
+
+msgid "Лучшее соответствие"
 msgstr ""
 
 msgid "Search apps and files"

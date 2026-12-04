@@ -109,6 +109,19 @@
       <default>true</default>
     </entry>
 
+    <entry name="startShowFavorites" type="Bool">
+      <label>Whether the Windows 10 Start menu shows the tiles of the Start screen.</label>
+      <default>true</default>
+    </entry>
+    <entry name="startShowRecent" type="Bool">
+      <label>Whether the Windows 10 Start menu shows the recently added applications.</label>
+      <default>true</default>
+    </entry>
+    <entry name="startShowAllApps" type="Bool">
+      <label>Whether the Windows 10 Start menu shows the list of all applications.</label>
+      <default>true</default>
+    </entry>
+
     <entry name="sidePanelVisibility" type="String">
       <default>{"Home directory":1,"Documents":1,"Pictures":1,"Music":1,"Computer":1,"Control Panel":1,"Devices and Printers":1,"Default Programs":1,"Help and Support":1}</default>
     </entry>
