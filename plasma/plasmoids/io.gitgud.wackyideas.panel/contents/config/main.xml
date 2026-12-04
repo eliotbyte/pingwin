@@ -26,6 +26,10 @@
       <label>Whether the taskbar is locked: the panel and its widgets cannot be moved, resized or configured.</label>
       <default>true</default>
     </entry>
+    <entry name="smallButtons" type="Bool">
+      <label>Windows' "Use small taskbar buttons": a lower taskbar with smaller icons (Windows 10 and 11).</label>
+      <default>false</default>
+    </entry>
 
     <entry name="panelFloatingApplets" type="Bool">
       <default>true</default>

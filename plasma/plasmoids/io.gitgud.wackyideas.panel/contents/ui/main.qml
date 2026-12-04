@@ -52,6 +52,39 @@ ContainmentItem {
     property bool panelFloating: root.panel.floating
     property bool panelFloatingApplets: root.panel.floatingApplets
 
+    // Windows' "Use small taskbar buttons" (TB-015): a lower taskbar with
+    // smaller icons, in 10 and 11. It is only a thickness - Task.qml draws
+    // 16 px icons up to 30 px of height and 24 px above that, so 10's 40 -> 30
+    // brings Windows' small buttons as well. It takes effect at once, on the
+    // running panel; nothing logs out.
+    readonly property bool smallButtons: Plasmoid.configuration.smallButtons === true
+    readonly property int normalThickness: Math.max(24, Plasmoid.configuration.panelThickness || 40)
+    // Windows 11's bar is 48 px and its small buttons are 40 (a -8); Windows 10
+    // goes 40 -> 30 as the reference does.
+    readonly property int smallThickness: Style.family === "11" ? 40 : normalThickness - 10
+
+    function applyThickness() {
+        if (!root.panel) {
+            return;
+        }
+        root.panel.thickness = root.smallButtons ? root.smallThickness : root.normalThickness;
+    }
+    onSmallButtonsChanged: applyThickness()
+    onNormalThicknessChanged: applyThickness()
+
+    // A style writes the panel's height from its `apply.panel.height` (40 in 10,
+    // 48 in 11) and the shell sets it on the view: with the small buttons on the
+    // bar stays low, as Windows' does while that switch is on.
+    Connections {
+        target: root.panel
+        enabled: root.smallButtons
+        function onThicknessChanged() {
+            if (root.panel && root.panel.thickness !== root.smallThickness) {
+                root.panel.thickness = root.smallThickness;
+            }
+        }
+    }
+
     onPanelThicknessChanged: {
         if(root.panel) {
             if(root.panel.userConfiguring) {
@@ -81,7 +114,7 @@ ContainmentItem {
         if(root.panel) {
             root.panel.floating = Plasmoid.configuration.panelFloating;
             root.panel.floatingApplets = Plasmoid.configuration.panelFloatingApplets;
-            root.panel.thickness = Plasmoid.configuration.panelThickness;
+            root.applyThickness();
         }
     }
 
