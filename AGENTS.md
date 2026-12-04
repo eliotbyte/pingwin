@@ -295,6 +295,38 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   was not, so `FolderView.qml` failed at every shell start and the desktop never re-applied its
   saved icon positions.
 
+## The taskbar is fixed
+
+- The look of the taskbar in all five styles was tuned by the reviewer against the reference
+  Windows and accepted by the project owner (04.12.2026). **Do not change how it looks in a
+  task.** `tools/protected-taskbar.txt` lists the files that make it; `.githooks/pre-commit`
+  refuses a commit touching them (`git config core.hooksPath .githooks` once per clone). If a
+  task seems to need one of them, stop and write it in the report instead.
+- `tools/vm/panelcheck.py neon-6.8 --shoot` compares each style's taskbar (the bottom 50 px of
+  the `explorer` scene, the clock blanked) with `tools/vm/golden/panel-<style>.png`; run it
+  before putting any task to review - "CHANGED" means the task broke the taskbar. Only the
+  reviewer runs `--update`, after the owner accepted a change.
+- What each style draws: XP - Luna's TaskBand buttons with the window title
+  (`svgs/tasks-xp*.svg`, `tools/decorations/build_taskbuttons.py`), the round Luna chevron of
+  the tray, no Show Desktop strip; 7 - the Aero glass buttons and glow, the darker glass
+  outside the task buttons (`gradientRect` in the panel); 10 - `FlatTaskButton.qml` (plate,
+  2 px bar `#76b9ed`), a dark blurred panel (`Win10/plasmarc` asks for the blur), white text
+  and icons, a 5 px Show Desktop strip; 11 - `FlatTaskButton.qml` (40 px rounded plate, pill),
+  Start and tasks centred, one tray row, an 8 px strip. Labels, grouping and the Aero glow are
+  `apply.tasks` in `styles/*.json` (T21).
+- Centring (11): the task manager fills the panel by default (`fill`), which leaves the panel
+  nothing to centre; with the containment's `startCentred` it takes the width of its buttons
+  (`tasks.centred` in its `main.qml`). Its scroll arrows are off then.
+- Colours in 10's dark panel: the Win10 Plasma theme is light, so the panel sets
+  `Kirigami.Theme.colorSet: Complementary` on itself - through a `Binding` with `when`, since
+  merely assigning a colorSet beats inheritance in every style. The tray is a containment of
+  its own and **its applets do not inherit it** (a tray icon reported colorSet Window while the
+  clock was Complementary): `items/PlasmoidItem.qml` sets it on each applet, and the expander
+  arrow sets it on itself.
+- The Plasma theme in `plasmarc` looks unset over ssh (`plasma-apply-desktoptheme
+  --list-themes` says "default") while the session uses ours: Plasma 6 writes look-and-feel
+  values into `~/.config/kdedefaults/`, which is in the session's `XDG_CONFIG_DIRS` only.
+
 ## The task button's menus (T04)
 
 - A `PlasmaExtras.Menu` (`QMenuProxy`) opened from inside the mouse **press** that caused it

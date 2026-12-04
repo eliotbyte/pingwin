@@ -1,0 +1,23 @@
+# Files that make the look of the taskbar. It was tuned against the reference
+# Windows and accepted by the project owner (04.12.2026); see AGENTS.md,
+# "The taskbar is fixed". A commit touching any of these is refused by
+# .githooks/pre-commit unless ATP_TASKBAR_OK=1 is set - which only the
+# reviewer does, after the owner has accepted the change.
+# One path or directory prefix per line.
+plasma/plasmoids/io.gitgud.wackyideas.seventasks/contents/ui/Task.qml
+plasma/plasmoids/io.gitgud.wackyideas.seventasks/contents/ui/FlatTaskButton.qml
+plasma/plasmoids/io.gitgud.wackyideas.seventasks/contents/ui/TaskList.qml
+plasma/plasmoids/io.gitgud.wackyideas.seventasks/contents/ui/code/layoutmetrics.js
+plasma/plasmoids/io.gitgud.wackyideas.seventasks/contents/ui/svgs/tasks
+plasma/plasmoids/src/systemtray_src/systemtray/package/contents/ui/ExpanderArrow.qml
+plasma/plasmoids/src/systemtray_src/systemtray/package/contents/ui/items/PlasmoidItem.qml
+plasma/plasmoids/src/systemtray_src/systemtray/package/contents/ui/images/xp-chevron
+plasma/plasmoids/io.gitgud.wackyideas.win7showdesktop/contents/ui/main.qml
+plasma/desktoptheme/Win10/widgets/panel-background.svg
+plasma/desktoptheme/Win10/plasmarc
+plasma/desktoptheme/Win11/widgets/panel-background.svg
+plasma/desktoptheme/XPLuna/widgets/panel-background
+plasma/desktoptheme/XPLunaDark/widgets/panel-background
+plasma/desktoptheme/Seven-Black/widgets/panel-background
+tools/decorations/build_taskbuttons.py
+tools/vm/golden/

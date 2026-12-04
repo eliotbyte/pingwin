@@ -1,0 +1,23 @@
+#!/bin/bash
+# Refuse commits that change the accepted look of the taskbar
+# (tools/protected-taskbar.txt, AGENTS.md "The taskbar is fixed").
+[[ ${ATP_TASKBAR_OK:-} == 1 ]] && exit 0
+root=$(git rev-parse --show-toplevel)
+list=$root/tools/protected-taskbar.txt
+[[ -f $list ]] || exit 0
+mapfile -t staged < <(git diff --cached --name-only)
+hits=()
+while IFS= read -r p; do
+    [[ -z $p || $p == \#* ]] && continue
+    for f in "${staged[@]}"; do
+        [[ $f == "$p"* ]] && hits+=("$f")
+    done
+done < "$list"
+if ((${#hits[@]})); then
+    echo "pre-commit: these files make the accepted look of the taskbar:" >&2
+    printf '  %s\n' "${hits[@]}" | sort -u >&2
+    echo "The taskbar is fixed (AGENTS.md, \"The taskbar is fixed\"). Do not change it" >&2
+    echo "in a task: unstage these files and describe what you wanted in the report." >&2
+    exit 1
+fi
+exit 0
