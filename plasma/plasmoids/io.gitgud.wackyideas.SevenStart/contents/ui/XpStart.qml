@@ -55,14 +55,13 @@ Item {
         x: 10
         spacing: 5
 
-        // The current icon theme's start icon, nothing bundled.
+        // XP's flag is the four-colour one (the XPLuna icon theme's
+        // start-here, a public-domain drawing), not a white silhouette.
         Kirigami.Icon {
             anchors.verticalCenter: parent.verticalCenter
             width: 20
             height: 20
-            source: "start-here-kde-symbolic"
-            color: "white"
-            isMask: true
+            source: "start-here"
         }
 
         Text {

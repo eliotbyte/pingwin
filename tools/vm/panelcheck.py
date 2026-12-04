@@ -36,7 +36,8 @@ GOLDEN = os.path.join(HERE, "golden")
 STRIP = 50          # px from the bottom: the tallest taskbar (11) is 48
 CLOCK = (100, 6)    # the clock's box: from 100 px to 6 px before the right edge
 TOLERANCE = 24      # per channel: blur and font hinting jitter a little
-LIMIT = 0.01        # share of pixels allowed to differ
+LIMIT = 0.001       # share of pixels allowed to differ (a label turning from white
+                    # to black was 0.27 %; a normal reshoot is 0.00 %)
 
 
 def strip(path):

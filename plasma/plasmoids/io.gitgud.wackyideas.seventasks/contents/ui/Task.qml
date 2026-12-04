@@ -1449,6 +1449,12 @@ TaskManagerApplet.SmartLauncherItem { }
             PlasmaComponents3.Label {
                 id: label
 
+                // Luna's TaskBand text is white (TEXTCOLOR #ffffff), so are 7's
+                // and 10's dark taskbars; 11's light one is near-black. Not the
+                // inherited theme colour: in the XP panel it came out black or
+                // white from one shell start to the next.
+                color: tasksRoot.styleFamily === "11" && !Style.dark ? "#1a1a1a" : "white"
+
                 visible: (!iconsOnly && !model.IsLauncher
                     && (parent.width - iconBox.height - Kirigami.Units.smallSpacing) >= LayoutMetrics.spaceRequiredToShowText())
                 Layout.topMargin: ((dragArea.containsPress || dragArea.held) ? 1 : 0)

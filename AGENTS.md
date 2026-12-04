@@ -314,6 +314,11 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   and icons, a 5 px Show Desktop strip; 11 - `FlatTaskButton.qml` (40 px rounded plate, pill),
   Start and tasks centred, one tray row, an 8 px strip. Labels, grouping and the Aero glow are
   `apply.tasks` in `styles/*.json` (T21).
+- The Start buttons are part of it: XP's flag is the colour `start-here` of the XPLuna icon
+  theme (not a white silhouette); 7's orb frame is 1.25 x the panel's thickness (50 px, the
+  sphere 40, as tall as the taskbar) - `buttonWidthOverride` in SevenStart's
+  `CompactRepresentation.qml`. Task labels have an explicit colour per style: the inherited
+  theme colour in the XP panel came out black or white from one shell start to the next.
 - Centring (11): the task manager fills the panel by default (`fill`), which leaves the panel
   nothing to centre; with the containment's `startCentred` it takes the width of its buttons
   (`tasks.centred` in its `main.qml`). Its scroll arrows are off then.

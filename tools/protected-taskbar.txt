@@ -21,3 +21,8 @@ plasma/desktoptheme/XPLunaDark/widgets/panel-background
 plasma/desktoptheme/Seven-Black/widgets/panel-background
 tools/decorations/build_taskbuttons.py
 tools/vm/golden/
+plasma/plasmoids/io.gitgud.wackyideas.SevenStart/contents/ui/XpStart.qml
+plasma/plasmoids/io.gitgud.wackyideas.SevenStart/contents/ui/images/start-
+plasma/plasmoids/io.gitgud.wackyideas.SevenStart/contents/ui/orbs/
+plasma/plasmoids/io.gitgud.wackyideas.SevenStart/contents/ui/OrbButton.qml
+plasma/plasmoids/io.gitgud.wackyideas.SevenStart/contents/ui/OrbFallback.qml
