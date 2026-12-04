@@ -321,6 +321,26 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 - A C++ method our QML calls must be `Q_INVOKABLE`: `Positioner::loadAndApplyPositionsConfig`
   was not, so `FolderView.qml` failed at every shell start and the desktop never re-applied its
   saved icon positions.
+- The taskbar's position (TB-012) is the **panel view's** location, not the applet's:
+  `Plasmoid.location` is read-only in QML (`Plasma::Applet::location` has no WRITE), while
+  `root.panel` (the shell's `PanelView`, a `PlasmaQuick::ContainmentView`) has a writable
+  `location` - `panelRoot.panel.location = PlasmaCore.Types.TopEdge` moves the panel at once and
+  libplasma keeps it in the appletsrc (a shell restart stays on that edge). The taskbar settings
+  window does exactly that; `panels()[0].location = "top"` in a desktop script is the same call.
+  The enum starts at `Floating = 0` (`Desktop 1`, `TopEdge 3`, `BottomEdge 4`, `LeftEdge 5`,
+  `RightEdge 6`), so debug logs of `Plasmoid.location` print 5 for a left panel.
+- `Plasmoid.containment.thickness` reads **undefined** in the SevenStart applets (the > 0 guard
+  in `CompactRepresentation.qml` hides it and falls back to 40). A dialog that has to know the
+  panel's thickness takes the Start button's side across the panel instead:
+  `button.width` on a left/right panel, `button.height` on a top/bottom one. A NaN there is
+  silent - the dialog is left to KWin, which clamps it to the screen's edge, so the menu opens
+  *over* the panel instead of beside it.
+- Windows' "Use small taskbar buttons" (TB-015) is a panel thickness (`smallButtons` in the
+  panel's config, read by `main.qml`): 10 goes 40 -> 30, 11 48 -> 40, at once, no logout, and
+  the bar is held at that height while the switch is on (`Connections` on the view's
+  `thicknessChanged` - a style's `apply.panel.height` would otherwise raise it again). The task
+  buttons' **icons** stay 24 px: `Task.qml` returns 24 whenever `flatButtons` is set (10/11)
+  before it looks at the height, and it is in `tools/protected-taskbar.txt`.
 
 ## The taskbar is fixed
 
@@ -495,6 +515,12 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   keys itself (`apply_visuals`): colour scheme, Plasma theme, decoration, wallpaper, icons.
   It also clears `~/.cache/plasma-svgelements*` - otherwise the previous theme's panel
   background is drawn.
+- The scenes know where the panel is: `read_panel()` also records `panels()[0].location` and
+  `widget_xy()` turns an applet's geometry inside the panel into a screen point for any edge
+  (bottom panels used to be the only ones). `desktop-top`/`start-top`, `-left`, `-right` put the
+  panel there themselves through `set_panel_edge()`, and `taskbar-small` writes the panel's
+  `smallButtons`; the scene loop puts the panel back at the bottom and the small buttons off
+  after the shot, so every other scene (and the next style) starts as the style gives it.
 
 ## Keyboard shortcuts
 
