@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 04:01+0300\n"
+"POT-Creation-Date: 2026-12-04 21:28+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -305,6 +305,33 @@ msgstr ""
 msgid "Restart"
 msgstr ""
 
+msgid "Приложения"
+msgstr ""
+
+msgid "Параметры"
+msgstr ""
+
+msgid "Документы"
+msgstr ""
+
+msgid "Папки"
+msgstr ""
+
+msgid "Интернет"
+msgstr ""
+
+msgid "Калькулятор"
+msgstr ""
+
+msgid "Окна"
+msgstr ""
+
+msgid "Другое"
+msgstr ""
+
+msgid "Лучшее соответствие"
+msgstr ""
+
 msgid "Недавно добавленные"
 msgstr ""
 
@@ -314,13 +341,7 @@ msgstr ""
 msgid "Начальный экран"
 msgstr ""
 
-msgid "Документы"
-msgstr ""
-
 msgid "Изображения"
-msgstr ""
-
-msgid "Параметры"
 msgstr ""
 
 msgid "Завершение работы"
@@ -339,9 +360,6 @@ msgid "Выход"
 msgstr ""
 
 msgid "Открепить от начального экрана"
-msgstr ""
-
-msgid "Лучшее соответствие"
 msgstr ""
 
 msgid "Search apps and files"

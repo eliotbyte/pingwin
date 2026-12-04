@@ -61,6 +61,35 @@ PlasmaCore.Dialog {
     readonly property bool searching: query.length > 0
     property string query: ""
 
+    // The groups of the search results, Windows 10's own group names in Russian
+    // in its order, and the runner ids that fill each of them. A runner that is
+    // not installed or not enabled simply yields no rows; an unknown one is in
+    // "Другое". The list is ids, never runner names: those are English strings
+    // ("System Settings", "RecentDocuments") that a Russian system shows as is.
+    readonly property var searchGroups: [
+        { title: i18n("Приложения"), ids: ["krunner_services"] },
+        { title: i18n("Параметры"), ids: ["krunner_systemsettings", "kcms"] },
+        { title: i18n("Документы"), ids: ["krunner_recentdocuments", "baloosearch"] },
+        { title: i18n("Папки"), ids: ["locations", "krunner_placesrunner"] },
+        { title: i18n("Интернет"), ids: ["krunner_webshortcuts", "browserhistory", "browsertabs",
+                                         "krunner_bookmarksrunner"] },
+        { title: i18n("Калькулятор"), ids: ["krunner_calculator", "unitconverter"] },
+        { title: i18n("Окна"), ids: ["windows"] },
+        { title: i18n("Другое"), ids: ["krunner_appstream", "krunner_colors", "krunner_dictionary",
+                                      "krunner_katesessions", "krunner_keys", "krunner_kill",
+                                      "krunner_konsoleprofiles", "krunner_kwin",
+                                      "krunner_plasma-desktop", "krunner_powerdevil",
+                                      "krunner_sessions", "krunner_shell", "krunner_spellcheck",
+                                      "helprunner", "org.kde.datetime"] }
+    ]
+
+    // What the search list shows: headers and rows in display order, and the
+    // rows alone, for the arrows and Enter. Windows shows at most five rows in
+    // a group and one under "Лучшее соответствие".
+    property var searchRows: []
+    property var searchResults: []
+    readonly property int maxRowsPerGroup: 5
+
     // The strip: only icons until it is opened by the "≡" button or a hover.
     property bool expanded: false
 
@@ -72,13 +101,15 @@ PlasmaCore.Dialog {
     flags: Qt.WindowStaysOnTopHint
     hideOnWindowDeactivate: true
     appletInterface: plasmoidItem
+    // NoBackground, not the solid one: the solid variant is the Plasma theme's
+    // panel background (light in style 10) and it brings its 4 px margins, which
+    // showed up as a light frame around the dark menu. The menu paints its own
+    // acrylic edge to edge (T09 rework).
     backgroundHints: PlasmaCore.Types.NoBackground
     title: "aeroshell-win10-start"
 
     width: 648
     height: 600
-
-    Component.onCompleted: backgroundHints = 2
 
     // Windows 10 opens the menu at the screen's left edge, its bottom on the
     // taskbar: left of Start's own button, which is the panel's first item.
@@ -96,8 +127,8 @@ PlasmaCore.Dialog {
             query = "";
             flyout = "";
             expanded = false;
-            runnerModel.query = "";
             resultIndex = 0;
+            rebuildSearch();
             place();
             requestActivate();
             body.forceActiveFocus();
@@ -105,10 +136,62 @@ PlasmaCore.Dialog {
             query = "";
             flyout = "";
             expanded = false;
-            runnerModel.query = "";
+            searchRows = [];
+            searchResults = [];
         }
     }
     onHeightChanged: place()
+
+    onQueryChanged: rebuildSearch()
+
+    // Windows 10 keeps "Best match" apart and puts the rest under a heading for
+    // each kind of thing: the applications, the settings, the documents, the
+    // folders, the web, the calculator, the windows, the rest (ST-003). The best
+    // match is the first row of the first group that has any: it is the same
+    // match, repeated above the groups as Windows repeats it.
+    function rebuildSearch() {
+        const rows = [];
+        const results = [];
+
+        function addGroup(title, models) {
+            const groupRows = [];
+            for (let g = 0; g < models.length && groupRows.length < menu.maxRowsPerGroup; g++) {
+                const model = models[g];
+                if (!model) continue;
+                for (let i = 0; i < model.count && groupRows.length < menu.maxRowsPerGroup; i++) {
+                    groupRows.push({ kind: "result", model: model, index: i });
+                }
+            }
+            if (groupRows.length === 0) return;
+            rows.push({ kind: "header", title: title });
+            for (const row of groupRows) {
+                results.push(row);
+                rows.push(row);
+            }
+        }
+
+        for (let g = 0; g < searchGroups.length; g++) {
+            const model = groupModels.objectAt(g);
+            if (!model) continue;
+            const models = [];
+            for (let r = 0; r < model.count; r++) models.push(model.modelForRow(r));
+            addGroup(searchGroups[g].title, models);
+        }
+
+        if (results.length > 0) {
+            const best = { kind: "result", model: results[0].model, index: results[0].index };
+            rows.unshift(best);
+            rows.unshift({ kind: "header", title: i18n("Лучшее соответствие") });
+            results.unshift(best);
+        }
+        for (let i = 0; i < results.length; i++) {
+            results[i].result = i;
+        }
+
+        searchRows = rows;
+        searchResults = results;
+        if (resultIndex >= results.length) resultIndex = 0;
+    }
 
     function run(command) {
         executable.connectSource(command);
@@ -126,7 +209,6 @@ PlasmaCore.Dialog {
         if (event.key === Qt.Key_Escape) {
             if (searching) {
                 query = "";
-                runnerModel.query = "";
             } else if (flyout !== "") {
                 flyout = "";
             } else {
@@ -141,21 +223,22 @@ PlasmaCore.Dialog {
         if (event.key === Qt.Key_Backspace) {
             if (query.length > 0) {
                 query = query.slice(0, -1);
-                runnerModel.query = query;
             }
             event.accepted = true;
             return;
         }
         if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
-            if (searching && body.results && body.results.count > 0) {
-                resultIndex = (resultIndex + (event.key === Qt.Key_Down ? 1 : body.results.count - 1)) % body.results.count;
+            const count = searchResults.length;
+            if (searching && count > 0) {
+                resultIndex = (resultIndex + (event.key === Qt.Key_Down ? 1 : count - 1)) % count;
             }
             event.accepted = true;
             return;
         }
         if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
-            if (searching && body.results && resultIndex < body.results.count) {
-                body.results.trigger(resultIndex, "", null);
+            if (searching && resultIndex < searchResults.length) {
+                const row = searchResults[resultIndex];
+                row.model.trigger(row.index, "", null);
                 menu.visible = false;
             }
             event.accepted = true;
@@ -163,7 +246,6 @@ PlasmaCore.Dialog {
         }
         if (event.text.length === 1 && event.text.charCodeAt(0) >= 32) {
             query += event.text;
-            runnerModel.query = query;
             event.accepted = true;
         }
     }
@@ -216,11 +298,23 @@ PlasmaCore.Dialog {
             shownItems: Kicker.RecentUsageModel.OnlyApps
             ordering: Kicker.RecentUsageModel.Popular
         }
-        Kicker.RunnerModel {
-            id: runnerModel
-            appletInterface: menu.plasmoidItem
-            favoritesModel: menu.favorites
-            mergeResults: true
+        // The groups, one RunnerModel per group, each asking for the runners of
+        // that group by their ids: a runner's name is an English string
+        // ("System Settings", "RecentDocuments") and cannot be matched against,
+        // while a model built with `runners` holds exactly those runners' rows.
+        Instantiator {
+            id: groupModels
+            model: menu.searchGroups
+
+            delegate: Kicker.RunnerModel {
+                required property var modelData
+                appletInterface: menu.plasmoidItem
+                favoritesModel: menu.favorites
+                mergeResults: false
+                runners: modelData.ids
+                query: menu.query
+            }
+            onObjectAdded: (index, object) => object.countChanged.connect(menu.rebuildSearch)
         }
         Sessions.SessionManagement { id: session }
         KCoreAddons.KUser { id: kuser }
@@ -229,14 +323,6 @@ PlasmaCore.Dialog {
             engine: "executable"
             connectedSources: []
             onNewData: sourceName => disconnectSource(sourceName)
-        }
-
-        // What the search list shows: the merged results of KRunner, one group.
-        property var results: runnerModel.count > 0 ? runnerModel.modelForRow(0) : null
-        onResultsChanged: menu.resultIndex = 0
-        Connections {
-            target: runnerModel
-            function onCountChanged() { menu.resultIndex = 0; }
         }
 
         // ---- the list of applications, 272 px ----
@@ -613,41 +699,49 @@ PlasmaCore.Dialog {
                     elide: Text.ElideRight
                 }
             }
-            Text {
-                id: resultsHeader
-                x: 12
-                y: searchBox.y + searchBox.height + 10
-                text: i18n("Лучшее соответствие")
-                color: menu.mutedColor
-                font.pixelSize: menu.headerFontSize
-            }
             ListView {
                 id: resultsList
-                anchors { top: resultsHeader.bottom; topMargin: 4; left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 4; rightMargin: 4; bottomMargin: 4 }
+                anchors { top: searchBox.bottom; topMargin: 6; left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 4; rightMargin: 4; bottomMargin: 4 }
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
-                model: menu.searching ? body.results : null
-                currentIndex: menu.resultIndex
+                model: menu.searching ? menu.searchRows : null
                 delegate: Item {
-                    required property int index
-                    required property var model
+                    id: resultRow
+                    required property var modelData
+
+                    readonly property bool header: modelData.kind === "header"
+                    readonly property var source: header ? null : modelData.model
+                    readonly property bool selected: !header && modelData.result === menu.resultIndex
 
                     width: resultsList.width
-                    height: menu.rowHeight
+                    height: header ? 26 : menu.rowHeight
+
+                    Text {
+                        visible: resultRow.header
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: resultRow.header ? resultRow.modelData.title : ""
+                        color: menu.mutedColor
+                        font.pixelSize: menu.headerFontSize
+                    }
                     Rectangle {
+                        visible: !resultRow.header
                         anchors.fill: parent
-                        color: index === menu.resultIndex ? Qt.rgba(1, 1, 1, 0.14) : (resMouse.containsMouse ? menu.hoverColor : "transparent")
+                        color: resultRow.selected ? Qt.rgba(1, 1, 1, 0.14)
+                                                  : (resMouse.containsMouse ? menu.hoverColor : "transparent")
                     }
                     Kirigami.Icon {
+                        visible: !resultRow.header
                         x: 8
                         anchors.verticalCenter: parent.verticalCenter
                         width: menu.iconSize
                         height: menu.iconSize
-                        source: model.decoration
+                        source: resultRow.source ? resultRow.source.data(resultRow.source.index(resultRow.modelData.index, 0), Qt.DecorationRole) : ""
                     }
                     Text {
+                        visible: !resultRow.header
                         anchors { left: parent.left; leftMargin: menu.iconBox + 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                        text: model.display
+                        text: resultRow.source ? resultRow.source.data(resultRow.source.index(resultRow.modelData.index, 0), Qt.DisplayRole) : ""
                         color: menu.textColor
                         font.pixelSize: menu.listFontSize + 2
                         elide: Text.ElideRight
@@ -655,10 +749,11 @@ PlasmaCore.Dialog {
                     MouseArea {
                         id: resMouse
                         anchors.fill: parent
-                        hoverEnabled: true
+                        hoverEnabled: !resultRow.header
+                        enabled: !resultRow.header
                         onClicked: {
-                            menu.resultIndex = index;
-                            if (model.trigger) model.trigger(index, "", null);
+                            menu.resultIndex = resultRow.modelData.result;
+                            resultRow.source.trigger(resultRow.modelData.index, "", null);
                             menu.visible = false;
                         }
                     }
