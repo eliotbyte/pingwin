@@ -186,6 +186,17 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   "≡" click (the mouse moves leave `HoverHandler`/`hoverEnabled` alone). Windows' Start settings
   (sections on and off) live in the applet's own General group
   (`startShowFavorites`/`startShowRecent`/`startShowAllApps`).
+- The search results are grouped by **runner id**, as Windows 10 groups them: a
+  `Kicker.RunnerModel { mergeResults: false; runners: ["krunner_services", ...] }` gives the
+  rows of exactly those runners, so one model per group (`Instantiator` in
+  `Win10StartMenu.qml`) makes the group known without looking at the data. Do not group by a
+  runner's name: `RunnerMatchesModel.name` is `AbstractRunner::name()`, an English string
+  ("System Settings", "RecentDocuments"), untranslated on a Russian system; the id
+  (`m_runnerId`) is private and not exposed to QML.
+- Those models are created on the first query after a shell start (each builds its own
+  `KRunner::RunnerManager`), so `start-search` needs about a second before the groups fill;
+  the merged "best match" model was one manager more and came a second later than the groups,
+  which is why "Лучшее соответствие" is now the first row of the first group instead.
 
 ## Panel and taskbar settings
 
@@ -390,9 +401,13 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 - A `PlasmaCore.Dialog` takes the size of its `mainItem`'s **implicit** size, once, when it is
   shown: a later change does not resize it, and the dialog's own `width`/`height` leaves the
   content at the default 200x300 with "QML Dialog: trying to show an empty dialog" in the
-  journal. `backgroundHints` cannot be set in a binding (PlasmaCore.Types has no name for the
-  solid variant and a number there is "unknown enumeration"): assign `backgroundHints = 2` in
-  `Component.onCompleted`, as TasksMenu does.
+  journal. `backgroundHints` cannot be set in a binding to the **solid** variant
+  (`PlasmaCore.Types` has no name for it and a number there is "unknown enumeration"): assign
+  `backgroundHints = 2` in `Component.onCompleted`, as TasksMenu does. 2 is SolidBackground
+  (`PlasmaQuick/plasmaquick/dialog.h`): the theme's own background **with its 4 px margins**.
+  A dialog that paints its whole background itself (the Windows 10 Start menu, dark acrylic)
+  keeps `backgroundHints: PlasmaCore.Types.NoBackground` and gets no frame; with 2 the light
+  style 10 theme drew a light frame around it (T09 rework).
 - A `Column`'s `implicitHeight` is only as fresh as its last layout pass, and a dialog that is
   hidden never gets one: the first right click after a shell start sized the menu from a stale
   0, so it came up as a 0-pixel window with "trying to show an empty dialog" in the journal
