@@ -354,6 +354,23 @@ def desktop_menu(q, scr):
     q.click(scr[0] * 2 // 3, scr[1] // 3, scr, button="right")
 
 
+def desktop_menu_view(q, scr):
+    """The desktop menu with its "Вид" submenu open.
+
+    Plasma's menu opens a submenu on a click, not on a hover as Windows does:
+    the pointer goes to "Вид", the first item nine pixels below the click, and
+    the scene waits - then clicks it, or the submenu never comes out.
+    """
+    x = scr[0] * 2 // 3
+    y = scr[1] // 3
+    q.click(x, y, scr, button="right")
+    time.sleep(0.8)
+    q.move(x + 40, y + 9, scr)
+    time.sleep(0.8)
+    q.click(x + 40, y + 9, scr)
+    time.sleep(0.8)
+
+
 def panel_menu(q, scr):
     """Right click on the empty part of the panel: the taskbar settings."""
     x = scr[0] // 2
@@ -526,6 +543,7 @@ SCENES = {
     "start-type": start_type,
     "start-search": start_search,
     "desktop-menu": desktop_menu,
+    "desktop-menu-view": desktop_menu_view,
     "clock": clock,
     "explorer": explorer,
     "explorer-menu": explorer_menu,

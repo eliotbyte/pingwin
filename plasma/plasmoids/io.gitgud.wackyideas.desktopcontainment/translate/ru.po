@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.desktopcontainment\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:37+0300\n"
+"POT-Creation-Date: 2026-12-05 01:53+0300\n"
 "PO-Revision-Date: 2026-12-05 01:33+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -67,7 +67,7 @@ msgid "Deselect All"
 msgstr ""
 
 msgid "Switch Sort Order"
-msgstr ""
+msgstr "Изменить порядок сортировки"
 
 msgid "Panel button:"
 msgstr ""
@@ -88,80 +88,80 @@ msgstr ""
 
 msgctxt "@item:inlistbox arrangement of icons"
 msgid "Left to Right"
-msgstr ""
+msgstr "Слева направо"
 
 msgctxt "@item:inlistbox arrangement of icons"
 msgid "Right to Left"
-msgstr ""
+msgstr "Справа налево"
 
 msgctxt "@item:inlistbox arrangement of icons"
 msgid "Top to Bottom"
-msgstr ""
+msgstr "Сверху вниз"
 
 msgctxt "@item:inlistbox alignment of icons"
 msgid "Align left"
-msgstr ""
+msgstr "Выровнять слева"
 
 msgctxt "@item:inlistbox alignment of icons"
 msgid "Align right"
-msgstr ""
+msgstr "Выровнять справа"
 
 msgid "Lock in place"
-msgstr ""
+msgstr "Закрепить на месте"
 
 msgid "Sorting:"
-msgstr ""
+msgstr "Сортировка:"
 
 msgctxt "@item:inlistbox sort icons manually"
 msgid "Manual"
-msgstr ""
+msgstr "Вручную"
 
 msgctxt "@item:inlistbox sort icons by name"
 msgid "Name"
-msgstr ""
+msgstr "Имя"
 
 msgctxt "@item:inlistbox sort icons by size"
 msgid "Size"
-msgstr ""
+msgstr "Размер"
 
 msgctxt "@item:inlistbox sort icons by file type"
 msgid "Type"
-msgstr ""
+msgstr "Тип"
 
 msgctxt "@item:inlistbox sort icons by date"
 msgid "Date"
-msgstr ""
+msgstr "Дата"
 
 msgctxt "@option:check sort icons in descending order"
 msgid "Descending"
-msgstr ""
+msgstr "По убыванию"
 
 msgctxt "@option:check sort icons with folders first"
 msgid "Folders first"
-msgstr ""
+msgstr "Сначала папки"
 
 msgctxt "whether to use icon or list view"
 msgid "View mode:"
-msgstr ""
+msgstr "Режим просмотра:"
 
 msgctxt "@item:inlistbox show icons in a list"
 msgid "List"
-msgstr ""
+msgstr "Список"
 
 msgctxt "@item:inlistbox show icons in a grid"
 msgid "Grid"
-msgstr ""
+msgstr "Сетка"
 
 msgid "Icon size:"
-msgstr ""
+msgstr "Размер значков:"
 
 msgctxt "@label:slider smallest icon size"
 msgid "Small"
-msgstr ""
+msgstr "Мелкие"
 
 msgctxt "@label:slider largest icon size"
 msgid "Large"
-msgstr ""
+msgstr "Крупные"
 
 msgid "Label width:"
 msgstr ""
@@ -172,7 +172,7 @@ msgstr ""
 
 msgctxt "@item:inlistbox how long a text label should be"
 msgid "Medium"
-msgstr ""
+msgstr "Обычные"
 
 msgctxt "@item:inlistbox how long a text label should be"
 msgid "Wide"
@@ -321,6 +321,9 @@ msgid ""
 "performance issues. Please consider moving some of them elsewhere."
 msgstr ""
 
+msgid "&Properties"
+msgstr "Свойства"
+
 msgid "Personalize"
 msgstr "Персонализация"
 
@@ -395,12 +398,6 @@ msgstr "Переместить в корзину"
 msgid "&Undo"
 msgstr "Отменить"
 
-msgid "&Undo %1"
-msgstr "Отменить %1"
-
-msgid "&Properties"
-msgstr "Свойства"
-
 msgid "Sort By"
 msgstr ""
 
@@ -410,30 +407,30 @@ msgstr ""
 
 msgctxt "@item:inmenu Sort icons by name"
 msgid "Name"
-msgstr ""
+msgstr "Имя"
 
 msgctxt "@item:inmenu Sort icons by size"
 msgid "Size"
-msgstr ""
+msgstr "Размер"
 
 msgctxt "@item:inmenu Sort icons by file type"
 msgid "Type"
-msgstr ""
+msgstr "Тип"
 
 msgctxt "@item:inmenu Sort icons by date"
 msgid "Date"
-msgstr ""
+msgstr "Дата"
 
 msgctxt "@item:inmenu Sort icons in descending order"
 msgid "Descending"
-msgstr ""
+msgstr "По убыванию"
 
 msgctxt "@item:inmenu Sort icons with folders first"
 msgid "Folders First"
 msgstr ""
 
 msgid "Icon Size"
-msgstr ""
+msgstr "Размер значков"
 
 msgctxt "@item:inmenu size of the icons"
 msgid "Tiny"
@@ -445,7 +442,7 @@ msgstr ""
 
 msgctxt "@item:inmenu size of the icons"
 msgid "Small"
-msgstr ""
+msgstr "Мелкие"
 
 msgctxt "@item:inmenu size of the icons"
 msgid "Small-Medium"
@@ -453,34 +450,34 @@ msgstr ""
 
 msgctxt "@item:inmenu size of the icons"
 msgid "Medium"
-msgstr ""
+msgstr "Обычные"
 
 msgctxt "@item:inmenu size of the icons"
 msgid "Large"
-msgstr ""
+msgstr "Крупные"
 
 msgctxt "@item:inmenu size of the icons"
 msgid "Huge"
-msgstr ""
+msgstr "Огромные"
 
 msgctxt "@item:inmenu arrangement of icons"
 msgid "Arrange"
-msgstr ""
+msgstr "Упорядочить"
 
 msgctxt "@item:inmenu arrangement of icons"
 msgid "Left to Right"
-msgstr ""
+msgstr "Слева направо"
 
 msgctxt "@item:inmenu arrangement of icons"
 msgid "Right to Left"
-msgstr ""
+msgstr "Справа налево"
 
 msgctxt "@item:inmenu arrangement of icons"
 msgid "Top to Bottom"
-msgstr ""
+msgstr "Сверху вниз"
 
 msgid "Align"
-msgstr ""
+msgstr "Выровнять"
 
 msgctxt "@item:inmenu alignment of icons"
 msgid "Left"
@@ -491,8 +488,11 @@ msgid "Right"
 msgstr ""
 
 msgid "Show Previews"
-msgstr ""
+msgstr "Показывать эскизы"
 
 msgctxt "@item:inmenu lock icon positions in place"
 msgid "Locked"
-msgstr ""
+msgstr "Закреплено"
+
+#~ msgid "&Undo %1"
+#~ msgstr "Отменить %1"
