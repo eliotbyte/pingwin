@@ -1834,7 +1834,14 @@ void FolderModel::createActions()
     connect(manager, &KIO::FileUndoManager::undoTextChanged, this, &FolderModel::undoTextChanged);
 
     QAction *paste = KStandardAction::paste(this, &FolderModel::paste, this);
+    // KXmlGui's Russian .mo is not on a bare system: the string is repeated
+    // here, out of our own translation, like "Refresh" below (T06).
+    paste->setText(i18n("&Paste"));
     QAction *pasteTo = KStandardAction::paste(this, &FolderModel::pasteTo, this);
+
+    // Windows' "Paste Shortcut": a link to the copied file, in this folder.
+    QAction *pasteLink = new QAction(QIcon::fromTheme(QStringLiteral("edit-link")), i18n("Paste &Shortcut"), this);
+    connect(pasteLink, &QAction::triggered, this, &FolderModel::pasteLink);
 
     QAction *refresh = new QAction(QIcon(), i18n("&Refresh"), this);
     refresh->setShortcut(QKeySequence(QKeySequence::Refresh));
@@ -1866,6 +1873,7 @@ void FolderModel::createActions()
     m_actionCollection.addAction(QStringLiteral("undo"), undo);
     m_actionCollection.addAction(QStringLiteral("copy"), copy);
     m_actionCollection.addAction(QStringLiteral("paste"), paste);
+    m_actionCollection.addAction(QStringLiteral("pastelink"), pasteLink);
     m_actionCollection.addAction(QStringLiteral("pasteto"), pasteTo);
     m_actionCollection.addAction(QStringLiteral("refresh"), refresh);
     m_actionCollection.addAction(QStringLiteral("rename"), rename);
@@ -2001,6 +2009,21 @@ void FolderModel::updateActions()
             pasteTo->setEnabled(paste->isEnabled());
             pasteTo->setText(paste->text());
         }
+    }
+
+    if (QAction *pasteLink = m_actionCollection.action(QStringLiteral("pastelink"))) {
+        const QMimeData *mimeData = QApplication::clipboard()->mimeData();
+        const bool canLink = mimeData && mimeData->hasUrls() && itemProperties.isDirectory() && itemProperties.supportsWriting();
+        pasteLink->setEnabled(canLink);
+        pasteLink->setVisible(!isTrash && !isTrashLink);
+    }
+
+    if (QAction *undo = m_actionCollection.action(QStringLiteral("undo"))) {
+        // Windows shows "Отменить <действие>" only while there is something to
+        // undo, and names the action: a plain "Отменить действие" is Plasma's.
+        const QString undoText = KIO::FileUndoManager::self()->undoText();
+        undo->setVisible(KIO::FileUndoManager::self()->isUndoAvailable() && !undoText.isEmpty());
+        undo->setText(undoText.isEmpty() ? i18n("&Undo") : i18n("&Undo %1", undoText));
     }
 
     if (QAction *rename = m_actionCollection.action(QStringLiteral("rename"))) {
@@ -2257,6 +2280,24 @@ void FolderModel::paste()
     KIO::PasteJob *job = KIO::paste(QApplication::clipboard()->mimeData(), m_dirModel->dirLister()->url());
     auto delegate = new KNotificationJobUiDelegate(KJobUiDelegate::AutoHandlingEnabled);
     job->setUiDelegate(delegate);
+}
+
+void FolderModel::pasteLink()
+{
+    const QMimeData *mimeData = QApplication::clipboard()->mimeData();
+    if (!mimeData || !mimeData->hasUrls()) {
+        return;
+    }
+
+    const QList<QUrl> urls = KUrlMimeData::urlsFromMimeData(mimeData);
+    if (urls.isEmpty()) {
+        return;
+    }
+
+    // A link, not a copy: Windows' "Paste Shortcut". It goes through the undo
+    // manager like every other file action, so "Отменить …" covers it too.
+    KIO::CopyJob *job = KIO::link(urls, m_dirModel->dirLister()->url(), KIO::HideProgressInfo);
+    KIO::FileUndoManager::self()->recordCopyJob(job);
 }
 
 void FolderModel::pasteTo()

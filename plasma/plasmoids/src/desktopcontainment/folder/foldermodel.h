@@ -272,6 +272,7 @@ public:
     Qt::DropActions supportedDropActions() const override;
 
     Q_INVOKABLE void paste();
+    Q_INVOKABLE void pasteLink();
     Q_INVOKABLE void copy();
     Q_INVOKABLE void cut();
     Q_INVOKABLE void deleteSelected();
