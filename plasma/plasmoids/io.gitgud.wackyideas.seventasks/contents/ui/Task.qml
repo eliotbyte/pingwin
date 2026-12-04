@@ -1406,9 +1406,10 @@ TaskManagerApplet.SmartLauncherItem { }
             Kirigami.Icon {
                 id: iconBox
                 property int iconSize: {
-                    // Windows 10 and 11 draw 24 px icons on the taskbar.
+                    // Windows 10 and 11 draw 24 px icons on the taskbar, 16 px with
+                    // "small taskbar buttons" (a 30 px taskbar, T11).
                     if(tasksRoot.flatButtons) {
-                        return 24;
+                        return tasksRoot.height <= 30 ? Kirigami.Units.iconSizes.small : 24;
                     }
                     if(tasksRoot.height <= 30) {
                         return Kirigami.Units.iconSizes.small;
