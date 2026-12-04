@@ -397,6 +397,18 @@ def explorer_menu(q, scr):
     time.sleep(0.8)
 
 
+def explorer_close(q, scr):
+    """The pointer on the frame's Close button: it reddens, as in Windows.
+
+    Dolphin opens in the middle at the stand's size; its top right corner is
+    216 px left of the screen's edge and 112 px down, the Close button's centre
+    19 px in from that corner (measured on the reference Windows 10 and 11).
+    """
+    open_dolphin()
+    q.move(scr[0] - 235, 133, scr)
+    time.sleep(1.0)
+
+
 def clock(q, scr):
     q.click(*widget_xy(CLOCK, scr), scr)
     time.sleep(0.4)
@@ -517,6 +529,7 @@ SCENES = {
     "clock": clock,
     "explorer": explorer,
     "explorer-menu": explorer_menu,
+    "explorer-close": explorer_close,
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
     "login": login,
