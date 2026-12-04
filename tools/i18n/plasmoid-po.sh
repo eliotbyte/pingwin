@@ -1,10 +1,16 @@
 #!/bin/bash
 # Translations of one Plasma package (applet or containment), in one step.
 #
-#   tools/i18n/plasmoid-po.sh PACKAGE_DIR [LANG...]     (default LANG: ru)
+#   tools/i18n/plasmoid-po.sh [--extra DIR] PACKAGE_DIR [LANG...]     (default LANG: ru)
 #
 # PACKAGE_DIR is the folder with metadata.json and contents/, e.g.
 # plasma/plasmoids/io.gitgud.wackyideas.panel
+#
+# --extra DIR   also collects the i18n() strings of the package's C++ sources
+#               (*.cpp, *.h under DIR): a package with a C++ side (SevenStart,
+#               the tray, the desktop containment) keeps them in
+#               plasma/plasmoids/src/<name>, and its menu is half QML and half
+#               C++ - one domain, one .po.
 #
 # 1. collects every i18n()/i18nc()/i18np()/i18ncp() string of contents/ui/**/*.qml
 #    into PACKAGE_DIR/translate/template.pot;
@@ -17,6 +23,12 @@
 # Commit the .po and the .mo. Prints how many strings are still untranslated.
 set -euo pipefail
 
+EXTRA=()
+while [[ ${1:-} == --extra ]]; do
+    EXTRA+=("${2:?--extra needs a directory}")
+    shift 2
+done
+
 PKG=${1:?package dir}
 shift
 LANGS=("${@:-ru}")
@@ -25,7 +37,8 @@ ID=$(python3 -c 'import json,sys; print(json.load(open(sys.argv[1]))["KPlugin"][
 DOMAIN=plasma_applet_$ID
 mkdir -p "$PKG/translate"
 
-mapfile -t FILES < <(find "$PKG/contents" -name '*.qml' -o -name '*.js' | sort)
+mapfile -t FILES < <({ find "$PKG/contents" -name '*.qml' -o -name '*.js'
+    for dir in "${EXTRA[@]}"; do find "$dir" -name '*.cpp' -o -name '*.h'; done; } | sort)
 xgettext --from-code=UTF-8 -C --no-location --package-name="$ID" \
     -ki18n:1 -ki18nc:1c,2 -ki18np:1,2 -ki18ncp:1c,2,3 \
     -o "$PKG/translate/template.pot" "${FILES[@]}"
