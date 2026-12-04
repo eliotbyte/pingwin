@@ -37,6 +37,8 @@ public:
 
     /// The "apply" section merged top level -> variant -> mode.
     QJsonObject applySettings(const QString &family, const QString &variant, const QString &mode) const;
+    /// The "lookandfeel" section merged top level -> variant -> mode.
+    QJsonObject lookandfeelSettings(const QString &family, const QString &variant, const QString &mode) const;
 
     QStringList errors() const
     {

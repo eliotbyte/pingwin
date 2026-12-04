@@ -111,7 +111,8 @@ QString ApplyAction::describe() const
     return {};
 }
 
-ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode, const QJsonObject &apply)
+ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode,
+                         const QJsonObject &apply, const QJsonObject &lookandfeel)
 {
     ApplyPlan plan;
     for (const QString &key : apply.keys()) {
@@ -157,6 +158,16 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     const QString widgetStyle = apply.value(u"widgetStyle").toString();
     if (!widgetStyle.isEmpty()) {
         plan.actions << write(u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s, widgetStyle);
+    }
+    // 2c. The window decoration. Plasma's look-and-feel manager sets the
+    // plugin library and the buttons but not the theme name - checked over ssh,
+    // where [org.kde.kdecoration2] comes out with the library and no `theme`,
+    // i.e. a style without its frame. The keys are repeated here, as the icon
+    // theme and the widget style are, and step 7's reconfigure makes KWin read
+    // them.
+    const QJsonObject decoration = lookandfeel.value(u"kwinrc/org.kde.kdecoration2").toObject();
+    for (auto key = decoration.constBegin(); key != decoration.constEnd(); ++key) {
+        plan.actions << write(u"kwinrc"_s, u"org.kde.kdecoration2"_s, key.key(), key.value().toString());
     }
 
     // 3. Sounds

@@ -98,4 +98,13 @@ QJsonObject StyleCatalog::applySettings(const QString &family, const QString &va
     return mergeJson(mergeJson(style.value(u"apply").toObject(), vdesc.value(u"apply").toObject()), mdesc.value(u"apply").toObject());
 }
 
+QJsonObject StyleCatalog::lookandfeelSettings(const QString &family, const QString &variant, const QString &mode) const
+{
+    const QJsonObject style = m_styles.value(family);
+    const QJsonObject vdesc = style.value(u"variants").toObject().value(variant).toObject();
+    const QJsonObject mdesc = vdesc.value(u"modes").toObject().value(mode).toObject();
+    return mergeJson(mergeJson(style.value(u"lookandfeel").toObject(), vdesc.value(u"lookandfeel").toObject()),
+                     mdesc.value(u"lookandfeel").toObject());
+}
+
 } // namespace Aeroshell

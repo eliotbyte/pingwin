@@ -59,7 +59,10 @@ struct ApplyPlan {
  * Builds the steps to apply a style: the look-and-feel package first, then
  * everything from the style's "apply" section Plasma cannot apply itself.
  */
-ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode, const QJsonObject &applySettings);
+/// The "lookandfeel" section, for the settings Plasma's look-and-feel manager
+/// drops (the decoration's theme name); empty: those steps are not planned.
+ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode,
+                         const QJsonObject &applySettings, const QJsonObject &lookandfeelSettings = {});
 
 /// Font entry in the kdeglobals format ("Segoe UI,9,-1,5,400,0,...").
 QString fontEntry(const QString &family, double pointSize);
