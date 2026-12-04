@@ -605,6 +605,30 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   (`plasma/wallpapers/XPLuna`) is picked by `[Wallpaper] Image=` in the look-and-feel instead.
 - The XP sound theme has no playback check in the VM (it has no audio sink): it is verified by
   the theme folder, `index.theme` and `[Sounds] Theme` in `kdeglobals`.
+- `tools/decorations/build_decoration.py` writes all four themes from one place (`THEMES`):
+  `--theme xp|xp-dark|win10|win11` (default: all), `--out plasma/aurorae`. XP's output is byte
+  for byte what the old XP-only generator wrote - checked by regenerating both into two folders
+  and `diff -r` (the XP art is cut from `luna.msstyles`; 10/11 are drawn flat: a 30/32 px
+  caption, a 1 px #c0c0c0/#d0d0d0 border, 46 px buttons flush with the right edge, 10x10 1 px
+  glyphs, close #e81123/#c42b1c under the pointer). Numbers are measured on the reference
+  Windows 10 and 11 (Explorer and Notepad at 1024x768).
+- A button is not always square: XP's is 21x21, Windows 10/11's is 46 wide and 30/32 tall, so
+  the rc's `ButtonWidth` and `ButtonHeight` come from two keys (`button`, `button_height`).
+  With `ButtonHeight=ButtonWidth` the buttons are 46 px tall, the glyph is centred on 23 px and
+  the whole caption ends up 46 px high with the glyphs below its bottom edge.
+- Aurorae can't round a window's corners: a transparent pixel in the frame shows the window's
+  own background, not the wallpaper (the frame is drawn over the window, and shaping the window
+  would need a mask the engine does not offer). Win11 is drawn with straight corners; its
+  `corner` key is kept in THEMES for the day the engine learns to shape.
+- `plasma-apply-lookandfeel` sets the decoration's `library` and `ButtonsOnLeft/Right` but not
+  `theme`: over ssh a style applied through it comes out in [org.kde.kdecoration2] without a
+  theme name, i.e. with no frame (Breeze's own look-and-feel does not name a theme either).
+  `buildApplyPlan()` therefore repeats the `lookandfeel` section's
+  `kwinrc/org.kde.kdecoration2` keys itself, like it repeats Icons and widgetStyle from
+  `apply`, and the plan's final `org.kde.KWin.reconfigure` makes KWin read them. A style that
+  leaves the decoration out keeps the previous one, as with the cursor.
+- KWin keeps a decoration's SVG in memory per theme *name*: after editing `Win10`/`Win11` on
+  disk, apply another theme and back (10 -> 11 -> 10) or the old frame stays on screen.
 
 ## Repository
 
