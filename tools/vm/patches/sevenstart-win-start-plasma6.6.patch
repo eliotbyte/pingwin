@@ -1,13 +1,21 @@
 --- a/CompactRepresentation.qml
 +++ b/CompactRepresentation.qml
-@@ -23,16 +23,21 @@
- import org.kde.plasma.plasmoid 2.0
- import org.kde.plasma.core 2.0 as PlasmaCore
- import org.kde.kwindowsystem 1.0
-+import org.aeroshell.style
+@@ -20,36 +20,37 @@
+ import QtQuick 2.0
+ import QtQuick.Layouts 1.1
  
+-import org.kde.plasma.plasmoid 2.0
+-import org.kde.plasma.core 2.0 as PlasmaCore
+-import org.kde.kwindowsystem 1.0
+-
  import org.kde.kirigami as Kirigami
  
++import org.kde.plasma.plasmoid
++import org.kde.plasma.core as PlasmaCore
++import org.aeroshell.style
++import org.kde.plasma.private.sessions as Sessions
++
++
  Item {
      id: root
  
@@ -15,78 +23,363 @@
 -    Layout.maximumHeight: xpStart.active ? 30 : floatingOrbPanel.scaledHeight / 3;
 -    Layout.minimumWidth: xpStart.active ? xpStart.buttonWidth : floatingOrbPanel.scaledWidth;
 -    Layout.maximumWidth: xpStart.active ? xpStart.buttonWidth : floatingOrbPanel.scaledWidth;
+-    //Layout.preferredWidth: 56;
+-    //Layout.preferredHeight: floatingOrbPanel.scaledHeight / 3;
+-    width: Layout.maximumWidth
+-    height: Layout.maximumHeight
+-    property bool compositing: false
++    readonly property bool editMode: Plasmoid.containment.corona.editMode
++    readonly property bool inPanel: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.RightEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge || Plasmoid.location == PlasmaCore.Types.LeftEdge)
++    readonly property bool stickOutOrb: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge) && Plasmoid.configuration.stickOutOrb && kicker.height <= 30 && !editMode
 +    readonly property bool windowsStart: Style.family === "10" || Style.family === "11"
 +    readonly property int startWidth: windowsStart ? (Style.family === "11" ? 44 : 40)
-+                                                     : (xpStart.active ? xpStart.buttonWidth : floatingOrbPanel.scaledWidth)
++                                                     : (xpStart.active ? xpStart.buttonWidth : startButton.implicitWidth)
 +    readonly property color windowsLogoColor: Style.family === "11" ? "#0067c0" : "#ffffff"
-+    Layout.minimumHeight: windowsStart ? 40 : (xpStart.active ? 30 : floatingOrbPanel.scaledHeight / 3);
-+    Layout.maximumHeight: windowsStart ? 40 : (xpStart.active ? 30 : floatingOrbPanel.scaledHeight / 3);
-+    Layout.minimumWidth: startWidth;
-+    Layout.maximumWidth: startWidth;
-     //Layout.preferredWidth: 56;
-     //Layout.preferredHeight: floatingOrbPanel.scaledHeight / 3;
-     width: Layout.maximumWidth
-@@ -72,7 +77,7 @@
-     readonly property var screenGeometry: Plasmoid.screenGeometry
  
-     // Should the orb be rendered in its own dialog window so that it can stick out of the panel?
--    readonly property bool stickOutOrb: !xpStart.active && (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge) && Plasmoid.configuration.stickOutOrb && kicker.height <= 30 && !editMode
-+    readonly property bool stickOutOrb: !windowsStart && !xpStart.active && (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge) && Plasmoid.configuration.stickOutOrb && kicker.height <= 30 && !editMode
-     readonly property bool useCustomButtonImage: (Plasmoid.configuration.useCustomButtonImage)
-     readonly property bool vertical: (Plasmoid.formFactor == PlasmaCore.Types.Vertical)
+-    Binding {
+-        target: kicker
+-        property: "Layout.minimumHeight"
+-        value: root.Layout.minimumHeight
+-    }
++    property QtObject dashWindow: null
++    // The applet itself (main.qml): the menu of a right click asks it to run
++    // programs and to open the Start menu for "Search".
++    property QtObject appletRoot: null
++
++    Layout.minimumWidth: startWidth
++    Layout.maximumWidth: startWidth
++    Layout.minimumHeight: startButton.implicitHeight
++    Layout.maximumHeight: startButton.implicitHeight
  
-@@ -101,6 +106,10 @@
-         orb.y = pos.y;
+-    Binding {
+-        target: kicker
+-        property: "Layout.maximumHeight"
+-        value: root.Layout.maximumHeight
+-    }
++    implicitWidth: Layout.maximumWidth
++    implicitHeight: Layout.maximumHeight
+ 
+     Binding {
+         target: kicker
+@@ -62,211 +63,190 @@
+         value: root.Layout.maximumWidth
      }
+ 
+-    property QtObject contextMenu: null
+-    property QtObject dashWindow: null
+-    readonly property bool editMode: Plasmoid.containment.corona.editMode
+-    readonly property bool inPanel: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.RightEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge || Plasmoid.location == PlasmaCore.Types.LeftEdge)
+-    property bool menuShown: dashWindow.visible
+-    property QtObject orb: null
+-    property alias orbTimer: orbTimer
+-    readonly property var screenGeometry: Plasmoid.screenGeometry
+-
+-    // Should the orb be rendered in its own dialog window so that it can stick out of the panel?
+-    readonly property bool stickOutOrb: !xpStart.active && (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge) && Plasmoid.configuration.stickOutOrb && kicker.height <= 30 && !editMode
+-    readonly property bool useCustomButtonImage: (Plasmoid.configuration.useCustomButtonImage)
+-    readonly property bool vertical: (Plasmoid.formFactor == PlasmaCore.Types.Vertical)
+-
+-    // If the url is empty (default value), then use the fallback url. Otherwise, return the url path relative to
+-    // the location of the source code.
+-    function getResolvedUrl(url, fallback) {
++    Binding {
++        target: kicker
++        property: "Layout.minimumHeight"
++        value: root.Layout.minimumHeight
++    }
++    Binding {
++        target: kicker
++        property: "Layout.maximumHeight"
++        value: root.Layout.maximumHeight
++    }
+ 
+-        if (url.toString() === "" || !Plasmoid.fileExists(url)) {
+-            return Qt.resolvedUrl(fallback);
++    // Windows toggles Start: a second press of Win closes the menu. A click on
++    // the applet, though, emits Plasmoid.activated *and* the orb's
++    // TapHandler, so showMenu() runs twice in one gesture and a plain toggle
++    // would close what it just opened. Two calls closer than this are one
++    // gesture; a second press of Win comes later.
++    property double lastShow: 0
++
++    // Windows' right click on Start: the menu of system tools (MENU-START).
++    // Taking the press here keeps Plasma's own applet menu away - it would come
++    // with "Configure Seven Start…" and the panel's items in it.
++    MouseArea {
++        anchors.fill: parent
++        acceptedButtons: Qt.RightButton
++        onPressed: {
++            const pos = root.mapToGlobal(0, 0);
++            startMenu.showAt(pos.x, pos.y);
+         }
+-        return url;
+     }
+-    function positionOrb() {
+-        var pos = kicker.mapToGlobal(floatingOrbPanel.x, floatingOrbPanel.y);
+-        pos.y -= 5;
+-        if(Plasmoid.configuration.offsetFloatingOrb) {
+-            pos.y += 3;
+-        }
+-        orb.width = floatingOrbPanel.scaledWidth
+-        orb.height = floatingOrbPanel.scaledHeight / 3;
+-        if(orb.height === 30) {
+-            pos.y += 2;
+-        }
+ 
+-        orb.x = pos.x;
+-        orb.y = pos.y;
++    Sessions.SessionManagement { id: sessionManagement }
++
++    StartMenu {
++        id: startMenu
++        appletRoot: root.appletRoot
++        session: sessionManagement
+     }
++
      function showMenu() {
 +        if (windowsStart) {
-+            winStart.toggle();
++            if (Style.family === "11") {
++                win11Start.toggle();
++            } else {
++                win10Start.toggle();
++            }
 +            return;
 +        }
          if (xpStart.active) {
              xpStart.toggle();
              return;
-@@ -203,6 +212,7 @@
+         }
+-        dashWindow.visible = !dashWindow.visible;
+-        dashWindow.showingAllPrograms = false;
+-        if(KWindowSystem.isPlatformX11) Plasmoid.setActiveWin(dashWindow);
+-        dashWindow.m_searchField.focus = true;
+-        orb.raise();
+-    }
+-    function updateSizeHints() {
+-        return;
+-        /*if (useCustomButtonImage) {
+-            if (vertical) {
+-                var scaledHeight = Math.floor(parent.width * (floatingOrbPanel.buttonIcon.height / floatingOrbPanel.buttonIcon.width));
+-                root.Layout.minimumHeight = scaledHeight;
+-                root.Layout.maximumHeight = scaledHeight;
+-                root.Layout.minimumWidth = Kirigami.Units.iconSizes.small;
+-                root.Layout.maximumWidth = inPanel ? Kirigami.Units.iconSizes.medium : -1;
+-            } else {
+-                var scaledWidth = Math.floor(parent.height * (floatingOrbPanel.buttonIcon.width / floatingOrbPanel.buttonIcon.height));
+-                root.Layout.minimumWidth = scaledWidth;
+-                root.Layout.maximumWidth = scaledWidth;
+-                root.Layout.minimumHeight = Kirigami.Units.iconSizes.small;
+-                root.Layout.maximumHeight = inPanel ? Kirigami.Units.iconSizes.medium : -1;
+-            }
+-        } else {
+-            root.Layout.minimumWidth = Kirigami.Units.iconSizes.small;
+-            root.Layout.maximumWidth = inPanel ? Kirigami.Units.iconSizes.medium : -1;
+-            root.Layout.minimumHeight = Kirigami.Units.iconSizes.small;
+-            root.Layout.maximumHeight = inPanel ? Kirigami.Units.iconSizes.medium : -1;
+-        }
+-        if (stickOutOrb && orb) {
+-            root.Layout.minimumWidth = orb.width + panelSvg.margins.right * (compositing ? 0 : 1);
+-            root.Layout.maximumWidth = orb.width + panelSvg.margins.right * (compositing ? 0 : 1);
+-            root.Layout.minimumHeight = orb.height;
+-            root.Layout.maximumHeight = orb.height;
+-        }*/
+-    }
+-
+-    //kicker.status: PlasmaCore.Types.PassiveStatus
+-    //Plasmoid.status: dashWindow && dashWindow.visible ? PlasmaCore.Types.RequiresAttentionStatus : PlasmaCore.Types.PassiveStatus
+-    //clip: true
+ 
+-    Component.onCompleted: {
+-        dashWindow = Qt.createQmlObject("MenuRepresentation {}", kicker);
+-        orb = Qt.createQmlObject("StartOrb {}", kicker);
++        const now = Date.now();
++        if (now - lastShow < 200) {
++            return;
++        }
++        lastShow = now;
+ 
+-        orbTimer.start();
+-        Plasmoid.activated.connect(function () {
+-            showMenu();
+-        });
+-    }
+-    onCompositingChanged: {
+-        updateSizeHints();
+-        positionOrb();
+-        compositingFix.start();
+-    }
+-    onHeightChanged: updateSizeHints()
+-
+-    onStickOutOrbChanged: {
+-        updateSizeHints();
+-        positionOrb();
++        if (dashWindow.visible) {
++            dashWindow.visible = false;
++            return;
++        }
++        dashWindow.visible = true;
++        dashWindow.showingAllPrograms = false;
++        dashWindow.m_searchField.focus = true;
+     }
+-    onWidthChanged: updateSizeHints()
+ 
+-    Connections {
+-        target: Plasmoid.configuration
+-        function onCustomButtonImageChanged() {
+-            positionOrb();
+-        }
+-        function onOrbWidthChanged() {
+-            positionOrb();
++    // If the url is empty (default value), then use the fallback url. Otherwise, return the url path relative to
++    // the location of the source code.
++    function getResolvedUrl(url, fallback) {
++        if (url.toString() === "" || !Plasmoid.fileExists(url)) {
++            return Qt.resolvedUrl(fallback);
++        } else {
++            return Qt.resolvedUrl(url);
+         }
+     }
++
+     Connections {
++        target: kicker
++
+         function onScreenChanged() {
+-            orbTimer.start();
++            if (startButton.item) startButton.item.repositionWindow();
+         }
+         function onScreenGeometryChanged() {
+-            orbTimer.start();
++            if (startButton.item) startButton.item.repositionWindow();
+         }
+-
+-        target: kicker
+     }
+ 
+-    /*
+-     * Three IconItems are used in order to achieve the same look and feel as Windows 7's
+-     * orbs. When the menu is closed, hovering over the orb results in the hovered icon
+-     * gradually appearing into view, and clicking on the orb causes an instant change in
+-     * visibility, where the normal and hovered icons are invisible, and the pressed icon
+-     * is visible.
+-     *
+-     * When they're bounded by the panel, these icons will by default try to fill up as
+-     * much space as they can in the compact representation while preserving their aspect
+-     * ratio.
+-     */
+-
++    // The orb is loaded, not instantiated: `aeroshell.components` only comes
++    // with the 6.8 workspace, and a missing module in a direct import takes the
++    // whole applet down. On 6.6/6.7 OrbFallback draws the plain textured button.
++    Loader {
++        id: startButton
++        visible: !xpStart.active && !windowsStart
++
++        anchors {
++            left: parent.left
++            top: parent.top
++            bottom: parent.bottom
++        }
++
++        source: "OrbButton.qml"
++        onStatusChanged: if (status === Loader.Error) source = "OrbFallback.qml"
++
++        onLoaded: {
++            item.floating = Qt.binding(() => root.stickOutOrb && !xpStart.active)
++            // The orb texture is Windows 7's 54 px frame, and the StartButton
++            // draws it at its own size unless it is given one: on a 40 px panel
++            // the sphere was 44 px and its bottom went below the screen edge.
++            // Scaled to the panel's thickness it is the size Windows 7 shows
++            // (the sphere is ~80% of the frame), wholly on the screen. It comes
++            // from the panel, not from this item's height, so the orb's size
++            // cannot feed back into the applet's own size (a binding loop).
++            item.buttonWidthOverride = Qt.binding(() => Plasmoid.configuration.orbWidth > 0
++                                                  ? Plasmoid.configuration.orbWidth
++                                                  : (Plasmoid.containment && Plasmoid.containment.thickness > 0
++                                                     ? Plasmoid.containment.thickness : 30))
++            item.toggled = Qt.binding(() => dashWindow ? dashWindow.visible : false)
++            item.textureSource = Qt.binding(() => root.getResolvedUrl(Plasmoid.configuration.customButtonImage,
++                                                                      "orbs/orb" + (root.stickOutOrb ? "_small" : "") + ".png"))
++            item.clicked.connect(() => root.showMenu())
++        }
++    }
+ 
      XpStart {
          id: xpStart
          anchors.fill: parent
+-        z: 100 // above the orb's mouse area (z 99)
 +        visible: active
-         z: 100 // above the orb's mouse area (z 99)
          plasmoidItem: kicker
          favorites: globalFavorites
-@@ -210,15 +220,51 @@
- 
-     FloatingOrb {
-         id: floatingOrbPanel
--        enabled: !xpStart.active
-+        enabled: !xpStart.active && !windowsStart
-         anchors.left: parent.left
-         anchors.right: parent.right
-         anchors.verticalCenter: parent.verticalCenter
-         objectName: "innerorb"
--        opacity: !stickOutOrb && !xpStart.active
-+        opacity: !stickOutOrb && !xpStart.active && !windowsStart
- 
      }
  
-+    WinStartMenu {
-+        id: winStart
+-    FloatingOrb {
+-        id: floatingOrbPanel
+-        enabled: !xpStart.active
+-        anchors.left: parent.left
+-        anchors.right: parent.right
+-        anchors.verticalCenter: parent.verticalCenter
+-        objectName: "innerorb"
+-        opacity: !stickOutOrb && !xpStart.active
+-
++    // Windows 10 and 11 have different Start menus: 10's strip, list and tiles
++    // are one component, 11's own the other (T09, T10).
++    Win10StartMenu {
++        id: win10Start
 +        visible: false
 +        plasmoidItem: kicker
 +        favorites: globalFavorites
 +        button: root
-+    }
-+
+     }
+ 
+-    // Handles all mouse events for the popup orb
+-    MouseArea {
+-        id: mouseAreaCompositingOff
+-
+-        acceptedButtons: Qt.LeftButton | Qt.RightButton
+-        anchors.fill: parent
+-        hoverEnabled: true
+-        propagateComposedEvents: true
+-
+-        onPressed: mouse => {
+-            if(mouse.button === Qt.LeftButton)
+-                showMenu();
+-            else
+-                mouse.accepted = false;
+-        }
+-        z: 99
++    Win11StartMenu {
++        id: win11Start
++        visible: false
++        plasmoidItem: kicker
++        favorites: globalFavorites
++        button: root
+     }
+ 
+-    // I hate this
+-
+-    // So the only way I could reasonably think of to make this work is running the function
+-    // with a delay.
+-    Timer {
+-        id: compositingFix
+-
+-        interval: 150
+-
+-        onTriggered: {
+-            if (!compositing) {
+-                Plasmoid.setTransparentWindow();
+-            }
++    // Windows 10/11 four-square logo instead of the Aero orb.
 +    Item {
 +        id: windowsButton
 +        visible: windowsStart
 +        anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
-+        width: startWidth
-+        z: 101
++        width: root.startWidth
 +
 +        Rectangle {
 +            anchors.fill: parent
-+            color: mouse.containsMouse ? (Style.family === "11" ? "#14000000" : "#22ffffff") : "transparent"
++            color: mouse.containsMouse
++                ? (Style.family === "11" ? "#14000000" : "#22ffffff")
++                : "transparent"
 +        }
 +        Grid {
 +            anchors.centerIn: parent
@@ -102,9 +395,28 @@
 +            anchors.fill: parent
 +            hoverEnabled: true
 +            onClicked: root.showMenu()
-+        }
-+    }
-+
-     // Handles all mouse events for the popup orb
-     MouseArea {
-         id: mouseAreaCompositingOff
+         }
+     }
+ 
+-    // Even worse, this just makes things even more unsophisticated. If someone has a better
+-    // way of solving this, I would love to know.
+-    Timer {
+-        id: orbTimer
+-
+-        interval: 15
+-
+-        onTriggered: {
+-
+-            Plasmoid.setOrb(orb);
+-            // Currently hardcoded, will make it configurable soon, when it's been properly tested and hopefully slightly refactored.
+-            Plasmoid.setMask(Qt.resolvedUrl("./orbs/mask.png"), false);
+-            updateSizeHints();
+-            positionOrb();
+-        }
++    Component.onCompleted: {
++        dashWindow = Qt.createQmlObject("MenuRepresentation {}", kicker);
++        Plasmoid.activated.connect(function () {
++            showMenu();
++        });
+     }
+ }

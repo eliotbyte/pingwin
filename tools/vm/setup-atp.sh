@@ -231,7 +231,7 @@ xp_shell() {
     else
         sudo cp "$ours/$start/contents/ui/CompactRepresentation.qml" "$plasmoids/$start/contents/ui/"
     fi
-    sudo cp "$ours/$start"/contents/ui/Xp*.qml "$ours/$start"/contents/ui/WinStartMenu.qml "$plasmoids/$start/contents/ui/"
+    sudo cp "$ours/$start"/contents/ui/Xp*.qml "$ours/$start"/contents/ui/Win*StartMenu.qml "$plasmoids/$start/contents/ui/"
     # The SevenStart metadata - X-Plasma-Provides with the launcher menu of the
     # style (T02: KWin's single Meta press asks plasmashell for the applet that
     # provides org.kde.plasma.launchermenu). Its .desktop file names the
