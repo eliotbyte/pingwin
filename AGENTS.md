@@ -171,6 +171,22 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   the panel (`Plasmoid.containment.thickness`), not from its own height - the height comes back
   from the applet's layout and Qt reports a `scaledWidth` binding loop in the StartButton.
 
+## Windows 10 Start menu (T09)
+
+- `Win10StartMenu.qml` is 10's menu and `Win11StartMenu.qml` 11's (the old
+  `WinStartMenu.qml`); `CompactRepresentation.qml` picks one by `Style.family`. Both are copied
+  to the VM by `setup-atp.sh` (`Win*StartMenu.qml`).
+- `tools/vm/patches/sevenstart-win-start-plasma6.6.patch` has to be cut against **upstream after
+  `sevenstart-xp-plasma6.6.patch`**, not against raw upstream: setup applies the XP patch first,
+  and a diff from raw upstream then fails with "2 out of 2 hunks FAILED" (a stale patch made T09
+  look broken before it started). Rebuild: take upstream's `CompactRepresentation.qml`, apply the
+  XP patch, `diff -u` that to ours, labels `a/CompactRepresentation.qml` and
+  `b/CompactRepresentation.qml`.
+- QMP delivers no hover: a strip that opens on hover cannot be checked on the stand, only the
+  "≡" click (the mouse moves leave `HoverHandler`/`hoverEnabled` alone). Windows' Start settings
+  (sections on and off) live in the applet's own General group
+  (`startShowFavorites`/`startShowRecent`/`startShowAllApps`).
+
 ## Panel and taskbar settings
 
 - Right click on the empty part of the panel is Plasma's panel menu (`PanelView`), and the
