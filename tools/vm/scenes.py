@@ -44,7 +44,7 @@ STARTS = ("io.gitgud.wackyideas.SevenStart", "org.kde.plasma.kickoff")
 START = "start"
 CLOCK = "io.gitgud.wackyideas.digitalclocklite"
 WIDGETS = {}  # type -> (x, y, width, height) inside the panel
-PANEL = {"height": 40}
+PANEL = {"height": 40, "edge": "bottom"}
 
 
 def plasma(name, script):
@@ -56,6 +56,7 @@ def plasma(name, script):
 def read_panel(name):
     """Where the widgets are now; aeroshell-style has set the panel height."""
     height = int(plasma(name, "print(panels()[0].height)").strip())
+    edge = plasma(name, "print(panels()[0].location)").strip()
     out = plasma(name, 'panels()[0].widgets().forEach(function (w) { var g = w.geometry; '
                        'print(w.type + " " + [g.x, g.y, g.width, g.height].join(" ") + "\\n") })')
     WIDGETS.clear()
@@ -71,6 +72,24 @@ def read_panel(name):
     if missing:
         sys.exit(f"{name}: the panel has no {', '.join(missing)}")
     PANEL["height"] = height
+    PANEL["edge"] = edge
+
+
+def set_panel_edge(name, edge):
+    """Put the panel on one edge, as the taskbar settings do, and read it again."""
+    plasma(name, f'panels()[0].location = "{edge}"')
+    time.sleep(1.5)
+    read_panel(name)
+
+
+def set_small_buttons(name, on):
+    """Windows' "Use small taskbar buttons": the panel's own key, which it
+    follows at once, as the settings window's Apply does (TB-015)."""
+    plasma(name, 'var p = panels()[0]; p.currentConfigGroup = ["General"]; '
+                 f'p.writeConfig("smallButtons", {"true" if on else "false"})')
+    time.sleep(1.5)
+    read_panel(name)
+    PANEL["small"] = on
 
 
 def ssh(name, script, check=True):
@@ -201,7 +220,18 @@ def apply(name, s):
 # Each takes (qmp, (W, H)) and leaves the screen in the state to shoot.
 
 def widget_xy(widget, scr):
+    """The widget's point on the screen, wherever the panel is (TB-012).
+
+    WIDGETS holds the applet's geometry inside the panel; a panel is not always
+    at the bottom any more: at the top its origin is the screen's, on the right
+    edge its left side is the screen's width less the panel's thickness.
+    """
     x, y, w, h = WIDGETS[widget]
+    edge = PANEL["edge"]
+    if edge == "top" or edge == "left":
+        return round(x + w / 2), round(y + h / 2)
+    if edge == "right":
+        return round(scr[0] - PANEL["height"] + x + w / 2), round(y + h / 2)
     return round(x + w / 2), round(scr[1] - PANEL["height"] + y + h / 2)
 
 
@@ -215,6 +245,60 @@ def start_hover(q, scr):
 
 def start(q, scr):
     q.click(*widget_xy(START, scr), scr)
+
+
+# ---------- the taskbar on its other edges (TB-012) ----------
+# Each of these puts the panel on one edge first (as the taskbar settings do)
+# and leaves it there; the loop puts it back at the bottom after the shot.
+
+def desktop_top(q, scr):
+    """The desktop with the taskbar at the top."""
+    set_panel_edge(VM["name"], "top")
+    desktop(q, scr)
+
+
+def desktop_left(q, scr):
+    """The desktop with the taskbar on the left."""
+    set_panel_edge(VM["name"], "left")
+    desktop(q, scr)
+
+
+def desktop_right(q, scr):
+    """The desktop with the taskbar on the right."""
+    set_panel_edge(VM["name"], "right")
+    desktop(q, scr)
+
+
+def start_top(q, scr):
+    """Start out of a taskbar at the top: directly below the panel."""
+    set_panel_edge(VM["name"], "top")
+    start(q, scr)
+    time.sleep(1.2)
+
+
+def start_left(q, scr):
+    """Start out of a taskbar on the left: to the right of it, at the top."""
+    set_panel_edge(VM["name"], "left")
+    start(q, scr)
+    time.sleep(1.2)
+
+
+def start_right(q, scr):
+    """Start out of a taskbar on the right: to the left of it, at the top."""
+    set_panel_edge(VM["name"], "right")
+    start(q, scr)
+    time.sleep(1.2)
+
+
+def taskbar_small(q, scr):
+    """Windows' small taskbar buttons (TB-015): a lower bar with a window on it.
+
+    The switch itself is in the taskbar settings window; the scene writes the
+    panel's key, which the panel follows the same way the window's Apply does.
+    """
+    set_small_buttons(VM["name"], True)
+    open_dolphin()
+    q.move(scr[0] // 2, scr[1] // 3, scr)
 
 
 def start_menu_rclick(q, scr):
@@ -414,6 +498,13 @@ def usb(q, scr):
 
 SCENES = {
     "desktop": desktop,
+    "desktop-top": desktop_top,
+    "desktop-left": desktop_left,
+    "desktop-right": desktop_right,
+    "start-top": start_top,
+    "start-left": start_left,
+    "start-right": start_right,
+    "taskbar-small": taskbar_small,
     "panel-menu": panel_menu,
     "taskbar-settings": taskbar_settings,
     "start-hover": start_hover,
@@ -532,6 +623,15 @@ def main():
                 shots[scene] = {"file": os.path.relpath(path, os.path.join(REPO, "research")),
                                 "time": time.time(), "size": list(png_size(path))}
                 print(f"   {scene}", flush=True)
+                # The edge scenes leave the panel where they put it, and
+                # taskbar-small leaves the small buttons on; every other scene
+                # (and the next style) wants the panel as the style gives it.
+                if PANEL["edge"] != "bottom":
+                    set_panel_edge(a.name, "bottom")
+                    time.sleep(1.0)
+                if PANEL.get("small"):
+                    set_small_buttons(a.name, False)
+                    time.sleep(0.8)
             entry["missing"] = NOT_YET + sorted(skipped)
             manifest["screen"] = list(scr)
             with open(manifest_path + ".tmp", "w") as f:
