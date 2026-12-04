@@ -144,6 +144,7 @@ full_tree() {
         { tail -40 "$WORK/full.log"; exit 1; }
     grep -E "tests passed|Failed" "$WORK/full.log" || true
     rm -rf "$HOME/.local/share/aurorae/themes/XPLuna" "$HOME/.local/share/aurorae/themes/XPLuna-Dark"
+    rm -rf "$HOME/.local/share/aurorae/themes/Win10" "$HOME/.local/share/aurorae/themes/Win11"
     sudo fc-cache -f >/dev/null 2>&1 || true
     bash "$WORK/ours-src/tools/fonts/install-trebuchet.sh" || echo "   (Trebuchet MS not installed, XP titles fall back)"
     session_path
@@ -201,6 +202,7 @@ EOF
 
     # Copies from by-hand installs would shadow what was just installed.
     rm -rf "$HOME/.local/share/aurorae/themes/XPLuna" "$HOME/.local/share/aurorae/themes/XPLuna-Dark"
+    rm -rf "$HOME/.local/share/aurorae/themes/Win10" "$HOME/.local/share/aurorae/themes/Win11"
 
     xp_shell
     qml_packages
