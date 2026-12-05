@@ -60,7 +60,7 @@ import colorsys
 import io
 from pathlib import Path
 
-from PIL import Image, ImageDraw, ImageFilter
+from PIL import Image, ImageColor, ImageDraw, ImageFilter
 
 REPO = Path(__file__).resolve().parents[2]
 LUNA = REPO / "research" / "xp" / "luna-blue" / "images"
@@ -232,6 +232,52 @@ SVG_HEAD = ('<?xml version="1.0" encoding="UTF-8" standalone="no"?>\n'
             'width="{w}" height="{h}" viewBox="0 0 {w} {h}">\n')
 
 
+def maximized_parts(t, luna: Path, y0: int) -> list[str]:
+    """The two `decoration-maximized*` pieces of a theme.
+
+    A maximized window keeps its title bar but has no side or bottom frame.
+    Aurorae draws that bar from a FrameSvgItem with `enabledBorders = NoBorder`,
+    and KSvg paints only the prefix's `center` element then, stretched over the
+    whole bar (`FrameSvgPrivate::paintCenter`); the nine-slice's side pieces are
+    never asked for. So the art is one column of the caption: the `top`/`left`
+    pieces of a maximized frame would be dead weight in the theme.
+
+    XP's bar is a middle column of `FRAMEMAXIMIZED` (Luna's own MaxCaption,
+    active and inactive): the bitmap also has a horizontal sheen, which Windows
+    keeps at the ends of the bar, but the bar is stretched from the column, so
+    the column comes from the flat middle of it - it keeps the vertical gradient
+    and the dark line along the bar's bottom edge. 10 and 11 are a flat fill of
+    the caption's colour, as their normal frame is.
+
+    The centers carry `hint-tile-center`: KSvg then tiles the strip at its own
+    size instead of stretching it. A stretched center came out as a single
+    smeared row of the strip (the gradient's top two rows over the whole bar) -
+    the texture is drawn with the wrong part of itself - while a tiled one is
+    exact vertically (the bar is as tall as the strip) and the strip is uniform
+    across, so tiling it sideways looks like a stretch.
+    """
+    gap = t["caption"] + 4
+    # Not at x=0: KSvg's SvgPrivate::makeUniform() hands back the target rect
+    # unchanged when the element's own x is 0, and a maximized center element
+    # there is then painted from the wrong part of the picture - the bar came
+    # out as one smeared row of the strip. Placed away from the left edge (and
+    # below the two normal rows) the column is drawn as it is.
+    x0 = 70
+    if t["raster"]:
+        rows = [state(load(luna, "FRAMEMAXIMIZED"), 2, i) for i in (0, 1)]
+        if t["dark"]:
+            rows = [darken(r) for r in rows]
+        imgs = [r.crop((28, 0, 34, r.height)) for r in rows]
+    else:
+        imgs = [Image.new("RGBA", (2, t["caption"]),
+                          tuple(ImageColor.getrgb(t["caption_colors"][i])) + (255,))
+                for i in (0, 1)]
+    hint = ('<rect id="decoration-maximized{}hint-tile-center" x="0" y="0" width="1" height="1" fill="none"/>')
+    return [image("decoration-maximized-center", imgs[0], x0, y0),
+            image("decoration-maximized-inactive-center", imgs[1], x0, y0 + gap),
+            hint.format("-"), hint.format("-inactive-")]
+
+
 def xp_decoration_svg(luna: Path, t) -> str:
     parts: list[str] = []
     width = 0
@@ -243,7 +289,9 @@ def xp_decoration_svg(luna: Path, t) -> str:
         pieces, x = nine(prefix, frame_pieces(*imgs, t), 0, row * (t["caption"] + 4))
         parts += pieces
         width = max(width, x)
-    height = 2 * (t["caption"] + 4)
+    parts += maximized_parts(t, luna, 2 * (t["caption"] + 4))
+    width = max(width, 76)
+    height = 4 * (t["caption"] + 4)
     hints = []
     for p in ("", "decoration-", "decoration-inactive-"):
         hints += [
@@ -287,7 +335,7 @@ def xp_button_svg(luna: Path, name: str, t) -> str:
 
 # ---------- the Windows 10/11 frames ----------
 
-def win_decoration_svg(t) -> str:
+def win_decoration_svg(t, luna: Path) -> str:
     """A flat frame: the caption's colour and its 1 px border, and nothing in
     the middle - the window draws itself there."""
     cap, bd = t["caption"], t["border"]
@@ -327,6 +375,9 @@ def win_decoration_svg(t) -> str:
         parts += p
         width = max(width, x)
     height = 2 * (cap + 4)
+    parts += maximized_parts(t, luna, height)
+    width = max(width, 76)
+    height *= 2
     hints = []
     for p in ("", "decoration-", "decoration-inactive-"):
         hints += [
@@ -454,14 +505,19 @@ BorderRight={t['border']}
 BorderBottom={t['border']}
 TitleEdgeTop={t['button_top']}
 TitleEdgeBottom={t['caption'] - t['button_top'] - t['button_height']}
+TitleEdgeTopMaximized={t['button_top']}
+TitleEdgeBottomMaximized={t['caption'] - t['button_top'] - t['button_height']}
 TitleEdgeLeft={t['icon_left']}
 TitleEdgeRight={t['button_right']}
+TitleEdgeLeftMaximized={t['icon_left']}
+TitleEdgeRightMaximized={t['button_right']}
 TitleHeight={t['title_height']}
 TitleBorderLeft=4
 TitleBorderRight=4
 ButtonWidth={t['button']}
 ButtonHeight={t['button_height']}
 ButtonMarginTop=0
+ButtonMarginTopMaximized=0
 ButtonSpacing={t['button_spacing']}
 ButtonWidthMenu=16
 ExplicitButtonSpacer=0
@@ -489,7 +545,7 @@ def write_theme(out: Path, t, luna: Path) -> None:
         decoration = xp_decoration_svg(luna, t)
         buttons = {button: xp_button_svg(luna, button, t) for button in BUTTONS}
     else:
-        decoration = win_decoration_svg(t)
+        decoration = win_decoration_svg(t, luna)
         buttons = {button: win_button_svg(button, t) for button in BUTTONS}
     (out / "decoration.svg").write_text(decoration, encoding="utf-8")
     for button, svg in buttons.items():
