@@ -35,7 +35,9 @@ Window {
     Kirigami.Theme.inherit: false
 
     Shortcut {
-        sequence: StandardKey.Cancel // Esc: keep the style shown, which is 10
+        // Esc keeps the style shown, which is 10. Cancel has several bindings;
+        // `sequence` takes one of them and warns.
+        sequences: [StandardKey.Cancel]
         onActivated: Chooser.closeAndRemember()
     }
     Shortcut {

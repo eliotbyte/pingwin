@@ -408,7 +408,9 @@ Window {
     // Esc closes the window, as in Windows' first-run screens: the style shown
     // stays (Windows 10 if nothing was picked).
     Shortcut {
-        sequence: StandardKey.Cancel
+        // Cancel has several bindings (Esc among them); `sequence` takes one
+        // and warns, `sequences` takes them all.
+        sequences: [StandardKey.Cancel]
         onActivated: mainWindow.close()
     }
 
