@@ -66,12 +66,21 @@ add_executable(aeroshell-style applier/main.cpp)
 target_link_libraries(aeroshell-style PRIVATE aeroshellstyleapplier)
 install(TARGETS aeroshell-style ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 
+# The style choice of a new user (T26, STY-024): the object behind the four
+# cards and the list of styles (chooser/chooser.cpp), shared by the window
+# below and by the first page of the atpootb wizard - the first login is one
+# window, and both show the same cards (chooser/StyleCards.qml).
+add_library(aeroshellstylechooser STATIC chooser/chooser.cpp chooser/chooser.h)
+target_include_directories(aeroshellstylechooser PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/chooser)
+target_link_libraries(aeroshellstylechooser PUBLIC aeroshellstyleapplier Qt6::Core Qt6::Quick KF6::I18n)
+set_target_properties(aeroshellstylechooser PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
 # aeroshell-style-welcome: the style choice shown once, at a new user's first
 # login (T26, STY-024). It applies through aeroshell-style, like the settings do.
-add_executable(aeroshell-style-welcome chooser/main.cpp chooser/chooser.cpp chooser/chooser.h)
-target_link_libraries(aeroshell-style-welcome PRIVATE aeroshellstyleapplier Qt6::Quick Qt6::QuickControls2 KF6::I18n)
+add_executable(aeroshell-style-welcome chooser/main.cpp)
+target_link_libraries(aeroshell-style-welcome PRIVATE aeroshellstylechooser Qt6::QuickControls2)
 install(TARGETS aeroshell-style-welcome ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
-install(FILES chooser/StyleChooser.qml DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/chooser)
+install(FILES chooser/StyleChooser.qml chooser/StyleCards.qml DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/chooser)
 install(FILES chooser/previews/xp.png chooser/previews/7.png chooser/previews/10.png chooser/previews/11.png
         DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/chooser/previews)
 install(FILES chooser/locale/ru/LC_MESSAGES/aeroshell-style-welcome.mo

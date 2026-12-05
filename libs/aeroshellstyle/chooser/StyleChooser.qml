@@ -53,98 +53,12 @@ Window {
         anchors.margins: 24
         spacing: 0
 
-        Text {
-            text: i18n("Choose a style")
-            color: Kirigami.Theme.textColor
-            font.pointSize: 16
-            font.bold: true
-            Layout.bottomMargin: 4
-        }
-        Text {
-            text: i18n("Which look do you prefer? A style sets the window frames, the taskbar, the Start menu, icons and cursors. It can be changed later in Settings.")
-            color: Kirigami.Theme.textColor
-            font.pointSize: 9
-            wrapMode: Text.WordWrap
+        // The heading, the explanation and the four cards: the same block the
+        // atpootb wizard shows as its first page.
+        StyleCards {
             Layout.fillWidth: true
-            Layout.bottomMargin: 16
-        }
-
-        RowLayout {
-            id: cards
-            Layout.fillWidth: true
-            Layout.alignment: Qt.AlignHCenter
-            spacing: 16
-
-            Repeater {
-                model: Chooser.families.length
-                delegate: Item {
-                    id: card
-                    // Chooser.families[index], not modelData: a list from C++
-                    // gives the delegate no modelData role.
-                    property var entry: Chooser.families[index]
-                    readonly property bool selected: window.selectedFamily === entry.family
-
-                    implicitWidth: 168
-                    implicitHeight: 152
-                    activeFocusOnTab: true
-                    Keys.onReturnPressed: Chooser.select(entry.family)
-                    Keys.onSpacePressed: Chooser.select(entry.family)
-                    Keys.onLeftPressed: Chooser.select(entry.family)
-                    Keys.onRightPressed: Chooser.select(entry.family)
-
-                    Rectangle {
-                        anchors.fill: parent
-                        radius: 3
-                        color: Kirigami.Theme.backgroundColor
-                        border.width: card.selected ? 2 : 1
-                        border.color: card.selected ? Kirigami.Theme.highlightColor : "#a0a0a0"
-                    }
-                    Image {
-                        id: preview
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: parent.top
-                        anchors.margins: card.selected ? 3 : 4
-                        height: Math.round(width * 0.62)
-                        source: Qt.resolvedUrl(card.entry.preview)
-                        fillMode: Image.PreserveAspectCrop
-                        smooth: true
-                    }
-                    Text {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.top: preview.bottom
-                        anchors.topMargin: 8
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
-                        text: card.entry.name
-                        horizontalAlignment: Text.AlignHCenter
-                        elide: Text.ElideRight
-                        color: Kirigami.Theme.textColor
-                        font.pointSize: 9
-                    }
-                    Text {
-                        anchors.left: parent.left
-                        anchors.right: parent.right
-                        anchors.bottom: parent.bottom
-                        anchors.bottomMargin: 8
-                        anchors.leftMargin: 8
-                        anchors.rightMargin: 8
-                        visible: !card.entry.hasDark
-                        text: i18n("light only")
-                        horizontalAlignment: Text.AlignHCenter
-                        color: Kirigami.Theme.disabledTextColor
-                        font.pointSize: 8
-                    }
-                    MouseArea {
-                        anchors.fill: parent
-                        onClicked: {
-                            card.forceActiveFocus();
-                            Chooser.select(card.entry.family);
-                        }
-                    }
-                }
-            }
+            selected: window.selectedFamily
+            onFamilySelected: function(family) { Chooser.select(family) }
         }
 
         Item {

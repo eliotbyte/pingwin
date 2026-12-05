@@ -29,6 +29,10 @@ public:
     Q_INVOKABLE void setCursorThemeSDDM();
     Q_INVOKABLE void setWindowProps(QWindow *handle);
     Q_INVOKABLE void saveOotbConfig(bool reset = false);
+    /// Remembers that the wizard has been seen without running its last steps:
+    /// closing the window at any page means "this is what I want", so it is
+    /// not shown again at the next login (QUIET-002).
+    Q_INVOKABLE void markWizardRun();
 protected:
     bool firstTime() const;
 

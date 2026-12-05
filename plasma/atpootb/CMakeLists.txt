@@ -17,3 +17,7 @@ install(TARGETS atpootbcursor_authhelper DESTINATION ${KAUTH_HELPER_INSTALL_DIR}
 kauth_install_helper_files(atpootbcursor_authhelper io.gitgud.wackyideas.ootb root)
 
 add_subdirectory(src)
+
+# Russian text of the first-login wizard: it is the first window a person sees,
+# and their system is Russian. Built from po/ru.po with msgfmt.
+install(FILES locale/ru/LC_MESSAGES/atpootb.mo DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)

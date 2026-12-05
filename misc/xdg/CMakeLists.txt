@@ -15,4 +15,3 @@ foreach(conf IN LISTS configs)
 endforeach()
 
 install(FILES autostart/x-atpootb.desktop DESTINATION ${KDE_INSTALL_SYSCONFDIR}/xdg/autostart/)
-install(FILES autostart/x-aeroshell-welcome.desktop DESTINATION ${KDE_INSTALL_SYSCONFDIR}/xdg/autostart/)

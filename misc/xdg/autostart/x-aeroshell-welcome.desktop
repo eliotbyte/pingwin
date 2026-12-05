@@ -1,9 +1,0 @@
-[Desktop Entry]
-Type=Application
-Name=AeroThemePlasma style choice
-Comment=Choose the Windows style of the shell, once
-Exec=/usr/bin/aeroshell-style-welcome
-Terminal=false
-NoDisplay=true
-X-KDE-autostart-after=panel
-StartupNotify=false

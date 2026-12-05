@@ -21,8 +21,8 @@ Window {
     title: __title
 
     color: "transparent"
-    width: 600
-    height: 400
+    width: 640
+    height: 440
     minimumHeight: height
     minimumWidth: width
     maximumHeight: height
@@ -49,6 +49,9 @@ Window {
         }
         signal next()
         property string buttonText: i18n("Next")
+        // The style page applies the choice first and moves on only when the
+        // style is applied, so it turns the footer's automatic step off.
+        property bool advanceOnNext: true
     }
 
     Image {
@@ -181,6 +184,51 @@ Window {
         anchors.fill: contentBackground
         anchors.margins: Kirigami.Units.gridUnit*2
         anchors.topMargin: Kirigami.Units.gridUnit
+        BasicPage {
+            id: stylePage
+            // The first page is the style choice (T26, STY-024): the same four
+            // cards the window aeroshell-style-welcome shows, so that a new
+            // user's first login is one window and not two. Windows 10 is
+            // proposed; Esc or closing the window keeps it.
+            pageTitle: i18nd("aeroshell-style-welcome", "Choose a style")
+            advanceOnNext: false
+            buttonText: Chooser.busy ? i18nd("aeroshell-style-welcome", "Applying\u2026") : i18nd("aeroshell-style-welcome", "Next")
+            property string styleError: ""
+
+            Loader {
+                id: styleCards
+                Layout.fillWidth: true
+                Layout.alignment: Qt.AlignTop
+                source: StyleCardsQml
+                onLoaded: {
+                    item.showTitle = false;
+                    item.familySelected.connect(function(family) { Chooser.select(family) });
+                }
+            }
+            QQC2.CheckBox {
+                text: i18nd("aeroshell-style-welcome", "Dark theme")
+                checked: Chooser.dark
+                enabled: Chooser.darkAvailable && !Chooser.busy
+                font.family: "Segoe UI"
+                onClicked: Chooser.setDark(checked)
+            }
+            Item {
+                Layout.fillHeight: true
+            }
+            QQC2.Label {
+                text: stylePage.styleError
+                visible: text.length > 0
+                color: "#c42b1c"
+                font.family: "Segoe UI"
+                Layout.fillWidth: true
+                Layout.maximumWidth: 400
+                wrapMode: Text.WordWrap
+            }
+            onNext: {
+                stylePage.styleError = "";
+                Chooser.apply();
+            }
+        }
         BasicPage {
             pageTitle: i18n("AeroThemePlasma Setup Wizard")
             QQC2.Label {
@@ -350,8 +398,34 @@ Window {
             property bool isFinished: pages.currentIndex === pages.count-1
             text: pages.children[pages.currentIndex].buttonText
             onClicked: {
-                pages.children[pages.currentIndex].next();
-                if(!isFinished) pages.currentIndex++;
+                var page = pages.children[pages.currentIndex];
+                page.next();
+                if(!isFinished && page.advanceOnNext) pages.currentIndex++;
+            }
+        }
+    }
+
+    // Esc closes the window, as in Windows' first-run screens: the style shown
+    // stays (Windows 10 if nothing was picked).
+    Shortcut {
+        sequence: StandardKey.Cancel
+        onActivated: mainWindow.close()
+    }
+
+    // Closing the window at any page: keep what is shown (Windows 10 if the
+    // style page was not touched) and do not ask again at the next login.
+    onClosing: {
+        Chooser.closeAndRemember();
+        App.markWizardRun();
+    }
+
+    Connections {
+        target: Chooser
+        function onApplied(ok, message) {
+            if (ok) {
+                pages.currentIndex++;
+            } else {
+                stylePage.styleError = message;
             }
         }
     }

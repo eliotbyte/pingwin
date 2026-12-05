@@ -216,4 +216,11 @@ void App::saveOotbConfig(bool reset)
     qInfo() << QProcess::execute("plasma-apply-cursortheme", { "aero-drop", "--size", "32" });
 }
 
+void App::markWizardRun()
+{
+    KConfig ootbConfig(QStringLiteral("aerothemeplasmarc"));
+    ootbConfig.group(QStringLiteral("OOTB")).writeEntry(QStringLiteral("wizardRun"), true);
+    ootbConfig.sync();
+}
+
 #include "moc_app.cpp"

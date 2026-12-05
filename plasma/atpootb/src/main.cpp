@@ -15,9 +15,11 @@
 
 #include "app.h"
 #include "version-atpootb.h"
+#include "chooser.h"
 #include <KAboutData>
 #include <KLocalizedContext>
 #include <KLocalizedString>
+#include <QStandardPaths>
 
 #include <thread>
 #include <chrono>
@@ -88,12 +90,25 @@ int main(int argc, char *argv[])
     QGuiApplication::setWindowIcon(QIcon::fromTheme(u"io.gitgud.wackyideas.atpootb"_s));
     QCoreApplication::setApplicationName(QStringLiteral("__ATPOOTB"));
 
+    // Before the engine, so that it outlives the QML that binds to it.
+    Chooser chooser;
     QQmlApplicationEngine engine;
 
     auto config = atpootbConfig::self();
 
     qmlRegisterSingletonInstance("io.gitgud.wackyideas.atpootb.private", 1, 0, "Config", config);
     engine.rootContext()->setContextProperty("KAUTH_ACTIONS_QML", QVariant(KAUTH_ACTIONS_QML));
+
+    // The style choice is the wizard's first page (T26, STY-024): the same
+    // cards the window aeroshell-style-welcome shows (installed in
+    // /usr/share/aeroshell/chooser), and the object behind them, which runs
+    // "aeroshell-style apply" for the chosen style.
+    engine.rootContext()->setContextProperty(QStringLiteral("Chooser"), &chooser);
+    const QString styleCards = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                                     QStringLiteral("aeroshell/chooser/StyleCards.qml"));
+    engine.rootContext()->setContextProperty(QStringLiteral("StyleCardsQml"),
+                                             styleCards.isEmpty() ? QUrl() : QUrl::fromLocalFile(styleCards));
+
     engine.rootContext()->setContextObject(new KLocalizedContext(&engine));
     engine.loadFromModule("io.gitgud.wackyideas.atpootb", u"Main");
 

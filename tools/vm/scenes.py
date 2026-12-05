@@ -575,13 +575,17 @@ def usb(q, scr):
 def style_welcome(q, scr):
     """The style choice of a new user (T26): four cards, Windows 10 proposed.
 
-    The window is shown once per account: forgetting the key is what a fresh
-    account looks like. It writes the key when it is closed, so the next scene
-    (and the next login) does not show it again.
+    The choice is the first page of the first-login wizard, so the first login
+    is one window (atpootb); the cards are the ones of
+    /usr/share/aeroshell/chooser/StyleCards.qml. Forgetting both keys is what a
+    fresh account looks like. The wizard writes them when it is closed, so the
+    next scene (and the next login) does not show it again.
     """
-    ssh(VM["name"], "kwriteconfig6 --file aeroshellrc --group Welcome --key StyleChosen --delete", check=False)
-    ssh(VM["name"], "pkill -x aeroshell-style-welcome; (setsid aeroshell-style-welcome >/dev/null 2>&1 &)", check=False)
-    time.sleep(4)
+    ssh(VM["name"], "kwriteconfig6 --file aeroshellrc --group Welcome --key StyleChosen --delete; "
+                    "kwriteconfig6 --file aerothemeplasmarc --group OOTB --key wizardRun --delete", check=False)
+    ssh(VM["name"], "pkill -x atpootb; (PLASMA_DEFAULT_SHELL=io.gitgud.wackyideas.desktop "
+                    "setsid atpootb >/dev/null 2>&1 &)", check=False)
+    time.sleep(7)
 
 SCENES = {
     "desktop": desktop,

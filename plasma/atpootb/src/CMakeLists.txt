@@ -38,6 +38,7 @@ target_link_libraries(atpootb_static PUBLIC
     KF6::KCMUtils
     KF6::Package
     KWin::kwin
+    aeroshellstylechooser
 )
 target_include_directories(atpootb_static PUBLIC ${CMAKE_BINARY_DIR})
 
