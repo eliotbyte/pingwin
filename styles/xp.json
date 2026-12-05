@@ -159,6 +159,24 @@
             "menuDisabledText": "#aca899"
         }
     },
+    "colour": {
+        "inputs": {
+            "accent": "#215dc6",
+            "intensity": 0.5,
+            "transparency": false,
+            "accentOn": {
+                "start": false,
+                "taskbar": false,
+                "titlebars": true
+            }
+        },
+        "derived": {
+            "clock.link": "#215dc6",
+            "clock.footer": "#ece9d8",
+            "clock.footerBorderTop": "#ffffff",
+            "clock.footerBorderBottom": "clock.footer"
+        }
+    },
 
     "variants": {
         "blue": {
@@ -191,6 +209,16 @@
                     }
                 },
                 "dark": {
+                    "colour": {
+                        "inputs": {
+                            "accent": "#4f8fdd"
+                        },
+                        "derived": {
+                            "clock.link": "#7fb2ff",
+                            "clock.footer": "#2b2c30",
+                            "clock.footerBorderTop": "#3b4250"
+                        }
+                    },
                     "previews": "plasma/look-and-feel/previews/xp-blue",
                     "lookandfeel": {
                         "kdeglobals/General": {

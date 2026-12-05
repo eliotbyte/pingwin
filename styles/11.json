@@ -202,6 +202,24 @@
             "statusBorder": "#d0d0d0"
         }
     },
+    "colour": {
+        "inputs": {
+            "accent": "#0078d7",
+            "intensity": 0.6,
+            "transparency": true,
+            "accentOn": {
+                "start": true,
+                "taskbar": true,
+                "titlebars": false
+            }
+        },
+        "derived": {
+            "clock.link": "#0066cc",
+            "clock.footer": "#f1f5fb",
+            "clock.footerBorderTop": "#ccd9ea",
+            "clock.footerBorderBottom": "clock.footer"
+        }
+    },
     "variants": {
         "default": {
             "name": "Default",

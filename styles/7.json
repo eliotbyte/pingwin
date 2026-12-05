@@ -261,6 +261,24 @@
             "statusBorder": "#c5d7e8"
         }
     },
+    "colour": {
+        "inputs": {
+            "accent": "#3c9ae8",
+            "intensity": 0.6,
+            "transparency": true,
+            "accentOn": {
+                "start": false,
+                "taskbar": false,
+                "titlebars": true
+            }
+        },
+        "derived": {
+            "clock.link": "#0066cc",
+            "clock.footer": "#f1f5fb",
+            "clock.footerBorderTop": "#ccd9ea",
+            "clock.footerBorderBottom": "clock.footer"
+        }
+    },
     "variants": {
         "aero": {
             "name": "Aero",
