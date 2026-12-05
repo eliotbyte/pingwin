@@ -572,6 +572,17 @@ def usb(q, scr):
     time.sleep(6)
 
 
+def style_welcome(q, scr):
+    """The style choice of a new user (T26): four cards, Windows 10 proposed.
+
+    The window is shown once per account: forgetting the key is what a fresh
+    account looks like. It writes the key when it is closed, so the next scene
+    (and the next login) does not show it again.
+    """
+    ssh(VM["name"], "kwriteconfig6 --file aeroshellrc --group Welcome --key StyleChosen --delete", check=False)
+    ssh(VM["name"], "pkill -x aeroshell-style-welcome; (setsid aeroshell-style-welcome >/dev/null 2>&1 &)", check=False)
+    time.sleep(4)
+
 SCENES = {
     "desktop": desktop,
     "desktop-top": desktop_top,
@@ -601,6 +612,7 @@ SCENES = {
     "login": login,
     "shell-restart": shell_restart,
     "usb": usb,
+    "style-welcome": style_welcome,
 }
 # The VM the scenes run in, for the ones that start a program over ssh.
 VM = {"name": None}
