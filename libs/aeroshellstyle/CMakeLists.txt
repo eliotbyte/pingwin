@@ -10,7 +10,7 @@ include(GenerateExportHeader)
 include(ECMQmlModule)
 include(CMakePackageConfigHelpers)
 
-add_library(AeroshellStyle SHARED src/style.cpp src/style.h src/tokens.cpp src/tokens.h)
+add_library(AeroshellStyle SHARED src/style.cpp src/style.h src/tokens.cpp src/tokens.h src/colour.cpp src/colour.h)
 add_library(Aeroshell::Style ALIAS AeroshellStyle)
 generate_export_header(AeroshellStyle BASE_NAME aeroshellstyle)
 target_include_directories(AeroshellStyle
@@ -32,7 +32,7 @@ set_target_properties(AeroshellStyle PROPERTIES
 )
 
 install(TARGETS AeroshellStyle EXPORT AeroshellStyleTargets ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
-install(FILES src/style.h src/tokens.h ${CMAKE_CURRENT_BINARY_DIR}/aeroshellstyle_export.h
+install(FILES src/style.h src/tokens.h src/colour.h ${CMAKE_CURRENT_BINARY_DIR}/aeroshellstyle_export.h
         DESTINATION ${KDE_INSTALL_INCLUDEDIR}/AeroshellStyle)
 
 # CMake package for components built in other repositories (SMOD, KWin effects):

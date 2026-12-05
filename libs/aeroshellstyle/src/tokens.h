@@ -170,10 +170,12 @@ struct AEROSHELLSTYLE_EXPORT ScrollBarTokens {
     static ScrollBarTokens fromJson(const QJsonObject &json);
 };
 
-/**
- * The token set of the current style: the "tokens" object from
- * styles/<family>.json, merged top level -> variant -> mode.
- */
+/// Reads the style description (styles/<family>.json) from AEROSHELL_STYLES_DIR
+/// or the installed data dirs; an empty object if it is not there.
+AEROSHELLSTYLE_EXPORT QJsonObject loadStyleDescription(const QString &family);
+
+/// The tokens of the current style: the "tokens" object from
+/// styles/<family>.json, merged top level -> variant -> mode.
 struct AEROSHELLSTYLE_EXPORT StyleTokens {
     ButtonTokens button;
     ScrollBarTokens scrollbar;

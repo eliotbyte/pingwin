@@ -67,6 +67,24 @@ QString styleFile(const QString &family)
 
 } // namespace
 
+QJsonObject loadStyleDescription(const QString &family)
+{
+    if (family.isEmpty()) {
+        return {};
+    }
+    const QString path = styleFile(family);
+    if (path.isEmpty()) {
+        return {};
+    }
+    QFile file(path);
+    if (!file.open(QIODevice::ReadOnly)) {
+        return {};
+    }
+    QJsonParseError error;
+    const QJsonObject style = QJsonDocument::fromJson(file.readAll(), &error).object();
+    return error.error == QJsonParseError::NoError ? style : QJsonObject();
+}
+
 ButtonTokens ButtonTokens::fromJson(const QJsonObject &json)
 {
     ButtonTokens t;
@@ -245,17 +263,8 @@ StyleTokens StyleTokens::load(const StyleInfo &info)
     if (info.family.isEmpty()) {
         return {};
     }
-    const QString path = styleFile(info.family);
-    if (path.isEmpty()) {
-        return {};
-    }
-    QFile file(path);
-    if (!file.open(QIODevice::ReadOnly)) {
-        return {};
-    }
-    QJsonParseError error;
-    const QJsonObject style = QJsonDocument::fromJson(file.readAll(), &error).object();
-    if (error.error != QJsonParseError::NoError) {
+    const QJsonObject style = loadStyleDescription(info.family);
+    if (style.isEmpty()) {
         return {};
     }
     return resolve(style, info.variant, info.mode);
