@@ -729,6 +729,31 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   pixel, shrunk with `LANCZOS` and its alpha stretched back; that keeps the line as dark as the
   crisp one and every pixel inside the square.
 
+## The style choice window (T26)
+
+- `aeroshell-style-welcome` (`libs/aeroshellstyle/chooser`) is the one window of the
+  first login (STY-024): four cards, Windows 10 proposed, and "Next" runs
+  `aeroshell-style apply`. Closing it keeps the current style, writes
+  `aeroshellrc [Welcome] StyleChosen=true` and the window never comes back. With
+  nothing applied the style is 10/default/light (`resolveStyle`), `install.sh`
+  applies it only when `aeroshellrc` has no `[Style] Family` yet.
+- Its QML and previews are installed in `/usr/share/aeroshell/chooser`; a QML-only
+  change can be copied there with `sudo install -m644` and seen at once, without
+  `setup-atp.sh ours`.
+- The cards stayed empty twice for scope reasons: an inline `component StyleCard`
+  does not see the Repeater's `modelData`/`index` over a `QVariantList`, and a
+  binding to it created cards with no data. A plain `Item` delegate with
+  `property var entry: Chooser.families[index]` works. A `Window` is white unless
+  `color: Kirigami.Theme.backgroundColor` - in dark XP the page was white under
+  white text.
+- Kill it by its full name: `pkill -x` cannot match names longer than 15
+  characters, so `pkill -f '^aeroshell-style-welcome$'`. The stand scene
+  `style-welcome` deletes the key, starts the window with the session env and
+  takes the shot.
+- atpootb's autostart (`x-atpootb.desktop`) still starts at the first login next
+  to this window; `setup-atp.sh session` hides it on the stand. Its "apply" step
+  now applies the current style instead of 7, so it does not undo the choice.
+
 ## Repository
 
 - `VISION.md`, `docs/experience/` and `research/` are deliberately gitignored (local notes and
