@@ -5,9 +5,12 @@
 //   aeroshell-style get [--json]
 //   aeroshell-style list
 //   aeroshell-style apply [--family F] [--variant V] [--mode light|dark] [--dry-run]
+//   aeroshell-style colour [--accent #rrggbb] [--intensity 0.6] [--transparency on|off] [--reset] [--json]
 //
 // apply fills in what is not given from the current style, so
 // "aeroshell-style apply --mode dark" switches the current style to dark.
+// colour keeps the person's colour choice in aeroshellrc [Colour]; the shell,
+// which watches that file, recolours at once (T31, COL-004).
 
 #include <QCommandLineParser>
 #include <QCoreApplication>
@@ -15,7 +18,13 @@
 #include <QJsonObject>
 #include <QTextStream>
 
+#include <KConfigGroup>
+#include <KSharedConfig>
+
+#include <optional>
+
 #include "applyplan.h"
+#include "colour.h"
 #include "style.h"
 #include "stylecatalog.h"
 
@@ -142,6 +151,76 @@ int cmdApply(const StyleCatalog &catalog, QString family, QString variant, QStri
     out() << "Applied " << catalog.familyName(family) << ' ' << catalog.variantName(family, variant) << " (" << mode << ')' << Qt::endl;
     return 0;
 }
+int cmdColour(const QString &accent, const QString &intensity, const QString &transparency, bool reset, bool json)
+{
+    const auto rc = KSharedConfig::openConfig(u"aeroshellrc"_s, KConfig::NoGlobals);
+    if (reset) {
+        KConfigGroup(rc, u"Colour"_s).deleteGroup();
+        rc->sync();
+    } else {
+        QColor colour;
+        if (!accent.isEmpty()) {
+            colour = QColor(accent);
+            if (!colour.isValid()) {
+                err() << "aeroshell-style: '" << accent << "' is not a colour (#rrggbb or #aarrggbb)" << Qt::endl;
+                return 2;
+            }
+        }
+        std::optional<bool> transparent;
+        if (!transparency.isEmpty()) {
+            const QString value = transparency.toLower();
+            if (value == u"on"_s || value == u"true"_s) {
+                transparent = true;
+            } else if (value == u"off"_s || value == u"false"_s) {
+                transparent = false;
+            } else {
+                err() << "aeroshell-style: --transparency takes on or off, not '" << transparency << '\'' << Qt::endl;
+                return 2;
+            }
+        }
+        std::optional<qreal> level;
+        if (!intensity.isEmpty()) {
+            bool ok = false;
+            const qreal value = intensity.toDouble(&ok);
+            if (!ok || value < 0.0 || value > 1.0) {
+                err() << "aeroshell-style: --intensity takes a number from 0 to 1, not '" << intensity << '\'' << Qt::endl;
+                return 2;
+            }
+            level = value;
+        }
+        // Written with Notify: the shell's Style watches aeroshellrc and
+        // recolours at once, without a restart (COL-004).
+        KConfigGroup group(rc, u"Colour"_s);
+        if (!accent.isEmpty()) {
+            group.writeEntry("Accent", colour.name(QColor::HexRgb), KConfig::Notify);
+        }
+        if (transparent) {
+            group.writeEntry("Transparency", *transparent, KConfig::Notify);
+        }
+        if (level) {
+            group.writeEntry("Intensity", *level, KConfig::Notify);
+        }
+        rc->sync();
+    }
+
+    Style::self()->reload();
+    const QString error = Style::self()->colourError();
+    if (!error.isEmpty()) {
+        err() << "error: " << error << Qt::endl;
+        return 1;
+    }
+    const QVariantMap colours = Style::self()->colours();
+    if (json) {
+        out() << QJsonDocument(QJsonObject::fromVariantMap(colours)).toJson(QJsonDocument::Compact) << Qt::endl;
+        return 0;
+    }
+    const StyleInfo info = Style::self()->info();
+    out() << info.family << ' ' << info.variant << ' ' << info.mode << Qt::endl;
+    for (auto it = colours.begin(); it != colours.end(); ++it) {
+        out() << "  " << it.key() << "  " << it.value().toString() << Qt::endl;
+    }
+    return 0;
+}
 } // namespace
 
 int main(int argc, char **argv)
@@ -152,14 +231,19 @@ int main(int argc, char **argv)
     QCommandLineParser parser;
     parser.setApplicationDescription(u"Show, list and apply shell styles (Windows XP, 7, 10, 11)."_s);
     parser.addHelpOption();
-    parser.addPositionalArgument(u"command"_s, u"get, list or apply"_s);
-    const QCommandLineOption jsonOption(u"json"_s, u"get: print JSON."_s);
+    parser.addPositionalArgument(u"command"_s, u"get, list, apply or colour"_s);
+    const QCommandLineOption jsonOption(u"json"_s, u"get, colour: print JSON."_s);
     const QCommandLineOption familyOption(u"family"_s, u"apply: style family (xp, 7, 10, 11)."_s, u"family"_s);
     const QCommandLineOption variantOption(u"variant"_s, u"apply: variant inside the family."_s, u"variant"_s);
     const QCommandLineOption modeOption(u"mode"_s, u"apply: light or dark."_s, u"mode"_s);
     const QCommandLineOption dryRunOption(u"dry-run"_s, u"apply: print the steps, change nothing."_s);
+    const QCommandLineOption accentOption(u"accent"_s, u"colour: the accent colour, #rrggbb."_s, u"colour"_s);
+    const QCommandLineOption intensityOption(u"intensity"_s, u"colour: the colour intensity, 0 to 1."_s, u"value"_s);
+    const QCommandLineOption transparencyOption(u"transparency"_s, u"colour: on or off."_s, u"state"_s);
+    const QCommandLineOption resetOption(u"reset"_s, u"colour: drop the person's choice, back to the style's."_s);
     const QCommandLineOption stylesDirOption(u"styles-dir"_s, u"Read style descriptions from this directory."_s, u"dir"_s);
-    parser.addOptions({jsonOption, familyOption, variantOption, modeOption, dryRunOption, stylesDirOption});
+    parser.addOptions({jsonOption, familyOption, variantOption, modeOption, dryRunOption, accentOption, intensityOption, transparencyOption, resetOption,
+                       stylesDirOption});
     parser.process(app);
 
     const QStringList args = parser.positionalArguments();
@@ -183,6 +267,10 @@ int main(int argc, char **argv)
     }
     if (command == u"apply") {
         return cmdApply(catalog, parser.value(familyOption), parser.value(variantOption), parser.value(modeOption), parser.isSet(dryRunOption));
+    }
+    if (command == u"colour") {
+        return cmdColour(parser.value(accentOption), parser.value(intensityOption), parser.value(transparencyOption), parser.isSet(resetOption),
+                         parser.isSet(jsonOption));
     }
     parser.showHelp(1);
 }
