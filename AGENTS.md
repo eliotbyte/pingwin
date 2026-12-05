@@ -550,6 +550,13 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   systemd --user timer. The browser caches the images: Ctrl+Shift+R after a run.
 - `scenes.py` closes every open window before a scene (Alt+F4 x5): a leftover Dolphin was what a
   right-click landed on, so `desktop-menu` shot that window's folder menu instead of the desktop.
+- Dolphin remembers its geometry from one run to the next, maximized included: `open_dolphin()`
+  therefore sets the window's state itself with KWin scripting
+  (`workspace.activeWindow.setMaximize(v, h)` through `org.kde.kwin.Scripting.loadScript`, as
+  `set_dolphin_maximized()` does), because the Maximize shortcut (Meta+PgUp) is a toggle and a
+  second run of `explorer-max` would restore the window instead of maximizing it. A window left
+  maximized also made `panelcheck` fail: the `explorer` scene's bottom 50 px then hold the
+  window's edge instead of the desktop above the taskbar.
 - Over ssh `plasma-apply-lookandfeel` does nothing, so `scenes.py` applies the look-and-feel
   keys itself (`apply_visuals`): colour scheme, Plasma theme, decoration, wallpaper, icons.
   It also clears `~/.cache/plasma-svgelements*` - otherwise the previous theme's panel
@@ -651,6 +658,20 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   caption, a 1 px #c0c0c0/#d0d0d0 border, 46 px buttons flush with the right edge, 10x10 1 px
   glyphs, close #e81123/#c42b1c under the pointer). Numbers are measured on the reference
   Windows 10 and 11 (Explorer and Notepad at 1024x768).
+- A maximized window's bar (T33) is the theme's `decoration-maximized-center` and
+  `decoration-maximized-inactive-center` in `decoration.svg`, with
+  `TitleEdgeTopMaximized`/`TitleEdgeBottomMaximized` (and the left/right ones) in the rc: XP
+  5/3 keeps its 29 px bar and its buttons where the normal frame has them, 10/11 keep the
+  30/32 px caption. Aurorae paints that item with `NoBorder`, so only the prefix's **center**
+  element is drawn - the nine-slice's sides and bottom of a maximized frame would never
+  appear (a maximized window has none). Two traps come with that element: it must not sit
+  at **x=0** in the SVG (KSvg's `SvgPrivate::makeUniform()` hands the target rect back
+  unchanged when the element's own x is 0, and the bar came out as one smeared row of the
+  strip), and it must carry **`hint-tile-center`**: a *stretched* center is drawn with the
+  wrong part of itself in KWin's texture path (the top two rows over the whole bar), while a
+  tiled one is exact - the bar is as tall as the strip, and the strip is uniform across, so
+  tiling it sideways looks like a stretch. Flat fills (10/11) hid the bug; XP's gradient
+  showed it.
 - A button is not always square: XP's is 21x21, Windows 10/11's is 46 wide and 30/32 tall, so
   the rc's `ButtonWidth` and `ButtonHeight` come from two keys (`button`, `button_height`).
   With `ButtonHeight=ButtonWidth` the buttons are 46 px tall, the glyph is centred on 23 px and
