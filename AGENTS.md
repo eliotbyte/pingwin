@@ -231,6 +231,10 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   `menu.favorites.trigger(index, "", null)`, `recentDocs.trigger(...)`,
   `allApps.modelForRow(0).trigger(...)`. Check a launch on the stand by clicking an item and
   looking for the process - nothing is logged.
+- `Win10StartMenu.qml`'s `AppRow` is used by three lists, so it takes the model that launches
+  a row as `triggerModel` (they are not the same). A `KSortFilterProxyModel` has no `trigger`
+  of its own: give it one that maps the row with `mapToSource(this.index(index, 0)).row` -
+  the call works from QML (MenuRepresentation.qml's `FilteredModel` does the same).
 - A QML function named `escape` is "Illegal method name" and takes the whole applet down
   (the error dialog says `Win11StartMenu.qml:NNN: illegal method name`).
 
