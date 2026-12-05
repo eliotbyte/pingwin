@@ -109,6 +109,14 @@ def explorer_menu(q, scr, vm):
     time.sleep(1.8)
 
 
+def explorer_max(q, scr, vm):
+    """A maximized Explorer: the title bar Windows keeps when the window is
+    maximized, without the side and bottom frame (T33)."""
+    explorer(q, scr, vm)
+    q.key("meta_l", "up")
+    time.sleep(2.0)
+
+
 def run_dialog(q, scr, vm):
     q.key("meta_l", "r")
     time.sleep(1.2)
@@ -155,6 +163,7 @@ SCENES = {
     "panel-menu": panel_menu,
     "clock": clock,
     "explorer": explorer,
+    "explorer-max": explorer_max,
     "explorer-menu": explorer_menu,
     "run-dialog": run_dialog,
     "task-menu": task_menu,

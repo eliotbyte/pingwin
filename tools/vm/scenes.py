@@ -411,11 +411,46 @@ def open_dolphin():
     """Dolphin in the home folder: a Qt widgets window, drawn by our QStyle."""
     ssh(VM["name"], "pkill -x dolphin; (setsid dolphin --new-window ~ >/dev/null 2>&1 &)", check=False)
     time.sleep(4)
+    # Dolphin remembers its geometry from one run to the next, so a scene that
+    # maximized it in an earlier run (explorer-max) would leave the next run's
+    # explorer scene with a maximized window - and panelcheck then compares the
+    # window's bottom edge above the taskbar instead of the desktop.
+    set_dolphin_maximized(VM["name"], False)
+    time.sleep(1.0)
 
 
 def explorer(q, scr):
     open_dolphin()
     q.move(scr[0] - 10, scr[1] // 3, scr)
+
+
+def set_dolphin_maximized(name, maximized=True):
+    """Maximize (or restore) every Dolphin window through KWin's scripting API.
+
+    The Maximize shortcut (Meta+PgUp) is a toggle, and Dolphin remembers its
+    geometry from one run to the next: after a run that left it maximized the
+    next scene's key press *restored* it again, and the shot was a plain window.
+    `setMaximize(vertical, horizontal)` says what is wanted instead of flipping.
+    """
+    state = "true" if maximized else "false"
+    script = ("const w = workspace.activeWindow;"
+              f" if (w && String(w.resourceClass).toLowerCase().includes('dolphin')) {{ w.setMaximize({state}, {state}); }}")
+    ssh(name, "printf '%s\\n' " + shlex.quote(script) + " > /tmp/atp-maximize.js; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript /tmp/atp-maximize.js >/dev/null; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start")
+
+
+def explorer_max(q, scr):
+    """Dolphin maximized: the title bar of a maximized window (T33).
+
+    The window is maximized with KWin's scripting API, not with the toggle
+    shortcut: a scene has to end in the same state however the last run left
+    Dolphin.
+    """
+    open_dolphin()
+    set_dolphin_maximized(VM["name"])
+    time.sleep(1.2)
+    q.move(scr[0] // 2, scr[1] // 3, scr)
 
 
 def explorer_menu(q, scr):
@@ -558,6 +593,7 @@ SCENES = {
     "desktop-menu-view": desktop_menu_view,
     "clock": clock,
     "explorer": explorer,
+    "explorer-max": explorer_max,
     "explorer-menu": explorer_menu,
     "explorer-close": explorer_close,
     "task-menu": task_menu,
