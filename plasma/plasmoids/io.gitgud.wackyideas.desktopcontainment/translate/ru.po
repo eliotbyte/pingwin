@@ -331,7 +331,7 @@ msgid "Size"
 msgstr "Размер"
 
 msgid "Type"
-msgstr ""
+msgstr "Тип"
 
 msgid "Modified"
 msgstr "Изменен"
