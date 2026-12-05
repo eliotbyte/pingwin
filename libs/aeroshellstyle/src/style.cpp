@@ -18,8 +18,10 @@ namespace Aeroshell
 
 namespace
 {
-const auto defaultFamily = u"7"_s;
-const auto defaultVariant = u"aero"_s;
+// The style of a new user is Windows 10 (STY-024): most people come to Linux
+// from Windows 10.
+const auto defaultFamily = u"10"_s;
+const auto defaultVariant = u"default"_s;
 const auto light = u"light"_s;
 const auto dark = u"dark"_s;
 

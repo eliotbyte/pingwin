@@ -196,13 +196,12 @@ void App::setCursorThemeSDDM()
 void App::applyLookAndFeel()
 {
     // Fonts, KWin effects, the look-and-feel package, Kvantum, cursor and
-    // window rules all come from styles/7.json now (see libs/aeroshellstyle).
-    // The wizard applies the default style; picking another one comes later.
+    // window rules all come from the style descriptions (see
+    // libs/aeroshellstyle). No family is given: the wizard applies the style
+    // in use, which for a new user is Windows 10 (T26, STY-024) and is the one
+    // the style window applies when the person picks another.
     const int code = QProcess::execute(QStringLiteral("aeroshell-style"),
-                                       {QStringLiteral("apply"),
-                                        QStringLiteral("--family"), QStringLiteral("7"),
-                                        QStringLiteral("--variant"), QStringLiteral("aero"),
-                                        QStringLiteral("--mode"), QStringLiteral("light")});
+                                       {QStringLiteral("apply"), QStringLiteral("--mode"), QStringLiteral("light")});
     if (code != 0) {
         qWarning() << "aeroshell-style apply failed with code" << code;
     }

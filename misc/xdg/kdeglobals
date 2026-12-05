@@ -11,5 +11,8 @@ Theme=Windows 7 Aero
 
 [KDE]
 widgetStyle=aeroshell
+# The look-and-feel of a new user is Windows 10 (T26, STY-024); "aeroshell-style
+# apply" overwrites this with what the person chose.
+LookAndFeelPackage=org.aeroshell.10.default.light
 
 

@@ -59,7 +59,7 @@ AEROSHELLSTYLE_EXPORT QJsonObject lookupInstalledPackage(const QString &packageI
  * 3. Foreign package (e.g. Breeze): family and variant from aeroshellrc
  *    [Style] (the last style we applied), mode from the colour scheme
  *    brightness.
- * 4. Nothing at all: 7 / aero / light.
+ * 4. Nothing at all: 10 / default, light unless the colour scheme is dark.
  */
 AEROSHELLSTYLE_EXPORT StyleInfo resolveStyle(const KSharedConfigPtr &kdeglobals, const KSharedConfigPtr &aeroshellrc, const PackageLookup &lookup);
 

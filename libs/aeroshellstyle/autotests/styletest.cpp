@@ -111,7 +111,7 @@ private Q_SLOTS:
         };
         const StyleInfo info = resolveStyle(globals, config(), lookup);
         QCOMPARE(info.family, u"10"_s);
-        QCOMPARE(info.variant, u"aero"_s); // missing variant falls back to the default
+        QCOMPARE(info.variant, u"default"_s); // missing variant falls back to the default
         QCOMPARE(info.mode, u"light"_s);
     }
 
@@ -145,11 +145,12 @@ private Q_SLOTS:
 
     void defaults()
     {
+        // A new user gets Windows 10 (STY-024), light unless the scheme is dark.
         auto globals = config();
         setWindowColor(globals, u"239,240,241"_s);
         const StyleInfo info = resolveStyle(globals, config(), fakeLookup());
-        QCOMPARE(info.family, u"7"_s);
-        QCOMPARE(info.variant, u"aero"_s);
+        QCOMPARE(info.family, u"10"_s);
+        QCOMPARE(info.variant, u"default"_s);
         QCOMPARE(info.mode, u"light"_s);
         QVERIFY(info.packageId.isEmpty());
         QCOMPARE(info.source, StyleInfo::Source::Default);

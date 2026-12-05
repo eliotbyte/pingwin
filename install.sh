@@ -121,6 +121,14 @@ $SU_CMD cmake --install build || exit 1
 cp build/install_manifest.txt "$CUR_DIR/manifest/aerothemeplasma_install_manifest.txt"
 cd "$CUR_DIR/repos"
 
+# A new user's style is Windows 10 (T26, STY-024). A re-install leaves the
+# style the person chose alone: only a missing [Style] Family gets one.
+if [[ -z "$(sed -n 's/^Family=//p' "${XDG_CONFIG_HOME:-$HOME/.config}/aeroshellrc" 2>/dev/null)" ]] \
+        && [[ -x /usr/bin/aeroshell-style ]]; then
+    aeroshell-style apply --family 10 --variant default --mode light \
+        || echo "The Windows 10 style was not applied: run 'aeroshell-style apply --family 10' in your session."
+fi
+
 # Trebuchet MS: the Windows XP window title font. Microsoft's core font,
 # downloaded from its "Core fonts for the Web" package, not shipped here.
 if [[ "$(command -v cabextract)" ]]; then
