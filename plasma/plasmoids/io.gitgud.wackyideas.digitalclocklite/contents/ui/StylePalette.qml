@@ -5,8 +5,11 @@ import org.aeroshell.style
 // Only org.aeroshell.style is imported, so it can be tested without Plasma
 // (see libs/aeroshellstyle/autotests).
 //
-// Light colours: 7 as the popup always was, XP from docs/research/xp-luna.md
-// (face #ece9d8, link #215dc6). Dark colours: the Plasma stand's dark palette.
+// The colours are the style's own (styles/*.json "colour", COL-002/003): they
+// are worked out in C++ from the style's colour inputs, so a change of an
+// input recolours the calendar like the rest of the shell (COL-004). The
+// numbers that used to be here were measured from docs/research/xp-luna.md
+// (Luna's face and link colour) and the Plasma stand's dark palette.
 QtObject {
     readonly property string family: Style.family
     readonly property bool dark: Style.dark
@@ -15,8 +18,8 @@ QtObject {
     // Windows XP had no analogue clock in the date and time popup.
     readonly property bool analogClock: !xp
 
-    readonly property color linkColor: dark ? "#7fb2ff" : xp ? "#215dc6" : "#0066cc"
-    readonly property color footerColor: dark ? "#2b2c30" : xp ? "#ece9d8" : "#f1f5fb"
-    readonly property color footerBorderTop: dark ? "#3b4250" : xp ? "#ffffff" : "#ccd9ea"
-    readonly property color footerBorderBottom: footerColor
+    readonly property color linkColor: Style.colours["clock.link"]
+    readonly property color footerColor: Style.colours["clock.footer"]
+    readonly property color footerBorderTop: Style.colours["clock.footerBorderTop"]
+    readonly property color footerBorderBottom: Style.colours["clock.footerBorderBottom"]
 }

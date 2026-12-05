@@ -34,8 +34,8 @@ PlasmaCore.Dialog {
     required property var favorites
     required property Item button
 
-    // ---- the numbers and colours of the Windows 10 the stand was measured
-    // against; all of them live here, not in the places that draw with them ----
+    // ---- the numbers of the Windows 10 the stand was measured against; all
+    // of them live here, not in the places that draw with them ----
     readonly property int stripWidth: 48
     readonly property int stripExpandedWidth: 256
     readonly property int listWidth: 272
@@ -45,15 +45,25 @@ PlasmaCore.Dialog {
     readonly property int rowHeight: 36
     readonly property int iconSize: 24
     readonly property int iconBox: 32
-    readonly property real acrylic: 0.9
 
-    readonly property color acrylicColor: Qt.rgba(0.12, 0.12, 0.12, acrylic)
-    readonly property color stripColor: "#1a1a1a"
-    readonly property color textColor: "#ffffff"
-    readonly property color mutedColor: "#a0a0a0"
-    readonly property color accentColor: "#0078d7"
-    readonly property color hoverColor: "#2affffff"
-    readonly property color tileHoverColor: "#ff1a8ad4"
+    // ---- the colours come from the style's colour inputs and formulas
+    // (styles/10.json "colour", COL-002/003): no colour of the style lives
+    // here. A change of an input recolours the menu at once (COL-004).
+    readonly property color acrylicColor: Style.colours["start.background"]
+    readonly property color stripColor: Style.colours["start.strip"]
+    readonly property color textColor: Style.colours["start.text"]
+    readonly property color mutedColor: Style.colours["start.muted"]
+    readonly property color accentColor: Style.colours["start.tile"]
+    readonly property color hoverColor: Style.colours["start.hover"]
+    readonly property color tileHoverColor: Style.colours["start.tileHover"]
+    readonly property color rowSelectedColor: Style.colours["start.rowSelected"]
+    readonly property color flyoutColor: Style.colours["start.flyout"]
+    readonly property color flyoutBorderColor: Style.colours["start.flyoutBorder"]
+    readonly property color searchColor: Style.colours["start.search"]
+    readonly property color searchBoxColor: Style.colours["start.searchBox"]
+    readonly property color searchBorderColor: Style.colours["start.searchBorder"]
+    readonly property color stripHoverColor: Style.colours["start.stripHover"]
+    readonly property color stripBorderColor: Style.colours["start.stripBorder"]
 
     readonly property int listFontSize: 9
     readonly property int headerFontSize: 9
@@ -525,7 +535,7 @@ PlasmaCore.Dialog {
             Rectangle {
                 anchors.fill: parent
                 color: menu.stripColor
-                border { color: Qt.rgba(1, 1, 1, 0.06); width: 1 }
+                border { color: menu.stripBorderColor; width: 1 }
             }
 
             // Hovering the strip opens it after half a second, as Windows does:
@@ -593,8 +603,8 @@ PlasmaCore.Dialog {
 
             Rectangle {
                 anchors.fill: parent
-                color: "#f22b2b2b"
-                border { color: Qt.rgba(1, 1, 1, 0.12); width: 1 }
+                color: menu.flyoutColor
+                border { color: menu.flyoutBorderColor; width: 1 }
             }
             Column {
                 id: powerColumn
@@ -634,8 +644,8 @@ PlasmaCore.Dialog {
 
             Rectangle {
                 anchors.fill: parent
-                color: "#f22b2b2b"
-                border { color: Qt.rgba(1, 1, 1, 0.12); width: 1 }
+                color: menu.flyoutColor
+                border { color: menu.flyoutBorderColor; width: 1 }
             }
             Column {
                 id: userColumn
@@ -674,8 +684,8 @@ PlasmaCore.Dialog {
 
             Rectangle {
                 anchors.fill: parent
-                color: "#f22b2b2b"
-                border { color: Qt.rgba(1, 1, 1, 0.12); width: 1 }
+                color: menu.flyoutColor
+                border { color: menu.flyoutBorderColor; width: 1 }
             }
             Column {
                 id: tileColumn
@@ -711,7 +721,7 @@ PlasmaCore.Dialog {
             z: 4
             width: body.width
             height: body.height
-            color: "#1f1f1f"
+            color: menu.searchColor
 
             Rectangle {
                 id: searchBox
@@ -719,8 +729,8 @@ PlasmaCore.Dialog {
                 y: 12
                 width: parent.width - 24
                 height: 34
-                color: "#14ffffff"
-                border { color: Qt.rgba(1, 1, 1, 0.25); width: 1 }
+                color: menu.searchBoxColor
+                border { color: menu.searchBorderColor; width: 1 }
 
                 Text {
                     anchors { fill: parent; leftMargin: 10; rightMargin: 10 }
@@ -759,7 +769,7 @@ PlasmaCore.Dialog {
                     Rectangle {
                         visible: !resultRow.header
                         anchors.fill: parent
-                        color: resultRow.selected ? Qt.rgba(1, 1, 1, 0.14)
+                        color: resultRow.selected ? menu.rowSelectedColor
                                                   : (resMouse.containsMouse ? menu.hoverColor : "transparent")
                     }
                     Kirigami.Icon {
@@ -856,7 +866,7 @@ PlasmaCore.Dialog {
 
             Rectangle {
                 anchors.fill: parent
-                color: stripMouse.containsMouse ? Qt.rgba(1, 1, 1, 0.08) : "transparent"
+                color: stripMouse.containsMouse ? menu.stripHoverColor : "transparent"
             }
             Kirigami.Icon {
                 visible: !stripRow.image && stripRow.glyph === ""
