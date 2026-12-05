@@ -246,6 +246,8 @@ private Q_SLOTS:
         // XP has icons, a Qt style, cursors and a sound scheme
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Icons"_s, u"Theme"_s)->value, u"XPLuna"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
+        QVERIFY(m_repoCatalog.lookandfeelSettings(u"xp"_s, u"blue"_s, u"light"_s)
+                    .value(u"kdeglobals/KDE"_s).toObject().isEmpty());
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"XPLuna"_s);
 
         // The Windows keyboard set: Win+E opens Dolphin, Ctrl+Shift+Esc the monitor
@@ -314,6 +316,17 @@ private Q_SLOTS:
         QVERIFY(elevenTheme);
         QCOMPARE(elevenTheme->value, u"__aurorae__svg__Win11"_s);
         QCOMPARE(findWrite(elevenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"ButtonsOnLeft"_s)->value, u"M"_s);
+
+        // As in 7 and XP: the look-and-feel package carries no [kdeglobals][KDE]
+        // group. Plasma's manager rewrites that group from contents/defaults and
+        // drops widgetStyle, which also ate the key the applier had just written,
+        // so 10 and 11 alternated aeroshell/absent over repeated applies.
+        for (const ApplyPlan *plan : {&tenPlan, &elevenPlan}) {
+            const QString family = plan == &tenPlan ? u"10"_s : u"11"_s;
+            QCOMPARE(findWrite(*plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
+            QVERIFY(m_repoCatalog.lookandfeelSettings(family, u"default"_s, u"light"_s)
+                        .value(u"kdeglobals/KDE"_s).toObject().isEmpty());
+        }
     }
 
     void planQuiet()
