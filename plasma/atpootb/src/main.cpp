@@ -87,6 +87,13 @@ int main(int argc, char *argv[])
     //aboutData.setTranslator(i18nc("NAME OF TRANSLATORS", "Your names"), i18nc("EMAIL OF TRANSLATORS", "Your emails"));
     KAboutData::setApplicationData(aboutData);
 
+    // Qt's Wayland client puts the application's display name after the title
+    // of every window ("Настройка AeroThemePlasma — atpootb"), and KAboutData
+    // has just set it to the program's name. The first login is one window
+    // whose title is the wizard's own, not the program's: an empty display name
+    // leaves the title alone.
+    QGuiApplication::setApplicationDisplayName(QString());
+
     QGuiApplication::setWindowIcon(QIcon::fromTheme(u"io.gitgud.wackyideas.atpootb"_s));
     QCoreApplication::setApplicationName(QStringLiteral("__ATPOOTB"));
 
