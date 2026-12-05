@@ -130,13 +130,17 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   themes' `colors` are their colour schemes; they used to be a copy of XP's (cream windows).
 - Style 7 has its QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
   indicator plus `chrome`: tabs, headers, menus, tool buttons, status bar) and `m_ours`
-  accepts any style with tokens. Its look-and-feel block, though, names
-  `kdeglobals/KDE/widgetStyle: kvantum` (`apply.kvantum: Windows7Aero`), so Qt apps in 7
-  are drawn by **Kvantum**, not by `libs/aeroshellstyle/qstyle`, and the 7 tokens (menus
-  included) only show when aeroshell is chosen as the widget style by hand. A disabled
-  menu item in 7 was grey before the token existed because Kvantum greys it itself.
-  The Aero window decoration/title buttons and exact window-frame geometry still come
-  from SMOD, not QStyle.
+  accepts any style with tokens. Since T17 its look-and-feel block names
+  `kdeglobals/KDE/widgetStyle: aeroshell` and `apply.widgetStyle: aeroshell`, as XP, 10
+  and 11 do (the latter is what actually lands; see "Style application" below), so Qt apps
+  (Dolphin, dialogs, window menus) in 7 are drawn by `libs/aeroshellstyle/qstyle`. It used
+  to say `kvantum` (`apply.kvantum: Windows7Aero`),
+  but neon has no Qt 6 Kvantum, so Plasma's look-and-feel manager left the key unset and
+  Qt fell back to Breeze. `apply.kvantum` is gone from the applier with it; the
+  `misc/kvantum/Windows7Aero` theme and `misc/xdg/kvantum.kvconfig` are still shipped but
+  nothing names them. A disabled menu item in 7 was grey before the token existed because
+  Kvantum greys it itself. The Aero window decoration/title buttons and exact
+  window-frame geometry still come from SMOD, not QStyle.
 - `chrome.menuDisabledText` is the grey of a disabled menu item (a maximized window's
   "Restore"): `CE_MenuItem` reads `State_Enabled` now and paints the label, the check mark
   and the submenu arrow with it, the hover highlight staying. XP says `#aca899`, dark XP
@@ -603,6 +607,15 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   too, but through Plasma's look-and-feel manager, which does nothing outside a session - over
   ssh in the VM `plasma-apply-lookandfeel` leaves both keys unset, and the desktop falls back to
   Breeze icons.
+- A look-and-feel package cannot name a widget style: Plasma's manager rewrites the
+  `[kdeglobals][KDE]` group from `contents/defaults` and drops `widgetStyle` from it - a valid
+  `Breeze` as well as ours - and the group rewrite also eats the key the applier wrote just
+  before, so applying style 7 alternated aeroshell/absent over repeated applies. `styles/7.json`
+  therefore leaves `lookandfeel`'s `kdeglobals/KDE` out (as XP never had it) and names the style
+  only in `apply.widgetStyle`, which the applier writes into `kdeglobals`. `authui7`'s defaults
+  lost the dead line too. Styles 10 and 11 still carry `kdeglobals/KDE/widgetStyle` in their
+  light-mode look-and-feel blocks and so still lose the key on about half of the applies
+  (measured on neon 05.12); not fixed with T17.
 - XP now uses our QStyle (`widgetStyle=aeroshell`): Luna buttons, fields, tabs and dialog
   buttons in every Qt application; QML (Plasma itself) is unaffected.
 - `ColorScheme` in `styles/*.json` must be the colour scheme's **file id**
