@@ -11,6 +11,14 @@ target_compile_definitions(aeroshellstyle-test PRIVATE
     STYLES_DIR="${CMAKE_SOURCE_DIR}/styles"
     STYLE_PALETTE_QML="${CMAKE_SOURCE_DIR}/plasma/plasmoids/io.gitgud.wackyideas.digitalclocklite/contents/ui/StylePalette.qml")
 
+# The colour inputs and formulas (T31, COL-002): the functions, the condition,
+# cycles and unknown names, and every styles/<family>.json.
+ecm_add_test(colourtest.cpp
+    TEST_NAME aeroshellstyle-colourtest
+    LINK_LIBRARIES Qt6::Test KF6::ConfigCore AeroshellStyle
+)
+target_compile_definitions(aeroshellstyle-colourtest PRIVATE STYLES_DIR="${CMAKE_SOURCE_DIR}/styles")
+
 ecm_add_test(applytest.cpp
     TEST_NAME aeroshellstyle-applytest
     LINK_LIBRARIES Qt6::Test aeroshellstyleapplier

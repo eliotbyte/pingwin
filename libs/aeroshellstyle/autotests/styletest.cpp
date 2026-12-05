@@ -76,6 +76,8 @@ private Q_SLOTS:
     {
         QStandardPaths::setTestModeEnabled(true);
         QVERIFY(m_dir.isValid());
+        // The style's colours are read from styles/<family>.json (T31).
+        qputenv("AEROSHELL_STYLES_DIR", QByteArrayLiteral(STYLES_DIR));
     }
 
     void ourPackage()
