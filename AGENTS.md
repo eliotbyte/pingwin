@@ -688,7 +688,10 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   `apply`, and the plan's final `org.kde.KWin.reconfigure` makes KWin read them. A style that
   leaves the decoration out keeps the previous one, as with the cursor.
 - KWin keeps a decoration's SVG in memory per theme *name*: after editing `Win10`/`Win11` on
-  disk, apply another theme and back (10 -> 11 -> 10) or the old frame stays on screen.
+  disk, apply another theme and back (10 -> 11 -> 10) or the old frame stays on screen. The
+  same is true after `setup-atp.sh ours` installs a changed `decoration.svg` while the theme
+  is already in use - a scene shot without the switch (or a KWin restart) shows the old art,
+  which is how the first T33 shots kept coming out without a title bar.
 - The caption's left button `M` is the window's own icon, not a drawn one: Aurorae builds a
   `FallbackMenuDecorationButton`, an `IconDecorationButton`, whose `paint()` is
   `window()->icon().paint(painter, geometry())` - a 16 px icon in a `ButtonWidthMenu` x
