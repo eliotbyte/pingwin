@@ -610,12 +610,10 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 - A look-and-feel package cannot name a widget style: Plasma's manager rewrites the
   `[kdeglobals][KDE]` group from `contents/defaults` and drops `widgetStyle` from it - a valid
   `Breeze` as well as ours - and the group rewrite also eats the key the applier wrote just
-  before, so applying style 7 alternated aeroshell/absent over repeated applies. `styles/7.json`
-  therefore leaves `lookandfeel`'s `kdeglobals/KDE` out (as XP never had it) and names the style
-  only in `apply.widgetStyle`, which the applier writes into `kdeglobals`. `authui7`'s defaults
-  lost the dead line too. Styles 10 and 11 still carry `kdeglobals/KDE/widgetStyle` in their
-  light-mode look-and-feel blocks and so still lose the key on about half of the applies
-  (measured on neon 05.12); not fixed with T17.
+  before, so applying style 7 alternated aeroshell/absent over repeated applies. Every style
+  therefore leaves `lookandfeel`'s `kdeglobals/KDE` out (XP never had it; 7 lost it in T17,
+  10 and 11 in T17's round 2) and names the style only in `apply.widgetStyle`, which the
+  applier writes into `kdeglobals`. `authui7`'s defaults lost the dead line too.
 - XP now uses our QStyle (`widgetStyle=aeroshell`): Luna buttons, fields, tabs and dialog
   buttons in every Qt application; QML (Plasma itself) is unaffected.
 - `ColorScheme` in `styles/*.json` must be the colour scheme's **file id**
