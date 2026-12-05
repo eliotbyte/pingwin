@@ -629,6 +629,21 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   leaves the decoration out keeps the previous one, as with the cursor.
 - KWin keeps a decoration's SVG in memory per theme *name*: after editing `Win10`/`Win11` on
   disk, apply another theme and back (10 -> 11 -> 10) or the old frame stays on screen.
+- The caption's left button `M` is the window's own icon, not a drawn one: Aurorae builds a
+  `FallbackMenuDecorationButton`, an `IconDecorationButton`, whose `paint()` is
+  `window()->icon().paint(painter, geometry())` - a 16 px icon in a `ButtonWidthMenu` x
+  `ButtonHeight` box, and a click on it opens the window menu, as in Windows. The title starts
+  at `leftButtons.right() + TitleBorderLeft` (`v2/decoration.cpp`, `updateCaption()`), so with
+  `TitleEdgeLeft=8`, `ButtonWidthMenu=16` and `TitleBorderLeft=4` it lands 30 px from the
+  window's edge - the reference Windows 10 Run dialog's own distance.
+- The 10x10 caption glyphs are drawn pixel for pixel (`glyph()` in the generator): an even size
+  whose centre falls between the pixels, so every line runs from index 0 to size-1 - going
+  `cx-r .. cx+r` instead gives 11 px, and the minimize bar belongs on the *middle* row of that
+  square (Windows 10's row 89 of 84..93), not on its bottom edge. PIL's `LANCZOS` at an integer
+  4x reduction is not a 4x4 average: it smears a full-coverage line over three output pixels
+  (alpha ~145 for a 255 line). For 11's soft ends the art is blown up 4x, blurred by a quarter
+  pixel, shrunk with `LANCZOS` and its alpha stretched back; that keeps the line as dark as the
+  crisp one and every pixel inside the square.
 
 ## Repository
 
