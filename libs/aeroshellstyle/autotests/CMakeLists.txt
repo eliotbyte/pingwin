@@ -17,6 +17,20 @@ ecm_add_test(applytest.cpp
 )
 target_compile_definitions(aeroshellstyle-applytest PRIVATE STYLES_DIR="${CMAKE_SOURCE_DIR}/styles")
 
+# The QStyle's own behaviour (SH_UnderlineShortcut needs windows and a
+# QApplication): the plugin's sources are compiled into the test.
+ecm_add_test(mnemonictest.cpp
+    ../qstyle/aeroshellproxystyle.cpp ../qstyle/aeroshellproxystyle.h
+    ../qstyle/mnemonics.cpp ../qstyle/mnemonics.h
+    TEST_NAME aeroshellstyle-mnemonictest
+    LINK_LIBRARIES Qt6::Test Qt6::Widgets AeroshellStyle
+)
+set_target_properties(aeroshellstyle-mnemonictest PROPERTIES AUTOMOC ON)
+target_include_directories(aeroshellstyle-mnemonictest PRIVATE ${CMAKE_CURRENT_SOURCE_DIR}/../qstyle)
+target_compile_definitions(aeroshellstyle-mnemonictest PRIVATE STYLES_DIR="${CMAKE_SOURCE_DIR}/styles")
+set_tests_properties(aeroshellstyle-mnemonictest PROPERTIES
+    ENVIRONMENT "QT_QPA_PLATFORM=offscreen;AEROSHELL_STYLE=xp/blue/light;AEROSHELL_STYLES_DIR=${CMAKE_SOURCE_DIR}/styles")
+
 # Manual visual check of the Qt style at several scale factors; not a ctest.
 add_executable(aeroshellstyle-gallery qstylegallery.cpp)
 target_link_libraries(aeroshellstyle-gallery PRIVATE AeroshellStyle Qt6::Widgets)
