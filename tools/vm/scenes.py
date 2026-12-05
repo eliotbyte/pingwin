@@ -351,24 +351,30 @@ def start_search(q, scr):
 
 
 def desktop_menu(q, scr):
-    q.click(scr[0] * 2 // 3, scr[1] // 3, scr, button="right")
+    """The desktop menu, shut but for itself: the right click, then the pointer
+    off the menu, or the first row stays lit and its submenu opens (Windows
+    lights a row only once the pointer moves onto it)."""
+    x = scr[0] * 2 // 3
+    y = scr[1] // 3
+    q.click(x, y, scr, button="right")
+    time.sleep(0.6)
+    q.move(x - 60, y + 40, scr)
+    time.sleep(0.4)
 
 
 def desktop_menu_view(q, scr):
     """The desktop menu with its "Вид" submenu open.
 
-    Plasma's menu opens a submenu on a click, not on a hover as Windows does:
-    the pointer goes to "Вид", the first item nine pixels below the click, and
-    the scene waits - then clicks it, or the submenu never comes out.
-    """
+    The menu is ours (T06) and opens its submenus under the pointer, as Windows
+    does: the pointer goes to "Вид", the first row, and the scene waits for the
+    submenu. (Plasma's own menu opened one only on a click, which is what this
+    scene used to do.)"""
     x = scr[0] * 2 // 3
     y = scr[1] // 3
     q.click(x, y, scr, button="right")
     time.sleep(0.8)
-    q.move(x + 40, y + 9, scr)
-    time.sleep(0.8)
-    q.click(x + 40, y + 9, scr)
-    time.sleep(0.8)
+    q.move(x + 24, y + 12, scr)
+    time.sleep(1.0)
 
 
 def panel_menu(q, scr):
