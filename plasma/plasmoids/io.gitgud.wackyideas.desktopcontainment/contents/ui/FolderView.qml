@@ -55,6 +55,25 @@ FocusScope {
     property var history: []
     property var lastPosition: null
     property bool goingBack: false
+    /// Windows' "Show desktop icons": off, the desktop shows none of them - and
+    /// the empty desktop is still the empty desktop, so its right click and the
+    /// Menu key keep reaching the view (the listener below fills it, not the
+    /// icon grid). The containment keeps the choice in its configuration.
+    property bool iconsVisible: true
+
+    onIconsVisibleChanged: {
+        // The grid goes empty, not away: it keeps the keyboard, so the Menu key
+        // and Shift+F10 still reach the desktop's menu and F5/Ctrl+V still act
+        // on the folder - and with no item under the pointer, the right click
+        // is the empty desktop's own.
+        if (iconsVisible) {
+            if (!gridView.model) {
+                gridView.model = positioner;
+            }
+        } else {
+            gridView.model = null;
+        }
+    }
     property Item backButton: null
     property var dialog: null
     property Item editor: null
@@ -220,7 +239,7 @@ FocusScope {
     Connections {
         target: root
         function onExpandedChanged() {
-            if (root.expanded && dir.status === Folder.FolderModel.Ready && !gridView.model) {
+            if (root.expanded && main.iconsVisible && dir.status === Folder.FolderModel.Ready && !gridView.model) {
                 gridView.model = positioner;
             }
         }
@@ -1377,7 +1396,7 @@ FocusScope {
                 }
             }
             onListingCompleted: {
-                if (!gridView.model && root.expanded) {
+                if (!gridView.model && main.iconsVisible && root.expanded) {
                     gridView.model = positioner;
                     gridView.currentIndex = isPopup ? 0 : -1;
                 } else if (goingBack) {

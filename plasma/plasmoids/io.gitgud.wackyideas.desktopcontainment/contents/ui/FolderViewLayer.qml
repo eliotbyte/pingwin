@@ -198,6 +198,11 @@ FocusScope {
         function onIconSizeChanged() {
             viewPropertiesMenu.iconSize = Plasmoid.configuration.iconSize;
         }
+
+        // Windows' "Show desktop icons", from the desktop's own menu (T06).
+        function onShowDesktopIconsChanged() {
+            folderView.iconsVisible = Plasmoid.configuration.showDesktopIcons;
+        }
     }
 
     FolderView {
@@ -231,8 +236,13 @@ FocusScope {
             Plasmoid.configuration.sortMode = sortMode;
         }
 
+        onIconsVisibleChanged: {
+            Plasmoid.configuration.showDesktopIcons = iconsVisible;
+        }
+
         Component.onCompleted: {
             folderView.sortMode = Plasmoid.configuration.sortMode;
+            folderView.iconsVisible = Plasmoid.configuration.showDesktopIcons;
         }
     }
 

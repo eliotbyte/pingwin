@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.desktopcontainment\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:10+0300\n"
+"POT-Creation-Date: 2026-12-05 19:37+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -302,6 +302,9 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
+msgid "Show desktop icons"
+msgstr ""
+
 msgid "View"
 msgstr ""
 
@@ -320,13 +323,22 @@ msgstr ""
 msgid "Arrange icons"
 msgstr ""
 
-msgid "Sort by"
-msgstr ""
-
 msgid "Name"
 msgstr ""
 
 msgid "Size"
+msgstr ""
+
+msgid "Type"
+msgstr ""
+
+msgid "Modified"
+msgstr ""
+
+msgid "Arrange automatically"
+msgstr ""
+
+msgid "Sort by"
 msgstr ""
 
 msgid "Item type"
