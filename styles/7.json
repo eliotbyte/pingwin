@@ -13,9 +13,6 @@
     "license": "AGPLv3",
     "website": "https://gitgud.io/wackyideas/aerothemeplasma",
     "lookandfeel": {
-        "kdeglobals/KDE": {
-            "widgetStyle": "kvantum"
-        },
         "kdeglobals/Icons": {
             "Theme": "Windows 7 Aero"
         },
@@ -80,7 +77,7 @@
                 }
             }
         },
-        "kvantum": "Windows7Aero",
+        "widgetStyle": "aeroshell",
         "cursor": {
             "theme": "aero-drop",
             "size": 32

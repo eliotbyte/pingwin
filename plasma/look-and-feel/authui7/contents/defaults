@@ -4,9 +4,6 @@ ColorScheme=Aero
 [kdeglobals][Icons]
 Theme=Windows 7 Aero
 
-[kdeglobals][KDE]
-widgetStyle=kvantum
-
 [kwinrc][WindowSwitcher]
 LayoutName=thumbnail_aero
 
