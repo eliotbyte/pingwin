@@ -10,10 +10,20 @@
 namespace Aeroshell
 {
 
+namespace
+{
+// The style plugin is loaded by plasmashell too, a QGuiApplication: there is
+// no QWidget to redraw and no popup to watch then.
+bool widgetsApp()
+{
+    return qobject_cast<QApplication *>(QCoreApplication::instance()) != nullptr;
+}
+} // namespace
+
 Mnemonics::Mnemonics(QObject *parent)
     : QObject(parent)
 {
-    if (QCoreApplication *app = QCoreApplication::instance()) {
+    if (QCoreApplication *app = QCoreApplication::instance(); app && widgetsApp()) {
         app->installEventFilter(this);
     }
 }
@@ -43,6 +53,9 @@ QWidget *Mnemonics::logicalWindow(const QWidget *widget)
 
 bool Mnemonics::menuOpen()
 {
+    if (!widgetsApp()) {
+        return false;
+    }
     const QWidget *popup = QApplication::activePopupWidget();
     return popup && popup->isVisible();
 }
@@ -95,7 +108,7 @@ void Mnemonics::clear()
 
 void Mnemonics::repaint()
 {
-    if (!qApp) {
+    if (!widgetsApp()) {
         return;
     }
     // Menus and other popups are top-level widgets too, so this covers them.
