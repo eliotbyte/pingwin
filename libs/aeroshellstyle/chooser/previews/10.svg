@@ -1,0 +1,44 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="372" viewBox="0 0 600 372">
+  <!-- Windows 10 for the first-login style choice (T26, STY-020). -->
+  <defs>
+    <clipPath id="left"><rect x="0" y="0" width="300" height="372"/></clipPath>
+    <clipPath id="right"><rect x="300" y="0" width="300" height="372"/></clipPath>
+  </defs>
+
+  <image href="../../../../plasma/wallpapers/Ten/contents/images/1920x1200.jpg" x="0" y="0" width="600" height="372" preserveAspectRatio="xMidYMid slice"/>
+  <image href="../../../../plasma/wallpapers/Ten/contents/images/1920x1200.jpg" x="300" y="0" width="300" height="372" preserveAspectRatio="xMidYMid slice"/>
+  <rect x="300" y="0" width="300" height="372" fill="#000000" opacity="0.45"/>
+
+  <g clip-path="url(#left)">
+    <rect x="60" y="56" width="460" height="230" fill="#ffffff" stroke="#d9d9d9" stroke-width="1"/>
+    <rect x="60" y="56" width="460" height="30" fill="#f0f0f0"/>
+    <rect x="70" y="68" width="90" height="7" rx="1" fill="#333333" opacity="0.8"/>
+    <rect x="460" y="66" width="10" height="1.5" fill="#444444"/>
+    <rect x="480" y="64" width="8" height="8" fill="none" stroke="#444444"/>
+    <rect x="498" y="64" width="10" height="8" fill="none" stroke="#444444"/>
+    <rect x="0" y="336" width="600" height="36" fill="#101010"/>
+    <rect x="12" y="346" width="9" height="9" fill="#ffffff"/>
+    <rect x="23" y="346" width="9" height="9" fill="#ffffff"/>
+    <rect x="12" y="357" width="9" height="9" fill="#ffffff"/>
+    <rect x="23" y="357" width="9" height="9" fill="#ffffff"/>
+    <rect x="52" y="341" width="90" height="26" rx="0" fill="#3a3a3a"/>
+    <rect x="52" y="362" width="90" height="3" fill="#76b9ed"/>
+  </g>
+
+  <g clip-path="url(#right)">
+    <rect x="60" y="56" width="460" height="230" fill="#202020" stroke="#3a3a3a" stroke-width="1"/>
+    <rect x="60" y="56" width="460" height="30" fill="#2b2b2b"/>
+    <rect x="70" y="68" width="90" height="7" rx="1" fill="#e0e0e0" opacity="0.8"/>
+    <rect x="480" y="64" width="8" height="8" fill="none" stroke="#cccccc"/>
+    <rect x="498" y="64" width="10" height="8" fill="none" stroke="#cccccc"/>
+    <rect x="0" y="336" width="600" height="36" fill="#0a0a0a"/>
+    <rect x="12" y="346" width="9" height="9" fill="#ffffff"/>
+    <rect x="23" y="346" width="9" height="9" fill="#ffffff"/>
+    <rect x="12" y="357" width="9" height="9" fill="#ffffff"/>
+    <rect x="23" y="357" width="9" height="9" fill="#ffffff"/>
+    <rect x="52" y="341" width="90" height="26" fill="#262626"/>
+    <rect x="52" y="362" width="90" height="3" fill="#76b9ed"/>
+  </g>
+
+  <rect x="299" y="0" width="2" height="372" fill="#ffffff" opacity="0.55"/>
+</svg>

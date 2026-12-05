@@ -1,0 +1,62 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="372" viewBox="0 0 600 372">
+  <!-- Preview of one style for the first-login style choice (T26, STY-020):
+       the same desktop light on the left half and dark on the right. -->
+  <defs>
+    <clipPath id="left"><rect x="0" y="0" width="300" height="372"/></clipPath>
+    <clipPath id="right"><rect x="300" y="0" width="300" height="372"/></clipPath>
+    <linearGradient id="xpTitle" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#0058ee"/><stop offset="0.15" stop-color="#3a93ff"/>
+      <stop offset="0.85" stop-color="#288eff"/><stop offset="1" stop-color="#0054e3"/>
+    </linearGradient>
+    <linearGradient id="xpTask" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3f8cf3"/><stop offset="0.1" stop-color="#245edb"/>
+      <stop offset="1" stop-color="#1941a5"/>
+    </linearGradient>
+    <linearGradient id="xpTitleDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22334d"/><stop offset="0.15" stop-color="#3a5575"/>
+      <stop offset="1" stop-color="#1b2740"/>
+    </linearGradient>
+    <linearGradient id="xpTaskDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#22324d"/><stop offset="1" stop-color="#0f1a2b"/>
+    </linearGradient>
+  </defs>
+
+  <image href="../../../../plasma/wallpapers/XPLuna/contents/images/1920x1080.png" x="0" y="0" width="600" height="372" preserveAspectRatio="xMidYMid slice"/>
+  <image href="../../../../plasma/wallpapers/XPLuna/contents/images_dark/1920x1080.png" x="300" y="0" width="300" height="372" preserveAspectRatio="xMidYMid slice"/>
+
+  <!-- light half -->
+  <g clip-path="url(#left)">
+    <rect x="60" y="56" width="460" height="230" fill="#ece9d8" stroke="#0054e3" stroke-width="2"/>
+    <rect x="60" y="56" width="460" height="30" fill="url(#xpTitle)"/>
+    <rect x="70" y="68" width="90" height="7" rx="2" fill="#ffffff" opacity="0.95"/>
+    <rect x="56" y="88" width="154" height="58" fill="#ffffff" stroke="#7f9db9"/>
+    <rect x="68" y="98" width="120" height="7" fill="#d6d2c2"/>
+    <rect x="68" y="112" width="96" height="7" fill="#d6d2c2"/>
+    <rect x="68" y="126" width="110" height="7" fill="#d6d2c2"/>
+    <rect x="0" y="336" width="600" height="36" fill="url(#xpTask)"/>
+    <rect x="0" y="336" width="600" height="1" fill="#5b9cf8"/>
+    <rect x="5" y="341" width="58" height="26" rx="6" fill="#3c9623"/>
+    <rect x="13" y="348" width="12" height="12" fill="#ffffff"/>
+    <rect x="72" y="341" width="96" height="26" rx="3" fill="#3f8cf3" opacity="0.55"/>
+    <rect x="172" y="341" width="96" height="26" rx="3" fill="#3f8cf3" opacity="0.55"/>
+  </g>
+
+  <!-- dark half -->
+  <g clip-path="url(#right)">
+    <rect x="60" y="56" width="460" height="230" fill="#2b2e34" stroke="#6f8fbc" stroke-width="2"/>
+    <rect x="60" y="56" width="460" height="30" fill="url(#xpTitleDark)"/>
+    <rect x="70" y="68" width="90" height="7" rx="2" fill="#e8eef8" opacity="0.9"/>
+    <rect x="372" y="88" width="154" height="58" fill="#202226" stroke="#6f8fbc"/>
+    <rect x="384" y="98" width="120" height="7" fill="#6f737b"/>
+    <rect x="384" y="112" width="96" height="7" fill="#6f737b"/>
+    <rect x="384" y="126" width="110" height="7" fill="#6f737b"/>
+    <rect x="0" y="336" width="600" height="36" fill="url(#xpTaskDark)"/>
+    <rect x="0" y="336" width="600" height="1" fill="#3f5a85"/>
+    <rect x="5" y="341" width="58" height="26" rx="6" fill="#2d6d1c"/>
+    <rect x="13" y="348" width="12" height="12" fill="#ffffff"/>
+    <rect x="72" y="341" width="96" height="26" rx="3" fill="#2f4a72" opacity="0.8"/>
+    <rect x="172" y="341" width="96" height="26" rx="3" fill="#2f4a72" opacity="0.8"/>
+  </g>
+
+  <rect x="299" y="0" width="2" height="372" fill="#ffffff" opacity="0.65"/>
+</svg>

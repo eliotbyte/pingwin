@@ -1,0 +1,46 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="372" viewBox="0 0 600 372">
+  <!-- Windows 11 for the first-login style choice (T26, STY-020). -->
+  <defs>
+    <clipPath id="left"><rect x="0" y="0" width="300" height="372"/></clipPath>
+    <clipPath id="right"><rect x="300" y="0" width="300" height="372"/></clipPath>
+  </defs>
+
+  <image href="../../../../plasma/wallpapers/Eleven/contents/images/1920x1200.jpg" x="0" y="0" width="600" height="372" preserveAspectRatio="xMidYMid slice"/>
+  <image href="../../../../plasma/wallpapers/Eleven/contents/images_dark/1920x1200.jpg" x="300" y="0" width="300" height="372" preserveAspectRatio="xMidYMid slice"/>
+
+  <g clip-path="url(#left)">
+    <rect x="60" y="56" width="460" height="230" rx="6" fill="#f3f3f3" stroke="#d0d0d0" stroke-width="1"/>
+    <rect x="61" y="57" width="458" height="29" rx="5" fill="#ffffff"/>
+    <rect x="70" y="68" width="90" height="7" rx="1" fill="#333333" opacity="0.8"/>
+    <rect x="480" y="64" width="8" height="8" fill="none" stroke="#444444"/>
+    <rect x="498" y="64" width="10" height="8" fill="none" stroke="#444444"/>
+    <rect x="0" y="336" width="600" height="36" fill="#f3f3f3"/>
+    <rect x="0" y="336" width="600" height="1" fill="#e2e2e2"/>
+    <circle cx="26" cy="354" r="14" fill="#e8f0fb"/>
+    <rect x="20" y="348" width="5" height="5" fill="#0067c0"/>
+    <rect x="26" y="348" width="5" height="5" fill="#0067c0"/>
+    <rect x="20" y="354" width="5" height="5" fill="#0067c0"/>
+    <rect x="26" y="354" width="5" height="5" fill="#0067c0"/>
+    <rect x="52" y="341" width="90" height="26" rx="3" fill="#e5e5e5"/>
+    <rect x="52" y="362" width="90" height="3" rx="1" fill="#0067c0"/>
+  </g>
+
+  <g clip-path="url(#right)">
+    <rect x="60" y="56" width="460" height="230" rx="6" fill="#2b2b2b" stroke="#3a3a3a" stroke-width="1"/>
+    <rect x="61" y="57" width="458" height="29" rx="5" fill="#1f1f1f"/>
+    <rect x="70" y="68" width="90" height="7" rx="1" fill="#e0e0e0" opacity="0.8"/>
+    <rect x="480" y="64" width="8" height="8" fill="none" stroke="#cccccc"/>
+    <rect x="498" y="64" width="10" height="8" fill="none" stroke="#cccccc"/>
+    <rect x="0" y="336" width="600" height="36" fill="#202020"/>
+    <rect x="0" y="336" width="600" height="1" fill="#333333"/>
+    <circle cx="26" cy="354" r="14" fill="#1b1b1b"/>
+    <rect x="20" y="348" width="5" height="5" fill="#60cdff"/>
+    <rect x="26" y="348" width="5" height="5" fill="#60cdff"/>
+    <rect x="20" y="354" width="5" height="5" fill="#60cdff"/>
+    <rect x="26" y="354" width="5" height="5" fill="#60cdff"/>
+    <rect x="52" y="341" width="90" height="26" rx="3" fill="#2f2f2f"/>
+    <rect x="52" y="362" width="90" height="3" rx="1" fill="#60cdff"/>
+  </g>
+
+  <rect x="299" y="0" width="2" height="372" fill="#ffffff" opacity="0.55"/>
+</svg>

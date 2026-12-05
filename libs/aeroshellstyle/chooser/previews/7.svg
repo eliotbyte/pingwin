@@ -1,0 +1,45 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="600" height="372" viewBox="0 0 600 372">
+  <!-- Windows 7 for the first-login style choice (T26, STY-020). -->
+  <defs>
+    <clipPath id="left"><rect x="0" y="0" width="300" height="372"/></clipPath>
+    <clipPath id="right"><rect x="300" y="0" width="300" height="372"/></clipPath>
+    <linearGradient id="glass" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#f4fbff" stop-opacity="0.95"/>
+      <stop offset="0.5" stop-color="#d3e8f8" stop-opacity="0.9"/>
+      <stop offset="1" stop-color="#a8c8e4" stop-opacity="0.9"/>
+    </linearGradient>
+    <linearGradient id="glassDark" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#4a5866"/><stop offset="0.5" stop-color="#333d47"/>
+      <stop offset="1" stop-color="#232a31"/>
+    </linearGradient>
+    <linearGradient id="task" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-color="#3d4a56"/><stop offset="0.08" stop-color="#20262c"/>
+      <stop offset="1" stop-color="#15191d"/>
+    </linearGradient>
+  </defs>
+
+  <image href="../../../../plasma/wallpapers/Seven/contents/images/1920x1200.jpg" x="0" y="0" width="600" height="372" preserveAspectRatio="xMidYMid slice"/>
+  <image href="../../../../plasma/wallpapers/Seven/contents/images_dark/1920x1200.jpg" x="300" y="0" width="300" height="372" preserveAspectRatio="xMidYMid slice"/>
+
+  <g clip-path="url(#left)">
+    <rect x="60" y="56" width="460" height="230" fill="#f0f5fa" stroke="#6a8db3" stroke-width="2"/>
+    <rect x="60" y="56" width="460" height="32" fill="url(#glass)"/>
+    <rect x="70" y="68" width="90" height="8" rx="2" fill="#28476b" opacity="0.8"/>
+    <rect x="0" y="336" width="600" height="36" fill="url(#task)"/>
+    <circle cx="26" cy="354" r="14" fill="#7eb7e8"/>
+    <circle cx="26" cy="354" r="10" fill="#2f8ad6"/>
+    <rect x="52" y="341" width="90" height="26" rx="3" fill="#5b9bd0" opacity="0.35"/>
+  </g>
+
+  <g clip-path="url(#right)">
+    <rect x="60" y="56" width="460" height="230" fill="#2b2b2b" stroke="#4a5a6a" stroke-width="2"/>
+    <rect x="60" y="56" width="460" height="32" fill="url(#glassDark)"/>
+    <rect x="70" y="68" width="90" height="8" rx="2" fill="#dfe8f0" opacity="0.85"/>
+    <rect x="0" y="336" width="600" height="36" fill="url(#task)"/>
+    <circle cx="26" cy="354" r="14" fill="#3f80b0"/>
+    <circle cx="26" cy="354" r="10" fill="#2f8ad6"/>
+    <rect x="52" y="341" width="90" height="26" rx="3" fill="#4a7fb0" opacity="0.4"/>
+  </g>
+
+  <rect x="299" y="0" width="2" height="372" fill="#ffffff" opacity="0.65"/>
+</svg>

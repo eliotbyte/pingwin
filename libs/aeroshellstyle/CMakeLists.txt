@@ -3,8 +3,8 @@
 
 set(AEROSHELLSTYLE_VERSION 0.1.0)
 
-find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml DBus Widgets)
-find_package(KF6 REQUIRED COMPONENTS Config CoreAddons)
+find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 DBus Widgets)
+find_package(KF6 REQUIRED COMPONENTS Config CoreAddons I18n)
 
 include(GenerateExportHeader)
 include(ECMQmlModule)
@@ -65,6 +65,17 @@ set_target_properties(aeroshellstyleapplier PROPERTIES POSITION_INDEPENDENT_CODE
 add_executable(aeroshell-style applier/main.cpp)
 target_link_libraries(aeroshell-style PRIVATE aeroshellstyleapplier)
 install(TARGETS aeroshell-style ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+
+# aeroshell-style-welcome: the style choice shown once, at a new user's first
+# login (T26, STY-024). It applies through aeroshell-style, like the settings do.
+add_executable(aeroshell-style-welcome chooser/main.cpp chooser/chooser.cpp chooser/chooser.h)
+target_link_libraries(aeroshell-style-welcome PRIVATE aeroshellstyleapplier Qt6::Quick Qt6::QuickControls2 KF6::I18n)
+install(TARGETS aeroshell-style-welcome ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES chooser/StyleChooser.qml DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/chooser)
+install(FILES chooser/previews/xp.png chooser/previews/7.png chooser/previews/10.png chooser/previews/11.png
+        DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/chooser/previews)
+install(FILES chooser/locale/ru/LC_MESSAGES/aeroshell-style-welcome.mo
+        DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
 
 # Qt style plugin: XP push buttons and scroll bars from the style tokens,
 # the rest from Fusion.  Select it with `-style aeroshell`.
