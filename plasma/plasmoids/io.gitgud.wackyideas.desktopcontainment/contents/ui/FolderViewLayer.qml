@@ -209,6 +209,10 @@ FocusScope {
         anchors.right: parent.right
         anchors.bottom: parent.bottom
 
+        // The desktop's own menu writes the icon size and the sorting through
+        // the very object Plasma's view menu uses (T06).
+        viewPropertiesMenu: viewPropertiesMenu
+
         focus: true
         isRootView: true
         positionerApplet: Plasmoid
