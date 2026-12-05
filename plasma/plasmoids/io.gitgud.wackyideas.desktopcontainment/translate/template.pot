@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.desktopcontainment\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:53+0300\n"
+"POT-Creation-Date: 2026-12-05 19:10+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -302,16 +302,67 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
-msgid "Preview Plugins"
-msgstr ""
-
 msgid "View"
 msgstr ""
 
-msgid "Arrange &Icons"
+msgid "Large icons"
+msgstr ""
+
+msgid "Medium icons"
+msgstr ""
+
+msgid "Small icons"
+msgstr ""
+
+msgid "Auto arrange icons"
+msgstr ""
+
+msgid "Arrange icons"
 msgstr ""
 
 msgid "Sort by"
+msgstr ""
+
+msgid "Name"
+msgstr ""
+
+msgid "Size"
+msgstr ""
+
+msgid "Item type"
+msgstr ""
+
+msgid "Date modified"
+msgstr ""
+
+msgid "Refresh"
+msgstr ""
+
+msgid "Paste"
+msgstr ""
+
+msgid "Paste shortcut"
+msgstr ""
+
+msgid "Screen resolution"
+msgstr ""
+
+msgid "Display settings"
+msgstr ""
+
+msgid "Properties"
+msgstr ""
+
+msgid "Personalize"
+msgstr ""
+
+msgid "Folder"
+msgstr ""
+
+msgid "Preview Plugins"
+msgstr ""
+
+msgid "Arrange &Icons"
 msgstr ""
 
 msgctxt "@info"
@@ -321,9 +372,6 @@ msgid ""
 msgstr ""
 
 msgid "&Properties"
-msgstr ""
-
-msgid "Personalize"
 msgstr ""
 
 msgid "Desktop"
@@ -395,6 +443,10 @@ msgid "&Move to Trash"
 msgstr ""
 
 msgid "&Undo"
+msgstr ""
+
+msgctxt "@item:file name suffix of a shortcut to a file"
+msgid "%1 - Shortcut"
 msgstr ""
 
 msgid "Sort By"

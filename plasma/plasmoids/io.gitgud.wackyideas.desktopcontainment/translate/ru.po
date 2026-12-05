@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.desktopcontainment\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 01:53+0300\n"
+"POT-Creation-Date: 2026-12-05 19:10+0300\n"
 "PO-Revision-Date: 2026-12-05 01:33+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -303,17 +303,68 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
-msgid "Preview Plugins"
-msgstr ""
-
 msgid "View"
 msgstr "Вид"
 
-msgid "Arrange &Icons"
+msgid "Large icons"
+msgstr "Крупные значки"
+
+msgid "Medium icons"
+msgstr "Обычные значки"
+
+msgid "Small icons"
+msgstr "Мелкие значки"
+
+msgid "Auto arrange icons"
+msgstr "Упорядочить значки автоматически"
+
+msgid "Arrange icons"
 msgstr "Упорядочить значки"
 
 msgid "Sort by"
 msgstr "Сортировка"
+
+msgid "Name"
+msgstr "Имя"
+
+msgid "Size"
+msgstr "Размер"
+
+msgid "Item type"
+msgstr "Тип элемента"
+
+msgid "Date modified"
+msgstr "Дата изменения"
+
+msgid "Refresh"
+msgstr "Обновить"
+
+msgid "Paste"
+msgstr "Вставить"
+
+msgid "Paste shortcut"
+msgstr "Вставить ярлык"
+
+msgid "Screen resolution"
+msgstr "Разрешение экрана"
+
+msgid "Display settings"
+msgstr "Параметры экрана"
+
+msgid "Properties"
+msgstr "Свойства"
+
+msgid "Personalize"
+msgstr "Персонализация"
+
+msgid "Folder"
+msgstr "Папку"
+
+msgid "Preview Plugins"
+msgstr ""
+
+msgid "Arrange &Icons"
+msgstr "Упорядочить значки"
 
 msgctxt "@info"
 msgid ""
@@ -323,9 +374,6 @@ msgstr ""
 
 msgid "&Properties"
 msgstr "Свойства"
-
-msgid "Personalize"
-msgstr "Персонализация"
 
 msgid "Desktop"
 msgstr ""
@@ -397,6 +445,10 @@ msgstr "Переместить в корзину"
 
 msgid "&Undo"
 msgstr "Отменить"
+
+msgctxt "@item:file name suffix of a shortcut to a file"
+msgid "%1 - Shortcut"
+msgstr "%1 - ярлык"
 
 msgid "Sort By"
 msgstr ""
