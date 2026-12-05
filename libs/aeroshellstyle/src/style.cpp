@@ -11,6 +11,8 @@
 #include <KConfigWatcher>
 #include <KDirWatch>
 
+#include "colour.h"
+
 using namespace Qt::StringLiterals;
 
 namespace Aeroshell
@@ -52,6 +54,37 @@ QString modeFromColors(const KSharedConfigPtr &kdeglobals)
     }
     const double luma = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255.0;
     return luma < 0.5 ? dark : light;
+}
+
+/// What the person chose in aeroshellrc [Colour] (T31, COL-001). Empty keys
+/// mean "as the style says".
+ColourOverrides readColourOverrides(const KSharedConfigPtr &aeroshellrc)
+{
+    ColourOverrides out;
+    const KConfigGroup group(aeroshellrc, u"Colour"_s);
+    const QString accent = group.readEntry("Accent", QString());
+    if (!accent.isEmpty()) {
+        const QColor colour(accent);
+        if (colour.isValid()) {
+            out.accent = colour;
+        }
+    }
+    if (group.hasKey("Intensity")) {
+        out.intensity = group.readEntry("Intensity", 0.6);
+    }
+    if (group.hasKey("Transparency")) {
+        out.transparency = group.readEntry("Transparency", true);
+    }
+    if (group.hasKey("AccentOnStart")) {
+        out.accentOnStart = group.readEntry("AccentOnStart", false);
+    }
+    if (group.hasKey("AccentOnTaskbar")) {
+        out.accentOnTaskbar = group.readEntry("AccentOnTaskbar", false);
+    }
+    if (group.hasKey("AccentOnTitlebars")) {
+        out.accentOnTitlebars = group.readEntry("AccentOnTitlebars", false);
+    }
+    return out;
 }
 } // namespace
 
@@ -135,6 +168,7 @@ public:
     KSharedConfigPtr aeroshellrc;
     PackageLookup lookup;
     StyleInfo info;
+    ColourSet colour;
     QList<KConfigWatcher::Ptr> watchers;
     KDirWatch dirWatch;
 };
@@ -155,6 +189,7 @@ Style::Style(KSharedConfigPtr kdeglobals, KSharedConfigPtr aeroshellrc, PackageL
     d->aeroshellrc = std::move(aeroshellrc);
     d->lookup = std::move(lookup);
     d->info = resolveStyle(d->kdeglobals, d->aeroshellrc, d->lookup);
+    d->colour = ColourSet::load(d->info, readColourOverrides(d->aeroshellrc));
 
     // KConfigWatcher reports writes made with KConfig::Notify instantly;
     // KDirWatch catches everything else (tools writing the files directly).
@@ -181,11 +216,17 @@ void Style::reload()
     d->kdeglobals->reparseConfiguration();
     d->aeroshellrc->reparseConfiguration();
     const StyleInfo info = resolveStyle(d->kdeglobals, d->aeroshellrc, d->lookup);
-    if (info == d->info) {
-        return;
-    }
+    const ColourSet colour = ColourSet::load(info, readColourOverrides(d->aeroshellrc));
+    const bool styleChanged = !(info == d->info);
+    const bool colourChanged = !(colour == d->colour);
     d->info = info;
-    Q_EMIT changed();
+    d->colour = colour;
+    if (colourChanged) {
+        Q_EMIT coloursChanged();
+    }
+    if (styleChanged) {
+        Q_EMIT changed();
+    }
 }
 
 StyleInfo Style::info() const
@@ -226,6 +267,21 @@ QString Style::lightPackage() const
 QString Style::darkPackage() const
 {
     return d->info.darkPackage;
+}
+
+QColor Style::colour(const QString &name) const
+{
+    return d->colour.colour(name);
+}
+
+QVariantMap Style::colours() const
+{
+    return d->colour.colourMap();
+}
+
+QString Style::colourError() const
+{
+    return d->colour.errorString();
 }
 
 } // namespace Aeroshell

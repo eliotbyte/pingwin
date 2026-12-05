@@ -2,9 +2,11 @@
 
 #pragma once
 
+#include <QColor>
 #include <QJsonObject>
 #include <QObject>
 #include <QString>
+#include <QVariantMap>
 
 #include <KSharedConfig>
 
@@ -82,6 +84,8 @@ class AEROSHELLSTYLE_EXPORT Style : public QObject
     Q_PROPERTY(QString packageId READ packageId NOTIFY changed)
     Q_PROPERTY(QString lightPackage READ lightPackage NOTIFY changed)
     Q_PROPERTY(QString darkPackage READ darkPackage NOTIFY changed)
+    Q_PROPERTY(QVariantMap colours READ colours NOTIFY coloursChanged)
+    Q_PROPERTY(QString colourError READ colourError NOTIFY coloursChanged)
 
 public:
     static Style *self();
@@ -99,11 +103,21 @@ public:
     QString lightPackage() const;
     QString darkPackage() const;
 
+    /// A colour the current style derives from its colour inputs
+    /// (styles/<family>.json, "colour"; COL-002): invalid if there is none.
+    Q_INVOKABLE QColor colour(const QString &name) const;
+    /// All of them, as "#rrggbb"/"#aarrggbb" for QML.
+    QVariantMap colours() const;
+    /// The error of the colour formulas, empty when they all worked out.
+    QString colourError() const;
+
     /// Re-reads the configuration; emits changed() if the style changed.
     Q_INVOKABLE void reload();
 
 Q_SIGNALS:
     void changed();
+    /// An input of the colours changed (aeroshellrc [Colour], COL-004).
+    void coloursChanged();
 
 private:
     class Private;
