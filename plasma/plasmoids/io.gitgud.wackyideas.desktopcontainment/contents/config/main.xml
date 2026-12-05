@@ -139,6 +139,10 @@
       <label>Show hidden files.</label>
       <default>false</default>
     </entry>
+    <entry name="showDesktopIcons" type="Bool">
+      <label>Show the desktop icons (Windows' "Show desktop icons").</label>
+      <default>true</default>
+    </entry>
     <entry name="textShadows" type="Bool">
       <label>Use drop shadows for icon labels on the desktop.</label>
       <default>true</default>

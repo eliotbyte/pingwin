@@ -256,6 +256,13 @@ public:
 
     Q_INVOKABLE QAction *action(const QString &name) const;
     QObject *newMenu() const;
+    /// The rows of the "Create new…" menu, for the desktop's own menu (T06):
+    /// one map each - text, icon, enabled, separator, folder and index, which
+    /// is what triggerNewMenuEntry() takes. Windows shows them as the "New"
+    /// submenu of the desktop menu.
+    Q_INVOKABLE QVariantList newMenuEntries();
+    /// Runs the row newMenuEntries() gave that index to.
+    Q_INVOKABLE void triggerNewMenuEntry(int index);
     Q_INVOKABLE void updateActions();
     Q_INVOKABLE void openContextMenu(QQuickItem *visualParent = nullptr, Qt::KeyboardModifiers modifiers = Qt::NoModifier);
 

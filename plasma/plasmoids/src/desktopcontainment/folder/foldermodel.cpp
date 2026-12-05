@@ -38,6 +38,7 @@
 #include <QQuickWindow>
 #include <QScreen>
 #include <QStack>
+#include <QVariantMap>
 #include <QStandardPaths>
 #include <QTimer>
 #include <qplatformdefs.h>
@@ -1911,6 +1912,53 @@ QObject *FolderModel::newMenu() const
     return m_newMenu->menu();
 }
 
+QVariantList FolderModel::newMenuEntries()
+{
+    QVariantList entries;
+    if (!m_newMenu) {
+        return entries;
+    }
+
+    // The templates depend on what the system has (the XDG Templates folder);
+    // the menu is rebuilt whenever that changes.
+    m_newMenu->checkUpToDate();
+
+    const QList<QAction *> actions = m_newMenu->menu()->actions();
+    int index = 0;
+    for (QAction *action : actions) {
+        QVariantMap entry;
+        const bool separator = action->isSeparator();
+        entry.insert(QStringLiteral("separator"), separator);
+        entry.insert(QStringLiteral("text"), separator ? QString() : action->text());
+        entry.insert(QStringLiteral("icon"), separator ? QString() : action->icon().name());
+        entry.insert(QStringLiteral("enabled"), !separator && action->isEnabled());
+        // KNewFileMenu gives the "new folder" entry no data - the file
+        // templates carry their index there - so that is how Windows' "Folder"
+        // item finds its action.
+        entry.insert(QStringLiteral("folder"), !separator && action->data().isNull());
+        entry.insert(QStringLiteral("index"), index++);
+        entries << entry;
+    }
+    return entries;
+}
+
+void FolderModel::triggerNewMenuEntry(int index)
+{
+    if (!m_newMenu) {
+        return;
+    }
+
+    const QList<QAction *> actions = m_newMenu->menu()->actions();
+    if (index < 0 || index >= actions.size()) {
+        return;
+    }
+
+    QAction *action = actions.at(index);
+    if (action && !action->isSeparator() && action->isEnabled()) {
+        action->trigger();
+    }
+}
+
 void FolderModel::updateActions()
 {
     const QModelIndexList indexes = m_selectionModel->selectedIndexes();
@@ -2295,10 +2343,43 @@ void FolderModel::pasteLink()
         return;
     }
 
+    // A file copied from the desktop itself carries Plasma's `desktop:` URL,
+    // not a local one: a link made from it would be a .desktop file pointing at
+    // `desktop:/name` and named after that string. Windows' shortcut is a link
+    // to the file, so the URL is turned into the file it stands for.
+    QList<QUrl> targets;
+    for (const QUrl &url : urls) {
+        if (url.scheme() == QLatin1String("desktop")) {
+            targets << QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation) + url.path());
+        } else {
+            targets << url;
+        }
+    }
+
     // A link, not a copy: Windows' "Paste Shortcut". It goes through the undo
     // manager like every other file action, so "Отменить …" covers it too.
-    KIO::CopyJob *job = KIO::link(urls, m_dirModel->dirLister()->url(), KIO::HideProgressInfo);
-    KIO::FileUndoManager::self()->recordCopyJob(job);
+    // Windows never overwrites a file with its shortcut: pasting onto the
+    // file's own folder gives "name - ярлык", so the name is chosen here.
+    QUrl destDir = m_dirModel->dirLister()->url();
+    if (destDir.scheme() == QLatin1String("desktop")) {
+        destDir = QUrl::fromLocalFile(QStandardPaths::writableLocation(QStandardPaths::DesktopLocation));
+    }
+    for (const QUrl &target : targets) {
+        const QString name = target.fileName();
+        QUrl dest = destDir.adjusted(QUrl::StripTrailingSlash);
+        dest.setPath(dest.path() + QLatin1Char('/') + name);
+        if (QFileInfo::exists(dest.toLocalFile())) {
+            const QString shortName = i18nc("@item:file name suffix of a shortcut to a file", "%1 - Shortcut").arg(name);
+            dest.setPath(destDir.adjusted(QUrl::StripTrailingSlash).path() + QLatin1Char('/') + shortName);
+            int n = 2;
+            while (QFileInfo::exists(dest.toLocalFile())) {
+                dest.setPath(destDir.adjusted(QUrl::StripTrailingSlash).path() + QLatin1Char('/')
+                             + QStringLiteral("%1 (%2)").arg(shortName).arg(n++));
+            }
+        }
+        KIO::CopyJob *job = KIO::linkAs(target, dest, KIO::HideProgressInfo);
+        KIO::FileUndoManager::self()->recordCopyJob(job);
+    }
 }
 
 void FolderModel::pasteTo()

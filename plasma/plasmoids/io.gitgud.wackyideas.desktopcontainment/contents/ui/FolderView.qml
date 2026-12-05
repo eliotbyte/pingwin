@@ -55,11 +55,60 @@ FocusScope {
     property var history: []
     property var lastPosition: null
     property bool goingBack: false
+    /// Windows' "Show desktop icons": off, the desktop shows none of them - and
+    /// the empty desktop is still the empty desktop, so its right click and the
+    /// Menu key keep reaching the view (the listener below fills it, not the
+    /// icon grid). The containment keeps the choice in its configuration.
+    property bool iconsVisible: true
+
+    onIconsVisibleChanged: {
+        // The grid goes empty, not away: it keeps the keyboard, so the Menu key
+        // and Shift+F10 still reach the desktop's menu and F5/Ctrl+V still act
+        // on the folder - and with no item under the pointer, the right click
+        // is the empty desktop's own.
+        if (iconsVisible) {
+            if (!gridView.model) {
+                gridView.model = positioner;
+            }
+        } else {
+            gridView.model = null;
+        }
+    }
     property Item backButton: null
     property var dialog: null
     property Item editor: null
 
     property int previouslySelectedItemIndex: -1
+
+    /// The view's Folder.ViewPropertiesMenu (folderViewLayer): the desktop's
+    /// own menu writes the icon size and the sorting through it.
+    property var viewPropertiesMenu: null
+
+    function showDesktopMenu(point) {
+        desktopMenu.show(point);
+    }
+
+    /// Where a menu opened from the keyboard (Menu, Shift+F10) appears: at the
+    /// selected icon, as in Windows, or in the middle of the view when nothing
+    /// is selected.
+    function keyboardMenuPoint() {
+        if (gridView.currentIndex !== -1 && gridView.currentItem) {
+            const item = gridView.currentItem;
+            return item.mapToItem(main, item.width / 2, item.height / 2);
+        }
+        return Qt.point(width / 2, height / 2);
+    }
+
+    function showContextMenu(point) {
+        // A selected icon keeps its own menu, as on a right click (the task's
+        // rule 5); with nothing selected it is the desktop's own (T06).
+        if (gridView.currentIndex !== -1 && dir.hasSelection() && gridView.currentItem) {
+            dir.setSelected(positioner.map(gridView.currentIndex));
+            dir.openContextMenu(gridView.currentItem.frame, Qt.NoModifier);
+        } else {
+            showDesktopMenu(point);
+        }
+    }
 
     function positionViewAtBeginning() {
         gridView.positionViewAtBeginning();
@@ -190,7 +239,7 @@ FocusScope {
     Connections {
         target: root
         function onExpandedChanged() {
-            if (root.expanded && dir.status === Folder.FolderModel.Ready && !gridView.model) {
+            if (root.expanded && main.iconsVisible && dir.status === Folder.FolderModel.Ready && !gridView.model) {
                 gridView.model = positioner;
             }
         }
@@ -276,10 +325,17 @@ FocusScope {
         property var cPress: null
         property bool doubleClickInProgress: false
         property bool renameByLabelClickInitiated: false
+        // Where the right button came down on the empty desktop: the desktop's
+        // own menu opens there when it comes up.
+        property point contextMenuPoint: Qt.point(-1, -1)
 
         acceptedButtons: {
             if (hoveredItem === null && main.isRootView) {
-                return root.isPopup ? (Qt.LeftButton | Qt.MiddleButton | Qt.BackButton) : Qt.LeftButton;
+                // The empty desktop takes the right button too: its menu is
+                // ours (T06), and the click never reaches Plasma's
+                // org.kde.contextmenu. A panel's folder popup has no such menu.
+                return root.isPopup ? (Qt.LeftButton | Qt.MiddleButton | Qt.BackButton)
+                    : (Qt.LeftButton | Qt.RightButton);
             }
 
             return root.isPopup ? (Qt.LeftButton | Qt.MiddleButton | Qt.RightButton | Qt.BackButton)
@@ -350,9 +406,18 @@ FocusScope {
                 if (mouse.buttons & Qt.RightButton) {
                     clearPressState();
 
-                    // If it's the desktop, fall through to the desktop context menu plugin
-                    // Disallow opening contextmenu if we're already creating new items
-                    if (!dir.usedByContainment && !dir.creatingNewItems) {
+                    // The empty desktop's menu is ours (T06): the click is
+                    // taken here, as SevenStart takes the panel's, so that
+                    // Plasma's org.kde.contextmenu never comes up. Windows
+                    // opens its desktop menu when the button comes up - and a
+                    // menu opened from the press that caused it closes itself
+                    // again at once (AGENTS.md, T04) - so only the point is
+                    // remembered now. Right clicks on an icon still go to the
+                    // icon's own menu below.
+                    if (dir.usedByContainment && !dir.creatingNewItems) {
+                        contextMenuPoint = Qt.point(mouse.x, mouse.y);
+                        mouse.accepted = true;
+                    } else if (!dir.creatingNewItems) {
                         dir.openContextMenu(main, mouse.modifiers);
                         mouse.accepted = true;
                     }
@@ -398,9 +463,23 @@ FocusScope {
             main.pressed();
         }
 
-        onCanceled: pressCanceled()
+        onCanceled: {
+            contextMenuPoint = Qt.point(-1, -1);
+            pressCanceled();
+        }
 
         onReleased: mouse => {
+            if (mouse.button === Qt.RightButton && contextMenuPoint.x >= 0) {
+                // The press was taken for the desktop's own menu (T06). The
+                // coordinates are read out first: a `point` property is one
+                // object, and clearing it would clear what was just read.
+                const x = contextMenuPoint.x;
+                const y = contextMenuPoint.y;
+                contextMenuPoint = Qt.point(-1, -1);
+                main.showDesktopMenu(listener.mapToItem(main, x, y));
+                return;
+            }
+
             if (hoveredItem && !hoveredItem.blank && mouse.button !== Qt.RightButton) {
                 var pos = mapToItem(hoveredItem.actionsOverlay, mouse.x, mouse.y);
                 if (!(pos.x <= hoveredItem.actionsOverlay.width && pos.y <= hoveredItem.actionsOverlay.height)
@@ -1036,8 +1115,9 @@ FocusScope {
                         dir.setSelected(positioner.map(currentIndex));
                         dir.openContextMenu(currentItem.frame, event.modifiers);
                     } else {
-                        // Otherwise let the containment handle it.
-                        event.accepted = false;
+                        // Windows has the desktop's own menu here too (T06).
+                        main.showDesktopMenu(main.keyboardMenuPoint());
+                        event.accepted = true;
                     }
                 }
 
@@ -1088,6 +1168,9 @@ FocusScope {
                     } else if (event.key === Qt.Key_Home) {
                         currentIndex = 0;
                         updateSelection(event.modifiers);
+                    } else if (event.key === Qt.Key_F10 && (event.modifiers & Qt.ShiftModifier)) {
+                        // Shift+F10 is Windows' other way to the context menu.
+                        main.showContextMenu(main.keyboardMenuPoint());
                     } else if (event.key === Qt.Key_End) {
                         currentIndex = count - 1;
                         updateSelection(event.modifiers);
@@ -1313,7 +1396,7 @@ FocusScope {
                 }
             }
             onListingCompleted: {
-                if (!gridView.model && root.expanded) {
+                if (!gridView.model && main.iconsVisible && root.expanded) {
                     gridView.model = positioner;
                     gridView.currentIndex = isPopup ? 0 : -1;
                 } else if (goingBack) {
@@ -1460,5 +1543,14 @@ FocusScope {
         if (backButton === null && root.useListViewMode) {
             backButton = makeBackButton();
         }
+    }
+
+    // Windows' desktop menu (T06): ours, not Plasma's org.kde.contextmenu,
+    // whose click the container takes above and on the Menu key.
+    DesktopMenu {
+        id: desktopMenu
+
+        view: main
+        properties: main.viewPropertiesMenu
     }
 }

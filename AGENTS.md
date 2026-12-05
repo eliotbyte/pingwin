@@ -452,6 +452,45 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   menus use. It can be a child of an `Item`, not of a `PlasmaCore.Dialog` (whose default
   property takes only QQuickItem) - a dialog of a dialog is the same: declare them as siblings.
 
+## The desktop menu (T06)
+
+- The right click on the empty desktop is **ours**: `FolderView.qml`'s MouseArea accepts
+  `Qt.RightButton` when `dir.usedByContainment` and no icon is under the pointer, remembers the
+  point, and opens `DesktopMenu.qml` when the button comes *up* (a menu opened from the press
+  closes itself, T04). Plasma's `org.kde.contextmenu` containment action never sees the click, so
+  "Enter edit mode" and the rest of its items are gone without patching plasma-workspace - the
+  same way SevenStart takes the panel's right click (T05). The Menu key and Shift+F10 do the same
+  from the keyboard, at the selected icon or the middle of the view.
+- The rows are built when the menu opens (`DesktopMenu.qml`'s `build()`), not declared: XP has no
+  "View" item at all and "Undo" comes and goes with the undo stack. Create them with
+  `createObject(null)` and `addItem()`/`addMenu()` afterwards - with the Menu as the parent Qt
+  prints "Created graphical object was not placed in the graphics scene" for every row, every
+  time the menu is rebuilt.
+- A `MenuItem` shows the widget style's own submenu arrow (`arrow`, a green icon in the XP icon
+  theme) and its indicator; Windows draws neither, so `DesktopMenuItem.qml` sets
+  `indicator: Item {}` and `arrow: Item {}` and draws the chevron itself.
+- `Menu.popup(point)` does not put the menu's corner at the point: it comes up about ten pixels
+  higher, which leaves the pointer on the first row - and a row under the pointer lights up and
+  opens its submenu by itself, where Windows shows the menu with nothing lit until the pointer
+  moves. Passing `point.y + 10` puts the pointer above the menu's edge.
+- The clipboard of a file copied on the **desktop** holds `desktop:/name`, not a local URL.
+  `KIO::link()` then makes a `.desktop` link pointing at `desktop:/name` named after that string.
+  `FolderModel::pasteLink()` resolves such URLs (and the desktop as the destination) to local
+  paths, and uses `KIO::linkAs()` with `"<name> - ярлык"` when the plain name is taken - Windows'
+  "Paste shortcut" never overwrites the file with its shortcut.
+- "Show desktop icons" (T06) is the containment's `showDesktopIcons` (`contents/config/main.xml`).
+  `FolderView.iconsVisible` hides the icons by emptying the grid's model (`gridView.model =
+  null`), not by hiding the view: the grid keeps the keyboard (Menu, Shift+F10, F5, Ctrl+V) and,
+  with no item under the pointer, the right click is the empty desktop's own. Hiding the scroll
+  area instead takes the keyboard away. The containment's config lives in
+  `~/.config/plasma-io.gitgud.wackyideas.desktop-appletsrc`
+  (`[Containments][1][General]`), not in `plasma-org.kde.plasma.desktop-appletsrc` - that one
+  belongs to a plain Plasma desktop and is not the file the shell reads.
+- `desktop-menu-view`'s pointer has to land in the middle of the first row: the menu asks for a
+  popup at `y + 10` and Qt lifts it ~10 px more, so the row starts at `y + 12` and a pointer
+  sent to `y + 12` sits on the border, lights nothing and opens no submenu (T06 round 3). Enter
+  from above the edge (`y + 6`) and come down to `y + 24`.
+
 ## Тишина (T22)
 
 - Стиль гасит шум Plasma блоком `apply.quiet`, одинаковым во всех четырёх стилях; его

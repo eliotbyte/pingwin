@@ -198,6 +198,11 @@ FocusScope {
         function onIconSizeChanged() {
             viewPropertiesMenu.iconSize = Plasmoid.configuration.iconSize;
         }
+
+        // Windows' "Show desktop icons", from the desktop's own menu (T06).
+        function onShowDesktopIconsChanged() {
+            folderView.iconsVisible = Plasmoid.configuration.showDesktopIcons;
+        }
     }
 
     FolderView {
@@ -208,6 +213,10 @@ FocusScope {
         anchors.topMargin: folderViewLayerComponent.label !== null ? folderViewLayerComponent.label.height : 0
         anchors.right: parent.right
         anchors.bottom: parent.bottom
+
+        // The desktop's own menu writes the icon size and the sorting through
+        // the very object Plasma's view menu uses (T06).
+        viewPropertiesMenu: viewPropertiesMenu
 
         focus: true
         isRootView: true
@@ -227,8 +236,13 @@ FocusScope {
             Plasmoid.configuration.sortMode = sortMode;
         }
 
+        onIconsVisibleChanged: {
+            Plasmoid.configuration.showDesktopIcons = iconsVisible;
+        }
+
         Component.onCompleted: {
             folderView.sortMode = Plasmoid.configuration.sortMode;
+            folderView.iconsVisible = Plasmoid.configuration.showDesktopIcons;
         }
     }
 
