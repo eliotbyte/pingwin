@@ -145,6 +145,18 @@ DesktopSubmenu {
         menu.view.sortMode = mode;
     }
 
+    /// Windows' "Show desktop icons": the container hides the icon grid and
+    /// remembers the choice in its configuration.
+    function iconsShown() {
+        return menu.view ? menu.view.iconsVisible : true;
+    }
+
+    function rowShowIcons(parentMenu) {
+        rowIn(parentMenu, i18n("Show desktop icons"),
+              {marked: menu.iconsShown(),
+               trigger: () => menu.view.iconsVisible = !menu.view.iconsVisible});
+    }
+
     function build() {
         // The last opening's rows, submenus and all: what the menu offers moves
         // on with the clipboard, the undo stack and the file templates.
@@ -173,15 +185,31 @@ DesktopSubmenu {
             // on and off (see the task's report).
             rowIn(viewMenu, i18n("Auto arrange icons"), {marked: menu.view.sortMode !== -1,
                                                          trigger: () => menu.setSortMode(menu.view.sortMode !== -1 ? 0 : -1)});
+            separatorIn(viewMenu);
+            menu.rowShowIcons(viewMenu);
         }
 
         // XP calls the same list "Arrange icons" and puts it first, which is
-        // where it lands once "View" is gone.
-        const sortMenu = submenuIn(menu, family === "xp" ? i18n("Arrange icons") : i18n("Sort by"));
-        rowIn(sortMenu, i18n("Name"), {marked: menu.view.sortMode === 0, trigger: () => menu.setSortMode(0)});
-        rowIn(sortMenu, i18n("Size"), {marked: menu.view.sortMode === 1, trigger: () => menu.setSortMode(1)});
-        rowIn(sortMenu, i18n("Item type"), {marked: menu.view.sortMode === 2, trigger: () => menu.setSortMode(2)});
-        rowIn(sortMenu, i18n("Date modified"), {marked: menu.view.sortMode === 3, trigger: () => menu.setSortMode(3)});
+        // where it lands once "View" is gone. Its rows are XP's own words, and
+        // it carries XP's two switches below the four orders.
+        if (family === "xp") {
+            const arrangeMenu = submenuIn(menu, i18n("Arrange icons"));
+            rowIn(arrangeMenu, i18n("Name"), {marked: menu.view.sortMode === 0, trigger: () => menu.setSortMode(0)});
+            rowIn(arrangeMenu, i18n("Size"), {marked: menu.view.sortMode === 1, trigger: () => menu.setSortMode(1)});
+            rowIn(arrangeMenu, i18n("Type"), {marked: menu.view.sortMode === 2, trigger: () => menu.setSortMode(2)});
+            rowIn(arrangeMenu, i18n("Modified"), {marked: menu.view.sortMode === 3, trigger: () => menu.setSortMode(3)});
+            separatorIn(arrangeMenu);
+            rowIn(arrangeMenu, i18n("Arrange automatically"), {marked: menu.view.sortMode !== -1,
+                                                               trigger: () => menu.setSortMode(menu.view.sortMode !== -1 ? 0 : -1)});
+            separatorIn(arrangeMenu);
+            menu.rowShowIcons(arrangeMenu);
+        } else {
+            const sortMenu = submenuIn(menu, i18n("Sort by"));
+            rowIn(sortMenu, i18n("Name"), {marked: menu.view.sortMode === 0, trigger: () => menu.setSortMode(0)});
+            rowIn(sortMenu, i18n("Size"), {marked: menu.view.sortMode === 1, trigger: () => menu.setSortMode(1)});
+            rowIn(sortMenu, i18n("Item type"), {marked: menu.view.sortMode === 2, trigger: () => menu.setSortMode(2)});
+            rowIn(sortMenu, i18n("Date modified"), {marked: menu.view.sortMode === 3, trigger: () => menu.setSortMode(3)});
+        }
 
         rowIn(menu, i18n("Refresh"), {trigger: () => menu.modelAction("refresh").trigger()});
 
@@ -192,9 +220,9 @@ DesktopSubmenu {
         rowIn(menu, i18n("Paste shortcut"), {enabled: menu.actionAvailable("pastelink"),
                                              trigger: () => menu.modelAction("pastelink").trigger()});
         // Windows says what it will undo ("Undo Delete", "Undo Rename") and
-        // shows the row only while there is something to undo. XP's desktop
-        // menu has no such row at all (Ctrl+Z still undoes).
-        if (family !== "xp" && menu.actionAvailable("undo")) {
+        // shows the row only while there is something to undo - XP's desktop
+        // menu too (Ctrl+Z is not the only way there).
+        if (menu.actionAvailable("undo")) {
             rowIn(menu, menu.actionText("undo"), {trigger: () => menu.modelAction("undo").trigger()});
         }
 
