@@ -478,6 +478,18 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   `FolderModel::pasteLink()` resolves such URLs (and the desktop as the destination) to local
   paths, and uses `KIO::linkAs()` with `"<name> - ярлык"` when the plain name is taken - Windows'
   "Paste shortcut" never overwrites the file with its shortcut.
+- "Show desktop icons" (T06) is the containment's `showDesktopIcons` (`contents/config/main.xml`).
+  `FolderView.iconsVisible` hides the icons by emptying the grid's model (`gridView.model =
+  null`), not by hiding the view: the grid keeps the keyboard (Menu, Shift+F10, F5, Ctrl+V) and,
+  with no item under the pointer, the right click is the empty desktop's own. Hiding the scroll
+  area instead takes the keyboard away. The containment's config lives in
+  `~/.config/plasma-io.gitgud.wackyideas.desktop-appletsrc`
+  (`[Containments][1][General]`), not in `plasma-org.kde.plasma.desktop-appletsrc` - that one
+  belongs to a plain Plasma desktop and is not the file the shell reads.
+- `desktop-menu-view`'s pointer has to land in the middle of the first row: the menu asks for a
+  popup at `y + 10` and Qt lifts it ~10 px more, so the row starts at `y + 12` and a pointer
+  sent to `y + 12` sits on the border, lights nothing and opens no submenu (T06 round 3). Enter
+  from above the edge (`y + 6`) and come down to `y + 24`.
 
 ## Тишина (T22)
 
