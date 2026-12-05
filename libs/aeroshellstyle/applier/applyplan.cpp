@@ -58,7 +58,6 @@ const QStringList knownApplyKeys = {
     u"icons"_s,
     u"shortcuts"_s,
     u"widgetStyle"_s,
-    u"kvantum"_s,
     u"cursor"_s,
     u"sounds"_s,
     u"fonts"_s,
@@ -176,15 +175,7 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
         plan.actions << write(u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s, sounds);
     }
 
-    // 4. Kvantum theme. Written directly rather than with
-    // `kvantummanager --set`: that is a GUI program, and for a theme that is
-    // not installed it opens its window and waits for the user.
-    const QString kvantum = apply.value(u"kvantum").toString();
-    if (!kvantum.isEmpty()) {
-        plan.actions << write(u"Kvantum/kvantum.kvconfig"_s, u"General"_s, u"theme"_s, kvantum);
-    }
-
-    // 5. KWin effects
+    // 4. KWin effects
     const QJsonObject effects = apply.value(u"effects").toObject();
     for (const auto &[listName, enabled] : {std::pair{u"enable"_s, true}, std::pair{u"disable"_s, false}}) {
         for (const QJsonValue &effect : effects.value(listName).toArray()) {
@@ -192,7 +183,7 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
         }
     }
 
-    // 5b. Silence. Plasma shows several things of its own that Windows does
+    // 5. Silence. Plasma shows several things of its own that Windows does
     // not: the welcome centre on the first login and after an update, the
     // yearly donation request, the "new system release" notice at every
     // login, the browser integration reminder, and the device notifier

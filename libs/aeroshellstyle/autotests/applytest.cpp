@@ -134,9 +134,9 @@ private Q_SLOTS:
             f.write(data);
         };
         writeFile(u"xp.json"_s, R"({"family":"xp","name":"Windows XP",
-            "apply":{"kvantum":"Luna","sounds":"XP","cursor":{"theme":"xp","size":32}},
-            "variants":{"silver":{"apply":{"kvantum":"LunaSilver"},
-              "modes":{"dark":{"apply":{"kvantum":"LunaSilverDark","cursor":{"size":48}}},"light":{}}}}})");
+            "apply":{"sounds":"XP","cursor":{"theme":"xp","size":32}},
+            "variants":{"silver":{"apply":{"sounds":"Windows 7"},
+              "modes":{"dark":{"apply":{"sounds":"Windows 7 Dark","cursor":{"size":48}}},"light":{}}}}})");
         writeFile(u"broken.json"_s, "{ nope");
 
         StyleCatalog catalog;
@@ -145,11 +145,10 @@ private Q_SLOTS:
         QCOMPARE(catalog.families(), QStringList{u"xp"_s});
 
         const QJsonObject dark = catalog.applySettings(u"xp"_s, u"silver"_s, u"dark"_s);
-        QCOMPARE(dark.value(u"kvantum").toString(), u"LunaSilverDark"_s);
-        QCOMPARE(dark.value(u"sounds").toString(), u"XP"_s);
+        QCOMPARE(dark.value(u"sounds").toString(), u"Windows 7 Dark"_s);
         QCOMPARE(dark.value(u"cursor").toObject().value(u"theme").toString(), u"xp"_s);
         QCOMPARE(dark.value(u"cursor").toObject().value(u"size").toInt(), 48);
-        QCOMPARE(catalog.applySettings(u"xp"_s, u"silver"_s, u"light"_s).value(u"kvantum").toString(), u"LunaSilver"_s);
+        QCOMPARE(catalog.applySettings(u"xp"_s, u"silver"_s, u"light"_s).value(u"sounds").toString(), u"Windows 7"_s);
     }
 
     void plan7()
@@ -209,9 +208,14 @@ private Q_SLOTS:
                      u"plasma-apply-cursortheme aero-drop --size 32"_s,
                      u"aeroshell_update_default_rules aeroshell.rules"_s,
                  }));
-        // Kvantum: the config entry itself, no kvantummanager (a GUI that
-        // waits for the user when the theme is missing)
-        QCOMPARE(findWrite(plan, u"Kvantum/kvantum.kvconfig"_s, u"General"_s, u"theme"_s)->value, u"Windows7Aero"_s);
+        // Style 7 draws Qt programs with our QStyle, as XP, 10 and 11 do. The
+        // look-and-feel package itself cannot name a widget style: Plasma's
+        // manager rewrites the [kdeglobals][KDE] group from contents/defaults
+        // and drops widgetStyle, so styles/7.json leaves that group out and
+        // the applier writes the key.
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
+        QVERIFY(m_repoCatalog.lookandfeelSettings(u"7"_s, u"aero"_s, u"light"_s)
+                    .value(u"kdeglobals/KDE"_s).toObject().isEmpty());
     }
 
     void planXP()
@@ -239,8 +243,7 @@ private Q_SLOTS:
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"smallestReadableFont"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s)->value, u"Trebuchet MS,10,-1,5,700,0,0,0,0,0,0,0,0,0,0,1"_s);
 
-        // XP has no Kvantum theme, but it does have icons, a Qt style, cursors
-        // and a sound scheme
+        // XP has icons, a Qt style, cursors and a sound scheme
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Icons"_s, u"Theme"_s)->value, u"XPLuna"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"XPLuna"_s);
@@ -443,8 +446,7 @@ private Q_SLOTS:
         QVERIFY(result.ok);
         QCOMPARE(result.messages, QStringList{u"plasma-apply-cursortheme: not found"_s});
         QCOMPARE(ran.size(), 4); // look-and-feel, the font signal, cursors, window rules
-        QVERIFY(!ran.contains(u"kvantummanager"_s));
-        QCOMPARE(readEntry(u"Kvantum/kvantum.kvconfig"_s, u"General"_s, u"theme"_s), u"Windows7Aero"_s);
+        QCOMPARE(readEntry(u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s), u"aeroshell"_s);
 
         QCOMPARE(readEntry(u"kdeglobals"_s, u"General"_s, u"menuFont"_s), u"Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
         QCOMPARE(readEntry(u"kwinrc"_s, u"Plugins"_s, u"smodglowEnabled"_s), u"true"_s);
