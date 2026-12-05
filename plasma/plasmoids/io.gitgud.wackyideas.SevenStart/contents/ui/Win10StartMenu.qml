@@ -312,6 +312,13 @@ PlasmaCore.Dialog {
                 return sourceModel.data(sourceModel.index(sourceRow, 0, sourceParent), role) === true;
             }
             filterRowCallback: (sourceRow, sourceParent) => isNew(sourceRow, sourceParent)
+
+            // A proxy row is not a source row: a mapping is what makes the
+            // rows launch (the same as MenuRepresentation.qml's FilteredModel).
+            function trigger(index, actionId, argument) {
+                const sourceRow = mapToSource(this.index(index, 0)).row;
+                allApps.trigger(sourceRow, actionId, argument);
+            }
         }
         Kicker.RecentUsageModel {
             id: oftenUsed
@@ -372,7 +379,7 @@ PlasmaCore.Dialog {
                     interactive: false
                     clip: true
                     model: newApps
-                    delegate: AppRow { width: appList.width - 8; x: 4 }
+                    delegate: AppRow { width: appList.width - 8; x: 4; triggerModel: newApps }
                 }
 
                 Item { width: 1; height: Plasmoid.configuration.startShowRecent && newApps.count > 0 ? 10 : 0 }
@@ -393,7 +400,7 @@ PlasmaCore.Dialog {
                     interactive: false
                     clip: true
                     model: oftenUsed
-                    delegate: AppRow { width: appList.width - 8; x: 4 }
+                    delegate: AppRow { width: appList.width - 8; x: 4; triggerModel: oftenUsed }
                 }
 
                 Item { width: 1; height: Plasmoid.configuration.startShowRecent && oftenUsed.count > 0 ? 10 : 0 }
@@ -426,6 +433,7 @@ PlasmaCore.Dialog {
                     delegate: AppRow {
                         width: appsList.width - 8
                         x: 4
+                        triggerModel: allApps.modelForRow(0)
                     }
                     PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
                 }
@@ -495,7 +503,10 @@ PlasmaCore.Dialog {
                                 tileMenu.favoriteName = model.display;
                                 tileMenu.openAt(index);
                             } else {
-                                if (model.trigger) model.trigger(index, "", null);
+                                // The delegate's `model` is the tile's roles, not
+                                // the model: `trigger` lives on the favourites
+                                // model itself (AGENTS.md, "Windows 11 Start menu").
+                                menu.favorites.trigger(index, "", null);
                                 menu.visible = false;
                             }
                         }
@@ -791,6 +802,10 @@ PlasmaCore.Dialog {
 
             required property int index
             required property var model
+            // The model that launches the row: inside a delegate `model` is the
+            // row's roles and has no `trigger` (AGENTS.md, "Windows 11 Start
+            // menu"), so every list passes its own model here.
+            property var triggerModel
 
             height: menu.rowHeight
 
@@ -817,7 +832,9 @@ PlasmaCore.Dialog {
                 anchors.fill: parent
                 hoverEnabled: true
                 onClicked: {
-                    if (appRow.model && appRow.model.trigger) appRow.model.trigger(appRow.index, "", null);
+                    if (appRow.triggerModel && appRow.triggerModel.trigger) {
+                        appRow.triggerModel.trigger(appRow.index, "", null);
+                    }
                     menu.visible = false;
                 }
             }
