@@ -272,6 +272,44 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     reconfigure.method = u"reconfigure"_s;
     plan.actions << reconfigure;
 
+    // 7b. The desktop's wallpaper: the style's own wallpaper package, set
+    // through the shell's scripting interface as the panel is. Plasma's
+    // look-and-feel manager reads [Wallpaper] Image from the package and
+    // paints it (scenes rely on that too), but over ssh - and in the first
+    // moment after a style change - the desktops keep the picture they had,
+    // so "the style is applied whole" was not true of the wallpaper. The
+    // image plugin takes the package id and picks its contents/images_dark
+    // itself when the colour scheme is dark (T18's night Bliss).
+    const QString wallpaper = lookandfeel.value(u"Wallpaper"_s).toObject().value(u"Image"_s).toString();
+    // The image plugin's `Image` is not the package id but the package's
+    // folder as a URL (plasma-apply-wallpaperimage writes it the same way);
+    // a bare name is not resolved and the picture stays as it was.
+    const QString wallpaperPath = wallpaper.isEmpty()
+        ? QString()
+        : QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"wallpapers/%1"_s.arg(wallpaper), QStandardPaths::LocateDirectory);
+    if (!wallpaper.isEmpty() && wallpaperPath.isEmpty()) {
+        plan.warnings << u"the wallpaper package '%1' is not installed"_s.arg(wallpaper);
+    } else if (!wallpaperPath.isEmpty()) {
+        // The package holds both pictures; the mode is written into the URL as
+        // Plasma's "always this variant" fragment. Without it a light<->dark
+        // switch inside one package (XP light -> XP dark) changes no value and
+        // the desktop keeps the cached picture: the night Bliss stayed after
+        // going back to light XP.
+        QString quoted = u"file://%1#%2"_s.arg(wallpaperPath, mode);
+        quoted.replace(u'\\', u"\\\\"_s).replace(u'\'', u"\\'"_s);
+        ApplyAction setWallpaper;
+        setWallpaper.kind = ApplyAction::Kind::DBusCall;
+        setWallpaper.service = u"org.kde.plasmashell"_s;
+        setWallpaper.path = u"/PlasmaShell"_s;
+        setWallpaper.interface = u"org.kde.PlasmaShell"_s;
+        setWallpaper.method = u"evaluateScript"_s;
+        setWallpaper.dbusArguments = {
+            u"desktops().forEach(function (d) { d.wallpaperPlugin = 'org.kde.image'; "
+            u"d.currentConfigGroup = ['Wallpaper', 'org.kde.image', 'General']; "
+            u"d.writeConfig('Image', '%1'); });"_s.arg(quoted)};
+        plan.actions << setWallpaper;
+    }
+
     // 8. The taskbar: its height, where its Start button sits and what its
     // right end and notification area do. Only plasmashell can change a live
     // panel, through its scripting interface. Side panels are left alone: their

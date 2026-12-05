@@ -80,6 +80,11 @@ private Q_SLOTS:
         // The shell's appletsrc, as far as the applier sees it: the tray's
         // nested items are applets of their own, stored under the tray applet.
         QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation));
+        // The wallpaper packages the styles name, as far as the applier looks
+        // for them: it writes the package's folder as the desktop's Image.
+        for (const auto &name : {u"XPLuna"_s, u"Seven"_s, u"Ten"_s, u"Eleven"_s}) {
+            QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/wallpapers/" + name);
+        }
         QFile appletsrc(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/plasma-test-appletsrc"_s);
         QVERIFY(appletsrc.open(QIODevice::WriteOnly));
         appletsrc.write("[Containments][2][Applets][5]\nplugin=io.gitgud.wackyideas.systemtray\n\n"
@@ -266,10 +271,16 @@ private Q_SLOTS:
 
         // still reconfigured and remembered: the look-and-feel package carries the theme
         const auto calls = ofKind(plan, ApplyAction::Kind::DBusCall);
-        // kded for the quiet settings, KWin, then the taskbar
-        QCOMPARE(calls.size(), 3);
+        // kded for the quiet settings, KWin, the wallpaper, then the taskbar
+        QCOMPARE(calls.size(), 4);
         QCOMPARE(calls.first().service, u"org.kde.kded6"_s);
         QCOMPARE(calls.at(1).service, u"org.kde.KWin"_s);
+        // The desktop's picture is part of the style: the shell is told to take
+        // the style's own wallpaper package, not only what the look-and-feel
+        // manager paints
+        QCOMPARE(calls.at(2).method, u"evaluateScript"_s);
+        QVERIFY(calls.at(2).dbusArguments.value(0).contains(u"d.wallpaperPlugin = 'org.kde.image'"_s));
+        QVERIFY(calls.at(2).dbusArguments.value(0).contains(u"wallpapers/XPLuna#light'"_s));
         QCOMPARE(calls.last().service, u"org.kde.plasmashell"_s);
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"p.height = 30;"_s));
         // XP's task buttons carry the window title and group only when the
@@ -326,6 +337,13 @@ private Q_SLOTS:
             QCOMPARE(findWrite(*plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
             QVERIFY(m_repoCatalog.lookandfeelSettings(family, u"default"_s, u"light"_s)
                         .value(u"kdeglobals/KDE"_s).toObject().isEmpty());
+            // ... and each style's own wallpaper, not the previous one's
+            const QString wallpaper = family == u"10"_s ? u"Ten"_s : u"Eleven"_s;
+            bool found = false;
+            for (const auto &call : ofKind(*plan, ApplyAction::Kind::DBusCall)) {
+                found = found || call.dbusArguments.value(0).contains(u"wallpapers/%1#light'"_s.arg(wallpaper));
+            }
+            QVERIFY2(found, qPrintable(family));
         }
     }
 
@@ -446,6 +464,20 @@ private Q_SLOTS:
         const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
         QCOMPARE(plan.warnings.size(), 1);
         QVERIFY(!findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s));
+    }
+
+    void planWallpaperMustBeInstalled()
+    {
+        // The desktop's picture is the style's wallpaper package; a name that
+        // is not installed is a warning, not a script that would set an
+        // unusable value (the picture would silently stay the previous one's).
+        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, {},
+                                              QJsonObject{{u"Wallpaper"_s, QJsonObject{{u"Image"_s, u"NoSuchWallpaper"_s}}}});
+        QCOMPARE(plan.warnings.size(), 1);
+        QVERIFY(plan.warnings.first().contains(u"NoSuchWallpaper"_s));
+        for (const auto &call : ofKind(plan, ApplyAction::Kind::DBusCall)) {
+            QVERIFY(!call.dbusArguments.value(0).contains(u"'Image'"_s));
+        }
     }
 
     void execute()
