@@ -276,7 +276,22 @@
             "clock.link": "#0066cc",
             "clock.footer": "#f1f5fb",
             "clock.footerBorderTop": "#ccd9ea",
-            "clock.footerBorderBottom": "clock.footer"
+            "clock.footerBorderBottom": "clock.footer",
+            "start.background": "alpha(#1f1f1f, transparency ? 0.9 : 1)",
+            "start.search": "#1f1f1f",
+            "start.strip": "#1a1a1a",
+            "start.text": "contrast(start.background)",
+            "start.muted": "#a0a0a0",
+            "start.tile": "accentOn.start ? accent : mix(#1f1f1f, start.text, 0.18)",
+            "start.tileHover": "mix(start.tile, start.text, 0.1)",
+            "start.hover": "alpha(start.text, 0.165)",
+            "start.rowSelected": "alpha(start.text, 0.14)",
+            "start.stripHover": "alpha(start.text, 0.08)",
+            "start.stripBorder": "alpha(start.text, 0.06)",
+            "start.flyout": "alpha(#2b2b2b, 0.95)",
+            "start.flyoutBorder": "alpha(start.text, 0.12)",
+            "start.searchBox": "alpha(start.text, 0.08)",
+            "start.searchBorder": "alpha(start.text, 0.25)"
         }
     },
     "variants": {
