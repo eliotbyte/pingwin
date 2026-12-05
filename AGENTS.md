@@ -212,6 +212,28 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   the merged "best match" model was one manager more and came a second later than the groups,
   which is why "Лучшее соответствие" is now the first row of the first group instead.
 
+## Windows 11 Start menu (T10)
+
+- `Win11StartMenu.qml` is 11's menu: the search pill on top, the "Закреплено" grid (6 cells of
+  96x84 in the 576 px of content between the 32 px margins), "Рекомендуем" over
+  `Kicker.RecentUsageModel`, and the 64 px strip with the user and the power flyout. "Все
+  приложения" replaces the grid with the alphabetical list. The window is 640 wide and centred
+  on the **screen**, with a 12 px gap above the taskbar (`place()`), not over the Start button.
+  Its numbers and colours are constants at the top of the file; they come from
+  `research/vm/win11/scenes/reference/start.png` (640x665 at 1024x768 over a 48 px taskbar).
+- `RecentUsageModel` shows nothing with `shownItems: OnlyDocs` on the stand (no recorded usage):
+  the enum is `AppsAndDocs`/`OnlyApps`/`OnlyDocs`/`OnlyFolders`, and `AppsAndDocs` at least
+  lists the applications used. The row's second line is the model's `description` (Windows shows
+  the app's own subtitle, and the "when" of a file), else "Недавно".
+- A delegate's `model` in a ListView/GridView over a Kicker model is the row's roles, not the
+  QAbstractItemModel: `model.trigger(index, "", null)` is `undefined` there and launching
+  silently does nothing (the Win10 tiles had this too). Call the model the dialog holds:
+  `menu.favorites.trigger(index, "", null)`, `recentDocs.trigger(...)`,
+  `allApps.modelForRow(0).trigger(...)`. Check a launch on the stand by clicking an item and
+  looking for the process - nothing is logged.
+- A QML function named `escape` is "Illegal method name" and takes the whole applet down
+  (the error dialog says `Win11StartMenu.qml:NNN: illegal method name`).
+
 ## Panel and taskbar settings
 
 - Right click on the empty part of the panel is Plasma's panel menu (`PanelView`), and the
@@ -764,6 +786,11 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   only when `aeroshellrc` has no `[Style] Family` yet.
 - A `Window` is white unless `color: Kirigami.Theme.backgroundColor` - in dark XP the page was
   white under white text.
+- The wizard's window title read "Настройка AeroThemePlasma — atpootb": Qt's Wayland client sends
+  `title + " — " + applicationDisplayName` and KWin shows it as is. `KAboutData::setApplicationData`
+  sets the display name to the program's name, so atpootb clears it right after
+  (`QGuiApplication::setApplicationDisplayName(QString())`). Any Qt app in this tree with a
+  `KAboutData` gets the same suffix.
 
 ## The desktop's wallpaper
 

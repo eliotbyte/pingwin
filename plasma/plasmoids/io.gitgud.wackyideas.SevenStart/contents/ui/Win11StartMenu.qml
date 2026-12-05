@@ -1,9 +1,18 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
-// A compact Windows 10/11 Start menu: app list on the left, favourite
-// tiles on the right, search at the top.  It is deliberately a simple
-// first slice, not a pixel copy of the Win10 menu.
-
+// The Windows 11 Start menu (T10): the search field at the top, the grid of
+// pinned applications, the recommendations of recently opened documents, and
+// the strip with the user and the power button at the bottom. "All apps"
+// replaces the grid and the recommendations with the alphabetical list.
+//
+// The numbers are the ones of the reference Windows 11 the stand was measured
+// against (research/vm/win11/scenes/reference/start.png, 1024x768): the window
+// is 640 wide and 665 high over a 48 px taskbar (40 px from the top, 15 above
+// the taskbar), a 32 px margin at its sides, a 32 px search pill under a 30 px
+// gap, the pinned cell 96x84 with a 32 px icon, the rows 36 px high, the strip
+// 64 px. The window is centred on the screen and opens with a 12 px gap above
+// the taskbar, as the menu does in Windows 11. They all live here, not in the
+// places that draw with them.
 pragma ComponentBehavior: Bound
 
 import QtQuick
@@ -15,7 +24,6 @@ import org.kde.plasma.private.kicker as Kicker
 import org.kde.plasma.private.sessions as Sessions
 import org.kde.kirigami as Kirigami
 import org.kde.coreaddons as KCoreAddons
-import org.aeroshell.style
 
 PlasmaCore.Dialog {
     id: menu
@@ -24,72 +32,150 @@ PlasmaCore.Dialog {
     required property var favorites
     required property Item button
 
-    property bool searching: searchField.text.length > 0
-    readonly property bool light: Style.family === "11"
-    readonly property color panelColor: light ? "#f3f3f3" : "#1f1f1f"
-    readonly property color cardColor: light ? "#ffffff" : "#2b2b2b"
-    readonly property color textColor: light ? "#1b1b1b" : "#f3f3f3"
-    readonly property color mutedColor: light ? "#6b6b6b" : "#a0a0a0"
-    readonly property color accentColor: Style.family === "11" ? "#0067c0" : "#0078d7"
+    // ---- the numbers and colours of Windows 11 (light theme, the only one 11
+    // has): the window, the margins, the cells, the rows ----
+    readonly property int windowWidth: 640
+    readonly property int windowMaximumHeight: 720
+    readonly property int windowGap: 12
+    readonly property int sideMargin: 32
+    readonly property int searchHeight: 32
+    readonly property int headerHeight: 28
+    readonly property int pinnedColumns: 6
+    readonly property int pinnedRows: 3
+    readonly property int pinnedCellWidth: 96
+    readonly property int pinnedCellHeight: 84
+    readonly property int recommendedColumns: 2
+    readonly property int recommendedRows: 3
+    readonly property int recommendedCellHeight: 56
+    readonly property int iconSize: 32
+    readonly property int rowHeight: 44
+    readonly property int stripHeight: 64
+    readonly property int cornerRadius: 8
+
+    readonly property color windowColor: Qt.rgba(0.953, 0.953, 0.953, 0.97)
+    readonly property color borderColor: "#e5e5e5"
+    readonly property color cardColor: "#ffffff"
+    readonly property color stripColor: Qt.rgba(0, 0, 0, 0.035)
+    readonly property color flyoutColor: "#f9f9f9"
+    readonly property color textColor: "#1b1b1b"
+    readonly property color mutedColor: "#5f5f5f"
+    readonly property color hoverColor: Qt.rgba(0, 0, 0, 0.05)
+    readonly property color selectedColor: Qt.rgba(0, 0, 0, 0.08)
+    readonly property color accentColor: "#0067c0"
+
+    readonly property int labelFontSize: 12
+    readonly property int headerFontSize: 12
+    readonly property int smallFontSize: 11
+
+    readonly property bool searching: searchField.text.length > 0
+    // "All apps": the alphabetical list in place of the grid and the
+    // recommendations.
+    property bool allAppsView: false
+    property int resultIndex: 0
+    // Which flyout is open: "", "power", "user".
+    property string flyout: ""
 
     location: PlasmaCore.Types.Floating
     flags: Qt.WindowStaysOnTopHint
     hideOnWindowDeactivate: true
     appletInterface: plasmoidItem
     backgroundHints: PlasmaCore.Types.NoBackground
-    title: "aeroshell-win-start"
-    width: 640
-    height: 620
+    title: "aeroshell-win11-start"
+    width: windowWidth
+    height: windowMaximumHeight
 
+    // Windows 11 centres Start on the screen, not over its button: the window
+    // sits in the middle with a gap above the taskbar, however wide the panel
+    // is and wherever the Start button is (11 centres it, TB-014).
     function place() {
-        const pos = button.mapToGlobal(0, 0);
+        // At creation the applet's objects (and the button) are not there yet:
+        // onHeightChanged already runs then.
+        if (!plasmoidItem || !button) {
+            return;
+        }
         const edge = plasmoidItem.Plasmoid.location;
+        const vertical = edge === PlasmaCore.Types.LeftEdge || edge === PlasmaCore.Types.RightEdge;
         // The panel's thickness is the button's own side across the panel
-        // (`Plasmoid.containment.thickness` comes back undefined here, and a
-        // NaN x left the menu to KWin, which clamped it to the screen's edge).
-        const thickness = (edge === PlasmaCore.Types.LeftEdge || edge === PlasmaCore.Types.RightEdge)
-                          ? button.width : button.height;
-        // The same four places as the 10 menu (TB-012), with 11's 8 px margin.
+        // (`Plasmoid.containment.thickness` comes back undefined here).
+        const thickness = vertical ? button.width : button.height;
+        const scrW = button.Screen ? button.Screen.width : 1366;
+        const scrH = button.Screen ? button.Screen.height : 768;
+        const available = Math.max(320, scrH - (vertical ? 0 : thickness) - 2 * windowGap);
+        const target = Math.min(windowMaximumHeight, available);
+        if (height !== target) {
+            height = target;
+        }
+        x = Math.round((scrW - width) / 2);
         if (edge === PlasmaCore.Types.TopEdge) {
-            x = Math.max(8, pos.x);
-            y = pos.y + thickness;
-        } else if (edge === PlasmaCore.Types.LeftEdge) {
-            x = pos.x + thickness;
-            y = Math.max(8, 0);
-        } else if (edge === PlasmaCore.Types.RightEdge) {
-            x = pos.x - width;
-            y = Math.max(8, 0);
+            y = thickness + windowGap;
+        } else if (edge === PlasmaCore.Types.BottomEdge) {
+            y = scrH - thickness - windowGap - height;
         } else {
-            x = Math.max(8, pos.x);
-            y = Math.max(8, pos.y - height);
+            y = Math.max(windowGap, Math.round((scrH - height) / 2));
         }
     }
     function toggle() {
         visible = !visible;
     }
+
     onVisibleChanged: {
         if (visible) {
+            allAppsView = false;
+            flyout = "";
+            resultIndex = 0;
+            searchField.text = "";
             place();
             requestActivate();
             searchField.forceActiveFocus();
         } else {
+            allAppsView = false;
+            flyout = "";
             searchField.text = "";
         }
     }
     onHeightChanged: place()
 
+    // Typing replaces the menu with the results of the search; the first of
+    // them is selected, Enter starts it (ST-002).
+    onSearchingChanged: if (searching) resultIndex = 0
+
+    function runResult(index) {
+        const results = runnerResults();
+        if (results && index < results.count) {
+            results.trigger(index, "", null);
+            menu.visible = false;
+        }
+    }
+    function runnerResults() {
+        return runnerModel.count > 0 ? runnerModel.modelForRow(0) : null;
+    }
+
+    // Esc steps back one thing at a time, as in Windows: the search, the "all
+    // apps" list, then the window.
+    function stepBack() {
+        if (searching) {
+            searchField.text = "";
+        } else if (allAppsView) {
+            allAppsView = false;
+        } else if (flyout !== "") {
+            flyout = "";
+        } else {
+            menu.visible = false;
+        }
+    }
+
     mainItem: Rectangle {
+        id: body
         width: menu.width
         height: menu.height
-        color: menu.panelColor
-        radius: 8
-        border { color: menu.light ? "#d1d1d1" : "#3a3a3a"; width: 1 }
+        radius: menu.cornerRadius
+        color: menu.windowColor
+        border { color: menu.borderColor; width: 1 }
 
-        focus: true
-        Keys.onEscapePressed: menu.visible = false
-
+        // The models live inside the mainItem: a PlasmaCore.Dialog's default
+        // property takes only items.
         Kicker.RootModel {
-            id: programs
+            id: allApps
             appletInterface: menu.plasmoidItem
             flat: true
             sorted: true
@@ -100,167 +186,657 @@ PlasmaCore.Dialog {
             showPowerSession: false
             Component.onCompleted: refresh()
         }
-        KCoreAddons.KUser { id: kuser }
+        // "Recommended": what was opened recently. `AppsAndDocs` is the closest
+        // the model offers to Windows 11, which recommends recently added apps
+        // as well as files; `OnlyDocs` showed nothing at all on the stand.
+        Kicker.RecentUsageModel {
+            id: recentDocs
+            favoritesModel: menu.favorites
+            shownItems: Kicker.RecentUsageModel.AppsAndDocs
+            ordering: Kicker.RecentUsageModel.Recent
+        }
         Kicker.RunnerModel {
             id: runnerModel
             appletInterface: menu.plasmoidItem
             favoritesModel: menu.favorites
             mergeResults: true
+            query: searchField.text
         }
         Sessions.SessionManagement { id: session }
+        KCoreAddons.KUser { id: kuser }
 
-        PlasmaComponents.TextField {
-            id: searchField
-            anchors { top: parent.top; left: parent.left; right: parent.right; margins: 16 }
-            height: 32
-            placeholderText: i18n("Search apps and files")
-            font.pixelSize: 13
-            color: menu.textColor
-            background: Rectangle {
-                color: menu.cardColor
-                radius: 4
-                border { color: menu.accentColor; width: searchField.activeFocus ? 1 : 0 }
-            }
-            onTextChanged: runnerModel.query = text
-        }
+        // ---- the search: a pill with a magnifier, ready for typing ----
+        Rectangle {
+            id: searchBox
+            x: menu.sideMargin
+            y: menu.sideMargin
+            width: parent.width - 2 * menu.sideMargin
+            height: menu.searchHeight
+            radius: height / 2
+            color: menu.cardColor
+            border { color: menu.borderColor; width: 1 }
 
-        RowLayout {
-            anchors { top: searchField.bottom; left: parent.left; right: parent.right; bottom: footer.top; margins: 16 }
-            spacing: 16
-
-            // All apps / search results.
-            Rectangle {
-                Layout.fillHeight: true
-                Layout.preferredWidth: 260
-                color: menu.cardColor
-                radius: 4
-
-                ListView {
-                    anchors.fill: parent
-                    anchors.margins: 4
-                    clip: true
-                    boundsBehavior: Flickable.StopAtBounds
-                    model: menu.searching ? (runnerModel.count > 0 ? runnerModel.modelForRow(0) : null)
-                                          : (programs.count > 0 ? programs.modelForRow(0) : null)
-                    PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
-
-                    delegate: Item {
-                        required property int index
-                        required property var model
-                        width: ListView.view.width
-                        height: 36
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 3
-                            color: mouse.containsMouse ? Qt.rgba(menu.accentColor.r, menu.accentColor.g, menu.accentColor.b, 0.18) : "transparent"
-                        }
-                        Kirigami.Icon {
-                            id: icon
-                            anchors { left: parent.left; leftMargin: 8; verticalCenter: parent.verticalCenter }
-                            width: 24; height: 24
-                            source: model.decoration
-                        }
-                        Text {
-                            anchors { left: icon.right; leftMargin: 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
-                            text: model.display
-                            color: menu.textColor
-                            elide: Text.ElideRight
-                            font.pixelSize: 13
-                        }
-                        MouseArea {
-                            id: mouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: {
-                                if (menu.searching) {
-                                    const results = runnerModel.modelForRow(0);
-                                    if (results && results.trigger) results.trigger(index, "", null);
-                                } else {
-                                    ListView.view.model.trigger(index, "", null);
-                                }
-                                menu.visible = false;
-                            }
-                        }
-                    }
-                }
-            }
-
-            // Favourite tiles.
-            Rectangle {
-                Layout.fillWidth: true
-                Layout.fillHeight: true
-                color: "transparent"
-
-                GridView {
-                    anchors.fill: parent
-                    cellWidth: 100
-                    cellHeight: 96
-                    clip: true
-                    model: menu.favorites
-                    delegate: Item {
-                        required property int index
-                        required property var model
-                        width: 96; height: 92
-                        Rectangle {
-                            anchors.fill: parent
-                            radius: 4
-                            color: mouse.containsMouse ? Qt.rgba(menu.accentColor.r, menu.accentColor.g, menu.accentColor.b, 0.18) : "transparent"
-                        }
-                        Kirigami.Icon {
-                            anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
-                            width: 48; height: 48
-                            source: model.decoration
-                        }
-                        Text {
-                            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 4 }
-                            text: model.display
-                            color: menu.textColor
-                            horizontalAlignment: Text.AlignHCenter
-                            elide: Text.ElideRight
-                            font.pixelSize: 11
-                        }
-                        MouseArea {
-                            id: mouse
-                            anchors.fill: parent
-                            hoverEnabled: true
-                            onClicked: {
-                                if (model.trigger) model.trigger(index, "", null);
-                                menu.visible = false;
-                            }
-                        }
-                    }
-                }
-            }
-        }
-
-        RowLayout {
-            id: footer
-            anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 16 }
-            height: 44
-            PlasmaComponents.Button {
-                text: i18n("Turn Off")
-                icon.name: "system-shutdown"
-                onClicked: { session.requestShutdown(); menu.visible = false; }
-            }
-            PlasmaComponents.Button {
-                text: i18n("Log Off")
-                icon.name: "system-log-out"
-                onClicked: { session.requestLogout(); menu.visible = false; }
-            }
-            Item { Layout.fillWidth: true }
             Kirigami.Icon {
-                source: kuser.faceIconUrl
-                width: 24; height: 24
-            }
-            Text {
-                text: kuser.fullName || kuser.loginName
-                color: menu.textColor
-                font.pixelSize: 12
-            }
-            Text {
-                text: Style.family === "11" ? "Windows 11" : "Windows 10"
+                id: searchIcon
+                x: 12
+                anchors.verticalCenter: parent.verticalCenter
+                width: 16
+                height: 16
+                source: "search"
                 color: menu.mutedColor
-                font.pixelSize: 11
+            }
+            TextInput {
+                id: searchField
+                anchors { left: searchIcon.right; leftMargin: 10; right: parent.right; rightMargin: 14; verticalCenter: parent.verticalCenter }
+                height: parent.height
+                verticalAlignment: TextInput.AlignVCenter
+                color: menu.textColor
+                font.pixelSize: menu.labelFontSize + 1
+                selectByMouse: true
+                clip: true
+                focus: true
+                onTextChanged: menu.resultIndex = 0
+                Text {
+                    anchors.fill: parent
+                    verticalAlignment: Text.AlignVCenter
+                    visible: searchField.text.length === 0 && !searchField.preeditText.length
+                    text: i18n("Search for apps, settings, and documents")
+                    color: menu.mutedColor
+                    font: searchField.font
+                    elide: Text.ElideRight
+                }
+                Keys.onPressed: event => {
+                    if (event.key === Qt.Key_Escape) {
+                        menu.stepBack();
+                    } else if (event.key === Qt.Key_Return || event.key === Qt.Key_Enter) {
+                        if (menu.searching) {
+                            menu.runResult(menu.resultIndex);
+                        }
+                    } else if (event.key === Qt.Key_Down || event.key === Qt.Key_Up) {
+                        const results = menu.runnerResults();
+                        if (menu.searching && results && results.count > 0) {
+                            menu.resultIndex = (menu.resultIndex
+                                                + (event.key === Qt.Key_Down ? 1 : results.count - 1))
+                                               % results.count;
+                        }
+                    } else {
+                        return;
+                    }
+                    event.accepted = true;
+                }
+            }
+        }
+
+        // ---- "Pinned" and "Recommended", what the menu shows by default ----
+        Item {
+            id: pinnedArea
+            visible: !menu.searching && !menu.allAppsView
+            x: menu.sideMargin
+            y: searchBox.y + searchBox.height + 24
+            width: body.width - 2 * menu.sideMargin
+            height: body.height - y - menu.stripHeight - 12
+
+            Text {
+                id: pinnedHeader
+                anchors { left: parent.left; top: parent.top }
+                height: menu.headerHeight
+                verticalAlignment: Text.AlignVCenter
+                text: i18n("Pinned")
+                color: menu.textColor
+                font { pixelSize: menu.headerFontSize; bold: true }
+            }
+            HeaderButton {
+                id: allAppsButton
+                anchors { right: parent.right; top: parent.top }
+                height: menu.headerHeight
+                text: i18n("All apps") + "  ›"
+                onClicked: menu.allAppsView = true
+            }
+
+            GridView {
+                id: pinnedGrid
+                anchors { left: parent.left; right: parent.right; top: pinnedHeader.bottom; topMargin: 8 }
+                height: Math.min(menu.pinnedRows, Math.ceil(count / menu.pinnedColumns)) * menu.pinnedCellHeight
+                cellWidth: parent.width / menu.pinnedColumns
+                cellHeight: menu.pinnedCellHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: menu.favorites
+
+                delegate: Item {
+                    required property int index
+                    required property var model
+
+                    width: menu.pinnedCellWidth
+                    height: menu.pinnedCellHeight
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: 4
+                        color: pinnedMouse.containsMouse ? menu.hoverColor : "transparent"
+                    }
+                    Kirigami.Icon {
+                        anchors { horizontalCenter: parent.horizontalCenter; top: parent.top; topMargin: 8 }
+                        width: menu.iconSize
+                        height: menu.iconSize
+                        source: model.decoration
+                    }
+                    Text {
+                        anchors { left: parent.left; right: parent.right; top: parent.top; topMargin: 48; leftMargin: 4; rightMargin: 4 }
+                        text: model.display
+                        color: menu.textColor
+                        horizontalAlignment: Text.AlignHCenter
+                        elide: Text.ElideRight
+                        maximumLineCount: 1
+                        font.pixelSize: menu.labelFontSize
+                    }
+                    MouseArea {
+                        id: pinnedMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            // The delegate's `model` is the row's roles, not the
+                            // QAbstractItemModel: the invokable `trigger` lives on
+                            // the model the window holds (T10).
+                            menu.favorites.trigger(index, "", null);
+                            menu.visible = false;
+                        }
+                    }
+                }
+            }
+
+            Text {
+                id: recommendedHeader
+                anchors { left: parent.left; top: pinnedGrid.bottom; topMargin: 20 }
+                height: menu.headerHeight
+                verticalAlignment: Text.AlignVCenter
+                visible: recentDocs.count > 0
+                text: i18n("Recommended")
+                color: menu.textColor
+                font { pixelSize: menu.headerFontSize; bold: true }
+            }
+            HeaderButton {
+                anchors { right: parent.right; top: pinnedGrid.bottom; topMargin: 20 }
+                height: menu.headerHeight
+                visible: recentDocs.count > 0
+                text: i18n("More") + "  ›"
+                // Windows' "More" opens the whole history of recent files; the
+                // KIO "recentlyused" place is the same list.
+                onClicked: {
+                    Qt.openUrlExternally("recentlyused:/");
+                    menu.visible = false;
+                }
+            }
+
+            GridView {
+                id: recommendedGrid
+                anchors { left: parent.left; right: parent.right; top: recommendedHeader.bottom; topMargin: 8 }
+                height: visible ? Math.min(menu.recommendedRows, Math.ceil(count / menu.recommendedColumns)) * menu.recommendedCellHeight : 0
+                visible: recentDocs.count > 0
+                cellWidth: parent.width / menu.recommendedColumns
+                cellHeight: menu.recommendedCellHeight
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: recentDocs
+
+                delegate: Item {
+                    required property int index
+                    required property var model
+
+                    width: recommendedGrid.cellWidth
+                    height: menu.recommendedCellHeight
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 2
+                        radius: 4
+                        color: recentMouse.containsMouse ? menu.hoverColor : "transparent"
+                    }
+                    Kirigami.Icon {
+                        id: recentIcon
+                        x: 8
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: menu.iconSize
+                        height: menu.iconSize
+                        source: model.decoration
+                    }
+                    Text {
+                        anchors { left: recentIcon.right; leftMargin: 12; right: parent.right; rightMargin: 8; top: parent.top; topMargin: 10 }
+                        text: model.display
+                        color: menu.textColor
+                        elide: Text.ElideRight
+                        maximumLineCount: 1
+                        font.pixelSize: menu.labelFontSize
+                    }
+                    Text {
+                        anchors { left: recentIcon.right; leftMargin: 12; right: parent.right; rightMargin: 8; top: parent.top; topMargin: 27 }
+                        // Kicker keeps no "when it was opened" in the model; the
+                        // row says what Windows says for a file opened today.
+                        text: model.description ? model.description : i18n("Recently")
+                        color: menu.mutedColor
+                        elide: Text.ElideRight
+                        maximumLineCount: 1
+                        font.pixelSize: menu.smallFontSize
+                    }
+                    MouseArea {
+                        id: recentMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            recentDocs.trigger(index, "", null);
+                            menu.visible = false;
+                        }
+                    }
+                }
+            }
+        }
+
+        // ---- "All apps": the alphabetical list with its letters ----
+        Item {
+            id: allAppsArea
+            visible: menu.allAppsView && !menu.searching
+            x: menu.sideMargin
+            y: searchBox.y + searchBox.height + 16
+            width: body.width - 2 * menu.sideMargin
+            height: body.height - y - menu.stripHeight - 12
+
+            Text {
+                id: allAppsTitle
+                anchors { left: parent.left; top: parent.top }
+                height: menu.headerHeight
+                verticalAlignment: Text.AlignVCenter
+                text: i18n("All apps")
+                color: menu.textColor
+                font { pixelSize: menu.headerFontSize; bold: true }
+            }
+            HeaderButton {
+                anchors { right: parent.right; top: parent.top }
+                height: menu.headerHeight
+                text: "‹  " + i18n("Back")
+                onClicked: menu.allAppsView = false
+            }
+
+            ListView {
+                id: appsList
+                anchors { left: parent.left; right: parent.right; top: allAppsTitle.bottom; topMargin: 8; bottom: parent.bottom }
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: allApps.count > 0 ? allApps.modelForRow(0) : null
+                section.property: "display"
+                section.criteria: ViewSection.FirstCharacter
+                section.delegate: Item {
+                    required property string section
+                    width: appsList.width
+                    height: 28
+                    Text {
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        text: section
+                        color: menu.mutedColor
+                        font { pixelSize: menu.smallFontSize; bold: true }
+                    }
+                }
+                delegate: Item {
+                    required property int index
+                    required property var model
+
+                    width: appsList.width
+                    height: menu.rowHeight
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        radius: 4
+                        color: appMouse.containsMouse ? menu.hoverColor : "transparent"
+                    }
+                    Kirigami.Icon {
+                        x: 12
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 24
+                        height: 24
+                        source: model.decoration
+                    }
+                    Text {
+                        anchors { left: parent.left; leftMargin: 48; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        text: model.display
+                        color: menu.textColor
+                        font.pixelSize: menu.labelFontSize
+                        elide: Text.ElideRight
+                    }
+                    MouseArea {
+                        id: appMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            allApps.modelForRow(0).trigger(index, "", null);
+                            menu.visible = false;
+                        }
+                    }
+                }
+                PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+            }
+        }
+
+        // ---- the search results, in place of the grid: the first row is
+        // selected, Enter starts it ----
+        Item {
+            id: resultsArea
+            visible: menu.searching
+            x: menu.sideMargin
+            y: searchBox.y + searchBox.height + 16
+            width: body.width - 2 * menu.sideMargin
+            height: body.height - y - menu.stripHeight - 12
+
+            ListView {
+                id: resultsList
+                anchors.fill: parent
+                clip: true
+                boundsBehavior: Flickable.StopAtBounds
+                model: menu.searching ? menu.runnerResults() : null
+                delegate: Item {
+                    id: resultRow
+                    required property int index
+                    required property var model
+
+                    readonly property bool selected: index === menu.resultIndex
+
+                    width: resultsList.width
+                    height: menu.rowHeight
+
+                    Rectangle {
+                        anchors.fill: parent
+                        anchors.margins: 1
+                        radius: 4
+                        color: resultRow.selected ? menu.selectedColor
+                                                  : (resultMouse.containsMouse ? menu.hoverColor : "transparent")
+                    }
+                    // Windows 11 marks the selected row with an accent bar on
+                    // its left edge.
+                    Rectangle {
+                        visible: resultRow.selected
+                        anchors { left: parent.left; leftMargin: 2; top: parent.top; topMargin: 8; bottom: parent.bottom; bottomMargin: 8 }
+                        width: 3
+                        radius: 1.5
+                        color: menu.accentColor
+                    }
+                    Kirigami.Icon {
+                        x: 16
+                        anchors.verticalCenter: parent.verticalCenter
+                        width: 24
+                        height: 24
+                        source: resultRow.model.decoration
+                    }
+                    Column {
+                        anchors { left: parent.left; leftMargin: 52; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        spacing: 1
+
+                        Text {
+                            width: parent.width
+                            text: resultRow.model.display
+                            color: menu.textColor
+                            font.pixelSize: menu.labelFontSize
+                            elide: Text.ElideRight
+                        }
+                        Text {
+                            width: parent.width
+                            visible: text.length > 0
+                            text: resultRow.model.description ? resultRow.model.description : ""
+                            color: menu.mutedColor
+                            font.pixelSize: menu.smallFontSize
+                            elide: Text.ElideRight
+                        }
+                    }
+                    MouseArea {
+                        id: resultMouse
+                        anchors.fill: parent
+                        hoverEnabled: true
+                        onClicked: {
+                            menu.resultIndex = resultRow.index;
+                            menu.runResult(resultRow.index);
+                        }
+                    }
+                }
+                PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+            }
+        }
+
+        // ---- the strip: the user, the name and the power button ----
+        Item {
+            id: strip
+            anchors { left: parent.left; right: parent.right; bottom: parent.bottom }
+            height: menu.stripHeight
+
+            Rectangle {
+                anchors.fill: parent
+                radius: menu.cornerRadius
+                color: menu.stripColor
+            }
+            // The strip's own top corners are square: only its bottom ones are
+            // the window's.
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: parent.height - menu.cornerRadius
+                color: menu.stripColor
+            }
+            Rectangle {
+                anchors { left: parent.left; right: parent.right; top: parent.top }
+                height: 1
+                color: menu.borderColor
+            }
+
+            Item {
+                id: userButton
+                x: menu.sideMargin
+                anchors.verticalCenter: parent.verticalCenter
+                width: 240
+                height: parent.height
+
+                Rectangle {
+                    anchors.fill: parent
+                    anchors.margins: 8
+                    radius: 4
+                    color: userMouse.containsMouse ? menu.hoverColor : "transparent"
+                }
+                Image {
+                    id: avatar
+                    x: 8
+                    anchors.verticalCenter: parent.verticalCenter
+                    width: 32
+                    height: 32
+                    source: kuser.faceIconUrl.toString().length > 0 ? kuser.faceIconUrl : ""
+                    fillMode: Image.PreserveAspectFit
+                    visible: source.toString().length > 0
+                }
+                Kirigami.Icon {
+                    anchors.verticalCenter: parent.verticalCenter
+                    x: 8
+                    width: 32
+                    height: 32
+                    visible: kuser.faceIconUrl.toString().length === 0
+                    source: "user-identity"
+                }
+                Text {
+                    anchors { left: avatar.right; leftMargin: 12; right: parent.right; verticalCenter: parent.verticalCenter }
+                    text: kuser.fullName || kuser.loginName
+                    color: menu.textColor
+                    font.pixelSize: menu.labelFontSize
+                    elide: Text.ElideRight
+                }
+                MouseArea {
+                    id: userMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: menu.flyout = menu.flyout === "user" ? "" : "user"
+                }
+            }
+
+            Item {
+                id: powerButton
+                anchors { right: parent.right; rightMargin: menu.sideMargin - 8; verticalCenter: parent.verticalCenter }
+                width: 40
+                height: 40
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 4
+                    color: powerMouse.containsMouse ? menu.hoverColor : "transparent"
+                }
+                Kirigami.Icon {
+                    anchors.centerIn: parent
+                    width: 18
+                    height: 18
+                    source: "system-shutdown"
+                    color: menu.textColor
+                }
+                MouseArea {
+                    id: powerMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: menu.flyout = menu.flyout === "power" ? "" : "power"
+                }
+            }
+        }
+
+        // ---- the flyouts of the strip: power and the user, inside the window
+        // so that no second dialog takes the focus away ----
+        Rectangle {
+            id: powerMenu
+            visible: menu.flyout === "power"
+            z: 3
+            width: 220
+            height: powerColumn.implicitHeight + 8
+            x: body.width - menu.sideMargin + 8 - width
+            y: body.height - menu.stripHeight - height - 4
+            radius: 8
+            color: menu.flyoutColor
+            border { color: menu.borderColor; width: 1 }
+
+            Column {
+                id: powerColumn
+                x: 4
+                y: 4
+                width: parent.width - 8
+
+                MenuRow {
+                    width: parent.width
+                    text: i18n("Sleep")
+                    visible: session.canSuspend
+                    onClicked: { menu.visible = false; session.requestSuspend(); }
+                }
+                MenuRow {
+                    width: parent.width
+                    text: i18n("Shut down")
+                    visible: session.canShutdown
+                    onClicked: { menu.visible = false; session.requestShutdown(); }
+                }
+                MenuRow {
+                    width: parent.width
+                    text: i18n("Restart")
+                    visible: session.canReboot
+                    onClicked: { menu.visible = false; session.requestReboot(); }
+                }
+            }
+        }
+
+        Rectangle {
+            id: userMenu
+            visible: menu.flyout === "user"
+            z: 3
+            width: 220
+            height: userColumn.implicitHeight + 8
+            x: menu.sideMargin - 8
+            y: body.height - menu.stripHeight - height - 4
+            radius: 8
+            color: menu.flyoutColor
+            border { color: menu.borderColor; width: 1 }
+
+            Column {
+                id: userColumn
+                x: 4
+                y: 4
+                width: parent.width - 8
+
+                MenuRow {
+                    width: parent.width
+                    text: i18n("Lock")
+                    onClicked: { menu.visible = false; session.requestLock(); }
+                }
+                MenuRow {
+                    width: parent.width
+                    text: i18n("Sign out")
+                    visible: session.canLogout
+                    onClicked: { menu.visible = false; session.requestLogout(); }
+                }
+            }
+        }
+
+        // A click anywhere else closes an open flyout, as in Windows.
+        MouseArea {
+            anchors.fill: parent
+            z: 1
+            visible: menu.flyout !== ""
+            onClicked: menu.flyout = ""
+        }
+
+        // ---- the rows and buttons ----
+
+        // Windows' light flat button: 4 px corners, grey under the pointer,
+        // 9 pt. Used for "All apps", "More" and "Back".
+        component HeaderButton: Item {
+            id: headerButton
+
+            property string text: ""
+            signal clicked
+
+            width: headerLabel.implicitWidth + 20
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 4
+                color: headerMouse.containsMouse ? menu.hoverColor : "transparent"
+            }
+            Text {
+                id: headerLabel
+                anchors.centerIn: parent
+                text: headerButton.text
+                color: menu.textColor
+                font.pixelSize: menu.smallFontSize
+            }
+            MouseArea {
+                id: headerMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: headerButton.clicked()
+            }
+        }
+
+        // One line of a flyout: grey under the pointer.
+        component MenuRow: Item {
+            id: menuRow
+
+            property string text: ""
+            signal clicked
+
+            height: 32
+
+            Rectangle {
+                anchors.fill: parent
+                radius: 4
+                color: menuMouse.containsMouse ? menu.hoverColor : "transparent"
+            }
+            Text {
+                anchors { left: parent.left; leftMargin: 12; right: parent.right; rightMargin: 12; verticalCenter: parent.verticalCenter }
+                text: menuRow.text
+                color: menu.textColor
+                font.pixelSize: menu.labelFontSize
+                elide: Text.ElideRight
+            }
+            MouseArea {
+                id: menuMouse
+                anchors.fill: parent
+                hoverEnabled: true
+                onClicked: menuRow.clicked()
             }
         }
     }

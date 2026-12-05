@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 21:28+0300\n"
+"POT-Creation-Date: 2026-12-06 01:49+0300\n"
 "PO-Revision-Date: 2026-12-03 16:25+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -370,20 +370,32 @@ msgstr "Выход"
 msgid "Открепить от начального экрана"
 msgstr "Открепить от начального экрана"
 
-msgid "Search apps and files"
-msgstr "Поиск приложений и файлов"
+msgid "Search for apps, settings, and documents"
+msgstr "Поиск приложений, параметров и документов"
 
-msgid "Turn Off"
-msgstr "Завершение работы"
+msgid "Pinned"
+msgstr "Закреплено"
 
-msgid "Log Off"
-msgstr "Выход из системы"
+msgid "All apps"
+msgstr "Все приложения"
 
-msgid "Search programs and files"
-msgstr "Найти программы и файлы"
+msgid "Recommended"
+msgstr "Рекомендуем"
+
+msgid "More"
+msgstr "Больше"
+
+msgid "Recently"
+msgstr "Недавно"
 
 msgid "Back"
 msgstr "Назад"
+
+msgid "Lock"
+msgstr "Заблокировать"
+
+msgid "Search programs and files"
+msgstr "Найти программы и файлы"
 
 msgid "My Documents"
 msgstr "Мои документы"
@@ -400,8 +412,17 @@ msgstr "Мой компьютер"
 msgid "Printers and Faxes"
 msgstr "Принтеры и факсы"
 
+msgid "Log Off"
+msgstr "Выход из системы"
+
 msgid "Turn Off Computer"
 msgstr "Выключение"
+
+#~ msgid "Search apps and files"
+#~ msgstr "Поиск приложений и файлов"
+
+#~ msgid "Turn Off"
+#~ msgstr "Завершение работы"
 
 #~ msgid "Edit Applications..."
 #~ msgstr "Изменить приложения..."
