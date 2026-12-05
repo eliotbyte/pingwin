@@ -218,9 +218,6 @@
                         "kdeglobals/Icons": {
                             "Theme": "breeze"
                         },
-                        "kdeglobals/KDE": {
-                            "widgetStyle": "aeroshell"
-                        },
                         "kcminputrc/Mouse": {
                             "cursorTheme": "breeze_cursors"
                         },
