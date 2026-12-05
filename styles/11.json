@@ -56,7 +56,7 @@
         },
         "icons": "breeze",
         "widgetStyle": "aeroshell",
-        "cursor": { "theme": "breeze_cursors", "size": 24 },
+        "cursor": { "theme": "aero-drop", "size": 32 },
         "fonts": {
             "general": [
                 "Segoe UI",
@@ -219,7 +219,7 @@
                             "Theme": "breeze"
                         },
                         "kcminputrc/Mouse": {
-                            "cursorTheme": "breeze_cursors"
+                            "cursorTheme": "aero-drop"
                         },
                         "kwinrc/org.kde.kdecoration2": {
                             "library": "org.kde.kwin.aurorae.v2",
