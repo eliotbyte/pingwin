@@ -72,6 +72,8 @@ add_library(aeroshellstyleplugin MODULE
     qstyle/aeroshellplugin.cpp
     qstyle/aeroshellproxystyle.cpp
     qstyle/aeroshellproxystyle.h
+    qstyle/mnemonics.cpp
+    qstyle/mnemonics.h
     qstyle/aeroshell.json
 )
 set_target_properties(aeroshellstyleplugin PROPERTIES AUTOMOC ON)

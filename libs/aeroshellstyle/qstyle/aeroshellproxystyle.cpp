@@ -3,6 +3,8 @@
 
 #include "aeroshellproxystyle.h"
 
+#include "mnemonics.h"
+
 #include <QFontMetrics>
 #include <QLinearGradient>
 #include <QPainter>
@@ -74,6 +76,7 @@ ProxyStyle::ProxyStyle()
     , m_info(currentInfo())
     , m_tokens(StyleTokens::load(m_info))
     , m_ours(m_tokens.loaded)
+    , m_mnemonics(new Mnemonics(this))
 {
 }
 
@@ -1303,6 +1306,19 @@ QPalette ProxyStyle::standardPalette() const
     palette.setColor(QPalette::Disabled, QPalette::Text, QColor(QStringLiteral("#8d8b82")));
     palette.setColor(QPalette::Disabled, QPalette::ButtonText, QColor(QStringLiteral("#8d8b82")));
     return palette;
+}
+
+// Windows hides the mnemonic underlines until the keyboard is in use: a menu
+// opened with the mouse shows "_Вид" as "Вид", Alt (or a menu opened from the
+// keyboard) shows the letter underlined in the whole window.  QMenu's items,
+// QMenuBar, QPushButton's label, check and radio boxes and tabs all ask this
+// hint, so one answer covers the window.
+int ProxyStyle::styleHint(StyleHint hint, const QStyleOption *option, const QWidget *widget, QStyleHintReturn *returnData) const
+{
+    if (hint == SH_UnderlineShortcut) {
+        return m_mnemonics && m_mnemonics->enabled(widget) ? 1 : 0;
+    }
+    return QProxyStyle::styleHint(hint, option, widget, returnData);
 }
 
 int ProxyStyle::pixelMetric(PixelMetric metric, const QStyleOption *option, const QWidget *widget) const

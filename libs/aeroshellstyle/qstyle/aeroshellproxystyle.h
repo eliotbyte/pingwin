@@ -16,6 +16,8 @@
 namespace Aeroshell
 {
 
+class Mnemonics;
+
 /**
  * The first slice of our Qt style: XP Luna push buttons and scroll bars,
  * everything else from Fusion.  Metrics are 96-DPI pixels from the style
@@ -33,6 +35,7 @@ public:
     void drawComplexControl(ComplexControl control, const QStyleOptionComplex *option, QPainter *painter, const QWidget *widget = nullptr) const override;
     QRect subControlRect(ComplexControl control, const QStyleOptionComplex *option, SubControl subControl, const QWidget *widget = nullptr) const override;
     int pixelMetric(PixelMetric metric, const QStyleOption *option = nullptr, const QWidget *widget = nullptr) const override;
+    int styleHint(StyleHint hint, const QStyleOption *option = nullptr, const QWidget *widget = nullptr, QStyleHintReturn *returnData = nullptr) const override;
     QPalette standardPalette() const override;
     void polish(QApplication *app) override;
     void polish(QWidget *widget) override;
@@ -60,6 +63,7 @@ private:
     StyleInfo m_info;
     StyleTokens m_tokens;
     bool m_ours = false;
+    Mnemonics *m_mnemonics = nullptr;
 };
 
 } // namespace Aeroshell
