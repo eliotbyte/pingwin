@@ -335,6 +335,23 @@ def start_type(q, scr):
     time.sleep(1.0)
 
 
+def start_allapps(q, scr):
+    """Windows 11's "All apps": Start, then the list's button (ST-006).
+
+    The button sits at the window's right margin, under the search field. The
+    window is 640 px wide and centred on the screen, its side margin 32 (T10),
+    so the button's row is 88 px below the window's top and the button ends 32
+    px from its right edge.
+    """
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+    q.key("meta_l")
+    time.sleep(1.4)
+    x0 = (scr[0] - 640) // 2
+    y0 = scr[1] - PANEL["height"] - 12 - min(720, scr[1] - PANEL["height"] - 24)
+    q.click(x0 + 640 - 32 - 50, y0 + 88 + 14, scr)
+    time.sleep(1.0)
+
+
 def start_search(q, scr):
     """Win, then "kon": the results in place of the menu, the first row selected (ST-002).
 
@@ -604,6 +621,7 @@ SCENES = {
     "start-key": start_key,
     "start-type": start_type,
     "start-search": start_search,
+    "start-allapps": start_allapps,
     "desktop-menu": desktop_menu,
     "desktop-menu-view": desktop_menu_view,
     "clock": clock,

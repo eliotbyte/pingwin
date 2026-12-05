@@ -73,6 +73,18 @@ def start_type(q, scr, vm):
     time.sleep(2.0)
 
 
+def start_allapps(q, scr, vm):
+    """Windows 11's "All apps": Win, then the button at the menu's right margin.
+
+    Measured on the reference (1024x768): the menu is 640 wide and centred
+    (x=192), the button's row is 153 px down, the button ends at x=776.
+    """
+    q.key("meta_l")
+    time.sleep(1.4)
+    q.click((scr[0] - 640) // 2 + 640 - 32 - 50, 153, scr)
+    time.sleep(1.2)
+
+
 def start_menu_rclick(q, scr, vm):
     """Win+X: the same menu as a right click on Start, and it does not depend
     on where Start is."""
@@ -158,6 +170,7 @@ SCENES = {
     "desktop": desktop,
     "start": start,
     "start-type": start_type,
+    "start-allapps": start_allapps,
     "start-menu-rclick": start_menu_rclick,
     "desktop-menu": desktop_menu,
     "panel-menu": panel_menu,
