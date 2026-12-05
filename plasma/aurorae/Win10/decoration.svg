@@ -1,5 +1,5 @@
 <?xml version="1.0" encoding="UTF-8" standalone="no"?>
-<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="36" height="68" viewBox="0 0 36 68">
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="76" height="136" viewBox="0 0 76 136">
   <image id="decoration-topleft" x="0" y="0" width="1" height="30" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAeCAYAAADtlXTHAAAAFUlEQVR42mM4cODAfyYGBgaGwUQAAPARA3pOaOfaAAAAAElFTkSuQmCC"/>
   <image id="decoration-top" x="3" y="0" width="2" height="30" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAAeCAYAAAAGos/EAAAAIUlEQVR42mM8cODAfwYGBgbG/////2dgYGBgYoCCEcgAAIoCB3b90OLUAAAAAElFTkSuQmCC"/>
   <image id="decoration-topright" x="7" y="0" width="1" height="30" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAAeCAYAAADtlXTHAAAAFUlEQVR42mM4cODAfyYGBgaGwUQAAPARA3pOaOfaAAAAAElFTkSuQmCC"/>
@@ -18,6 +18,10 @@
   <image id="decoration-inactive-bottomleft" x="26" y="34" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM4cODAfwAHxANAtQPcNgAAAABJRU5ErkJggg=="/>
   <image id="decoration-inactive-bottom" x="29" y="34" width="2" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAABCAYAAAD0In+KAAAAEUlEQVR42mM8cODAfwYGBgYAFM0DQXnr9rwAAAAASUVORK5CYII="/>
   <image id="decoration-inactive-bottomright" x="33" y="34" width="1" height="1" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mM4cODAfwAHxANAtQPcNgAAAABJRU5ErkJggg=="/>
+  <image id="decoration-maximized-center" x="70" y="68" width="2" height="30" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAAeCAYAAAAGos/EAAAAF0lEQVR42mP8////fwYGBgYmBigYyQwASsAEOBiaRsUAAAAASUVORK5CYII="/>
+  <image id="decoration-maximized-inactive-center" x="70" y="102" width="2" height="30" preserveAspectRatio="none" xlink:href="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAIAAAAeCAYAAAAGos/EAAAAF0lEQVR42mP8////fwYGBgYmBigYyQwASsAEOBiaRsUAAAAASUVORK5CYII="/>
+  <rect id="decoration-maximized-hint-tile-center" x="0" y="0" width="1" height="1" fill="none"/>
+  <rect id="decoration-maximized-inactive-hint-tile-center" x="0" y="0" width="1" height="1" fill="none"/>
   <rect id="hint-top-margin" x="0" y="0" width="1" height="30" fill="none"/>
   <rect id="hint-left-margin" x="0" y="0" width="1" height="1" fill="none"/>
   <rect id="hint-right-margin" x="0" y="0" width="1" height="1" fill="none"/>
