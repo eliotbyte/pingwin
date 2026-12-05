@@ -141,6 +141,16 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   nothing names them. A disabled menu item in 7 was grey before the token existed because
   Kvantum greys it itself. The Aero window decoration/title buttons and exact
   window-frame geometry still come from SMOD, not QStyle.
+- The mnemonic underlines (T08) are `SH_UnderlineShortcut` in `qstyle/aeroshellproxystyle.cpp`,
+  answered by `qstyle/mnemonics.*`: a set of windows that show them, filled while Alt is held
+  or a menu opened from the keyboard (F10, the menu key, Shift+F10) is up, emptied by a mouse
+  click or by Alt pressed and released on its own. QCommonStyle and Fusion ask
+  `proxy()->styleHint`, so overriding `styleHint` covers button, check box, tab, group box and
+  menu labels at once; a widget that is a menu or a popup is mapped to the window that owns it.
+  To check it by hand: a Qt program started over ssh without `XDG_CURRENT_DESKTOP=KDE`
+  (`kdialog`) does not read `widgetStyle` from kdeglobals at all and runs in Breeze, where the
+  underlines are always there; and `kdialog` prints nothing to stdout/stderr over ssh, so
+  whether it took the style is seen in `/proc/<pid>/maps`.
 - `chrome.menuDisabledText` is the grey of a disabled menu item (a maximized window's
   "Restore"): `CE_MenuItem` reads `State_Enabled` now and paints the label, the check mark
   and the submenu arrow with it, the hover highlight staying. XP says `#aca899`, dark XP
