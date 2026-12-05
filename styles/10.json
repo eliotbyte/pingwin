@@ -227,7 +227,7 @@
                         "kwinrc/org.kde.kdecoration2": {
                             "library": "org.kde.kwin.aurorae.v2",
                             "theme": "__aurorae__svg__Win10",
-                            "ButtonsOnLeft": "",
+                            "ButtonsOnLeft": "M",
                             "ButtonsOnRight": "IAX"
                         },
                         "Wallpaper": {

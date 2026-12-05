@@ -28,13 +28,17 @@ XP's numbers are the theme's own (`properties.json`):
 The dark XP theme is the same art recoloured into the Aeroshell XP Blue Dark
 palette (slate blue frame, the glyphs stay white).
 
-10's numbers are measured on the reference Windows 10 (1024x768, Explorer and
-Notepad): a 30 px white caption, 46x30 buttons flush with the top and the right
-edge, hover #e5e5e5, pressed #cccccc, close hover #e81123, pressed #f1707a,
-1 px border #c0c0c0, black title (inactive #999999), 10x10 1 px glyphs.
+10's numbers are measured on the reference Windows 10 (1024x768, Explorer,
+Notepad and the Run dialog): a 30 px white caption, 46x30 buttons flush with the
+top and the right edge, hover #e5e5e5, pressed #cccccc, close hover #e81123,
+pressed #f1707a, 1 px border #c0c0c0, black title (inactive #999999), 10x10 1 px
+glyphs whose square starts 10 px below the caption's top edge, the window icon
+16 px at the left 8 px in (the menu button Windows opens the window menu from,
+`M`), the title 30 px in.
 11's numbers are measured on the reference Windows 11: a 32 px #f3f3f3 caption,
 46x32 buttons, hover #e7e7e7, pressed #dcdcdc, close hover #c42b1c, 1 px border
-#d0d0d0, title #1b1b1b (inactive #6b6b6b).
+#d0d0d0, title #1b1b1b (inactive #6b6b6b), the same 10x10 glyphs with softened
+ends.
 
 Aurorae cannot round a window's corners: a transparent corner pixel shows the
 window's own background, not the wallpaper (the frame is drawn over the window,
@@ -56,7 +60,7 @@ import colorsys
 import io
 from pathlib import Path
 
-from PIL import Image, ImageDraw
+from PIL import Image, ImageDraw, ImageFilter
 
 REPO = Path(__file__).resolve().parents[2]
 LUNA = REPO / "research" / "xp" / "luna-blue" / "images"
@@ -118,14 +122,14 @@ THEMES = {
         "title_height": 30, "button_height": 30,
         "active_text": "0,0,0,255", "inactive_text": "153,153,153,255",
         "text_shadow": False,
-        "left_buttons": "", "right_buttons": "IAX",
+        "left_buttons": "M", "right_buttons": "IAX",
         "caption_colors": ("#ffffff", "#ffffff"),
         "border_colors": ("#c0c0c0", "#c0c0c0"),
         "glyph_colors": ((0, 0, 0, 255), (160, 160, 160, 255)),
         "face_hover": "#e5e5e5", "face_pressed": "#cccccc",
         "close_hover": "#e81123", "close_pressed": "#f1707a",
         "close_glyph": (255, 255, 255, 255),
-        "round_caps": False,
+        "smooth_glyph": False,
     },
     "win11": {
         "name": "Win11",
@@ -136,14 +140,14 @@ THEMES = {
         "title_height": 32, "button_height": 32,
         "active_text": "27,27,27,255", "inactive_text": "107,107,107,255",
         "text_shadow": False,
-        "left_buttons": "", "right_buttons": "IAX",
+        "left_buttons": "M", "right_buttons": "IAX",
         "caption_colors": ("#f3f3f3", "#f3f3f3"),
         "border_colors": ("#d0d0d0", "#d0d0d0"),
         "glyph_colors": ((38, 38, 38, 255), (138, 138, 138, 255)),
         "face_hover": "#e7e7e7", "face_pressed": "#dcdcdc",
         "close_hover": "#c42b1c", "close_pressed": "#b02a1f",
         "close_glyph": (255, 255, 255, 255),
-        "round_caps": True,
+        "smooth_glyph": True,
     },
 }
 
@@ -335,35 +339,51 @@ def win_decoration_svg(t) -> str:
     return SVG_HEAD.format(w=width, h=height) + "  " + "\n  ".join(parts + hints) + "\n</svg>\n"
 
 
-def glyph(d: ImageDraw.ImageDraw, name: str, cx: int, cy: int, size: int, colour, round_caps: bool) -> None:
-    """A 1 px caption glyph in Windows' line art: the minimize bar low in the
-    button, the maximize square, the restore's two squares, the close cross."""
-    r = size // 2
-    if round_caps:
-        def line(x0, y0, x1, y1):
-            d.line((x0, y0, x1, y1), fill=colour, width=1)
-            for x, y in ((x0, y0), (x1, y1)):
-                d.point((x, y), fill=colour)
-                d.point((x - 1, y), fill=colour)
-                d.point((x + 1, y), fill=colour)
-                d.point((x, y - 1), fill=colour)
-                d.point((x, y + 1), fill=colour)
-    else:
-        def line(x0, y0, x1, y1):
-            d.line((x0, y0, x1, y1), fill=colour, width=1)
+def glyph(name: str, size: int, colour, smooth: bool) -> Image.Image:
+    """A caption glyph in Windows' line art, as a `size` x `size` picture.
 
+    The square is even-sized (10x10) and its centre falls between the pixels:
+    on the reference Windows 10 the maximize square is x 840..849, y 84..93,
+    and the close cross runs corner to corner of exactly that square. Every
+    line here therefore goes from the square's first pixel to its last one
+    (index 0 to size - 1), never a pixel past it.
+
+    The minimize bar lies on the square's middle row - Windows 10's row 89 of
+    the square's 84..93, i.e. the sixth of ten rows - and not on its bottom
+    edge, which is where it used to be drawn.
+
+    11 draws the same line art with soft ends: the 1 px picture is blown up 4x,
+    blurred by a quarter of a pixel and shrunk with LANCZOS, and its alpha is
+    stretched back so the line stays as dark as the crisp one. The result is
+    as soft as the reference Windows 11's own antialiased glyphs and still has
+    no pixel outside the square.
+    """
+    img = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    d = ImageDraw.Draw(img)
+    last = size - 1
     if name == "close":
-        line(cx - r, cy - r, cx + r, cy + r)
-        line(cx - r, cy + r, cx + r, cy - r)
+        d.line((0, 0, last, last), fill=colour)
+        d.line((0, last, last, 0), fill=colour)
     elif name == "minimize":
-        line(cx - r, cy + r, cx + r, cy + r)
+        d.line((0, size // 2, last, size // 2), fill=colour)
     elif name == "maximize":
-        d.rectangle((cx - r, cy - r, cx + r, cy + r), outline=colour, width=1)
+        d.rectangle((0, 0, last, last), outline=colour)
     elif name == "restore":
-        # The back window's corner and the front square, as Windows draws it.
-        line(cx - 2, cy - r, cx + r, cy - r)
-        line(cx + r, cy - r, cx + r, cy + 2)
-        d.rectangle((cx - r, cy - 2, cx + 3, cy + r - 1), outline=colour, width=1)
+        # The back window's top edge and right corner behind the front square,
+        # as Windows draws it.
+        d.line((2, 0, last, 0), fill=colour)
+        d.line((last, 0, last, 7), fill=colour)
+        d.rectangle((0, 2, 7, last), outline=colour)
+    if smooth:
+        scale = 4
+        img = img.resize((size * scale, size * scale), Image.NEAREST)
+        img = img.filter(ImageFilter.GaussianBlur(scale * 0.25))
+        img = img.resize((size, size), Image.LANCZOS)
+        red, green, blue, alpha = img.split()
+        top = alpha.getextrema()[1] or 1
+        alpha = alpha.point(lambda v: min(255, round(v * 255 / top)))
+        img = Image.merge("RGBA", (red, green, blue, alpha))
+    return img
 
 
 def win_button_svg(name: str, t) -> str:
@@ -385,7 +405,10 @@ def win_button_svg(name: str, t) -> str:
         d = ImageDraw.Draw(img)
         if face:
             d.rectangle((0, 0, size - 1, height - 1), fill=face)
-        glyph(d, name, size // 2, height // 2, glyph_size, colour, t["round_caps"])
+        # The glyph's square is centred in the button, its centre between the
+        # pixels of an even button width (46 x 30: x 18..27, y 10..19).
+        pix = glyph(name, glyph_size, colour, t["smooth_glyph"])
+        img.alpha_composite(pix, (size // 2 - glyph_size // 2, height // 2 - glyph_size // 2))
         # Nine pieces: the glyph sits in the centre, which Aurorae asks for at
         # exactly ButtonWidth x ButtonHeight, so it keeps its 1 px lines.
         c = 3

@@ -216,11 +216,23 @@ private Q_SLOTS:
 
     void planXP()
     {
-        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, m_repoCatalog.applySettings(u"xp"_s, u"blue"_s, u"light"_s));
+        const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, m_repoCatalog.applySettings(u"xp"_s, u"blue"_s, u"light"_s),
+                                              m_repoCatalog.lookandfeelSettings(u"xp"_s, u"blue"_s, u"light"_s));
         QVERIFY2(plan.warnings.isEmpty(), qPrintable(plan.warnings.join(u'\n')));
 
         QCOMPARE(plan.actions.first().program, u"plasma-apply-lookandfeel"_s);
         QCOMPARE(plan.actions.first().arguments, (QStringList{u"--apply"_s, u"org.aeroshell.xp.blue.light"_s}));
+
+        // The frame: the applier repeats the look-and-feel's decoration keys
+        // itself, because the manager writes the library and the buttons but
+        // leaves the theme name out - and a theme with no name has no frame.
+        // The window's icon at the left of the caption is the button that opens
+        // the window menu (M), as on Windows.
+        const ApplyAction *theme = findWrite(plan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"theme"_s);
+        QVERIFY(theme);
+        QCOMPARE(theme->value, u"__aurorae__svg__XPLuna"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"library"_s)->value, u"org.kde.kwin.aurorae.v2"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"ButtonsOnLeft"_s)->value, u"M"_s);
 
         // Luna typography: Tahoma 8 pt everywhere, Trebuchet MS 10 pt bold titles
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
@@ -274,6 +286,31 @@ private Q_SLOTS:
         QVERIFY(calls.last().dbusArguments.value(0).contains(u"writeConfig('locked', true)"_s));
         QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
         QCOMPARE(plan.actions.last().family, u"xp"_s);
+    }
+
+    void planTenEleven()
+    {
+        // 10 and 11 have their own Aurorae frames, and their captions carry the
+        // window's icon at the left: it is the menu button (M) a click opens the
+        // window menu from, as on Windows. Both styles used to have no left
+        // button at all.
+        const ApplyPlan tenPlan = buildApplyPlan(u"10"_s, u"default"_s, u"light"_s, m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s),
+                                                 m_repoCatalog.lookandfeelSettings(u"10"_s, u"default"_s, u"light"_s));
+        QVERIFY2(tenPlan.warnings.isEmpty(), qPrintable(tenPlan.warnings.join(u'\n')));
+        const ApplyAction *tenTheme = findWrite(tenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"theme"_s);
+        QVERIFY(tenTheme);
+        QCOMPARE(tenTheme->value, u"__aurorae__svg__Win10"_s);
+        QCOMPARE(findWrite(tenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"library"_s)->value, u"org.kde.kwin.aurorae.v2"_s);
+        QCOMPARE(findWrite(tenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"ButtonsOnLeft"_s)->value, u"M"_s);
+        QCOMPARE(findWrite(tenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"ButtonsOnRight"_s)->value, u"IAX"_s);
+
+        const ApplyPlan elevenPlan = buildApplyPlan(u"11"_s, u"default"_s, u"light"_s, m_repoCatalog.applySettings(u"11"_s, u"default"_s, u"light"_s),
+                                                    m_repoCatalog.lookandfeelSettings(u"11"_s, u"default"_s, u"light"_s));
+        QVERIFY2(elevenPlan.warnings.isEmpty(), qPrintable(elevenPlan.warnings.join(u'\n')));
+        const ApplyAction *elevenTheme = findWrite(elevenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"theme"_s);
+        QVERIFY(elevenTheme);
+        QCOMPARE(elevenTheme->value, u"__aurorae__svg__Win11"_s);
+        QCOMPARE(findWrite(elevenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"ButtonsOnLeft"_s)->value, u"M"_s);
     }
 
     void planQuiet()
