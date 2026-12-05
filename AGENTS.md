@@ -731,28 +731,59 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 
 ## The style choice window (T26)
 
-- `aeroshell-style-welcome` (`libs/aeroshellstyle/chooser`) is the one window of the
-  first login (STY-024): four cards, Windows 10 proposed, and "Next" runs
-  `aeroshell-style apply`. Closing it keeps the current style, writes
-  `aeroshellrc [Welcome] StyleChosen=true` and the window never comes back. With
-  nothing applied the style is 10/default/light (`resolveStyle`), `install.sh`
-  applies it only when `aeroshellrc` has no `[Style] Family` yet.
-- Its QML and previews are installed in `/usr/share/aeroshell/chooser`; a QML-only
-  change can be copied there with `sudo install -m644` and seen at once, without
-  `setup-atp.sh ours`.
-- The cards stayed empty twice for scope reasons: an inline `component StyleCard`
-  does not see the Repeater's `modelData`/`index` over a `QVariantList`, and a
-  binding to it created cards with no data. A plain `Item` delegate with
-  `property var entry: Chooser.families[index]` works. A `Window` is white unless
-  `color: Kirigami.Theme.backgroundColor` - in dark XP the page was white under
-  white text.
-- Kill it by its full name: `pkill -x` cannot match names longer than 15
-  characters, so `pkill -f '^aeroshell-style-welcome$'`. The stand scene
-  `style-welcome` deletes the key, starts the window with the session env and
-  takes the shot.
-- atpootb's autostart (`x-atpootb.desktop`) still starts at the first login next
-  to this window; `setup-atp.sh session` hides it on the stand. Its "apply" step
-  now applies the current style instead of 7, so it does not undo the choice.
+- The style choice is the **first page of the atpootb wizard** (`plasma/atpootb`), not a
+  second window: the first login is one window. The four cards, the heading and the line about
+  styles are `libs/aeroshellstyle/chooser/StyleCards.qml`, installed in
+  `/usr/share/aeroshell/chooser`; the wizard loads it through a `Loader` whose `source` is the
+  context property `StyleCardsQml` (a `file://` URL from `QStandardPaths::locate`), and both
+  windows get the same `Chooser` object (`aeroshellstylechooser`, chooser/chooser.cpp) as a
+  context property. Both hosts keep their own dark switch and Next button.
+- `StyleCards.qml` is a `ColumnLayout`; its cards must be `Layout.fillWidth` with
+  `Layout.maximumWidth: 168`, not a computed width: a `RowLayout` inside a `Loader` has no
+  usable `width` when the delegate is built, and four cards came out 0 px wide, stacked in the
+  middle. `implicitHeight` bound to the card's own `width` keeps them square-ish. A host with
+  its own page title (the wizard) sets `showTitle: false`, or the heading shows twice.
+  The delegate is a plain `Item` with `property var entry: Chooser.families[index]`: an inline
+  `component StyleCard` does not see the Repeater's `modelData`/`index` over a `QVariantList`,
+  and a binding to it created cards with no data.
+- The wizard's "Далее" on page 1 calls `Chooser.apply()` and moves on only when it succeeds
+  (`BasicPage.advanceOnNext: false` + `Chooser.applied`), the error is a label on the page.
+  Closing the window or Esc calls `Chooser.closeAndRemember()` and `App.markWizardRun()`: both
+  `aeroshellrc [Welcome] StyleChosen` and `aerothemeplasmarc [OOTB] wizardRun`, so the next
+  login shows nothing (QUIET-002).
+- `misc/xdg/autostart/x-aeroshell-welcome.desktop` is gone; only atpootb autostarts. The window
+  `aeroshell-style-welcome` still exists as a standalone program (it reuses StyleChooser.qml and
+  StyleCards.qml) but nothing starts it. The stand scene `style-welcome` deletes both keys and
+  starts `atpootb` with `PLASMA_DEFAULT_SHELL=io.gitgud.wackyideas.desktop`, otherwise the
+  program returns at once.
+- atpootb's text is translated by `plasma/atpootb/po/ru.po` compiled with `msgfmt` to
+  `plasma/atpootb/locale/ru/LC_MESSAGES/atpootb.mo` and installed by hand (the tree has no
+  ki18n_install). Its "apply" step runs `aeroshell-style apply` **without** `--mode`: with
+  `--mode light` the "Применить" page turned a dark choice light again.
+- With nothing applied the style is 10/default/light (`resolveStyle`), `install.sh` applies it
+  only when `aeroshellrc` has no `[Style] Family` yet.
+- A `Window` is white unless `color: Kirigami.Theme.backgroundColor` - in dark XP the page was
+  white under white text.
+
+## The desktop's wallpaper
+
+- `aeroshell-style apply` sets the wallpaper itself (`buildApplyPlan`, step 7b), through
+  `org.kde.PlasmaShell.evaluateScript` as the panel is: `wallpaperPlugin = "org.kde.image"`,
+  `writeConfig("Image", ...)`. Plasma's look-and-feel manager does paint `[Wallpaper] Image`
+  from the package, but over ssh and right after a style change the desktops keep the previous
+  picture, so "the style is applied whole" was untrue of the wallpaper.
+- The image plugin's `Image` is **the wallpaper package's folder as a URL**, not the package
+  id - `plasma-apply-wallpaperimage` writes `file://` too. `Image=XPLuna` loads nothing and the
+  desktop silently keeps the old picture (the config even shows the value written).
+- The mode goes into the URL as a fragment: `file:///usr/share/wallpapers/XPLuna#dark` (or
+  `#light`). Solid fragments "force a variant" in the image plugin, and they matter: without one,
+  switching light <-> dark inside the same package (XP light -> XP dark) changes no config value,
+  no reload happens, and going back to light XP kept the night Bliss. A package without an
+  `images_dark` folder (Ten) simply keeps its one picture.
+- A style whose wallpaper package is not installed is a warning and no script, not a value that
+  leaves the previous style's picture. `applytest` has a fake `wallpapers/<id>` folder in its
+  test data for the plan tests.
+
 
 ## Repository
 
