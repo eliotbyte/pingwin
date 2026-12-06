@@ -842,3 +842,34 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   Windows source material); keep them out of commits.
 - Research on real Windows lives in `~/VMs/*-files/` and `research/`; only measurements and
   behavioural descriptions may go into the repository.
+
+## Taskbar properties window (T13)
+
+- `TaskbarSettingsDialog.qml` is the settings only (`reload()`, `apply()`,
+  `accept()`, `reject()`, `customizeNotifications()`); the face is
+  `TaskbarPropertiesClassic.qml` (XP, 7: tabs, group boxes, OK / Cancel / Apply)
+  or `TaskbarSettingsPage.qml` (10, 11: heading, a row per setting, switches,
+  written at once), chosen in a `Loader` by `Style.family`.
+- Its controls are `QtQuick.Controls`: inside plasmashell `qqc2-desktop-style`
+  draws them through the application's QStyle, i.e. our `aeroshell` plugin, so
+  buttons, check boxes, tabs and fields come out Luna in XP and Aero in 7, as in
+  `kdialog`. Plasma Components (`PC3`) would be drawn by the Plasma theme instead.
+- A tab's label takes its colour from the application palette, which
+  plasma-integration syncs to the Plasma theme; 7's panel theme (Seven-Black) is
+  dark, so the label was white on the light tab face. `CE_TabBarTabLabel` in
+  `qstyle/aeroshellproxystyle.cpp` therefore paints it in the style's own text
+  colour.
+- Auto-hide is `PanelView::visibilityMode`, and the view keeps it in a config
+  group of its own (`[PlasmaViews][Panel N] panelVisibility`) — which a panel of
+  our shell has none of (`hasConfig()` is false, there is no `[PlasmaViews]`
+  entry in appletsrc). `setVisibilityMode` then changes the view and saves
+  nothing. So the switch is kept in the panel's config (`autoHide`, mirrored from
+  the view whenever it changes) and `main.qml` puts it back on the view at every
+  shell start (`applyVisibility()`, called from `onPanelChanged`). The mode can be
+  set at any time: `setVisibilityMode` does not look at immutability.
+- While the dialog is open the auto-hidden panel stays out: `restoreAutoHide()`
+  keeps it visible for a window that is the view's transient child.
+- The other applets' settings are reached through `panelRoot.appletConfig(plugin)`
+  → that applet's `plasmoid.configuration`, written with its own `writeConfig()`;
+  `locked` (immutability) has to be applied to the panel *and* every widget,
+  which is `panelRoot.applyLock()`.
