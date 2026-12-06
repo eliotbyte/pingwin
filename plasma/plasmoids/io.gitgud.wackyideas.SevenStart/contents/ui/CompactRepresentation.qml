@@ -308,6 +308,35 @@ Item {
         }
     }
 
+    // ST-019: the user's own picture of the Start button, drawn over the
+    // style's own face (XP's Luna button, 7's orb, 10's and 11's four squares)
+    // when the settings window has set one. The key is the applet's own and no
+    // style writes it, so a style change keeps the picture (STY-022).
+    Image {
+        id: customButton
+        visible: kicker.startButtonImage.length > 0
+        anchors.fill: parent
+        source: customButton.visible ? kicker.startButtonImage : ""
+        fillMode: Image.PreserveAspectFit
+        // The panel is drawn at the screen's scale: without this the picture
+        // comes out soft on a HiDPI screen.
+        sourceSize: Qt.size(width * Screen.devicePixelRatio, height * Screen.devicePixelRatio)
+        asynchronous: true
+
+        MouseArea {
+            anchors.fill: parent
+            acceptedButtons: Qt.LeftButton | Qt.RightButton
+            onClicked: mouse => {
+                if (mouse.button === Qt.RightButton) {
+                    const pos = root.mapToGlobal(0, 0);
+                    startMenu.showAt(pos.x, pos.y);
+                } else {
+                    root.showMenu();
+                }
+            }
+        }
+    }
+
     Component.onCompleted: {
         dashWindow = Qt.createQmlObject("MenuRepresentation {}", kicker);
         Plasmoid.activated.connect(function () {
