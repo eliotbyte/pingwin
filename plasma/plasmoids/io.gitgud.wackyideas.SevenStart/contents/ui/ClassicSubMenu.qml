@@ -101,10 +101,6 @@ PlasmaCore.Dialog {
     onWidthChanged: place()
     onHeightChanged: place()
 
-    // Windows puts a cascade at the right end of its row, with its top on the
-    // row's top, and turns it back to the left when the screen has no room.
-    // PlasmaQuick moves a dialog itself only when it has a layout; this one
-    // paints its own body, so its place is set here (as XpStartMenu does).
     // Its own size from what it lists, and its place from the row that opened
     // it: done before the window shows, so the shell gets both at once.
     function fitAndPlace() {
@@ -120,6 +116,10 @@ PlasmaCore.Dialog {
     // A model's rows arrive after the level is made: its height follows them.
     onWantedHeightChanged: if (visible) fitAndPlace()
 
+    // Windows puts a cascade at the right end of its row, with its top on the
+    // row's top, and turns it back to the left when the screen has no room.
+    // PlasmaQuick moves a dialog itself only when it has a layout; this one
+    // paints its own body, so its place is set here (as XpStartMenu does).
     function place() {
         const row = visualParent;
         if (!row || !width || !height) {
@@ -137,7 +137,9 @@ PlasmaCore.Dialog {
         const children = childMenus.slice();
         childMenus = [];
         for (const child of children) {
-            child.closeAll();
+            if (child && child.closeAll) {
+                child.closeAll();
+            }
         }
     }
 
