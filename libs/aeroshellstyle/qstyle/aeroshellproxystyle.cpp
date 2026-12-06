@@ -669,6 +669,24 @@ void ProxyStyle::drawControl(ControlElement element, const QStyleOption *option,
         }
     }
 
+    // A tab's label in the tab's own text colour, not the application palette:
+    // plasma-integration syncs that palette to the Plasma theme, and style 7's
+    // panel theme (Seven-Black) is dark — its white text on the tab's light
+    // face made the title invisible (T13).
+    if (m_ours && element == CE_TabBarTabLabel) {
+        if (const auto *tab = qstyleoption_cast<const QStyleOptionTab *>(option)) {
+            QStyleOptionTab copy(*tab);
+            const bool enabled = tab->state & State_Enabled;
+            const QColor text = enabled ? (m_info.isDark() ? QColor(QStringLiteral("#f0efe8")) : QColor(Qt::black))
+                                        : QColor(m_info.isDark() ? QStringLiteral("#8d8b82") : QStringLiteral("#6d6d6d"));
+            copy.palette.setColor(QPalette::WindowText, text);
+            copy.palette.setColor(QPalette::ButtonText, text);
+            copy.palette.setColor(QPalette::Text, text);
+            QProxyStyle::drawControl(element, &copy, painter, widget);
+            return;
+        }
+    }
+
     if (m_ours && element == CE_MenuItem) {
         if (const auto *item = qstyleoption_cast<const QStyleOptionMenuItem *>(option)) {
             if (item->menuItemType == QStyleOptionMenuItem::Separator) {
