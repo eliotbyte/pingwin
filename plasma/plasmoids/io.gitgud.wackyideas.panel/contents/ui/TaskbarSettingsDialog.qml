@@ -30,7 +30,10 @@ Window {
     readonly property bool classic: Style.family === "xp" || Style.family === "7"
 
     flags: Qt.Dialog
-    title: classic ? i18n("Taskbar and Start Menu Properties") : i18n("Taskbar settings")
+    // A window title shows no mnemonics: the panel's menu item carries the "&"
+    // (П&араметры), the title its own string without one.
+    title: classic ? i18n("Taskbar and Start Menu Properties")
+                   : i18nc("Window title of the taskbar settings window", "Taskbar settings")
     width: loader.item ? loader.item.implicitWidth : Kirigami.Units.gridUnit * 30
     height: loader.item ? loader.item.implicitHeight : Kirigami.Units.gridUnit * 26
     color: loader.item && loader.item.faceColour !== undefined ? loader.item.faceColour

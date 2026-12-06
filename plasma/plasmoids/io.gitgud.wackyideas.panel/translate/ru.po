@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 16:59+0300\n"
+"POT-Creation-Date: 2026-12-06 17:30+0300\n"
 "PO-Revision-Date: 2026-12-06 10:00+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -56,6 +56,12 @@ msgstr "Меню «Пуск»"
 
 msgid "Taskbar appearance"
 msgstr "Оформление панели задач"
+
+msgid "Documents"
+msgstr "Документы"
+
+msgid "My Computer"
+msgstr "Мой компьютер"
 
 msgctxt "Check box of the taskbar properties"
 msgid "Lock the taskbar"
@@ -129,6 +135,10 @@ msgstr "Применить"
 
 msgid "Taskbar and Start Menu Properties"
 msgstr "Свойства панели задач и меню «Пуск»"
+
+msgctxt "Window title of the taskbar settings window"
+msgid "Taskbar settings"
+msgstr "Параметры панели задач"
 
 msgctxt "Switch on, as Windows 10 writes it"
 msgid "On"

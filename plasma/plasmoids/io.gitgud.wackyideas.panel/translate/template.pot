@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:00+0300\n"
+"POT-Creation-Date: 2026-12-06 17:30+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -54,6 +54,12 @@ msgid "Start Menu"
 msgstr ""
 
 msgid "Taskbar appearance"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgid "My Computer"
 msgstr ""
 
 msgctxt "Check box of the taskbar properties"
@@ -127,6 +133,10 @@ msgid "Apply"
 msgstr ""
 
 msgid "Taskbar and Start Menu Properties"
+msgstr ""
+
+msgctxt "Window title of the taskbar settings window"
+msgid "Taskbar settings"
 msgstr ""
 
 msgctxt "Switch on, as Windows 10 writes it"
