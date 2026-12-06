@@ -24,6 +24,7 @@ import org.kde.plasma.private.kicker as Kicker
 import org.kde.plasma.private.sessions as Sessions
 import org.kde.kirigami as Kirigami
 import org.kde.coreaddons as KCoreAddons
+import org.aeroshell.style
 
 PlasmaCore.Dialog {
     id: menu
@@ -55,16 +56,20 @@ PlasmaCore.Dialog {
     readonly property int stripHeight: 64
     readonly property int cornerRadius: 8
 
-    readonly property color windowColor: Qt.rgba(0.953, 0.953, 0.953, 0.97)
-    readonly property color borderColor: "#e5e5e5"
-    readonly property color cardColor: "#ffffff"
-    readonly property color stripColor: Qt.rgba(0, 0, 0, 0.035)
-    readonly property color flyoutColor: "#f9f9f9"
-    readonly property color textColor: "#1b1b1b"
-    readonly property color mutedColor: "#5f5f5f"
-    readonly property color hoverColor: Qt.rgba(0, 0, 0, 0.05)
-    readonly property color selectedColor: Qt.rgba(0, 0, 0, 0.08)
-    readonly property color accentColor: "#0067c0"
+    // ---- the colours of the menu, from the style's colour inputs and
+    // formulas (ST-017, COL-003): styles/*.json describes the "start.eleven.*"
+    // colours, so this layout is drawn in the colours of whatever style is
+    // applied, and none of them is written here ----
+    readonly property color windowColor: Style.colours["start.eleven.window"]
+    readonly property color borderColor: Style.colours["start.eleven.border"]
+    readonly property color cardColor: Style.colours["start.eleven.card"]
+    readonly property color stripColor: Style.colours["start.eleven.strip"]
+    readonly property color flyoutColor: Style.colours["start.eleven.flyout"]
+    readonly property color textColor: Style.colours["start.eleven.text"]
+    readonly property color mutedColor: Style.colours["start.eleven.muted"]
+    readonly property color hoverColor: Style.colours["start.eleven.hover"]
+    readonly property color selectedColor: Style.colours["start.eleven.selected"]
+    readonly property color accentColor: Style.colours["start.eleven.accent"]
 
     readonly property int labelFontSize: 12
     readonly property int headerFontSize: 12

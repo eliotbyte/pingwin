@@ -23,6 +23,7 @@ import org.kde.plasma.extras 2.0 as PlasmaExtras
 import QtQuick.Controls 2.15
 
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 
 Item {
     id: sectionDelegate
@@ -41,7 +42,7 @@ Item {
             verticalCenter: parent.verticalCenter
             //verticalCenterOffset: Kirigami.Units.smallSpacing/2
         }
-        color: "#1d3287"
+        color: Style.colours["start.seven.sectionHeading"]
         //y: Math.round(Kirigami.Units.gridUnit / 4)
         level: 3
         text: section + (sectionCount > 0 ? " (" + sectionCount + ")" : "")
@@ -56,6 +57,6 @@ Item {
         anchors.verticalCenter: parent.verticalCenter
         anchors.verticalCenterOffset: 1
         height: 1
-        color: "#e5e5e5"
+        color: Style.colours["start.seven.sectionLine"]
     }
 } // sectionDelegate

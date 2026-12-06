@@ -3,6 +3,7 @@
 // One clickable row of the XP Start menu: icon, text, blue highlight.
 import QtQuick
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 
 Rectangle {
     id: item
@@ -10,7 +11,7 @@ Rectangle {
     property var icon: null
     property int iconSize: 16
     property alias text: label.text
-    property color textColor: "black"
+    property color textColor: Style.colours["start.xp.text"]
     property bool bold: false
     property bool centered: false
     property string arrow: ""
@@ -18,7 +19,7 @@ Rectangle {
     signal clicked()
 
     implicitWidth: row.implicitWidth + 12
-    color: mouse.containsMouse ? "#316ac5" : "transparent"
+    color: mouse.containsMouse ? Style.colours["start.xp.hover"] : "transparent"
 
     Row {
         id: row
@@ -36,7 +37,7 @@ Rectangle {
         Text {
             id: label
             anchors.verticalCenter: parent.verticalCenter
-            color: mouse.containsMouse ? "white" : item.textColor
+            color: mouse.containsMouse ? Style.colours["start.xp.hoverText"] : item.textColor
             elide: Text.ElideRight
             width: Math.min(implicitWidth, item.width > 0 && item.implicitWidth !== item.width
                             ? item.width - row.x - (item.icon !== null ? item.iconSize + 6 : 0) - 4 : implicitWidth)
@@ -46,7 +47,7 @@ Rectangle {
             anchors.verticalCenter: parent.verticalCenter
             visible: item.arrow !== ""
             text: item.arrow
-            color: mouse.containsMouse ? "white" : "#3c9a3c"
+            color: mouse.containsMouse ? Style.colours["start.xp.hoverText"] : Style.colours["start.xp.arrow"]
             font.pixelSize: 11
         }
     }

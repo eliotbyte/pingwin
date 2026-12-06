@@ -28,6 +28,7 @@ import org.kde.plasma.components as PlasmaComponents
 import org.kde.draganddrop 2.0
 
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 import org.kde.ksvg as KSvg
 
 import "code/tools.js" as Tools
@@ -146,7 +147,7 @@ Item {
         Rectangle {
             anchors.fill: parent
 
-            color: "#ffe599"
+            color: Style.colours["start.seven.newHighlight"]
 
             visible: listItem.smallIcon
         }
@@ -200,7 +201,7 @@ Item {
         text: model.display
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignLeft
-        color: "#000000"
+        color: Style.colours["start.seven.text"]
     }
 
     PlasmaComponents.Label {
@@ -212,7 +213,7 @@ Item {
             top: titleElement.bottom
         }
         height: implicitHeight
-        color: "#000000"
+        color: Style.colours["start.seven.text"]
         text: ""//model.description || ""
         opacity: listItem.isCurrent ? 0.8 : 0.6
         font: Kirigami.Theme.smallFont

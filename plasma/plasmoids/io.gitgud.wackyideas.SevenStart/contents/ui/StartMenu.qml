@@ -46,10 +46,10 @@ Item {
     readonly property var available: appletRoot ? appletRoot.availablePrograms : ({})
     readonly property bool powerOpen: powerDialog.visible
 
-    // A dark style (XP's dark mode) gets a dark menu with light text, as the
-    // panel's own menu is; 10 and 11 are light in our styles and stay light.
-    readonly property bool dark: Style.dark
-    readonly property color backgroundColor: dark ? "#2b2b30" : "#f1f6fb"
+    // The menu's colours, from the style (COL-003): a light menu with black
+    // text in the light styles, the dark one of XP's night mode. 10 and 11 are
+    // light in our styles and stay light.
+    readonly property color backgroundColor: Style.colours["start.menu.background"]
 
     // Wide enough for the longest item - "Shut down or sign out" with its arrow.
     readonly property int menuWidth: Math.max(Math.round(Kirigami.Units.gridUnit * 18),

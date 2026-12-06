@@ -24,14 +24,12 @@ Item {
     property string text: ""
     property bool separator: false
 
-    // The colours of the jump list (TasksMenu.qml) in the light styles, and of
-    // the panel's own menu in a dark one (XP's dark mode): a dark menu has light
-    // text, the panel menu's separator grey and its blue highlight. 10 and 11
-    // are light in our styles, so this is Style.dark and nothing else.
-    readonly property bool dark: Style.dark
-    property color textColor: dark ? "#f0efe8" : "#000000"
-    property color separatorColor: dark ? "#4a4a50" : "#dce3ea"
-    property color highlightColor: dark ? "#316ac5" : "#cde8ff"
+    // The colours of the jump list (TasksMenu.qml), from the style: a light
+    // menu with black text in the light styles, and in a dark one (XP's night
+    // mode) the panel's dark menu with its separator grey and blue highlight.
+    property color textColor: Style.colours["start.menu.text"]
+    property color separatorColor: Style.colours["start.menu.separator"]
+    property color highlightColor: Style.colours["start.menu.highlight"]
     signal clicked
 
     implicitWidth: label.implicitWidth + Kirigami.Units.largeSpacing * 2

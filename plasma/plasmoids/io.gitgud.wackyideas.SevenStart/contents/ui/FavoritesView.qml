@@ -31,6 +31,7 @@ import org.kde.draganddrop
 
 import org.kde.plasma.private.kicker 0.1 as Kicker
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 
 Item {
     property ListView listView: favoritesView.listView
@@ -112,7 +113,7 @@ Item {
     Rectangle {
         id: dragIndicator
         height: 1
-        color: "#ababab"
+        color: Style.colours["start.seven.dragIndicator"]
         width: parent.width - Kirigami.Units.largeSpacing*2
         visible: dropArea.containsDrag
     }

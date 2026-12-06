@@ -28,38 +28,36 @@ PlasmaCore.Dialog {
 
     readonly property string uiFont: "Tahoma"
 
-    // Luna Blue in light mode, the XPLunaDark colours in dark mode.
-    readonly property var theme: Style.dark ? {
-        body: "#0f1725",
-        header: ["#1d2a41", "#4a6b9c", "#1e2c45", "#182338", "#1c2a42", "#39536f"],
-        avatarFrame: "#3a4356",
-        separator: "#3a4356",
-        shadow: "#0b1220",
-        panelBg: "#141b27",
-        fieldBg: "#1b2230",
-        fieldBorder: "#3c4a63",
-        itemText: "#e6e9f0",
-        placesBg: "#1b2435",
-        placesDivider: "#33415a",
-        placesLine: "#3a5580",
-        placesText: "#cfe0ff",
-        footer: ["#22304a", "#1a2436", "#0f1725"]
-    } : {
-        body: "#1854c2",
-        header: ["#225cc5", "#75abe8", "#1a69d2", "#0c5fcb", "#1b6cd3", "#4792ec"],
-        avatarFrame: "#ccd6eb",
-        separator: "#ffffff",
-        shadow: "#09428b",
-        panelBg: "#ffffff",
-        fieldBg: "#ffffff",
-        fieldBorder: "#7f9db9",
-        itemText: "#373738",
-        placesBg: "#d3e5fa",
-        placesDivider: "#d3d3c8",
-        placesLine: "#81b6ff",
-        placesText: "#0a246a",
-        footer: ["#438be3", "#2577df", "#0c56c0"]
-    }
+    // The colours of this layout, from the style (ST-017, COL-003): every
+    // styles/*.json describes the two-column menu's own colours as
+    // "start.xp.*", so XP's menu in another style is drawn in that style's
+    // colours and no colour of a style lives in this file. In the XP style
+    // they are the measured Luna ones (light and dark).
+    readonly property var theme: ({
+        body: Style.colours["start.xp.body"],
+        header: [Style.colours["start.xp.header0"], Style.colours["start.xp.header1"],
+                 Style.colours["start.xp.header2"], Style.colours["start.xp.header3"],
+                 Style.colours["start.xp.header4"], Style.colours["start.xp.header5"]],
+        headerText: Style.colours["start.xp.headerText"],
+        avatarFrame: Style.colours["start.xp.avatarFrame"],
+        separator: Style.colours["start.xp.separator"],
+        shadow: Style.colours["start.xp.shadow"],
+        panelBg: Style.colours["start.xp.panel"],
+        fieldBg: Style.colours["start.xp.field"],
+        fieldBorder: Style.colours["start.xp.fieldBorder"],
+        itemText: Style.colours["start.xp.text"],
+        hover: Style.colours["start.xp.hover"],
+        hoverText: Style.colours["start.xp.hoverText"],
+        arrow: Style.colours["start.xp.arrow"],
+        placesBg: Style.colours["start.xp.places"],
+        placesDivider: Style.colours["start.xp.placesDivider"],
+        placesLine: Style.colours["start.xp.placesLine"],
+        placesText: Style.colours["start.xp.placesText"],
+        footer: [Style.colours["start.xp.footer0"], Style.colours["start.xp.footer1"],
+                 Style.colours["start.xp.footer2"]],
+        footerText: Style.colours["start.xp.footerText"],
+        accentLine: Style.colours["start.xp.accentLine"]
+    })
 
     location: PlasmaCore.Types.Floating
     flags: Qt.WindowStaysOnTopHint
@@ -154,7 +152,7 @@ PlasmaCore.Dialog {
                 width: 52; height: 52
                 radius: 3
                 color: menu.theme.avatarFrame
-                border { color: "white"; width: 2 }
+                border { color: menu.theme.headerText; width: 2 }
                 Image {
                     id: face
                     anchors { fill: parent; margins: 2 }
@@ -174,7 +172,7 @@ PlasmaCore.Dialog {
                 width: parent.width - x - 8
                 elide: Text.ElideRight
                 text: kuser.fullName || kuser.loginName
-                color: "white"
+                color: menu.theme.headerText
                 style: Text.Raised
                 styleColor: menu.theme.shadow
                 font { family: "Franklin Gothic Medium"; pixelSize: 19; bold: true }
@@ -191,7 +189,7 @@ PlasmaCore.Dialog {
             gradient: Gradient {
                 orientation: Gradient.Horizontal
                 GradientStop { position: 0.0; color: menu.theme.separator }
-                GradientStop { position: 0.5; color: "#ffa148" }
+                GradientStop { position: 0.5; color: menu.theme.accentLine }
                 GradientStop { position: 1.0; color: menu.theme.separator }
             }
         }
@@ -320,7 +318,7 @@ PlasmaCore.Dialog {
                 height: 30
                 width: implicitWidth
                 iconSize: 24
-                textColor: "white"
+                textColor: menu.theme.footerText
             }
 
             Row {

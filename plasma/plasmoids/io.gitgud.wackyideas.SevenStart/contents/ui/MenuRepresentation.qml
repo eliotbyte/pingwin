@@ -39,6 +39,7 @@ import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.kirigami as Kirigami
 
 import org.kde.plasma.private.sessions as Sessions
+import org.aeroshell.style
 
 import Qt5Compat.GraphicalEffects
 
@@ -78,17 +79,21 @@ PlasmaCore.Dialog {
 
     property int animationDuration: Kirigami.Units.longDuration*1.5
 
-	property color leftPanelBackgroundColor: "white"
-	property color leftPanelBorderColor: "#44000000"
-	property color leftPanelSeparatorColor: "#d6e5f5"
-	property color searchPanelSeparatorColor: "#cddbea"
-	property color searchPanelBackgroundColor: "#f1f5fb"
+	// The colours of this layout, from the style (ST-017, COL-003): every
+	// styles/*.json describes the 7 menu's own colours as "start.seven.*", so
+	// this menu in another style is drawn in that style's colours and no colour
+	// of a style lives here. In the 7 style they are the measured Aero ones.
+	property color leftPanelBackgroundColor: Style.colours["start.seven.panel"]
+	property color leftPanelBorderColor: Style.colours["start.seven.panelBorder"]
+	property color leftPanelSeparatorColor: Style.colours["start.seven.separator"]
+	property color searchPanelSeparatorColor: Style.colours["start.seven.searchSeparator"]
+	property color searchPanelBackgroundColor: Style.colours["start.seven.searchPanel"]
 
-	property color searchFieldBackgroundColor: "white"
-	property color searchFieldTextColor: "black"
-	property color searchFieldPlaceholderColor: "#707070"
+	property color searchFieldBackgroundColor: Style.colours["start.seven.field"]
+	property color searchFieldTextColor: Style.colours["start.seven.fieldText"]
+	property color searchFieldPlaceholderColor: Style.colours["start.seven.placeholder"]
 
-	property color shutdownTextColor: "#202020"
+	property color shutdownTextColor: Style.colours["start.seven.shutdownText"]
 
 	// A bunch of references for easier access by child QML elements
 	property alias m_mainPanel: leftSidebar
@@ -410,6 +415,19 @@ PlasmaCore.Dialog {
 			}
 		}
 
+        // The window of the menu. 7's frame is the theme's own glass
+        // (customImagePath in Component.onCompleted); that picture belongs to
+        // the 7 style alone, so in another style the menu is filled flat in
+        // that style's colour instead (ST-017, the same rule as XP's header).
+        Rectangle {
+            id: windowFill
+            anchors.fill: parent
+            anchors.margins: 2
+            radius: 8
+            color: Style.colours["start.seven.window"]
+            visible: Style.family !== "7"
+        }
+
         Rectangle {
 			id: backgroundGradient
 			anchors.fill: parent
@@ -418,13 +436,13 @@ PlasmaCore.Dialog {
 			anchors.rightMargin: 2
 			anchors.bottomMargin: 2
 			gradient: Gradient {
-				GradientStop { position: 0.0; color: "#26000000" }
-				GradientStop { position: 0.11; color: "#53000000" }
-				GradientStop { position: 0.2775; color: "#82000000" }
-				GradientStop { position: 0.445; color: "#99000000" }
-				GradientStop { position: 0.51; color: "#99000000" }
-				GradientStop { position: 0.84; color: "#4f000000" }
-				GradientStop { position: 1.0; color: "#00000000" }
+				GradientStop { position: 0.0; color: Style.colours["start.seven.shadow0"] }
+				GradientStop { position: 0.11; color: Style.colours["start.seven.shadow1"] }
+				GradientStop { position: 0.2775; color: Style.colours["start.seven.shadow2"] }
+				GradientStop { position: 0.445; color: Style.colours["start.seven.shadow3"] }
+				GradientStop { position: 0.51; color: Style.colours["start.seven.shadow4"] }
+				GradientStop { position: 0.84; color: Style.colours["start.seven.shadow5"] }
+				GradientStop { position: 1.0; color: Style.colours["start.seven.shadow6"] }
 			}
 			topLeftRadius: 8
 			topRightRadius: 8
@@ -447,6 +465,14 @@ PlasmaCore.Dialog {
 
 			width:  searching ? searchView.width : root.cellWidth
 
+        	// The glass of the 7 style; another style's menu gets the flat
+        	// colour of its own, with the same contents on it.
+        	Rectangle {
+				anchors.fill: parent
+				color: leftPanelBackgroundColor
+				visible: Style.family !== "7"
+        	}
+
         	CrossFadeBehavior on width {
 				fadeDuration: 200
 			}
@@ -456,8 +482,8 @@ PlasmaCore.Dialog {
         		height: Kirigami.Units.smallSpacing
 
         		gradient: Gradient {
-					GradientStop { position: 0.0; color: "#ccd9ea" }
-					GradientStop { position: 1.0; color: "#f0f4fa" }
+					GradientStop { position: 0.0; color: Style.colours["start.seven.borderLine0"] }
+					GradientStop { position: 1.0; color: Style.colours["start.seven.borderLine1"] }
 				}
 
         	 	anchors { 
@@ -785,7 +811,7 @@ PlasmaCore.Dialog {
 				inputMethodHints: Qt.ImhNoPredictiveText
 				clearButtonShown: false
 				text: ""
-				color: "black"
+				color: root.searchFieldTextColor
 				verticalAlignment: TextInput.AlignTop
 
 				onTextChanged: {
@@ -1360,7 +1386,8 @@ PlasmaCore.Dialog {
 			"shadowBordersSync": false,
 			"shadowEnabled": Plasmoid.configuration.enableShadow,
 			"marginsEnabled": false,
-			"customImagePath": Qt.resolvedUrl("svgs/dialog.svgz"),
+			// The 7 style's glass frame; in another style the menu is filled flat (windowFill above).
+			"customImagePath": Style.family === "7" ? Qt.resolvedUrl("svgs/dialog.svgz") : "",
 		};
 		for (const name in newer) {
 			try { root[name] = newer[name] } catch (e) { }

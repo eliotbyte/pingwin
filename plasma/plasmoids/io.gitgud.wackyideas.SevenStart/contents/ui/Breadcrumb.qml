@@ -23,6 +23,7 @@ import org.kde.plasma.extras 2.0 as PlasmaExtras
 import org.kde.ksvg as KSvg
 
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 //import QtQuick.Controls.Styles.Plasma as Styles
 
 Item {
@@ -61,7 +62,7 @@ Item {
 			horizontalAlignment: Text.AlignHCenter
 			verticalAlignment: Text.AlignVCenter
 			text: crumbRoot.text + " "
-			color: "#404040"
+			color: Style.colours["start.seven.crumbText"]
 			font.underline: heading_ma.enabled && heading_ma.containsMouse
 			level: 5
 
