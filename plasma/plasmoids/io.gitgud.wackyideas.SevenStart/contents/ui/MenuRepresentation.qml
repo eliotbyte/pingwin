@@ -77,6 +77,53 @@ PlasmaCore.Dialog {
     property bool firstTimePopup: false // To make sure the user icon is displayed properly.
     property bool firstTimeShadowSetup: false
 
+    // ---- the places of the side panel (ST-018, T30) ----
+    // Each one is a link, a menu of its folder's own contents (PlacesMenu.qml,
+    // opened beside its row) or not shown; the applet's startPlaceMode() answers
+    // with the user's choice or the default of the style. The rows the setting
+    // does not name (the home folder, the games, the devices...) keep the side
+    // panel's old visibility list.
+    property var placeMenu: null
+
+    function placeVisible(entry) {
+        if (entry.placeId !== undefined && entry.placeId.length > 0) {
+            return kicker.startPlaceMode(entry.placeId) !== "hidden";
+        }
+        return typeof columnItems.sidePanelVisibility[entry.name] !== "undefined";
+    }
+
+    function placeMenuUrl(entry) {
+        if (entry.placeId === undefined || entry.placeId.length === 0 || entry.kind !== "folder") {
+            return "";
+        }
+        return kicker.startPlaceMode(entry.placeId) === "menu" ? entry.executableString : "";
+    }
+
+    function openPlaceMenu(url, rowItem) {
+        if (placeMenu) {
+            placeMenu.closeAll();
+            placeMenu = null;
+        }
+        const level = placeMenuComponent.createObject(root);
+        level.folderUrl = url;
+        level.theme = ({
+            background: Style.colours["start.seven.panel"],
+            text: Style.colours["start.seven.text"],
+            separator: Style.colours["start.seven.separator"],
+            highlight: Style.colours["start.seven.itemHover"],
+            highlightText: Style.colours["start.seven.text"]
+        });
+        level.owner = root;
+        level.rowHeight = 26;
+        level.iconSize = 16;
+        level.anchorItem = rowItem;
+        // The level shows itself when its folder is listed (PlacesMenu.qml),
+        // with its anchor row and its size already set: a window that is up
+        // keeps the place it appeared with.
+        level.revealIfListed();
+        placeMenu = level;
+    }
+
     property int animationDuration: Kirigami.Units.longDuration*1.5
 
 	// The colours of this layout, from the style (ST-017, COL-003): every
@@ -202,6 +249,14 @@ PlasmaCore.Dialog {
     FocusScope {
 		id: mainFocusScope
 		objectName: "MainFocusScope"
+
+		// The window of a place shown as a menu (T30). It is no item: a
+		// Dialog's default property takes only items, so it lives inside the
+		// menu's own focus scope.
+		Component {
+			id: placeMenuComponent
+			PlacesMenu {}
+		}
         Layout.minimumWidth: Math.max(397, root.cellWidth + Kirigami.Units.mediumSpacing + columnItems.width) + Kirigami.Units.mediumSpacing*2
 		Layout.maximumWidth: Math.max(397, root.cellWidth + Kirigami.Units.mediumSpacing + columnItems.width) + Kirigami.Units.mediumSpacing*2
 
@@ -1091,7 +1146,8 @@ PlasmaCore.Dialog {
 						itemIcon: sidePanelModels.firstCategory[index].itemIcon
 						description: sidePanelModels.firstCategory[index].description
 						executableString: sidePanelModels.firstCategory[index].executableString
-						visible: typeof columnItems.sidePanelVisibility[sidePanelModels.firstCategory[index].name] !== "undefined"
+						visible: root.placeVisible(sidePanelModels.firstCategory[index])
+						menuFolder: root.placeMenuUrl(sidePanelModels.firstCategory[index])
 						executeProgram: sidePanelModels.firstCategory[index].executeProgram
 						onVisibleChanged: {
 							separator1.updateVisibility();
@@ -1123,7 +1179,8 @@ PlasmaCore.Dialog {
 						description: sidePanelModels.secondCategory[index].description
 						itemIcon: sidePanelModels.secondCategory[index].itemIcon
 						executableString: sidePanelModels.secondCategory[index].executableString
-						visible: typeof columnItems.sidePanelVisibility[sidePanelModels.secondCategory[index].name] !== "undefined"
+						visible: root.placeVisible(sidePanelModels.secondCategory[index])
+						menuFolder: root.placeMenuUrl(sidePanelModels.secondCategory[index])
 						menuModel: sidePanelModels.secondCategory[index].menuModel
 						executeProgram: sidePanelModels.secondCategory[index].executeProgram
 						onVisibleChanged: {
@@ -1152,7 +1209,8 @@ PlasmaCore.Dialog {
 						description: sidePanelModels.thirdCategory[index].description
 						itemIcon: sidePanelModels.thirdCategory[index].itemIcon
 						executableString: sidePanelModels.thirdCategory[index].executableString
-						visible: typeof columnItems.sidePanelVisibility[sidePanelModels.thirdCategory[index].name] !== "undefined"
+						visible: root.placeVisible(sidePanelModels.thirdCategory[index])
+						menuFolder: root.placeMenuUrl(sidePanelModels.thirdCategory[index])
 						menuModel: sidePanelModels.thirdCategory[index].menuModel
 						executeProgram: sidePanelModels.thirdCategory[index].executeProgram
 						onVisibleChanged: {

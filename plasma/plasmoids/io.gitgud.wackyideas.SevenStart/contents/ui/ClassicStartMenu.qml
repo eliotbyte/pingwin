@@ -54,20 +54,35 @@ PlasmaCore.Dialog {
 
     // What the column lists below the pinned programs. A separator is drawn as
     // a line and skipped by the arrows.
-    readonly property var items: [
-        { key: "programs", text: i18n("Programs"), icon: "applications-other", arrow: true },
-        { key: "documents", text: i18n("Documents"), icon: "folder-documents", arrow: true },
-        { key: "settings", text: i18nc("Start menu item of the classic layout", "Settings"),
-          icon: "preferences-system", arrow: true },
-        { separator: true },
-        { key: "find", text: i18n("Search"), icon: "edit-find" },
-        { key: "help", text: i18n("Help and Support"), icon: "help-browser" },
-        { key: "run", text: i18n("Run..."), icon: "system-run" },
-        { separator: true },
-        { key: "logoff", text: i18nc("Start menu item of the classic layout", "Log Off"), icon: "system-log-out" },
-        { key: "shutdown", text: i18nc("Start menu item of the classic layout", "Shut Down..."),
-          icon: "system-shutdown" }
-    ]
+    // "Documents" and the rows of "Settings" follow the places' settings
+    // (ST-018, T30): a place set to "not shown" is not in the column at all.
+    readonly property var items: {
+        const all = [
+            { key: "programs", text: i18n("Programs"), icon: "applications-other", arrow: true },
+            { key: "documents", text: i18n("Documents"), icon: "folder-documents", arrow: true },
+            { key: "settings", text: i18nc("Start menu item of the classic layout", "Settings"),
+              icon: "preferences-system", arrow: true },
+            { separator: true },
+            { key: "find", text: i18n("Search"), icon: "edit-find" },
+            { key: "help", text: i18n("Help and Support"), icon: "help-browser" },
+            { key: "run", text: i18n("Run..."), icon: "system-run" },
+            { separator: true },
+            { key: "logoff", text: i18nc("Start menu item of the classic layout", "Log Off"), icon: "system-log-out" },
+            { key: "shutdown", text: i18nc("Start menu item of the classic layout", "Shut Down..."),
+              icon: "system-shutdown" }
+        ];
+        const out = [];
+        for (const item of all) {
+            if (item.key === "documents" && plasmoidItem.startPlaceMode("documents") === "hidden") {
+                continue;
+            }
+            if (item.key === "run" && plasmoidItem.startPlaceMode("run") === "hidden") {
+                continue;
+            }
+            out.push(item);
+        }
+        return out;
+    }
 
     readonly property int separatorHeight: 7
     readonly property int pinnedCount: favorites ? favorites.count : 0
@@ -113,6 +128,31 @@ PlasmaCore.Dialog {
 
     // The cascades this menu has opened.
     property var childMenus: []
+    // The open menu of a place ("Документы ▸", T30), one at a time.
+    property var placeMenu: null
+
+    function openPlaceMenu(url, rowItem) {
+        if (placeMenu) {
+            placeMenu.closeAll();
+            placeMenu = null;
+        }
+        const level = placeMenuComponent.createObject(menu);
+        level.folderUrl = url;
+        level.theme = ({
+            background: menu.theme.face,
+            text: menu.theme.text,
+            separator: menu.theme.separator,
+            highlight: menu.theme.highlight,
+            highlightText: menu.theme.highlightText
+        });
+        level.owner = menu;
+        level.rowHeight = 24;
+        level.iconSize = 16;
+        level.anchorItem = rowItem;
+        // The level shows itself when its folder is listed (PlacesMenu.qml).
+        level.revealIfListed();
+        placeMenu = level;
+    }
 
     // The screen the menu is on, for the column's own place and to keep the
     // cascades on it.
@@ -226,16 +266,24 @@ PlasmaCore.Dialog {
         return window;
     }
 
-    // "Settings" opens a short list of its own, Windows XP's classic one.
+    // "Settings" opens a short list of its own, Windows XP's classic one. Its
+    // first two rows are the "Control Panel" and "Network" places (ST-018,
+    // T30): a place set to "not shown" is not in the list.
     function settingsEntries() {
-        return [
-            { text: (Style.family === "10" || Style.family === "11") ? i18n("Settings") : i18n("Control Panel"),
-              icon: "preferences-system", run: "systemsettings" },
-            { text: i18n("Network Connections"), icon: "network-connect", run: "systemsettings kcm_networkmanagement" },
-            { text: i18n("Printers and Faxes"), icon: "printer", run: "systemsettings kcm_printer_manager" },
-            { text: i18n("Taskbar and Start Menu"), icon: "preferences-system-windows",
-              call: "startProperties" }
-        ];
+        const entries = [];
+        const controlPanel = plasmoidItem.startPlace("controlpanel");
+        if (controlPanel && plasmoidItem.startPlaceMode("controlpanel") !== "hidden") {
+            entries.push({ text: (Style.family === "10" || Style.family === "11") ? i18n("Settings") : i18n("Control Panel"),
+                           icon: "preferences-system", run: "systemsettings" });
+        }
+        if (plasmoidItem.startPlaceMode("network") !== "hidden") {
+            entries.push({ text: i18n("Network Connections"), icon: "network-connect",
+                           run: "systemsettings kcm_networkmanagement" });
+        }
+        entries.push({ text: i18n("Printers and Faxes"), icon: "printer", run: "systemsettings kcm_printer_manager" });
+        entries.push({ text: i18n("Taskbar and Start Menu"), icon: "preferences-system-windows",
+                       call: "startProperties" });
+        return entries;
     }
 
     // Opens the cascade of the item at a navigation place, from the row that
@@ -264,6 +312,12 @@ PlasmaCore.Dialog {
             createSubMenu(menu, rowItem, { model: programsTree, triggerModel: programsTree }, takeFocus);
             break;
         case "documents":
+            if (plasmoidItem.startPlaceMode("documents") === "menu") {
+                // "As a menu": the folder's own contents, a cascade of its own
+                // (T30), instead of the files opened recently.
+                openPlaceMenu(plasmoidItem.startPlace("documents").target, rowItem);
+                break;
+            }
             createSubMenu(menu, rowItem, {
                 model: recentDocs,
                 triggerModel: recentDocs,
@@ -435,6 +489,13 @@ PlasmaCore.Dialog {
             ClassicSubMenu {
                 host: menu
             }
+        }
+
+        // The window of a place shown as a menu (T30); its rows come from
+        // PlacesMenu.qml, one level at a time.
+        Component {
+            id: placeMenuComponent
+            PlacesMenu {}
         }
 
         Sessions.SessionManagement { id: session }

@@ -27,6 +27,10 @@ Item {
     property alias textLabel: label
     //text: itemText
     property var menuModel: null
+    // A place shown "as a menu" (ST-018, T30): the URL of its folder, whose
+    // contents open as a cascade beside this row (PlacesMenu.qml) instead of
+    // the row's own link.
+    property string menuFolder: ""
 
     //icon: itemIcon
     width: label.implicitWidth + Kirigami.Units.largeSpacing*2+1
@@ -141,7 +145,7 @@ Item {
 
         imagePath: Qt.resolvedUrl("svgs/arrows.svgz")
         elementId: "group-expander-left"
-        visible: sidePanelDelegate.menuModel !== null
+        visible: sidePanelDelegate.menuModel !== null || sidePanelDelegate.menuFolder.length > 0
     }
 
     onFocusChanged: {
@@ -204,6 +208,10 @@ Item {
             toolTip.hideImmediately();
         }
         onClicked: {
+            if(menuFolder.length > 0) {
+                root.openPlaceMenu(menuFolder, sidePanelDelegate);
+                return;
+            }
             root.visible = false;
             if(executeProgram)
                 executable.exec(executableString);

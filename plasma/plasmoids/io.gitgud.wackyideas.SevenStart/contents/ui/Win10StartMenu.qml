@@ -158,6 +158,9 @@ PlasmaCore.Dialog {
 
     onVisibleChanged: {
         if (visible) {
+            // A place's cascade keeps this menu up while it is open
+            // (PlacesMenu.qml sets this to false and puts it back).
+            hideOnWindowDeactivate = true;
             query = "";
             flyout = "";
             expanded = false;
@@ -236,6 +239,67 @@ PlasmaCore.Dialog {
         menu.visible = false;
     }
 
+    // ---- the places of the strip (ST-018, T30) ----
+    // The folders and the settings of the strip are the applet's places, as
+    // Windows 10's "Choose which folders appear on Start" sets them: shown,
+    // opened as a menu of the folder (PlacesMenu.qml) or not shown. A place the
+    // setting never touched keeps 10's own strip - its two folders and its
+    // settings - so the strip looks as before.
+    readonly property var places: {
+        const places = [];
+        const list = plasmoidItem.startPlaceList;
+        for (let i = 0; i < list.length; ++i) {
+            const mode = plasmoidItem.startPlaceMode(list[i].id);
+            if (mode !== "hidden") {
+                places.push({
+                    id: list[i].id,
+                    label: list[i].label,
+                    icon: list[i].icon,
+                    kind: list[i].kind,
+                    target: list[i].target,
+                    mode: mode
+                });
+            }
+        }
+        return places;
+    }
+    property var placeMenu: null
+
+    function openPlaceMenu(place, rowItem) {
+        if (placeMenu) {
+            placeMenu.closeAll();
+            placeMenu = null;
+        }
+        const level = placeMenuComponent.createObject(null);
+        level.folderUrl = place.target;
+        level.theme = ({
+            background: menu.flyoutColor,
+            text: menu.textColor,
+            separator: menu.flyoutBorderColor,
+            highlight: menu.hoverColor,
+            highlightText: menu.textColor
+        });
+        level.owner = menu;
+        level.rowHeight = 26;
+        level.iconSize = 16;
+        level.anchorItem = rowItem;
+        // The level shows itself when its folder is listed (PlacesMenu.qml).
+        level.revealIfListed();
+        placeMenu = level;
+    }
+
+    function openPlace(place, rowItem) {
+        if (place.mode === "menu" && place.kind === "folder") {
+            openPlaceMenu(place, rowItem);
+            return;
+        }
+        if (place.kind === "run") {
+            run(place.target);
+        } else {
+            openFolder(place.target);
+        }
+    }
+
     // One keystroke at a time: printing starts the search (the menu has no field
     // of its own), Esc closes the search or the menu, Enter starts the first
     // result, the arrows walk the list (ST-002).
@@ -301,6 +365,13 @@ PlasmaCore.Dialog {
 
         // The applications, the places and the tiles. They live inside the
         // mainItem: a PlasmaCore.Dialog's default property takes only items.
+    // The window of a place shown as a menu (T30); its rows come from
+    // PlacesMenu.qml, one level at a time.
+    Component {
+        id: placeMenuComponent
+        PlacesMenu {}
+    }
+
         Kicker.RootModel {
             id: allApps
             appletInterface: menu.plasmoidItem
@@ -570,20 +641,18 @@ PlasmaCore.Dialog {
                     label: kuser.fullName || kuser.loginName
                     onClicked: menu.flyout = menu.flyout === "user" ? "" : "user"
                 }
-                StripRow {
-                    icon: "folder-documents"
-                    label: i18n("Документы")
-                    onClicked: menu.openFolder(StandardPaths.writableLocation(StandardPaths.DocumentsLocation))
-                }
-                StripRow {
-                    icon: "folder-pictures"
-                    label: i18n("Изображения")
-                    onClicked: menu.openFolder(StandardPaths.writableLocation(StandardPaths.PicturesLocation))
-                }
-                StripRow {
-                    icon: "preferences-system"
-                    label: i18n("Параметры")
-                    onClicked: menu.run("systemsettings")
+                // The folder places of the strip, as Windows 10's own setting
+                // lists them (T30): each one shown, opened as a menu or not
+                // shown at all.
+                Repeater {
+                    model: menu.places
+                    delegate: StripRow {
+                        required property var modelData
+                        icon: modelData.icon
+                        label: modelData.label
+                        keepOpen: modelData.mode === "menu"
+                        onClicked: menu.openPlace(modelData, this)
+                    }
                 }
                 // The main power button does what the settings' "Power button
                 // action" says (ST-018); the arrow beside it opens the list of
@@ -895,6 +964,10 @@ PlasmaCore.Dialog {
             property string glyph: ""
             property bool image: false
             property string label: ""
+            // A place shown as a menu keeps the strip open: its cascade is put
+            // beside the strip's full width, and closing it would put the
+            // level over the list (T30).
+            property bool keepOpen: false
             signal clicked
 
             width: menu.expanded ? menu.stripExpandedWidth : menu.stripWidth
@@ -943,7 +1016,7 @@ PlasmaCore.Dialog {
                 onClicked: {
                     stripRow.clicked();
                     // A click on a place closes the open strip, as in Windows.
-                    if (stripRow.glyph === "") menu.expanded = false;
+                    if (stripRow.glyph === "" && !stripRow.keepOpen) menu.expanded = false;
                 }
             }
         }

@@ -74,6 +74,10 @@ PlasmaCore.Dialog {
 
     onVisibleChanged: {
         if (visible) {
+            // A cascade of a place keeps this menu up while it is open
+            // (PlacesMenu.qml sets this to false and puts it back when the
+            // cascade goes).
+            hideOnWindowDeactivate = true;
             allPrograms = false;
             searchField.text = "";
             place();
@@ -92,6 +96,115 @@ PlasmaCore.Dialog {
         menu.visible = false;
     }
 
+    // ---- the places of this column (ST-018, T30) ----
+    // Which of them the column draws and how, from the applet
+    // (main.qml's startPlaceMode): as a link, as a menu of the folder's own
+    // contents (PlacesMenu.qml) or not at all. A place the settings never
+    // touched keeps this layout's own set, so the column looks as before.
+    readonly property var places: {
+        const places = [];
+        const list = plasmoidItem.startPlaceList;
+        for (let i = 0; i < list.length; ++i) {
+            const mode = plasmoidItem.startPlaceMode(list[i].id);
+            if (mode !== "hidden") {
+                places.push({
+                    id: list[i].id,
+                    label: list[i].label,
+                    icon: list[i].icon,
+                    kind: list[i].kind,
+                    target: list[i].target,
+                    mode: mode
+                });
+            }
+        }
+        return places;
+    }
+    // The folders first (XP's bold rows), then the commands of the second
+    // group; a separator between them only when both have rows.
+    readonly property var folderPlaces: {
+        const out = [];
+        for (const place of places) {
+            if (place.kind === "folder") {
+                out.push(place);
+            }
+        }
+        return out;
+    }
+    readonly property var commandPlaces: {
+        const out = [];
+        for (const place of places) {
+            // "Run..." keeps Windows XP's own place at the foot of the column.
+            if (place.kind !== "folder" && place.id !== "run") {
+                out.push(place);
+            }
+        }
+        return out;
+    }
+    // "Выполнить...", the column's last row, and whether the places' setting
+    // still lets it be there.
+    readonly property var runPlace: {
+        for (const place of places) {
+            if (place.id === "run") {
+                return place;
+            }
+        }
+        return null;
+    }
+
+    // The open menu of a place, if any: the column's own, one at a time.
+    property var placeMenu: null
+
+    function openPlaceMenu(place, rowItem) {
+        if (placeMenu) {
+            placeMenu.closeAll();
+            placeMenu = null;
+        }
+        const level = placeMenuComponent.createObject(menu);
+        level.folderUrl = place.target;
+        level.theme = ({
+            background: menu.theme.panelBg,
+            text: menu.theme.itemText,
+            separator: menu.theme.placesLine,
+            highlight: menu.theme.hover,
+            highlightText: menu.theme.hoverText
+        });
+        level.owner = menu;
+        level.rowHeight = 26;
+        level.iconSize = 16;
+        level.anchorItem = rowItem;
+        // The level shows itself when its folder is listed (PlacesMenu.qml).
+        level.revealIfListed();
+        placeMenu = level;
+    }
+
+    // Windows XP names the user's own folders its own way ("Мои документы").
+    function placeLabel(place) {
+        switch (place.id) {
+        case "documents":
+            return i18n("My Documents");
+        case "pictures":
+            return i18n("My Pictures");
+        case "music":
+            return i18n("My Music");
+        case "computer":
+            return i18n("My Computer");
+        default:
+            return place.label;
+        }
+    }
+
+    function openPlace(place, rowItem) {
+        if (place.mode === "menu" && place.kind === "folder") {
+            openPlaceMenu(place, rowItem);
+            return;
+        }
+        if (place.kind === "run") {
+            run(place.target);
+        } else {
+            openFolder(place.target);
+        }
+    }
+
     mainItem: Rectangle {
         id: body
         width: 380
@@ -104,6 +217,13 @@ PlasmaCore.Dialog {
         Keys.onEscapePressed: menu.visible = false
 
         KCoreAddons.KUser { id: kuser }
+
+        // The window of a place shown as a menu (T30); its rows come from
+        // PlacesMenu.qml, one level at a time.
+        Component {
+            id: placeMenuComponent
+            PlacesMenu {}
+        }
         Sessions.SessionManagement { id: session }
         Plasma5Support.DataSource {
             id: executable
@@ -289,16 +409,39 @@ PlasmaCore.Dialog {
                     Rectangle { anchors.centerIn: parent; width: parent.width - 20; height: 1; color: menu.theme.placesLine }
                 }
 
-                Place { bold: true; icon: "folder-documents"; text: i18n("My Documents"); onClicked: menu.openFolder(StandardPaths.writableLocation(StandardPaths.DocumentsLocation)) }
-                Place { bold: true; icon: "folder-pictures"; text: i18n("My Pictures"); onClicked: menu.openFolder(StandardPaths.writableLocation(StandardPaths.PicturesLocation)) }
-                Place { bold: true; icon: "folder-music"; text: i18n("My Music"); onClicked: menu.openFolder(StandardPaths.writableLocation(StandardPaths.MusicLocation)) }
-                Place { bold: true; icon: "computer"; text: i18n("My Computer"); onClicked: menu.openFolder("file:///") }
-                Separator {}
-                Place { icon: "preferences-system"; text: i18n("Control Panel"); onClicked: menu.run("systemsettings") }
+                // The folders, then the commands (T30): the rows are the places
+                // the settings let this column show, and a place set to open as
+                // a menu carries Windows' arrow.
+                Repeater {
+                    model: menu.folderPlaces
+                    delegate: Place {
+                        required property var modelData
+                        bold: true
+                        icon: modelData.icon
+                        text: menu.placeLabel(modelData)
+                        arrow: modelData.mode === "menu" ? "▶" : ""
+                        onClicked: menu.openPlace(modelData, this)
+                    }
+                }
+                Separator { visible: menu.folderPlaces.length > 0 && menu.commandPlaces.length > 0 }
+                Repeater {
+                    model: menu.commandPlaces
+                    delegate: Place {
+                        required property var modelData
+                        icon: modelData.icon
+                        text: modelData.label
+                        onClicked: menu.openPlace(modelData, this)
+                    }
+                }
                 Place { icon: "printer"; text: i18n("Printers and Faxes"); onClicked: menu.run("systemsettings kcm_printer_manager") }
                 Separator {}
                 Place { icon: "help-browser"; text: i18n("Help and Support"); onClicked: menu.openFolder("https://docs.kde.org/") }
-                Place { icon: "system-run"; text: i18n("Run..."); onClicked: menu.run("krunner") }
+                Place {
+                    visible: menu.runPlace !== null
+                    icon: "system-run"
+                    text: i18n("Run...")
+                    onClicked: menu.openPlace(menu.runPlace, this)
+                }
             }
         }
 

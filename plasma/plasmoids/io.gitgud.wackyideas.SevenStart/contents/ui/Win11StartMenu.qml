@@ -128,6 +128,9 @@ PlasmaCore.Dialog {
 
     onVisibleChanged: {
         if (visible) {
+            // A place's cascade keeps this menu up while it is open
+            // (PlacesMenu.qml sets this to false and puts it back).
+            hideOnWindowDeactivate = true;
             allAppsView = false;
             flyout = "";
             resultIndex = 0;
@@ -156,6 +159,63 @@ PlasmaCore.Dialog {
     }
     function runnerResults() {
         return runnerModel.count > 0 ? runnerModel.modelForRow(0) : null;
+    }
+
+    // ---- the row of folders in the strip (ST-018, T30) ----
+    // Windows 11's own "Folders" switch: the icons beside the power button, one
+    // per place, each a link or a menu of the folder (PlacesMenu.qml). Off by
+    // default - 11's Start has no such row until it is asked for.
+    readonly property var places: {
+        const places = [];
+        const list = plasmoidItem.startPlaceList;
+        for (let i = 0; i < list.length; ++i) {
+            const mode = plasmoidItem.startPlaceMode(list[i].id);
+            // The row is Windows 11's "Folders": folders only, no commands.
+            if (mode !== "hidden" && list[i].kind === "folder") {
+                places.push({
+                    id: list[i].id,
+                    label: list[i].label,
+                    icon: list[i].icon,
+                    kind: list[i].kind,
+                    target: list[i].target,
+                    mode: mode
+                });
+            }
+        }
+        return places;
+    }
+    property var placeMenu: null
+
+    function openPlaceMenu(place, rowItem) {
+        if (placeMenu) {
+            placeMenu.closeAll();
+            placeMenu = null;
+        }
+        const level = placeMenuComponent.createObject(menu);
+        level.folderUrl = place.target;
+        level.theme = ({
+            background: menu.flyoutColor,
+            text: menu.textColor,
+            separator: menu.borderColor,
+            highlight: menu.hoverColor,
+            highlightText: menu.textColor
+        });
+        level.owner = menu;
+        level.rowHeight = 26;
+        level.iconSize = 16;
+        level.anchorItem = rowItem;
+        // The level shows itself when its folder is listed (PlacesMenu.qml).
+        level.revealIfListed();
+        placeMenu = level;
+    }
+
+    function openPlace(place, rowItem) {
+        if (place.mode === "menu" && place.kind === "folder") {
+            openPlaceMenu(place, rowItem);
+            return;
+        }
+        Qt.openUrlExternally(place.target);
+        menu.visible = false;
     }
 
     // Esc steps back one thing at a time, as in Windows: the search, the "all
@@ -194,6 +254,14 @@ PlasmaCore.Dialog {
             showPowerSession: false
             Component.onCompleted: refresh()
         }
+
+        // The window of a place shown as a menu (T30); its rows come from
+        // PlacesMenu.qml, one level at a time.
+        Component {
+            id: placeMenuComponent
+            PlacesMenu {}
+        }
+
         // "Recommended": what was opened recently. `AppsAndDocs` is the closest
         // the model offers to Windows 11, which recommends recently added apps
         // as well as files; `OnlyDocs` showed nothing at all on the stand.
@@ -713,6 +781,7 @@ PlasmaCore.Dialog {
             // flyout above the strip. The button itself does what the settings'
             // "Power button action" says (ST-018).
             Item {
+                id: powerMore
                 anchors { right: powerButton.left; rightMargin: 2; verticalCenter: powerButton.verticalCenter }
                 width: 20
                 height: 40
@@ -733,6 +802,45 @@ PlasmaCore.Dialog {
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: menu.flyout = menu.flyout === "power" ? "" : "power"
+                }
+            }
+
+            // The row of folders beside the power button (ST-018, T30): only
+            // the places the settings show, nothing until one is asked for.
+            Row {
+                id: folderRow
+                anchors { right: powerMore.left; rightMargin: 8; verticalCenter: powerButton.verticalCenter }
+                spacing: 4
+                visible: menu.places.length > 0
+
+                Repeater {
+                    model: menu.places
+                    delegate: Item {
+                        id: folderButton
+                        required property var modelData
+
+                        width: 40
+                        height: 40
+
+                        Rectangle {
+                            anchors.fill: parent
+                            radius: 4
+                            color: folderMouse.containsMouse ? menu.hoverColor : "transparent"
+                        }
+                        Kirigami.Icon {
+                            anchors.centerIn: parent
+                            width: 18
+                            height: 18
+                            source: folderButton.modelData.icon
+                            color: menu.textColor
+                        }
+                        MouseArea {
+                            id: folderMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: menu.openPlace(folderButton.modelData, folderButton)
+                        }
+                    }
                 }
             }
         }
