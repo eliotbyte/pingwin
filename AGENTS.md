@@ -936,3 +936,38 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   height changes (XP's bar is 30 px in some runs, 40 in others); a click at the
   previous place lands under the window, closes it, and looks like "Apply wrote
   nothing". Take a shot before clicking there.
+
+## Start menu layouts (T28)
+
+- The menu's layout is `startLayout` in SevenStart's `main.xml`: `auto` (the style's own,
+  the default), `xp`, `seven`, `ten`, `eleven`. `CompactRepresentation.qml` picks the menu by
+  it (`styleLayout` + `startLayout`); the **button** stays the style's own (ST-017), so in XP
+  the green "start" opens the 10 menu when the layout says so.
+- XP's own button toggles its own menu inside `XpStart.qml` (a protected file). When the
+  layout is another one, `CompactRepresentation` therefore puts a `MouseArea` over it that
+  takes the left click (and the right one: the same `StartMenu`), so the chosen layout opens.
+  XP's `XpStartMenu` is instantiated by `CompactRepresentation` for the case "layout xp, style
+  not XP"; `button: root` places it.
+- Every style describes the colours of **all four** layouts in its `colour.derived`
+  (`start.*` for 10's menu, `start.xp.*`, `start.seven.*`, `start.eleven.*`); a style that
+  leaves them out logs `Unable to assign [undefined] to QColor`. XP, 7 and 11 used to hold
+  the 10 menu's dark numbers (T31, to avoid that warning); since T28 they are their own
+  (Luna cream, Aero glass, Win11 grey), which is what "the 10 layout in XP" draws.
+- The 7 dash is drawn from its own theme SVG art (`svgs/background.svg`, `svgs/dialog.svgz`
+  as `customImagePath`, `menuitem.svg` hover). That art belongs to the 7 style alone: in
+  another style `windowFill` / a flat rectangle inside `backgroundRect` fills the menu with
+  `start.seven.window` / `start.seven.panel`, otherwise the menu was 7's white glass with the
+  style's light text on it (invisible).
+- Stand: the scenes `start-xp`, `start-seven`, `start-ten`, `start-eleven` write the key with
+  a desktop script and restart plasmashell - a desktop script's `writeConfig` does not reach
+  the running applet's `Plasmoid.configuration` (the settings window's does, that is the same
+  `KConfigPropertyMap`, so the switch applies at once there). `tools/vm/layoutsheet.py` builds
+  the 5 styles x 4 layouts sheet.
+- Two traps in that stand tooling: `systemctl --user restart plasma-plasmashell` counts against
+  systemd's start limit - a run of 20 layout switches ends with "start request repeated too
+  quickly" and a dead shell, so `reset-failed` first; and after a restart the PlasmaShell
+  object answers `evaluateScript` only 20-50 s later, so `wait_plasma()` polls until it does
+  instead of sleeping a fixed 8 s.
+- The layout list on the Start menu page has its own row (label + list + a drawn scheme of the
+  layout, `StartLayoutPreview.qml`). Keep it to one row: the 10/11 page already fills a 768 px
+  screen, and a line above the list pushed "Restore defaults" off the bottom.
