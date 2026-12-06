@@ -211,6 +211,7 @@ def apply(name, s):
     ssh(name, "sudo -n loginctl unlock-sessions", check=False)
     ssh(name, f"aeroshell-style apply --family {shlex.quote(s['family'])} "
               f"--variant {shlex.quote(s['variant'])} --mode {shlex.quote(s['mode'])}")
+    PANEL["family"] = s["family"]
     apply_visuals(name, s)
     time.sleep(6)  # plasmashell reloads the theme, KWin the decoration
     read_panel(name)
@@ -435,6 +436,59 @@ def taskbar_settings_start(q, scr):
     time.sleep(0.8)
 
 
+def window_geometry(name, caption_part):
+    """(x, y, width, height) of the window whose caption holds caption_part.
+
+    KWin's scripting API reads a window's frame geometry (writing it is not
+    possible from its scripting engine, which has no Qt.rect), and the script's
+    print() lands in the journal. A scene that has to click inside a window of
+    our own uses this: the window's place on the screen depends on its size, so
+    a click at a fixed spot of the screen would miss after any change of it.
+    """
+    script = ("const ws = workspace.windowList ? workspace.windowList() : workspace.clientList();"
+              "for (let i = 0; i < ws.length; i++) { const w = ws[i];"
+              f" if (String(w.caption).indexOf({json.dumps(caption_part, ensure_ascii=False)}) >= 0) {{"
+              " const g = w.frameGeometry;"
+              " print(\"ATP-GEO \" + g.x + \" \" + g.y + \" \" + g.width + \" \" + g.height); } }")
+    ssh(name, "printf '%s\\n' " + shlex.quote(script) + " > /tmp/atp-geometry.js; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript /tmp/atp-geometry.js >/dev/null; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start")
+    time.sleep(1.0)
+    out = ssh(name, 'journalctl --user -o cat --since "-20s" 2>/dev/null | grep "ATP-GEO " | tail -1')
+    m = re.search(r"ATP-GEO (\d+) (\d+) (\d+) (\d+)", out)
+    if not m:
+        sys.exit(f"window_geometry: no window \"{caption_part}\" on {name}")
+    return tuple(int(v) for v in m.groups())
+
+
+# Where "Customize…" (XP, 7) / the "Select which icons…" link (10, 11) sits
+# inside the taskbar settings window, in pixels from its top left corner: the
+# property sheet puts the button at the right end of the notification area's
+# group, the settings page the link under its switch. Measured on the stand's
+# shots (the window's own size and place come from window_geometry()).
+CUSTOMIZE_LINK = {
+    "xp": (484, 289),
+    "7": (490, 363),
+    "10": (120, 387),
+    "11": (120, 381),
+}
+
+
+def notification_settings(q, scr):
+    """The notification area's icons window (T13): Windows opens it from the
+    "Customize…" button of the properties sheet / the "Select which icons…"
+    link of the settings page, and so does this scene.
+
+    The click goes by the window's own geometry, which KWin's scripting API
+    reads: the sheet's place depends on its size, and its size on the style.
+    """
+    taskbar_settings(q, scr)
+    x, y, w, h = window_geometry(VM["name"], "панели задач")
+    dx, dy = CUSTOMIZE_LINK.get(PANEL.get("family"), CUSTOMIZE_LINK["7"])
+    q.click(x + dx, y + dy, scr)
+    time.sleep(1.6)
+
+
 def open_dolphin():
     """Dolphin in the home folder: a Qt widgets window, drawn by our QStyle."""
     ssh(VM["name"], "pkill -x dolphin; (setsid dolphin --new-window ~ >/dev/null 2>&1 &)", check=False)
@@ -627,6 +681,7 @@ SCENES = {
     "panel-menu": panel_menu,
     "taskbar-settings": taskbar_settings,
     "taskbar-settings-start": taskbar_settings_start,
+    "notification-settings": notification_settings,
     "start-hover": start_hover,
     "start": start,
     "start-menu-rclick": start_menu_rclick,
