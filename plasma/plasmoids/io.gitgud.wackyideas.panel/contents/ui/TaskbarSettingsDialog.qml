@@ -69,6 +69,41 @@ Window {
     property bool showDesktopButton: true
     property int panelLocation: PlasmaCore.Types.BottomEdge
 
+    // What the settings were when the window opened and after its last Apply:
+    // Windows' Apply is live only while a setting differs from that, and dead
+    // again once it has written them. A setting the view changes only writes
+    // this object's property, so nothing is applied before Apply / OK (10 and
+    // 11 apply at once, and have no Apply button).
+    property var appliedSettings: ({})
+
+    readonly property bool changed: {
+        const was = appliedSettings;
+        return was.locked !== undefined
+            && (locked !== was.locked
+                || autohide !== was.autohide
+                || smallButtons !== was.smallButtons
+                || labels !== was.labels
+                || grouping !== was.grouping
+                || search !== was.search
+                || hideInactive !== was.hideInactive
+                || showDesktopButton !== was.showDesktopButton
+                || panelLocation !== was.panelLocation);
+    }
+
+    function snapshot() {
+        return {
+            locked: locked,
+            autohide: autohide,
+            smallButtons: smallButtons,
+            labels: labels,
+            grouping: grouping,
+            search: search,
+            hideInactive: hideInactive,
+            showDesktopButton: showDesktopButton,
+            panelLocation: panelLocation
+        };
+    }
+
     function tabsConfig() {
         return panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.seventasks") : null;
     }
@@ -102,6 +137,10 @@ Window {
         hiddenInline = tray ? tray.hiddenArea === "panel" : false;
         showDesktopButton = Plasmoid.configuration.showDesktopButton !== false;
         panelLocation = panelRoot && panelRoot.panel ? panelRoot.panel.location : PlasmaCore.Types.BottomEdge;
+        appliedSettings = snapshot();
+        if (loader.item && loader.item.sync) {
+            loader.item.sync();
+        }
     }
 
     // Write every setting; the views call it from Apply (XP, 7) or after each
@@ -152,6 +191,7 @@ Window {
         if (panelRoot && panelRoot.applyLock) {
             panelRoot.applyLock();
         }
+        appliedSettings = snapshot();
     }
 
     // Windows' OK: write and close.
@@ -185,6 +225,13 @@ Window {
         anchors.fill: parent
         source: dialog.classic ? Qt.resolvedUrl("TaskbarPropertiesClassic.qml")
                                : Qt.resolvedUrl("TaskbarSettingsPage.qml")
-        onLoaded: item.dialog = dialog
+        onLoaded: {
+            item.dialog = dialog;
+            // The property sheet puts its check boxes and its picture to the
+            // settings the window opened with.
+            if (item.sync) {
+                item.sync();
+            }
+        }
     }
 }

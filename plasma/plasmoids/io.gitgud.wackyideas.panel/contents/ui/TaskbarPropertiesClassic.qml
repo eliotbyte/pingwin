@@ -41,6 +41,25 @@ Item {
     readonly property color disabledTextColour: styleDark ? "#8d8b82" : "#6d6d6d"
     readonly property color borderColour: styleDark ? "#4a4a50" : "#7f9db9"
 
+    // The preview's bar, in the style's own colours: XP's Luna blue, Aero's
+    // glass — the panel's own, as the stand's shots of the bar show them.
+    readonly property color barTop: styleDark ? (seven ? "#2a5d87" : "#2d4976")
+                                              : (seven ? "#4fa8d8" : "#3f86e8")
+    readonly property color barBottom: styleDark ? (seven ? "#10263d" : "#172848")
+                                                 : (seven ? "#0e55a2" : "#2764e0")
+    readonly property color startTop: seven ? (styleDark ? "#7fa8cc" : "#dfefff") : "#5bad4f"
+    readonly property color startBottom: seven ? (styleDark ? "#1d4a75" : "#2f7fd0") : "#2f8a2c"
+    readonly property color startEdge: seven ? (styleDark ? "#16334d" : "#8fc0e8") : "#3e8b34"
+    readonly property color taskTop: styleDark ? (seven ? "#3d6f99" : "#263e69")
+                                               : (seven ? "#5fb3e0" : "#3b82e6")
+    readonly property color taskBottom: styleDark ? (seven ? "#1c3b56" : "#1b2e51")
+                                                  : (seven ? "#1264b4" : "#2a69de")
+    readonly property color taskEdge: styleDark ? "#5a7fa3" : (seven ? "#9fd8f2" : "#5b9bef")
+    readonly property color trayColour: styleDark ? (seven ? "#0b1a29" : "#254071")
+                                                  : (seven ? "#0e4d92" : "#159fec")
+    readonly property color barText: "#ffffff"
+    readonly property color trayText: "#ffffff"
+
     // Wide enough for 7's drop-down lists and the long group title without
     // eliding either (a Windows dialog is narrower only because its 9 pt face
     // is; ours is the desktop's, a size larger).
@@ -49,6 +68,53 @@ Item {
 
     function nextTab() {
         tabs.currentIndex = (tabs.currentIndex + 1) % tabs.count;
+    }
+
+    // What the picture of the taskbar shows: the settings, pushed here by
+    // sync() when the window opens and by every check box under the picture as
+    // it changes. A binding of this file's own to dialog's properties would be
+    // evaluated before the dialog is handed over (undefined) and does not
+    // follow it afterwards.
+    property bool previewLocked: true
+    property bool previewGrouping: true
+    property bool previewSmall: false
+
+    // Put the control back to what the settings say: a click on a check box or
+    // a list breaks the one-way binding that set it, and the window reads its
+    // settings again every time it opens.
+    function sync() {
+        if (!dialog) {
+            return;
+        }
+        previewLocked = dialog.locked;
+        previewGrouping = dialog.grouping;
+        previewSmall = dialog.smallButtons;
+        lockedCheck.setChecked(dialog.locked);
+        autohideCheck.setChecked(dialog.autohide);
+        smallCheck.setChecked(dialog.smallButtons);
+        groupingCheck.setChecked(dialog.grouping);
+        hideInactiveCheck.setChecked(dialog.hideInactive);
+        showDesktopCheck.setChecked(dialog.showDesktopButton);
+        searchCheck.setChecked(dialog.search);
+        locationBox.currentIndex = locationIndex(dialog.panelLocation);
+        buttonsBox.currentIndex = !dialog.grouping ? 2 : (dialog.labels ? 1 : 0);
+        // Windows builds its property sheet anew and shows its first tab;
+        // ours is one window kept alive, and the last tab is still selected in
+        // it after a reopen.
+        tabs.currentIndex = 0;
+    }
+
+    function locationIndex(location) {
+        switch (location) {
+        case PlasmaCore.Types.TopEdge:
+            return 3;
+        case PlasmaCore.Types.LeftEdge:
+            return 1;
+        case PlasmaCore.Types.RightEdge:
+            return 2;
+        default:
+            return 0;
+        }
     }
 
     // Windows' group box: its name in the sheet's text colour on the frame.
@@ -87,6 +153,14 @@ Item {
         property alias text: label.text
         property bool checked: false
         signal toggled()
+
+        // The value is written back from here, never only read: a click on the
+        // box breaks whatever bound its `checked`, so the window's sync() puts
+        // every box back to what the settings say through this.
+        function setChecked(value) {
+            checked = value;
+            box.checked = value;
+        }
 
         spacing: Kirigami.Units.smallSpacing
 
@@ -157,37 +231,217 @@ Item {
                         name: i18n("Taskbar appearance")
                         Layout.topMargin: Kirigami.Units.smallSpacing
 
-                        // Windows' preview of the taskbar: the frame stands in
-                        // for XP's picture of the bar; T13 keeps it empty.
+                        // Windows' picture of the taskbar: a piece of the
+                        // style's own bar — Start, two task buttons, the
+                        // notification area — that changes with the check boxes
+                        // below it, as XP's bitmap does: a locked bar shows its
+                        // grip, "group similar taskbar buttons" merges the two
+                        // buttons into one, and 7's small icons make the bar
+                        // lower. XP's own picture is a bitmap of one Luna
+                        // variant; this is drawn, so it follows the style, its
+                        // dark mode and its size.
                         Rectangle {
+                            id: preview
                             Layout.fillWidth: true
-                            Layout.preferredHeight: Kirigami.Units.gridUnit * 1.8
+                            Layout.topMargin: Kirigami.Units.smallSpacing
+                            implicitHeight: bar.height + Kirigami.Units.smallSpacing * 2
                             color: view.pageColour
                             border.width: 1
                             border.color: view.borderColour
+
+                            readonly property bool small: view.previewSmall
+                            readonly property int barHeight: small ? 24 : 30
+                            readonly property int inner: barHeight - 4
+                            readonly property int fontSize: Math.round(inner * 0.38)
+
+                            Rectangle {
+                                id: bar
+                                anchors.left: parent.left
+                                anchors.right: parent.right
+                                anchors.verticalCenter: parent.verticalCenter
+                                height: preview.barHeight
+                                clip: true
+                                gradient: Gradient {
+                                    GradientStop { position: 0.0; color: view.barTop }
+                                    GradientStop { position: 1.0; color: view.barBottom }
+                                }
+
+                                RowLayout {
+                                    anchors.fill: parent
+                                    anchors.margins: 2
+                                    spacing: 3
+
+                                    // The grip of a bar that cannot be dragged
+                                    // (XP draws it while the bar is locked).
+                                    Row {
+                                        Layout.alignment: Qt.AlignVCenter
+                                        spacing: 2
+                                        visible: view.previewLocked
+                                        Repeater {
+                                            model: 3
+                                            Rectangle {
+                                                width: 3
+                                                height: preview.inner - 10
+                                                radius: 1
+                                                color: "#80ffffff"
+                                            }
+                                        }
+                                    }
+
+                                    // ---- Start ----
+                                    Rectangle {
+                                        visible: !view.seven
+                                        Layout.preferredWidth: preview.inner * 1.4
+                                        Layout.preferredHeight: preview.inner
+                                        radius: 4
+                                        border.width: 1
+                                        border.color: view.startEdge
+                                        gradient: Gradient {
+                                            GradientStop { position: 0.0; color: view.startTop }
+                                            GradientStop { position: 1.0; color: view.startBottom }
+                                        }
+                                        Text {
+                                            anchors.centerIn: parent
+                                            // XP's own label is English in every language.
+                                            text: "start"
+                                            color: "white"
+                                            font.bold: true
+                                            font.italic: true
+                                            font.pixelSize: preview.fontSize
+                                        }
+                                    }
+                                    // 7's orb.
+                                    Rectangle {
+                                        visible: view.seven
+                                        Layout.preferredWidth: preview.inner
+                                        Layout.preferredHeight: preview.inner
+                                        radius: width / 2
+                                        border.width: 1
+                                        border.color: view.startEdge
+                                        gradient: Gradient {
+                                            GradientStop { position: 0.0; color: view.startTop }
+                                            GradientStop { position: 1.0; color: view.startBottom }
+                                        }
+                                    }
+
+                                    // ---- the task buttons: two, or one when grouped ----
+                                    Rectangle {
+                                        visible: view.previewGrouping
+                                        Layout.fillWidth: true
+                                        Layout.fillHeight: true
+                                        radius: 2
+                                        border.width: 1
+                                        border.color: view.taskEdge
+                                        gradient: Gradient {
+                                            GradientStop { position: 0.0; color: view.taskTop }
+                                            GradientStop { position: 1.0; color: view.taskBottom }
+                                        }
+
+                                        RowLayout {
+                                            anchors.fill: parent
+                                            anchors.leftMargin: 4
+                                            anchors.rightMargin: 4
+                                            spacing: 3
+
+                                            Text {
+                                                Layout.fillWidth: true
+                                                text: i18n("Documents")
+                                                color: view.barText
+                                                font.pixelSize: preview.fontSize
+                                                elide: Text.ElideRight
+                                            }
+                                            Rectangle {
+                                                Layout.preferredWidth: 1
+                                                Layout.fillHeight: true
+                                                Layout.topMargin: 4
+                                                Layout.bottomMargin: 4
+                                                color: view.taskEdge
+                                            }
+                                            Text {
+                                                Layout.fillWidth: true
+                                                text: i18n("My Computer")
+                                                color: view.barText
+                                                font.pixelSize: preview.fontSize
+                                                elide: Text.ElideRight
+                                            }
+                                        }
+                                    }
+                                    Repeater {
+                                        model: view.previewGrouping ? 0 : 2
+
+                                        Rectangle {
+                                            Layout.fillWidth: true
+                                            Layout.fillHeight: true
+                                            radius: 2
+                                            border.width: 1
+                                            border.color: view.taskEdge
+                                            gradient: Gradient {
+                                                GradientStop { position: 0.0; color: view.taskTop }
+                                                GradientStop { position: 1.0; color: view.taskBottom }
+                                            }
+                                            Text {
+                                                anchors.fill: parent
+                                                anchors.leftMargin: 4
+                                                anchors.rightMargin: 4
+                                                verticalAlignment: Text.AlignVCenter
+                                                text: index === 0 ? i18n("Documents") : i18n("My Computer")
+                                                color: view.barText
+                                                font.pixelSize: preview.fontSize
+                                                elide: Text.ElideRight
+                                            }
+                                        }
+                                    }
+
+                                    // ---- the notification area ----
+                                    Rectangle {
+                                        Layout.preferredWidth: preview.inner * 2.4
+                                        Layout.preferredHeight: preview.inner
+                                        radius: view.seven ? 2 : 4
+                                        color: view.trayColour
+                                        Text {
+                                            anchors.fill: parent
+                                            anchors.rightMargin: 4
+                                            horizontalAlignment: Text.AlignRight
+                                            verticalAlignment: Text.AlignVCenter
+                                            text: "17:24"
+                                            color: view.trayText
+                                            font.pixelSize: preview.fontSize
+                                        }
+                                    }
+                                }
+                            }
                         }
 
                         Check {
+                            id: lockedCheck
                             text: i18nc("Check box of the taskbar properties", "Lock the taskbar")
-                            checked: view.dialog.locked
-                            onToggled: view.dialog.locked = checked
+                            onToggled: {
+                                view.dialog.locked = checked;
+                                view.previewLocked = checked;
+                            }
                         }
                         Check {
+                            id: autohideCheck
                             text: i18n("Auto-hide the taskbar")
-                            checked: view.dialog.autohide
                             onToggled: view.dialog.autohide = checked
                         }
                         Check {
+                            id: smallCheck
                             visible: view.seven
                             text: i18n("Use small icons")
-                            checked: view.dialog.smallButtons
-                            onToggled: view.dialog.smallButtons = checked
+                            onToggled: {
+                                view.dialog.smallButtons = checked;
+                                view.previewSmall = checked;
+                            }
                         }
                         Check {
+                            id: groupingCheck
                             visible: !view.seven
                             text: i18n("Group similar taskbar buttons")
-                            checked: view.dialog.grouping
-                            onToggled: view.dialog.grouping = checked
+                            onToggled: {
+                                view.dialog.grouping = checked;
+                                view.previewGrouping = checked;
+                            }
                         }
 
                         // 7 has drop-down lists where XP had check boxes.
@@ -206,18 +460,10 @@ Item {
                                 id: locationBox
                                 Layout.preferredWidth: Kirigami.Units.gridUnit * 14
                                 model: [i18n("Bottom"), i18n("Left"), i18n("Right"), i18n("Top")]
-                                currentIndex: {
-                                    switch (view.dialog.panelLocation) {
-                                    case PlasmaCore.Types.TopEdge:
-                                        return 3;
-                                    case PlasmaCore.Types.LeftEdge:
-                                        return 1;
-                                    case PlasmaCore.Types.RightEdge:
-                                        return 2;
-                                    default:
-                                        return 0;
-                                    }
-                                }
+                                // sync() puts the current edge in; a binding
+                                // here would run before the dialog is handed
+                                // over.
+                                currentIndex: 0
                                 onActivated: (index) => {
                                     view.dialog.panelLocation = [
                                         PlasmaCore.Types.BottomEdge,
@@ -238,11 +484,11 @@ Item {
                                 model: [i18n("Always combine, hide labels"),
                                         i18n("Always combine"),
                                         i18n("Never combine")]
-                                currentIndex: !view.dialog.grouping ? 2
-                                    : (view.dialog.labels ? 1 : 0)
+                                currentIndex: 0
                                 onActivated: (index) => {
                                     view.dialog.grouping = index !== 2;
                                     view.dialog.labels = index !== 0;
+                                    view.previewGrouping = view.dialog.grouping;
                                 }
                             }
                         }
@@ -252,8 +498,8 @@ Item {
                         name: i18n("Notification area")
 
                         Check {
+                            id: hideInactiveCheck
                             text: i18n("Hide inactive icons")
-                            checked: view.dialog.hideInactive
                             onToggled: view.dialog.hideInactive = checked
                         }
                         QQC2.Button {
@@ -268,8 +514,8 @@ Item {
                         name: i18n("Use Aero Peek to preview the desktop")
 
                         Check {
+                            id: showDesktopCheck
                             text: i18n("Show the Show Desktop button")
-                            checked: view.dialog.showDesktopButton
                             onToggled: view.dialog.showDesktopButton = checked
                         }
                     }
@@ -289,8 +535,8 @@ Item {
                         Layout.topMargin: Kirigami.Units.smallSpacing
 
                         Check {
+                            id: searchCheck
                             text: i18n("Search box in the Start menu")
-                            checked: view.dialog.search
                             onToggled: view.dialog.search = checked
                         }
                     }
@@ -314,7 +560,10 @@ Item {
                 onClicked: view.dialog.reject()
             }
             QQC2.Button {
+                // Windows' Apply is live only while a setting differs from what
+                // the window read, and dead again right after it has written.
                 text: i18n("Apply")
+                enabled: view.dialog.changed
                 onClicked: view.dialog.apply()
             }
         }
