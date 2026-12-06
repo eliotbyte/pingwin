@@ -132,9 +132,10 @@ def wait_plasma(name, tries=150):
     sys.exit(f"{name}: plasmashell did not come back")
 
 
-LAYOUT_SCENES = {"start-xp", "start-seven", "start-ten", "start-eleven",
+LAYOUT_SCENES = {"start-xp", "start-seven", "start-ten", "start-eleven", "start-classic",
+                 "start-classic-programs",
                  "start-search-xp", "start-search-seven", "start-search-ten",
-                 "start-search-eleven"}
+                 "start-search-eleven", "start-search-classic"}
 
 
 def ssh(name, script, check=True):
@@ -316,6 +317,31 @@ def start_eleven(q, scr):
     start_layout(q, scr, "eleven")
 
 
+def start_classic(q, scr):
+    """Start in the classic single column (ST-016, T29), whatever the style's own is."""
+    start_layout(q, scr, "classic")
+
+
+def start_classic_programs(q, scr):
+    """The classic menu with "Programs" open as a cascade of its own window (T29).
+
+    The rows are walked by the keyboard rather than clicked: how many pinned
+    programs the stand has decides where the column's items start, while the
+    eight items below them are fixed - Up from nothing selects the last one
+    ("Shut Down...") and seven more land on "Programs", wherever it begins.
+    Right opens its cascade.
+    """
+    set_start_layout(VM["name"], "classic")
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+    q.key("meta_l")
+    time.sleep(1.4)
+    for _ in range(8):
+        q.key("up")
+        time.sleep(0.15)
+    q.key("right")
+    time.sleep(1.2)
+
+
 # The search of each layout (ST-002): the same typing as start-search, in the
 # layout the scene names. The results replace the list of every one of the four
 # menus (T28).
@@ -339,6 +365,10 @@ def start_search_ten(q, scr):
 
 def start_search_eleven(q, scr):
     start_search_layout(q, scr, "eleven")
+
+
+def start_search_classic(q, scr):
+    start_search_layout(q, scr, "classic")
 
 
 def start_hover(q, scr):
@@ -806,10 +836,13 @@ SCENES = {
     "start-seven": start_seven,
     "start-ten": start_ten,
     "start-eleven": start_eleven,
+    "start-classic": start_classic,
+    "start-classic-programs": start_classic_programs,
     "start-search-xp": start_search_xp,
     "start-search-seven": start_search_seven,
     "start-search-ten": start_search_ten,
     "start-search-eleven": start_search_eleven,
+    "start-search-classic": start_search_classic,
     "start-menu-rclick": start_menu_rclick,
     "start-properties": start_properties,
     "start-key": start_key,
