@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 20:44+0300\n"
+"POT-Creation-Date: 2026-12-06 21:54+0300\n"
 "PO-Revision-Date: 2026-12-06 10:00+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -47,6 +47,34 @@ msgstr "&Показать рабочий стол"
 
 msgid "Lock the taskbar"
 msgstr "&Закрепить панель задач"
+
+msgid "Customize Start Menu"
+msgstr "Настройка меню «Пуск»"
+
+msgid "Start menu items:"
+msgstr "Элементы меню «Пуск»:"
+
+msgid "Display as a link"
+msgstr "Отображать как ссылку"
+
+msgid "Display as a menu"
+msgstr "Отображать как меню"
+
+msgid "Don't display this item"
+msgstr "Не отображать этот элемент"
+
+msgid ""
+"A place shown as a menu opens its folder's contents as a cascade, as "
+"Windows' menus do."
+msgstr ""
+"Место, показанное как меню, раскрывает содержимое своей папки каскадом, как "
+"меню Windows."
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "Cancel"
+msgstr "Отмена"
 
 msgid "Taskbar"
 msgstr "Панель задач"
@@ -142,6 +170,9 @@ msgstr "Windows 10"
 msgid "Windows 11"
 msgstr "Windows 11"
 
+msgid "Customize..."
+msgstr "Настроить..."
+
 msgid "Search box in the Start menu"
 msgstr "Поле поиска в меню «Пуск»"
 
@@ -162,6 +193,18 @@ msgstr "Мелкие значки"
 
 msgid "Number of recent programs:"
 msgstr "Число отображаемых недавних программ:"
+
+msgid "Start button"
+msgstr "Кнопка «Пуск»"
+
+msgid "Picture of the style"
+msgstr "Картинка стиля"
+
+msgid "Own picture..."
+msgstr "Своя картинка..."
+
+msgid "Browse..."
+msgstr "Обзор..."
 
 msgid "Power button action"
 msgstr "Действие кнопки питания"
@@ -184,12 +227,6 @@ msgstr "Блокировка"
 msgid "Restore defaults"
 msgstr "Параметры по умолчанию"
 
-msgid "OK"
-msgstr "ОК"
-
-msgid "Cancel"
-msgstr "Отмена"
-
 msgid "Apply"
 msgstr "Применить"
 
@@ -199,6 +236,39 @@ msgstr "Свойства панели задач и меню «Пуск»"
 msgctxt "Window title of the taskbar settings window"
 msgid "Taskbar settings"
 msgstr "Параметры панели задач"
+
+msgid "Pictures"
+msgstr "Изображения"
+
+msgid "Music"
+msgstr "Музыка"
+
+msgid "Downloads"
+msgstr "Загрузки"
+
+msgid "Computer"
+msgstr "Компьютер"
+
+msgid "Settings"
+msgstr "Параметры"
+
+msgid "Control Panel"
+msgstr "Панель управления"
+
+msgid "Network"
+msgstr "Сеть"
+
+msgid "Run..."
+msgstr "Выполнить..."
+
+msgid "Select a picture for the Start button"
+msgstr "Выбор картинки для кнопки «Пуск»"
+
+msgid "Pictures (*.png *.svg *.jpg *.jpeg *.webp)"
+msgstr "Картинки (*.png *.svg *.jpg *.jpeg *.webp)"
+
+msgid "All files (*)"
+msgstr "Все файлы (*)"
 
 msgctxt "Switch on, as Windows 10 writes it"
 msgid "On"
@@ -267,6 +337,18 @@ msgstr "Алфавитный список всех приложений."
 
 msgid "The menu of this style searches as you type; it has no box."
 msgstr "Меню этого стиля ищет по мере набора, поля поиска в нём нет."
+
+msgid "Folders"
+msgstr "Папки"
+
+msgid "As a link"
+msgstr "Как ссылка"
+
+msgid "As a menu"
+msgstr "Как меню"
+
+msgid "Don't display"
+msgstr "Не отображать"
 
 msgid "Icon size"
 msgstr "Размер значков"

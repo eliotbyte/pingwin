@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 21:07+0300\n"
+"POT-Creation-Date: 2026-12-06 21:54+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -205,6 +205,21 @@ msgstr ""
 msgid "Shut down"
 msgstr ""
 
+msgid "Pictures"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Downloads"
+msgstr ""
+
+msgid "Computer"
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
 msgid "Start"
 msgstr ""
 
@@ -218,6 +233,9 @@ msgid ""
 "Closes all open programs, shuts down Linux, and then turns off your computer."
 msgstr ""
 
+msgid "This folder is empty."
+msgstr ""
+
 msgid "Home directory"
 msgstr ""
 
@@ -227,13 +245,7 @@ msgstr ""
 msgid "Access letters, reports, notes and other kinds of documents."
 msgstr ""
 
-msgid "Pictures"
-msgstr ""
-
 msgid "View and organize digital pictures"
-msgstr ""
-
-msgid "Music"
 msgstr ""
 
 msgid "Play music and other audio files."
@@ -243,9 +255,6 @@ msgid "Videos"
 msgstr ""
 
 msgid "Watch home movies and other digital videos."
-msgstr ""
-
-msgid "Downloads"
 msgstr ""
 
 msgid "Find Internet downloads and links to favorite websites."
@@ -260,13 +269,7 @@ msgstr ""
 msgid "Recent Items"
 msgstr ""
 
-msgid "Computer"
-msgstr ""
-
 msgid "See the disk drives and other hardware connected to your computer."
-msgstr ""
-
-msgid "Network"
 msgstr ""
 
 msgid "Access the computers and devices that are on your network."
@@ -377,9 +380,6 @@ msgstr ""
 msgid "Начальный экран"
 msgstr ""
 
-msgid "Изображения"
-msgstr ""
-
 msgid "Спящий режим"
 msgstr ""
 
@@ -419,9 +419,6 @@ msgstr ""
 msgid "Back"
 msgstr ""
 
-msgid "Search programs and files"
-msgstr ""
-
 msgid "My Pictures"
 msgstr ""
 
@@ -429,6 +426,9 @@ msgid "My Music"
 msgstr ""
 
 msgid "My Computer"
+msgstr ""
+
+msgid "Search programs and files"
 msgstr ""
 
 msgid "Log Off"

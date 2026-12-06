@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 20:44+0300\n"
+"POT-Creation-Date: 2026-12-06 21:55+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -45,6 +45,32 @@ msgid "Show desktop"
 msgstr ""
 
 msgid "Lock the taskbar"
+msgstr ""
+
+msgid "Customize Start Menu"
+msgstr ""
+
+msgid "Start menu items:"
+msgstr ""
+
+msgid "Display as a link"
+msgstr ""
+
+msgid "Display as a menu"
+msgstr ""
+
+msgid "Don't display this item"
+msgstr ""
+
+msgid ""
+"A place shown as a menu opens its folder's contents as a cascade, as "
+"Windows' menus do."
+msgstr ""
+
+msgid "OK"
+msgstr ""
+
+msgid "Cancel"
 msgstr ""
 
 msgid "Taskbar"
@@ -141,6 +167,9 @@ msgstr ""
 msgid "Windows 11"
 msgstr ""
 
+msgid "Customize..."
+msgstr ""
+
 msgid "Search box in the Start menu"
 msgstr ""
 
@@ -160,6 +189,18 @@ msgid "Small icons"
 msgstr ""
 
 msgid "Number of recent programs:"
+msgstr ""
+
+msgid "Start button"
+msgstr ""
+
+msgid "Picture of the style"
+msgstr ""
+
+msgid "Own picture..."
+msgstr ""
+
+msgid "Browse..."
 msgstr ""
 
 msgid "Power button action"
@@ -183,12 +224,6 @@ msgstr ""
 msgid "Restore defaults"
 msgstr ""
 
-msgid "OK"
-msgstr ""
-
-msgid "Cancel"
-msgstr ""
-
 msgid "Apply"
 msgstr ""
 
@@ -197,6 +232,39 @@ msgstr ""
 
 msgctxt "Window title of the taskbar settings window"
 msgid "Taskbar settings"
+msgstr ""
+
+msgid "Pictures"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Downloads"
+msgstr ""
+
+msgid "Computer"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Control Panel"
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
+msgid "Run..."
+msgstr ""
+
+msgid "Select a picture for the Start button"
+msgstr ""
+
+msgid "Pictures (*.png *.svg *.jpg *.jpeg *.webp)"
+msgstr ""
+
+msgid "All files (*)"
 msgstr ""
 
 msgctxt "Switch on, as Windows 10 writes it"
@@ -265,6 +333,18 @@ msgid "The alphabetical list of every application."
 msgstr ""
 
 msgid "The menu of this style searches as you type; it has no box."
+msgstr ""
+
+msgid "Folders"
+msgstr ""
+
+msgid "As a link"
+msgstr ""
+
+msgid "As a menu"
+msgstr ""
+
+msgid "Don't display"
 msgstr ""
 
 msgid "Icon size"

@@ -104,6 +104,9 @@ Item {
         smallIconsCheck.checked = !dialog.startLargeIcons;
         recentCountBox.value = dialog.startRecentCount;
         powerBox.currentIndex = powerIndex(dialog.startPowerAction);
+        styleButtonRadio.checked = !dialog.startButtonCustom;
+        ownButtonRadio.checked = dialog.startButtonCustom;
+        buttonPreview.source = dialog.startButtonCustom ? dialog.startButtonImage : "";
         locationBox.currentIndex = locationIndex(dialog.panelLocation);
         buttonsBox.currentIndex = !dialog.grouping ? 2 : (dialog.labels ? 1 : 0);
         // Windows builds its property sheet anew and shows its first tab;
@@ -594,6 +597,21 @@ Item {
                             }
                         }
 
+                        // ST-018's places, in Windows' own window (T30).
+                        RowLayout {
+                            spacing: Kirigami.Units.smallSpacing
+
+                            Text {
+                                text: i18n("Start menu items:")
+                                color: view.textColour
+                                font: Kirigami.Theme.defaultFont
+                            }
+                            QQC2.Button {
+                                text: i18n("Customize...")
+                                onClicked: view.dialog.customizePlaces()
+                            }
+                        }
+
                         Check {
                             id: searchCheck
                             text: i18n("Search box in the Start menu")
@@ -715,6 +733,47 @@ Item {
                                 to: 30
                                 editable: true
                                 onValueModified: view.dialog.startRecentCount = value
+                            }
+                        }
+                    }
+
+                    // ST-019: the Start button's picture - the style's own, or a
+                    // file of the user's, which no style change overwrites.
+                    Group {
+                        name: i18n("Start button")
+
+                        RowLayout {
+                            spacing: Kirigami.Units.largeSpacing
+
+                            Radio {
+                                id: styleButtonRadio
+                                name: i18n("Picture of the style")
+                                onClicked: {
+                                    view.dialog.startButtonCustom = false;
+                                    styleButtonRadio.checked = true;
+                                    ownButtonRadio.checked = false;
+                                    buttonPreview.source = "";
+                                }
+                            }
+                            Radio {
+                                id: ownButtonRadio
+                                name: i18n("Own picture...")
+                                onClicked: {
+                                    ownButtonRadio.checked = true;
+                                    styleButtonRadio.checked = false;
+                                    view.dialog.chooseStartButtonImage();
+                                }
+                            }
+                            QQC2.Button {
+                                text: i18n("Browse...")
+                                onClicked: view.dialog.chooseStartButtonImage()
+                            }
+                            Image {
+                                id: buttonPreview
+                                width: 24
+                                height: 24
+                                fillMode: Image.PreserveAspectFit
+                                asynchronous: true
                             }
                         }
                     }

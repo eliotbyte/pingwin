@@ -43,6 +43,8 @@ Item {
     }
     function sync() {
         layoutBox.currentIndex = Math.max(0, view.layouts.indexOf(view.dialog.startLayout));
+        buttonBox.currentIndex = view.dialog.startButtonCustom ? 1 : 0;
+        buttonPreview.source = view.dialog.startButtonCustom ? view.dialog.startButtonImage : "";
         favoritesSwitch.checked = view.dialog.startFavorites;
         recentSwitch.checked = view.dialog.startRecent;
         allAppsSwitch.checked = view.dialog.startAllApps;
@@ -68,6 +70,16 @@ Item {
     readonly property var powerActions: ["shutdown", "reboot", "suspend", "logout", "lock"]
     // ST-016's layouts, in the order of the list below.
     readonly property var layouts: ["auto", "classic", "xp", "seven", "ten", "eleven"]
+
+    // ST-018's places (T30): Windows' three choices, and two for a command,
+    // which has no contents to open as a menu.
+    function placeModes(place) {
+        return place.folder ? ["link", "menu", "hidden"] : ["link", "hidden"];
+    }
+    function placeModeIndex(place) {
+        const mode = view.dialog.placeMode(place.id);
+        return Math.max(0, placeModes(place).indexOf(mode === "menu" && !place.folder ? "link" : mode));
+    }
 
     implicitWidth: Kirigami.Units.gridUnit * 34
     implicitHeight: column.implicitHeight + Kirigami.Units.gridUnit * 2
@@ -157,6 +169,28 @@ Item {
             font.pixelSize: 26
             font.weight: Font.DemiBold
         }
+
+        // The rows of the page scroll when they are taller than a 768 px
+        // screen allows: the taskbar's page fills it, and the Start menu's now
+        // carries the folders and the button's picture too (T30). Windows 10's
+        // own settings page scrolls the same way; the tabs and the heading stay.
+        Flickable {
+            id: scroller
+            Layout.fillWidth: true
+            Layout.preferredHeight: Math.min(pages.implicitHeight, 560)
+            contentWidth: width
+            contentHeight: pages.implicitHeight
+            clip: true
+            boundsBehavior: Flickable.StopAtBounds
+            // A bar of its own, at the right edge, as Windows' page has one.
+            QQC2.ScrollBar.vertical: QQC2.ScrollBar {}
+
+            ColumnLayout {
+                id: pages
+                // The bar is drawn over the right edge: without this the lists
+                // of the page end under it.
+                width: scroller.width - Kirigami.Units.smallSpacing * 2
+                spacing: Kirigami.Units.gridUnit * 0.6
 
         ColumnLayout {
             id: taskbarPage
@@ -378,6 +412,87 @@ Item {
                 }
             }
 
+            // ST-018's places (T30): Windows 11's "Folders" of Start, and the
+            // folders of 10's strip. Two columns of four keep the page inside a
+            // 768 px screen.
+            Text {
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                text: i18n("Folders")
+                color: view.textColour
+            }
+            GridLayout {
+                Layout.fillWidth: true
+                columns: 2
+                columnSpacing: Kirigami.Units.gridUnit * 0.4
+                rowSpacing: Kirigami.Units.smallSpacing
+
+                Repeater {
+                    model: view.dialog.startPlaces
+                    delegate: RowLayout {
+                        required property var modelData
+
+                        Layout.fillWidth: true
+                        spacing: Kirigami.Units.smallSpacing
+
+                        Text {
+                            Layout.fillWidth: true
+                            text: modelData.label
+                            color: view.textColour
+                            elide: Text.ElideRight
+                        }
+                        QQC2.ComboBox {
+                            Layout.preferredWidth: Kirigami.Units.gridUnit * 8
+
+                            readonly property var modes: view.placeModes(modelData)
+                            model: modelData.folder
+                                   ? [i18n("As a link"), i18n("As a menu"), i18n("Don't display")]
+                                   : [i18n("As a link"), i18n("Don't display")]
+                            currentIndex: view.placeModeIndex(modelData)
+                            onActivated: (index) => {
+                                view.dialog.setPlaceMode(modelData.id, modes[index]);
+                                view.dialog.apply();
+                            }
+                        }
+                    }
+                }
+            }
+
+            // ST-019: the Start button's own picture, over the style's.
+            Text {
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                text: i18n("Start button")
+                color: view.textColour
+            }
+            RowLayout {
+                Layout.fillWidth: true
+                spacing: Kirigami.Units.smallSpacing
+
+                QQC2.ComboBox {
+                    id: buttonBox
+                    Layout.fillWidth: true
+                    model: [i18n("Picture of the style"), i18n("Own picture...")]
+                    onActivated: (index) => {
+                        if (index === 1) {
+                            view.dialog.chooseStartButtonImage();
+                        } else {
+                            view.dialog.startButtonCustom = false;
+                            view.dialog.apply();
+                        }
+                    }
+                }
+                QQC2.Button {
+                    text: i18n("Browse...")
+                    onClicked: view.dialog.chooseStartButtonImage()
+                }
+                Image {
+                    id: buttonPreview
+                    width: 24
+                    height: 24
+                    fillMode: Image.PreserveAspectFit
+                    asynchronous: true
+                }
+            }
+
             Text {
                 Layout.topMargin: Kirigami.Units.smallSpacing
                 text: i18n("Icon size")
@@ -433,6 +548,8 @@ Item {
                 Layout.topMargin: Kirigami.Units.smallSpacing
                 text: i18n("Restore defaults")
                 onClicked: view.dialog.startDefaults()
+            }
+        }
             }
         }
     }

@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 21:07+0300\n"
+"POT-Creation-Date: 2026-12-06 21:54+0300\n"
 "PO-Revision-Date: 2026-12-03 16:25+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -207,6 +207,21 @@ msgstr "Заблокировать"
 msgid "Shut down"
 msgstr "Завершение работы"
 
+msgid "Pictures"
+msgstr "Изображения"
+
+msgid "Music"
+msgstr "Музыка"
+
+msgid "Downloads"
+msgstr "Загрузки"
+
+msgid "Computer"
+msgstr "Компьютер"
+
+msgid "Network"
+msgstr "Сеть"
+
 msgid "Start"
 msgstr "Пуск"
 
@@ -222,6 +237,9 @@ msgstr ""
 "Закрывает все открытые программы, завершает работу системы и выключает "
 "компьютер."
 
+msgid "This folder is empty."
+msgstr "Эта папка пуста."
+
 msgid "Home directory"
 msgstr "Домашняя папка"
 
@@ -231,14 +249,8 @@ msgstr "Открывает вашу личную папку."
 msgid "Access letters, reports, notes and other kinds of documents."
 msgstr "Доступ к письмам, отчетам, заметкам и другим документам."
 
-msgid "Pictures"
-msgstr "Изображения"
-
 msgid "View and organize digital pictures"
 msgstr "Просмотр и упорядочивание цифровых изображений"
-
-msgid "Music"
-msgstr "Музыка"
 
 msgid "Play music and other audio files."
 msgstr "Воспроизведение музыки и других звуковых файлов."
@@ -248,9 +260,6 @@ msgstr "Видео"
 
 msgid "Watch home movies and other digital videos."
 msgstr "Просмотр домашнего видео и других цифровых видеозаписей."
-
-msgid "Downloads"
-msgstr "Загрузки"
 
 msgid "Find Internet downloads and links to favorite websites."
 msgstr "Загруженные из Интернета файлы и ссылки на избранные веб-сайты."
@@ -264,14 +273,8 @@ msgstr "Игры на компьютере и управление ими."
 msgid "Recent Items"
 msgstr "Недавние элементы"
 
-msgid "Computer"
-msgstr "Компьютер"
-
 msgid "See the disk drives and other hardware connected to your computer."
 msgstr "Просмотр дисков и другого оборудования, подключенного к компьютеру."
-
-msgid "Network"
-msgstr "Сеть"
 
 msgid "Access the computers and devices that are on your network."
 msgstr "Доступ к компьютерам и устройствам вашей сети."
@@ -385,9 +388,6 @@ msgstr "Часто используемые"
 msgid "Начальный экран"
 msgstr "Начальный экран"
 
-msgid "Изображения"
-msgstr "Изображения"
-
 msgid "Спящий режим"
 msgstr "Спящий режим"
 
@@ -427,9 +427,6 @@ msgstr "Недавно"
 msgid "Back"
 msgstr "Назад"
 
-msgid "Search programs and files"
-msgstr "Найти программы и файлы"
-
 msgid "My Pictures"
 msgstr "Мои рисунки"
 
@@ -439,11 +436,17 @@ msgstr "Моя музыка"
 msgid "My Computer"
 msgstr "Мой компьютер"
 
+msgid "Search programs and files"
+msgstr "Найти программы и файлы"
+
 msgid "Log Off"
 msgstr "Выход из системы"
 
 msgid "Turn Off Computer"
 msgstr "Выключение"
+
+#~ msgid "Изображения"
+#~ msgstr "Изображения"
 
 #~ msgid "Search apps and files"
 #~ msgstr "Поиск приложений и файлов"

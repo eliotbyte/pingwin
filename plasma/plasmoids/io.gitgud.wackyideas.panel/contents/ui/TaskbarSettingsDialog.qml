@@ -16,6 +16,7 @@ import QtQuick.Window
 
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
+import QtQuick.Dialogs
 import org.kde.plasma.shell as PlasmoidShell
 import org.kde.kirigami as Kirigami
 import org.aeroshell.style
@@ -75,6 +76,17 @@ Window {
     // is the style's own, the others name a layout.
     property string startLayout: "auto"
     property string startPowerAction: "shutdown"
+    // ST-018's places (T30): id -> "link", "menu" or "hidden", as the four
+    // Start menus read it out of SevenStart's keys. An id that is not in here
+    // shows what the style's own menu showed before the setting existed.
+    property var startPlaceModes: ({})
+    // True when the settings window wrote every place down (any change writes
+    // them all); false keeps the key empty, so the style's defaults apply.
+    property bool startPlacesWritten: false
+    // ST-019: the Start button's picture - the style's own, or one of the
+    // user's. The key is never written by the style's applyer (STY-022).
+    property bool startButtonCustom: false
+    property string startButtonImage: ""
     property bool startCentred: false
     property int panelHeight: 40
     property bool hideInactive: true
@@ -109,6 +121,10 @@ Window {
                 || startRecentCount !== was.startRecentCount
                 || startLayout !== was.startLayout
                 || startPowerAction !== was.startPowerAction
+                || startButtonCustom !== was.startButtonCustom
+                || startButtonImage !== was.startButtonImage
+                || JSON.stringify(startPlaceModes) !== JSON.stringify(was.startPlaceModes)
+                || startPlacesWritten !== was.startPlacesWritten
                 || hideInactive !== was.hideInactive
                 || showDesktopButton !== was.showDesktopButton
                 || panelLocation !== was.panelLocation);
@@ -129,6 +145,10 @@ Window {
             startRecentCount: startRecentCount,
             startLayout: startLayout,
             startPowerAction: startPowerAction,
+            startPlaceModes: startPlaceModes,
+            startPlacesWritten: startPlacesWritten,
+            startButtonCustom: startButtonCustom,
+            startButtonImage: startButtonImage,
             hideInactive: hideInactive,
             showDesktopButton: showDesktopButton,
             panelLocation: panelLocation
@@ -149,6 +169,70 @@ Window {
 
     // Read what the panel and its applets have now. With startPage the window
     // opens on "Start Menu" (the right click on Start), else on "Taskbar".
+    // ---- the places of the Start menu (ST-018, T30) ----
+    // The ids are the ones SevenStart's main.qml names, in its order; the names
+    // are those of the Russian Windows' "Настройка меню «Пуск»". The two lists
+    // have to agree - see AGENTS.md, "Start menu places".
+    readonly property var startPlaces: [
+        { id: "documents", label: i18n("Documents"), folder: true },
+        { id: "pictures", label: i18n("Pictures"), folder: true },
+        { id: "music", label: i18n("Music"), folder: true },
+        { id: "downloads", label: i18n("Downloads"), folder: true },
+        { id: "computer", label: i18n("Computer"), folder: true },
+        { id: "controlpanel",
+          label: (Style.family === "10" || Style.family === "11") ? i18n("Settings") : i18n("Control Panel"),
+          folder: false },
+        { id: "network", label: i18n("Network"), folder: true },
+        { id: "run", label: i18n("Run..."), folder: false }
+    ]
+
+    // What a place nobody has set shows as: the same answer as the applet's
+    // startPlaceDefaultMode() (SevenStart's main.qml), so the window shows what
+    // the menus do before anything is changed.
+    function defaultPlaceMode(id) {
+        switch (Style.family) {
+        case "11":
+            return "hidden";
+        case "10":
+            return ["documents", "pictures", "controlpanel"].indexOf(id) >= 0 ? "link" : "hidden";
+        case "7":
+            return ["documents", "pictures", "music", "computer", "controlpanel"].indexOf(id) >= 0
+                ? "link" : "hidden";
+        default:
+            return ["documents", "pictures", "music", "computer", "controlpanel", "run"].indexOf(id) >= 0
+                ? "link" : "hidden";
+        }
+    }
+
+    // "link", "menu" or "hidden": what the window shows and writes.
+    function placeMode(id) {
+        if (!startPlacesWritten) {
+            return defaultPlaceMode(id);
+        }
+        const mode = startPlaceModes[id];
+        return (mode === "link" || mode === "menu" || mode === "hidden") ? mode : defaultPlaceMode(id);
+    }
+
+    // A change of one place writes all of them: the key then carries the whole
+    // answer and no style's default is left to guess.
+    function setPlaceMode(id, mode) {
+        const modes = ({});
+        for (const place of startPlaces) {
+            modes[place.id] = placeMode(place.id);
+        }
+        modes[id] = mode;
+        startPlaceModes = modes;
+        startPlacesWritten = true;
+    }
+
+    function chooseStartButtonImage() {
+        startButtonDialog.open();
+    }
+
+    function customizePlaces() {
+        startMenuCustomize.open(dialog);
+    }
+
     function reload(startPage) {
         dialog.startPage = startPage === true;
         const tasks = tabsConfig();
@@ -171,6 +255,26 @@ Window {
         const recent = start ? start.startRecentCount : 10;
         startRecentCount = (recent === undefined || recent === null)
             ? 10 : Math.max(0, Math.min(30, recent));
+        // The places: "id=mode" entries (T30). No entries at all is "nothing
+        // was ever set", and every place keeps its style's default.
+        const places = start ? start.startPlaces : [];
+        const modes = ({});
+        let written = false;
+        if (places) {
+            for (let i = 0; i < places.length; ++i) {
+                const entry = String(places[i]);
+                const at = entry.indexOf("=");
+                if (at > 0) {
+                    modes[entry.slice(0, at)] = entry.slice(at + 1);
+                    written = true;
+                }
+            }
+        }
+        startPlaceModes = modes;
+        startPlacesWritten = written;
+        startButtonImage = start && start.customButtonImage !== undefined && start.customButtonImage !== null
+            ? start.customButtonImage.toString() : "";
+        startButtonCustom = startButtonImage.length > 0 && start.useCustomButtonImage !== false;
         const power = start ? start.startPowerAction : "";
         startPowerAction = ["shutdown", "reboot", "suspend", "logout", "lock"].indexOf(power) >= 0
             ? power : "shutdown";
@@ -210,6 +314,15 @@ Window {
             start.startRecentCount = startRecentCount;
             start.startLayout = startLayout;
             start.startPowerAction = startPowerAction;
+            const places = [];
+            if (startPlacesWritten) {
+                for (const place of dialog.startPlaces) {
+                    places.push(place.id + "=" + placeMode(place.id));
+                }
+            }
+            start.startPlaces = places;
+            start.customButtonImage = startButtonCustom ? startButtonImage : "";
+            start.useCustomButtonImage = startButtonCustom;
             start.writeConfig();
         }
         const tray = trayConfig();
@@ -261,6 +374,13 @@ Window {
         startRecentCount = 10;
         startLayout = "auto";
         startPowerAction = "shutdown";
+        // The places go back to the style's own set: the key is emptied rather
+        // than filled with today's defaults, which a style change would leave
+        // behind (STY-022).
+        startPlacesWritten = false;
+        startPlaceModes = ({});
+        startButtonCustom = false;
+        startButtonImage = "";
         if (loader.item && loader.item.sync) {
             loader.item.sync();
         }
@@ -292,6 +412,32 @@ Window {
         const actions = applet.contextualActions;
         if (actions && actions.length > 0) {
             actions[0].trigger();
+        }
+    }
+
+    // Windows' "Customize Start Menu" (ST-018, T30), the window XP and 7 open
+    // from the button of the Start Menu page.
+    StartMenuCustomize {
+        id: startMenuCustomize
+    }
+
+    // ST-019's "своя…": one picture from the disk. A PNG or an SVG; the panel
+    // draws it in the button's place at the panel's height.
+    FileDialog {
+        id: startButtonDialog
+        title: i18n("Select a picture for the Start button")
+        fileMode: FileDialog.OpenFile
+        nameFilters: [i18n("Pictures (*.png *.svg *.jpg *.jpeg *.webp)"), i18n("All files (*)")]
+        onAccepted: {
+            dialog.startButtonImage = selectedFile.toString();
+            dialog.startButtonCustom = true;
+            if (dialog.classic) {
+                if (loader.item && loader.item.sync) {
+                    loader.item.sync();
+                }
+            } else {
+                dialog.apply();
+            }
         }
     }
 
