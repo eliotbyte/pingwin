@@ -410,7 +410,9 @@ def panel_menu(q, scr):
 
 def taskbar_settings(q, scr):
     """The panel's menu, then "Taskbar settings…": the window with the options."""
-    x = scr[0] // 2
+    # Three quarters across: empty taskbar in every style, while the middle of
+    # 11's bar is its centred group of icons (a right click there opened Start).
+    x = scr[0] * 3 // 4
     y = scr[1] - PANEL["height"] // 2
     q.click(x, y, scr, button="right")
     time.sleep(0.9)
@@ -422,6 +424,15 @@ def taskbar_settings(q, scr):
     time.sleep(0.2)
     q.key("ret")
     time.sleep(1.4)
+
+
+def taskbar_settings_start(q, scr):
+    """The property sheet's second tab (T13): Ctrl+Tab moves from "Taskbar" to
+    "Start Menu" (XP and 7 only; 10 and 11 have a single page, so there it is
+    the same shot as taskbar-settings)."""
+    taskbar_settings(q, scr)
+    q.key("ctrl", "tab")
+    time.sleep(0.8)
 
 
 def open_dolphin():
@@ -615,6 +626,7 @@ SCENES = {
     "taskbar-small": taskbar_small,
     "panel-menu": panel_menu,
     "taskbar-settings": taskbar_settings,
+    "taskbar-settings-start": taskbar_settings_start,
     "start-hover": start_hover,
     "start": start,
     "start-menu-rclick": start_menu_rclick,

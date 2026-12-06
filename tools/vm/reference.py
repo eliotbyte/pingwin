@@ -105,6 +105,22 @@ def panel_menu(q, scr, vm):
     time.sleep(1.0)
 
 
+def taskbar_settings(q, scr, vm):
+    """Windows' own window with the taskbar options (T13), opened the way a
+    person opens it: right click the empty taskbar, then its last item —
+    "Параметры панели задач" in the Russian 10, "Taskbar settings" in 11.
+    The menu's last row sits 10 px above the taskbar; the keyboard does not
+    reach it over QMP, the pointer does."""
+    x = scr[0] * 645 // 1000 if vm == "win10" else scr[0] * 7 // 10
+    bar = TASKBAR.get(vm, 40)
+    q.click(x, scr[1] - bar // 2, scr, button="right")
+    time.sleep(1.2)
+    # 10's menu is ten short and ends above the taskbar; 11's two-row menu
+    # reaches over it, so its last row sits on the taskbar's own bottom edge.
+    q.click(x + 40, scr[1] - bar - 10 if vm == "win10" else scr[1] - bar + 2, scr)
+    time.sleep(3.0)
+
+
 def clock(q, scr, vm):
     q.click(scr[0] - 60, scr[1] - TASKBAR.get(vm, 40) // 2, scr)
     time.sleep(1.2)
@@ -174,6 +190,7 @@ SCENES = {
     "start-menu-rclick": start_menu_rclick,
     "desktop-menu": desktop_menu,
     "panel-menu": panel_menu,
+    "taskbar-settings": taskbar_settings,
     "clock": clock,
     "explorer": explorer,
     "explorer-max": explorer_max,
@@ -206,7 +223,7 @@ def main():
             for _ in range(2):
                 q.key("esc")
                 time.sleep(0.2)
-            if scene.startswith(("explorer", "task-")):
+            if scene.startswith(("explorer", "task-", "taskbar-")):
                 close_front(q)
         print(path, flush=True)
 
