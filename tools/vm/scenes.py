@@ -132,8 +132,68 @@ def wait_plasma(name, tries=150):
     sys.exit(f"{name}: plasmashell did not come back")
 
 
+
+# ST-018's places of the Start menu (T30): SevenStart's own key, "id=mode"
+# entries as the settings window writes them. A place the key does not name
+# keeps the style's default, so an empty list is "nothing was ever set".
+PLACES = {"written": False}
+
+
+def set_start_places(name, entries):
+    """The places' "id=mode" list, written through the applet's config map."""
+    items = ",".join('"%s"' % entry for entry in entries)
+    plasma(name, 'panels()[0].widgets().forEach(function (w) { '
+                 'if (w.type === "io.gitgud.wackyideas.SevenStart") { '
+                 'w.currentConfigGroup = ["General"]; '
+                 'w.writeConfig("startPlaces", [%s]); } });' % items)
+    restart_shell(name)
+    PLACES["written"] = True
+
+
+def restart_shell(name):
+    ssh(name, "systemctl --user reset-failed plasma-plasmashell.service; "
+              "systemctl --user restart plasma-plasmashell.service", check=False)
+    wait_plasma(name)
+    read_panel(name)
+
+
+# ST-019: the Start button's own picture, as the settings window's "Browse..."
+# writes it (a file URL in the applet's customButtonImage). It stays over the
+# styles that follow: the scene leaves it behind on purpose, so the shots of
+# the styles after it show that a style change keeps it (STY-022).
+BUTTON = {"written": False, "file": "~/.local/share/atp/t30-button.svg"}
+BUTTON_IMAGE = """<svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 40 40">
+<rect width="40" height="40" rx="8" fill="#c62828"/>
+<circle cx="20" cy="20" r="10" fill="#ffd54f"/>
+</svg>
+"""
+
+
+def clear_start_button(name):
+    """Back to the style's own picture."""
+    plasma(name, 'panels()[0].widgets().forEach(function (w) { '
+                 'if (w.type === "io.gitgud.wackyideas.SevenStart") { '
+                 'w.currentConfigGroup = ["General"]; '
+                 'w.writeConfig("customButtonImage", ""); '
+                 'w.writeConfig("useCustomButtonImage", false); } });')
+    restart_shell(name)
+    BUTTON["written"] = False
+
+
+def set_start_button(name, path):
+    """Put a picture of our own on the Start button; "" is the style's."""
+    ssh(name, f"mkdir -p ~/.local/share/atp; cat > {path} <<'EOF'\n{BUTTON_IMAGE}EOF", check=True)
+    plasma(name, 'panels()[0].widgets().forEach(function (w) { '
+                 'if (w.type === "io.gitgud.wackyideas.SevenStart") { '
+                 'w.currentConfigGroup = ["General"]; '
+                 'w.writeConfig("customButtonImage", "file://%s"); '
+                 'w.writeConfig("useCustomButtonImage", true); } });'
+           % path.replace("~", "/home/tester"))
+    restart_shell(name)
+    BUTTON["written"] = True
+
 LAYOUT_SCENES = {"start-xp", "start-seven", "start-ten", "start-eleven", "start-classic",
-                 "start-classic-programs",
+                 "start-classic-programs", "start-places-classic",
                  "start-search-xp", "start-search-seven", "start-search-ten",
                  "start-search-eleven", "start-search-classic"}
 
@@ -454,6 +514,80 @@ def start_properties(q, scr):
     y = scr[1] - PANEL["height"] - 16
     q.click(x, y, scr)
     time.sleep(1.5)
+
+
+# ---------- the places of the Start menu (ST-018, T30) ----------
+# Where the first place of each style's own menu is, once the menu is open: XP's
+# two-column menu and 7's dash have their columns there, 10's strip is opened
+# with its "≡" row first, and 11's row of folders sits at the foot of the window
+# to the left of the power button.
+PLACE_ROW = {
+    "xp": [(280, 348)],
+    "7": [(320, 233)],
+    "10": [(27, 147), (70, 559)],
+    "11": [(851, 677)],
+}
+
+
+def open_place_row(q, scr):
+    """A click on the "Документы" place of the style's own menu."""
+    for x, y in PLACE_ROW.get(PANEL.get("family"), []):
+        q.click(x, y, scr)
+        time.sleep(1.2)
+
+
+def start_places_link(q, scr):
+    """"Документы" as a link (ST-018, T30): the menu of the style, the places
+    written down as the settings window writes them, every one of them a link."""
+    set_start_places(VM["name"], ["documents=link", "pictures=link"])
+    start(q, scr)
+    time.sleep(1.4)
+
+
+def start_places_menu(q, scr):
+    """"Документы" as a menu: its folder's own contents, opened beside the row."""
+    set_start_places(VM["name"], ["documents=menu", "pictures=link"])
+    start(q, scr)
+    time.sleep(1.6)
+    open_place_row(q, scr)
+    time.sleep(3.0)
+
+
+def start_places_hidden(q, scr):
+    """The same menu with every place of the setting not shown."""
+    set_start_places(VM["name"], [place + "=hidden" for place in
+                                  ("documents", "pictures", "music", "downloads", "computer",
+                                   "controlpanel", "network", "run")])
+    start(q, scr)
+    time.sleep(1.4)
+
+
+def start_places_classic(q, scr):
+    """"Документы" as a menu in the classic column: the row is walked to with
+    the keyboard (a click on a cascade's own row is not reliable on Wayland) and
+    Right opens its folder beside it (T29, T30)."""
+    set_start_places(VM["name"], ["documents=menu"])
+    set_start_layout(VM["name"], "classic")
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+    q.key("meta_l")
+    time.sleep(1.4)
+    # From nothing, Up selects the last row ("Shut Down..."); "Documents" is
+    # seven rows above it: Log Off, Run, Help, Find, Settings, Documents.
+    for _ in range(7):
+        q.key("up")
+        time.sleep(0.15)
+    q.key("right")
+    time.sleep(2.0)
+
+
+def start_button(q, scr):
+    """ST-019: a picture of the user's own on the Start button. The key is
+    written once per run and left in place: every style after this one applies
+    its own (a full style change) and still shows the picture, which is what
+    "a style change keeps it" means (STY-022)."""
+    if not BUTTON["written"]:
+        set_start_button(VM["name"], BUTTON["file"])
+    desktop(q, scr)
 
 
 def start_key(q, scr):
@@ -845,6 +979,11 @@ SCENES = {
     "start-search-classic": start_search_classic,
     "start-menu-rclick": start_menu_rclick,
     "start-properties": start_properties,
+    "start-places-link": start_places_link,
+    "start-places-menu": start_places_menu,
+    "start-places-hidden": start_places_hidden,
+    "start-places-classic": start_places_classic,
+    "start-button": start_button,
     "start-key": start_key,
     "start-type": start_type,
     "start-search": start_search,
@@ -975,6 +1114,10 @@ def main():
                 if PANEL.get("small"):
                     set_small_buttons(a.name, False)
                     time.sleep(0.8)
+                # The places belong to the scenes that set them: the next style
+                # (and every other scene) starts from the style's own set.
+                if PLACES["written"]:
+                    set_start_places(a.name, [])
 
             if LAYOUT["layout"] != "auto":
                 set_start_layout(a.name, "auto")
@@ -986,6 +1129,8 @@ def main():
         with QMP(a.name) as q:
             reset(q, q_screen(q, root))
     finally:
+        if BUTTON["written"]:
+            clear_start_button(a.name)
         if active and (len(want) > 1 or want[0] != active):
             apply(a.name, active)
     print(f"== {manifest_path}")
