@@ -294,6 +294,23 @@ Item {
                         startMenu.appletRoot.showDesktop();
                     }
                 }
+
+                StartMenuRow {
+                    width: menuColumn.width
+                    separator: true
+                }
+
+                // Windows' last item: the property sheet, on its Start Menu
+                // tab (ST-015). XP and 7 call it "Properties", 10 and 11 have
+                // no such item and we add it after their own list (CONS-009).
+                StartMenuRow {
+                    width: menuColumn.width
+                    text: startMenu.styleXP7 ? i18n("Properties") : i18n("Start menu settings")
+                    onClicked: {
+                        startMenu.hide();
+                        startMenu.appletRoot.openStartProperties();
+                    }
+                }
             }
         }
     }

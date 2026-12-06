@@ -429,6 +429,12 @@ ContainmentItem {
                 property bool isAppletContainer: true
                 property bool isMarginSeparator: ((applet.plasmoid?.constraintHints & Plasmoid.MarginAreasSeparator) == Plasmoid.MarginAreasSeparator)
                 property int appletIndex: index // To make sure it's always readable even inside other models
+
+                // The applet gets this containment, so the Start button's
+                // right click menu can open the settings window on its Start
+                // Menu tab (T27). An applet that has no such function ignores
+                // it.
+                Component.onCompleted: root.registerPanelApplet(applet)
                 property bool inThickArea: false
                 // The Show Desktop button can be switched off in the taskbar
                 // settings; the applet stays in the layout, so its place is kept.
@@ -545,6 +551,7 @@ ContainmentItem {
                     if (applet) {
                         applet.parent = container
                         applet.anchors.fill = container
+                        root.registerPanelApplet(applet)
                         //applet.Plasmoid.internalAction("configure").text = "Properties"
 
                     } else {
@@ -811,6 +818,22 @@ ContainmentItem {
                 widgets[i].immutability = immutability;
             }
         }
+    }
+
+    // The Start button's right click menu asks this containment to open the
+    // taskbar properties window on its "Start Menu" tab (ST-015, T27). The
+    // window lives here; an applet cannot reach another applet's QML objects,
+    // so every applet is handed this item when its container is built
+    // (registerPanelApplet below), and the menus call its openStartProperties().
+    function registerPanelApplet(item) {
+        if (item && typeof item.setPanelSettingsHost === "function") {
+            item.setPanelSettingsHost(root);
+        }
+    }
+
+    function openStartProperties() {
+        settingsDialog.reload(true);
+        settingsDialog.visible = true;
     }
 
     // "Show desktop": the same as a click on the Show Desktop button at the right
