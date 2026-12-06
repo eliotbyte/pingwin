@@ -873,3 +873,35 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   → that applet's `plasmoid.configuration`, written with its own `writeConfig()`;
   `locked` (immutability) has to be applied to the panel *and* every widget,
   which is `panelRoot.applyLock()`.
+- Our Apply writes `locked=false` into the panel's config and `applyLock()`
+  unlocks the live panel (its menu grows "Добавить или изменить виджеты…" and
+  "Открыть окно настройки панели"), but the appletsrc's `immutability=` lines
+  stay 1: libplasma saves those only when the session is saved.
+- The two views of that window must not bind to `dialog`'s properties: the
+  Loader hands the dialog over after the view is built, so such a binding is
+  evaluated with `dialog` undefined and does not follow it, and a click on a
+  QQC2 check box destroys its one-way binding anyway. `TaskbarPropertiesClassic`
+  therefore has `sync()`, called from the Loader's `onLoaded` and from
+  `reload()`, which sets every box, list and the picture of the taskbar; each
+  box also pushes its own value while the window is open. The same `sync()`
+  resets the tab to the first one — the window object lives on between
+  openings and used to keep the last tab, where a freshly built Windows sheet
+  starts on the first.
+- The picture under "Taskbar appearance" is drawn in `TaskbarPropertiesClassic`
+  (`preview`): the style's bar colours are written out there (Luna blue, Aero
+  glass, dark variants, the tray's own), and it follows the lock (grip),
+  grouping (one merged button) and 7's small icons (a lower bar). It is a
+  picture, as in Windows.
+- The window's title has its own msgid, `i18nc("Window title of the taskbar
+  settings window", "Taskbar settings")` = "Параметры панели задач" with no "&":
+  the panel's menu item keeps the mnemonic ("П&араметры"), a title shows none.
+- `NotificationSettings.qml` (the notification area's icons window, in the tray
+  package) had `Kirigami.Theme` colours, i.e. the panel's — blue in 10 and white
+  text on white in 7. It now carries its own page colours (XP cream, 7/10/11
+  white, dark in a dark style), as `TasksMenu` carries its own, and Qt Quick
+  Controls, so our QStyle draws its radios and buttons.
+- The stand's `notification-settings` scene clicks inside that window, whose
+  place depends on its size: `window_geometry()` in `tools/vm/scenes.py` reads
+  it with a KWin script (`print()` lands in the user journal; `journalctl
+  --user -o cat`). A KWin 6 script can *read* `frameGeometry` but not set it —
+  its engine has no `Qt.rect`, so moving a window from a scene does not work.
