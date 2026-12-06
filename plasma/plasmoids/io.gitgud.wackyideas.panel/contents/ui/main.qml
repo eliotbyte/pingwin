@@ -14,6 +14,7 @@ import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.core as PlasmaCore
 import org.kde.ksvg as KSvg
 import org.kde.plasma.components as PC3
+import org.kde.plasma.shell as PanelShell
 import org.kde.kquickcontrolsaddons
 import org.kde.draganddrop as DragDrop
 import org.kde.kirigami as Kirigami
@@ -115,6 +116,33 @@ ContainmentItem {
             root.panel.floating = Plasmoid.configuration.panelFloating;
             root.panel.floatingApplets = Plasmoid.configuration.panelFloatingApplets;
             root.applyThickness();
+            root.applyVisibility();
+        }
+    }
+
+    // Windows' "Auto-hide the taskbar" is the panel view's visibility. Plasma
+    // keeps the mode in the view's own config group, and a panel of our shell
+    // has none (no [PlasmaViews] entry in appletsrc), so the switch lives in the
+    // panel's config instead: the view's mode is mirrored there whenever it
+    // changes, and put back on the view at every shell start.
+    function applyVisibility() {
+        if (!root.panel) {
+            return;
+        }
+        const mode = Plasmoid.configuration.autoHide === true
+            ? PanelShell.Panel.AutoHide : PanelShell.Panel.NormalPanel;
+        if (root.panel.visibilityMode !== mode) {
+            root.panel.visibilityMode = mode;
+        }
+    }
+    Connections {
+        target: root.panel
+        function onVisibilityModeChanged() {
+            const autoHide = root.panel.visibilityMode === PanelShell.Panel.AutoHide;
+            if ((Plasmoid.configuration.autoHide === true) !== autoHide) {
+                Plasmoid.configuration.autoHide = autoHide;
+                Plasmoid.configuration.writeConfig();
+            }
         }
     }
 

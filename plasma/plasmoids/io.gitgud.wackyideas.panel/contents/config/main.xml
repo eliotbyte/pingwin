@@ -30,6 +30,10 @@
       <label>Windows' "Use small taskbar buttons": a lower taskbar with smaller icons (Windows 10 and 11).</label>
       <default>false</default>
     </entry>
+    <entry name="autoHide" type="Bool">
+      <label>Windows' "Auto-hide the taskbar": the panel hides itself and comes out at the screen's edge.</label>
+      <default>false</default>
+    </entry>
 
     <entry name="panelFloatingApplets" type="Bool">
       <default>true</default>
