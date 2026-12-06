@@ -656,6 +656,26 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   (`AeroshellXPBlue`, not its `Name=Aeroshell XP Blue`): with the display name Plasma silently
   keeps the previous scheme, which is how the dark XP scenes came out light.
 
+## Colour inputs (T31)
+
+- A style's colours are worked out in C++, not in QML: `styles/<family>.json` has a `colour`
+  block (`inputs`: `accent`, `intensity`, `transparency`, `accentOn.*`; `derived`: one small
+  formula per name), merged top level -> variant -> mode like `tokens`. The evaluator is
+  `Aeroshell::ColourSet` (`libs/aeroshellstyle/src/colour.*`); QML reads `Style.colours["name"]`.
+- Bind QML colours to `Style.colours["x"]`, never to `Style.colour("x")`: a method call in a
+  binding has no dependency and never re-evaluates when `[Colour]` changes. `colours` is a
+  `QVariantMap` of `#rrggbb`/`#aarrggbb` with the `coloursChanged` signal, fed by the same
+  `Style` object that watches `aeroshellrc` (KConfigWatcher needs the writer to use
+  `KConfig::Notify`, which `aeroshell-style colour` does).
+- `Win10StartMenu.qml` is created in **every** style (`CompactRepresentation.qml` instantiates
+  both menus and hides one), so every `styles/*.json` must describe its `start.*` colours, or
+  plasmashell logs a dozen `Unable to assign [undefined] to QColor` per shell start even in
+  XP/7/11 where the menu is never shown.
+- `aeroshell-style colour --accent '#e81123' [--transparency on|off] [--intensity 0..1]
+  [--reset]` writes `[Colour]` in `aeroshellrc` and prints the resulting colours; the shell
+  recolours while the menu is open, no restart. It needs no session env (it only writes the
+  config); the running `Style` picks the file up.
+
 - `XpStartMenu.qml` has a search field (Kicker.RunnerModel) under the header; the left list
   switches to runner results while the query is non-empty.  The Start menu is a Plasma dialog;
   after changing its QML restart `plasma-plasmashell` in the VM and click Start to check.
