@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:30+0300\n"
+"POT-Creation-Date: 2026-12-06 18:23+0300\n"
 "PO-Revision-Date: 2026-12-06 10:00+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -124,6 +124,45 @@ msgstr "Меню «Пуск»"
 msgid "Search box in the Start menu"
 msgstr "Поле поиска в меню «Пуск»"
 
+msgid "Show pinned items"
+msgstr "Показывать закреплённые элементы"
+
+msgid "Show recent items"
+msgstr "Показывать недавние элементы"
+
+msgid "Show all programs"
+msgstr "Показывать все программы"
+
+msgid "Large icons"
+msgstr "Крупные значки"
+
+msgid "Small icons"
+msgstr "Мелкие значки"
+
+msgid "Number of recent programs:"
+msgstr "Число отображаемых недавних программ:"
+
+msgid "Power button action"
+msgstr "Действие кнопки питания"
+
+msgid "Shut down"
+msgstr "Завершение работы"
+
+msgid "Restart"
+msgstr "Перезагрузка"
+
+msgid "Sleep"
+msgstr "Спящий режим"
+
+msgid "Sign out"
+msgstr "Выход"
+
+msgid "Lock"
+msgstr "Блокировка"
+
+msgid "Restore defaults"
+msgstr "Параметры по умолчанию"
+
 msgid "OK"
 msgstr "ОК"
 
@@ -192,3 +231,18 @@ msgstr "Всегда"
 
 msgid "Never"
 msgstr "Никогда"
+
+msgid "The pinned applications of the Start screen."
+msgstr "Закреплённые приложения начального экрана."
+
+msgid "Recently added and most used applications."
+msgstr "Недавно добавленные и наиболее часто используемые приложения."
+
+msgid "The alphabetical list of every application."
+msgstr "Алфавитный список всех приложений."
+
+msgid "The menu of this style searches as you type; it has no box."
+msgstr "Меню этого стиля ищет по мере набора, поля поиска в нём нет."
+
+msgid "Icon size"
+msgstr "Размер значков"

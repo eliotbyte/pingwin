@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 17:30+0300\n"
+"POT-Creation-Date: 2026-12-06 18:24+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -123,6 +123,45 @@ msgstr ""
 msgid "Search box in the Start menu"
 msgstr ""
 
+msgid "Show pinned items"
+msgstr ""
+
+msgid "Show recent items"
+msgstr ""
+
+msgid "Show all programs"
+msgstr ""
+
+msgid "Large icons"
+msgstr ""
+
+msgid "Small icons"
+msgstr ""
+
+msgid "Number of recent programs:"
+msgstr ""
+
+msgid "Power button action"
+msgstr ""
+
+msgid "Shut down"
+msgstr ""
+
+msgid "Restart"
+msgstr ""
+
+msgid "Sleep"
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Lock"
+msgstr ""
+
+msgid "Restore defaults"
+msgstr ""
+
 msgid "OK"
 msgstr ""
 
@@ -190,4 +229,19 @@ msgid "Always"
 msgstr ""
 
 msgid "Never"
+msgstr ""
+
+msgid "The pinned applications of the Start screen."
+msgstr ""
+
+msgid "Recently added and most used applications."
+msgstr ""
+
+msgid "The alphabetical list of every application."
+msgstr ""
+
+msgid "The menu of this style searches as you type; it has no box."
+msgstr ""
+
+msgid "Icon size"
 msgstr ""

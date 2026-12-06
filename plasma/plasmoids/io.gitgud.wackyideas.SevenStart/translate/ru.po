@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:49+0300\n"
+"POT-Creation-Date: 2026-12-06 18:23+0300\n"
 "PO-Revision-Date: 2026-12-03 16:25+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -144,6 +144,21 @@ msgctxt "@item:inmenu Reset icon to default"
 msgid "Reset"
 msgstr "Сброс"
 
+msgid "Restart"
+msgstr "Перезагрузка"
+
+msgid "Sleep"
+msgstr "Спящий режим"
+
+msgid "Sign out"
+msgstr "Выход"
+
+msgid "Lock"
+msgstr "Заблокировать"
+
+msgid "Shut down"
+msgstr "Завершение работы"
+
 msgid "Start"
 msgstr "Пуск"
 
@@ -158,9 +173,6 @@ msgid ""
 msgstr ""
 "Закрывает все открытые программы, завершает работу системы и выключает "
 "компьютер."
-
-msgid "Shut down"
-msgstr "Завершение работы"
 
 msgid "Home directory"
 msgstr "Домашняя папка"
@@ -304,14 +316,11 @@ msgstr "Завершение работы или выход из системы"
 msgid "Desktop"
 msgstr "Рабочий стол"
 
-msgid "Sign out"
-msgstr "Выход"
+msgid "Properties"
+msgstr "Свойства"
 
-msgid "Sleep"
-msgstr "Спящий режим"
-
-msgid "Restart"
-msgstr "Перезагрузка"
+msgid "Start menu settings"
+msgstr "Параметры меню «Пуск»"
 
 msgid "Приложения"
 msgstr "Приложения"
@@ -352,11 +361,11 @@ msgstr "Начальный экран"
 msgid "Изображения"
 msgstr "Изображения"
 
-msgid "Завершение работы"
-msgstr "Завершение работы"
-
 msgid "Спящий режим"
 msgstr "Спящий режим"
+
+msgid "Завершение работы"
+msgstr "Завершение работы"
 
 msgid "Перезагрузка"
 msgstr "Перезагрузка"
@@ -390,9 +399,6 @@ msgstr "Недавно"
 
 msgid "Back"
 msgstr "Назад"
-
-msgid "Lock"
-msgstr "Заблокировать"
 
 msgid "Search programs and files"
 msgstr "Найти программы и файлы"

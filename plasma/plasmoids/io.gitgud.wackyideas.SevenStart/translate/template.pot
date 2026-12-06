@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 01:49+0300\n"
+"POT-Creation-Date: 2026-12-06 19:09+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -142,6 +142,21 @@ msgctxt "@item:inmenu Reset icon to default"
 msgid "Reset"
 msgstr ""
 
+msgid "Restart"
+msgstr ""
+
+msgid "Sleep"
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Lock"
+msgstr ""
+
+msgid "Shut down"
+msgstr ""
+
 msgid "Start"
 msgstr ""
 
@@ -153,9 +168,6 @@ msgstr ""
 
 msgid ""
 "Closes all open programs, shuts down Linux, and then turns off your computer."
-msgstr ""
-
-msgid "Shut down"
 msgstr ""
 
 msgid "Home directory"
@@ -296,13 +308,10 @@ msgstr ""
 msgid "Desktop"
 msgstr ""
 
-msgid "Sign out"
+msgid "Properties"
 msgstr ""
 
-msgid "Sleep"
-msgstr ""
-
-msgid "Restart"
+msgid "Start menu settings"
 msgstr ""
 
 msgid "Приложения"
@@ -344,10 +353,10 @@ msgstr ""
 msgid "Изображения"
 msgstr ""
 
-msgid "Завершение работы"
+msgid "Спящий режим"
 msgstr ""
 
-msgid "Спящий режим"
+msgid "Завершение работы"
 msgstr ""
 
 msgid "Перезагрузка"
@@ -381,9 +390,6 @@ msgid "Recently"
 msgstr ""
 
 msgid "Back"
-msgstr ""
-
-msgid "Lock"
 msgstr ""
 
 msgid "Search programs and files"
