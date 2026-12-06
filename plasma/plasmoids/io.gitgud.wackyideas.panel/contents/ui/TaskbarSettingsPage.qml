@@ -42,6 +42,7 @@ Item {
         page = index === 1 ? 1 : 0;
     }
     function sync() {
+        layoutBox.currentIndex = Math.max(0, view.layouts.indexOf(view.dialog.startLayout));
         favoritesSwitch.checked = view.dialog.startFavorites;
         recentSwitch.checked = view.dialog.startRecent;
         allAppsSwitch.checked = view.dialog.startAllApps;
@@ -65,6 +66,8 @@ Item {
         }
     }
     readonly property var powerActions: ["shutdown", "reboot", "suspend", "logout", "lock"]
+    // ST-016's layouts, in the order of the list below.
+    readonly property var layouts: ["auto", "xp", "seven", "ten", "eleven"]
 
     implicitWidth: Kirigami.Units.gridUnit * 34
     implicitHeight: column.implicitHeight + Kirigami.Units.gridUnit * 2
@@ -300,6 +303,35 @@ Item {
             Layout.fillWidth: true
             visible: view.page === 1
             spacing: Kirigami.Units.gridUnit * 0.6
+
+            // ST-016: which layout the menu has, apart from the style; the
+            // picture beside it is a scheme of that layout (T28). One row,
+            // its own label in front of the list: the page already fills a
+            // 768 px screen, and a line above the list pushed its last
+            // setting off the bottom.
+            RowLayout {
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                spacing: Kirigami.Units.gridUnit * 0.6
+
+                Text {
+                    text: i18n("Start menu layout")
+                    color: view.textColour
+                }
+                QQC2.ComboBox {
+                    id: layoutBox
+                    Layout.fillWidth: true
+                    Layout.alignment: Qt.AlignVCenter
+                    model: [i18n("Same as the style"), i18n("Two columns (XP)"),
+                            i18n("Windows 7"), i18n("Windows 10"), i18n("Windows 11")]
+                    onActivated: (index) => {
+                        view.dialog.startLayout = view.layouts[index];
+                        view.dialog.apply();
+                    }
+                }
+                StartLayoutPreview {
+                    layout: view.dialog.startLayout
+                }
+            }
 
             Toggle {
                 id: favoritesSwitch

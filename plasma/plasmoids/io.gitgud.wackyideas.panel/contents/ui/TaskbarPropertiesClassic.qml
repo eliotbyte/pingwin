@@ -99,6 +99,7 @@ Item {
         startFavoritesCheck.setChecked(dialog.startFavorites);
         startRecentCheck.setChecked(dialog.startRecent);
         startAllAppsCheck.setChecked(dialog.startAllApps);
+        layoutBox.currentIndex = Math.max(0, layouts.indexOf(dialog.startLayout));
         largeIconsCheck.checked = dialog.startLargeIcons;
         smallIconsCheck.checked = !dialog.startLargeIcons;
         recentCountBox.value = dialog.startRecentCount;
@@ -132,6 +133,8 @@ Item {
     }
 
     readonly property var powerActions: ["shutdown", "reboot", "suspend", "logout", "lock"]
+    // ST-016's layouts, in the order of the list of the Start menu's page.
+    readonly property var layouts: ["auto", "xp", "seven", "ten", "eleven"]
 
     function locationIndex(location) {
         switch (location) {
@@ -567,9 +570,30 @@ Item {
                         name: i18n("Start menu")
                         Layout.topMargin: Kirigami.Units.smallSpacing
 
-                        // Windows' two choices of the menu itself (XP's "Start
-                        // menu" / "Classic Start menu", T28, T29) are not there
-                        // yet; the page holds the settings the menu has.
+                        // ST-016: which layout the menu has, apart from the
+                        // style, with a small scheme of it beside the list
+                        // (T28). XP's own two choices were the same idea; the
+                        // classic single column comes with T29.
+                        RowLayout {
+                            spacing: Kirigami.Units.smallSpacing
+
+                            Text {
+                                text: i18n("Start menu layout:")
+                                color: view.textColour
+                                font: Kirigami.Theme.defaultFont
+                            }
+                            QQC2.ComboBox {
+                                id: layoutBox
+                                Layout.preferredWidth: Kirigami.Units.gridUnit * 14
+                                model: [i18n("Same as the style"), i18n("Two columns (XP)"),
+                                        i18n("Windows 7"), i18n("Windows 10"), i18n("Windows 11")]
+                                onActivated: (index) => view.dialog.startLayout = view.layouts[index]
+                            }
+                            StartLayoutPreview {
+                                layout: view.layouts[Math.max(0, layoutBox.currentIndex)]
+                            }
+                        }
+
                         Check {
                             id: searchCheck
                             text: i18n("Search box in the Start menu")

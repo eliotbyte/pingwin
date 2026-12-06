@@ -71,6 +71,9 @@ Window {
     property bool startAllApps: true
     property bool startLargeIcons: true
     property int startRecentCount: 10
+    // The layout of the Start menu, apart from the style (ST-016, T28): "auto"
+    // is the style's own, the others name a layout.
+    property string startLayout: "auto"
     property string startPowerAction: "shutdown"
     property bool startCentred: false
     property int panelHeight: 40
@@ -104,6 +107,7 @@ Window {
                 || startAllApps !== was.startAllApps
                 || startLargeIcons !== was.startLargeIcons
                 || startRecentCount !== was.startRecentCount
+                || startLayout !== was.startLayout
                 || startPowerAction !== was.startPowerAction
                 || hideInactive !== was.hideInactive
                 || showDesktopButton !== was.showDesktopButton
@@ -123,6 +127,7 @@ Window {
             startAllApps: startAllApps,
             startLargeIcons: startLargeIcons,
             startRecentCount: startRecentCount,
+            startLayout: startLayout,
             startPowerAction: startPowerAction,
             hideInactive: hideInactive,
             showDesktopButton: showDesktopButton,
@@ -161,6 +166,8 @@ Window {
         startRecent = start ? start.startShowRecent !== false : true;
         startAllApps = start ? start.startShowAllApps !== false : true;
         startLargeIcons = start ? start.startLargeIcons !== false : true;
+        const layout = start ? start.startLayout : "";
+        startLayout = ["xp", "seven", "ten", "eleven"].indexOf(layout) >= 0 ? layout : "auto";
         const recent = start ? start.startRecentCount : 10;
         startRecentCount = (recent === undefined || recent === null)
             ? 10 : Math.max(0, Math.min(30, recent));
@@ -201,6 +208,7 @@ Window {
             start.startShowAllApps = startAllApps;
             start.startLargeIcons = startLargeIcons;
             start.startRecentCount = startRecentCount;
+            start.startLayout = startLayout;
             start.startPowerAction = startPowerAction;
             start.writeConfig();
         }
@@ -251,6 +259,7 @@ Window {
         startAllApps = true;
         startLargeIcons = true;
         startRecentCount = 10;
+        startLayout = "auto";
         startPowerAction = "shutdown";
         if (loader.item && loader.item.sync) {
             loader.item.sync();
