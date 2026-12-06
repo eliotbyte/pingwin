@@ -255,7 +255,21 @@ PlasmaCore.Dialog {
         return staticColumn.itemAt(index);
     }
 
+    // The last level below this one, if any: it takes the key, so the arrows
+    // walk the deepest menu that is open.
+    function deepestMenu() {
+        let level = sub;
+        while (level.childMenus && level.childMenus.length > 0) {
+            level = level.childMenus[level.childMenus.length - 1];
+        }
+        return level;
+    }
+
     function handleKey(event) {
+        if (deepestMenu() !== sub) {
+            deepestMenu().handleKey(event);
+            return;
+        }
         if (event.key === Qt.Key_Escape || event.key === Qt.Key_Left) {
             if (childMenus.length > 0) {
                 closeChildren();

@@ -134,6 +134,9 @@ PlasmaCore.Dialog {
     // Above the button, as XP's menu: the panel is at the bottom, so the menu
     // grows upwards from the Start button's top edge.
     function place() {
+        if (!button) {
+            return;
+        }
         const pos = button.mapToGlobal(0, 0);
         x = Math.min(Math.max(0, pos.x), Math.max(0, screenWidth - width));
         y = Math.max(0, pos.y - height);
@@ -157,6 +160,18 @@ PlasmaCore.Dialog {
 
     function toggle() {
         visible = !visible;
+    }
+
+    // The last level opened, however deep: the keyboard of the window that has
+    // it is handed to that level, so a cascade opened by the arrows needs no
+    // focus of its own (a window that takes focus away makes the level above
+    // close on Wayland).
+    function deepestMenu() {
+        let level = menu;
+        while (level.childMenus && level.childMenus.length > 0) {
+            level = level.childMenus[level.childMenus.length - 1];
+        }
+        return level;
     }
 
     function closeChildren() {
@@ -199,14 +214,14 @@ PlasmaCore.Dialog {
         if (rowItem) {
             window.visualParent = rowItem;
         }
-        window.currentIndex = -1;
+        // Windows highlights the first row of a cascade opened from the
+        // keyboard, so Enter starts right away; a menu opened by the pointer
+        // waits for it to move.
+        window.currentIndex = takeFocus ? 0 : -1;
         window.fitAndPlace();
         window.visible = true;
         if (parentDialog.childMenus) {
             parentDialog.childMenus.push(window);
-        }
-        if (takeFocus) {
-            window.requestActivate();
         }
         return window;
     }
@@ -335,6 +350,10 @@ PlasmaCore.Dialog {
     // ST-002: printing starts the search; the arrows walk the results, Enter
     // starts the selected one, Esc leaves the search and then the menu.
     function handleKey(event) {
+        if (deepestMenu() !== menu) {
+            deepestMenu().handleKey(event);
+            return;
+        }
         if (event.key === Qt.Key_Escape) {
             if (childMenus.length > 0) {
                 closeChildren();
