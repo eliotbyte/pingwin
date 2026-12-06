@@ -92,6 +92,51 @@ def set_small_buttons(name, on):
     PANEL["small"] = on
 
 
+# The layout of the Start menu the scenes below ask for (ST-016): SevenStart's
+# own key. Every scene of LAYOUT_SCENES writes the layout it draws first; the
+# loop puts the key back to the style's own ("auto") for the scenes that show
+# the style's own menu, and at the end of each style - a restart of the shell
+# per change, so not one per scene, as it does for the panel's edges.
+LAYOUT = {"layout": "auto"}
+
+
+def set_start_layout(name, layout):
+    """Windows' Start menu layouts, apart from the style (ST-016, T28): the
+    applet's own key, written as the settings window writes it. A desktop
+    script's writeConfig does not reach the applet's config map, so the shell is
+    restarted afterwards (the key is in appletsrc either way)."""
+    plasma(name, 'panels()[0].widgets().forEach(function (w) { '
+                 'if (w.type === "io.gitgud.wackyideas.SevenStart") { '
+                 'w.currentConfigGroup = ["General"]; '
+                 'w.writeConfig("startLayout", "%s"); } });' % layout)
+    ssh(name, "systemctl --user restart plasma-plasmashell.service", check=False)
+    wait_plasma(name)
+    read_panel(name)
+    LAYOUT["layout"] = layout
+
+
+def wait_plasma(name, tries=150):
+    """Wait until the restarted shell answers its desktop-script call again:
+    right after the restart the object is there before its methods are."""
+    for _ in range(tries):
+        time.sleep(1)
+        out = ssh(name, "systemctl --user is-active plasma-plasmashell; "
+                        "qdbus6 org.kde.plasmashell /PlasmaShell "
+                        "org.kde.PlasmaShell.evaluateScript 'print(1)' 2>&1", check=False)
+        if out.strip().endswith("1"):
+            time.sleep(2)
+            return
+        if "inactive" in out or "failed" in out:
+            ssh(name, "systemctl --user reset-failed plasma-plasmashell.service; "
+                      "systemctl --user start plasma-plasmashell.service", check=False)
+    sys.exit(f"{name}: plasmashell did not come back")
+
+
+LAYOUT_SCENES = {"start-xp", "start-seven", "start-ten", "start-eleven",
+                 "start-search-xp", "start-search-seven", "start-search-ten",
+                 "start-search-eleven"}
+
+
 def ssh(name, script, check=True):
     r = subprocess.run([os.path.join(HERE, "ssh.sh"), name, SESSION_ENV + script],
                        capture_output=True, text=True)
@@ -183,8 +228,13 @@ def apply_visuals(name, s):
     # icons per theme: without clearing both a switched style keeps drawing the
     # previous panel background and the previous style's icons.
     ssh(name, "rm -rf ~/.cache/plasma-svgelements* ~/.cache/icon-cache.kcache", check=False)
-    ssh(name, "systemctl --user restart plasma-plasmashell.service", check=False)
-    time.sleep(8)
+    # A restart counts against systemd's start limit: a shell restarted many
+    # times in a row (a shot of every Start layout is one) would fail to come
+    # back at all. Reset that first, then wait until it answers again.
+    ssh(name, "systemctl --user reset-failed plasma-plasmashell.service 2>/dev/null; "
+              "systemctl --user restart plasma-plasmashell.service", check=False)
+    wait_plasma(name)
+    time.sleep(2)
 
 
 def styles_installed(name):
@@ -238,6 +288,57 @@ def widget_xy(widget, scr):
 
 def desktop(q, scr):
     q.move(scr[0] // 2, scr[1] // 3, scr)
+
+
+def start_layout(q, scr, layout):
+    set_start_layout(VM["name"], layout)
+    start(q, scr)
+    time.sleep(1.4)
+
+
+def start_xp(q, scr):
+    """Start in its XP layout (two columns), whatever the style's own is."""
+    start_layout(q, scr, "xp")
+
+
+def start_seven(q, scr):
+    """Start in its 7 layout (the dash), whatever the style's own is."""
+    start_layout(q, scr, "seven")
+
+
+def start_ten(q, scr):
+    """Start in its 10 layout (strip, list, tiles), whatever the style's own is."""
+    start_layout(q, scr, "ten")
+
+
+def start_eleven(q, scr):
+    """Start in its 11 layout (pinned grid, recent), whatever the style's own is."""
+    start_layout(q, scr, "eleven")
+
+
+# The search of each layout (ST-002): the same typing as start-search, in the
+# layout the scene names. The results replace the list of every one of the four
+# menus (T28).
+
+def start_search_layout(q, scr, layout):
+    set_start_layout(VM["name"], layout)
+    start_search(q, scr)
+
+
+def start_search_xp(q, scr):
+    start_search_layout(q, scr, "xp")
+
+
+def start_search_seven(q, scr):
+    start_search_layout(q, scr, "seven")
+
+
+def start_search_ten(q, scr):
+    start_search_layout(q, scr, "ten")
+
+
+def start_search_eleven(q, scr):
+    start_search_layout(q, scr, "eleven")
 
 
 def start_hover(q, scr):
@@ -701,6 +802,14 @@ SCENES = {
     "notification-settings": notification_settings,
     "start-hover": start_hover,
     "start": start,
+    "start-xp": start_xp,
+    "start-seven": start_seven,
+    "start-ten": start_ten,
+    "start-eleven": start_eleven,
+    "start-search-xp": start_search_xp,
+    "start-search-seven": start_search_seven,
+    "start-search-ten": start_search_ten,
+    "start-search-eleven": start_search_eleven,
     "start-menu-rclick": start_menu_rclick,
     "start-properties": start_properties,
     "start-key": start_key,
@@ -805,6 +914,9 @@ def main():
                     shots.pop(scene, None)
                     print(f"   {scene} (skipped: this Plasma cannot play it)", flush=True)
                     continue
+                if scene not in LAYOUT_SCENES and LAYOUT["layout"] != "auto":
+                    set_start_layout(a.name, "auto")
+                    time.sleep(0.6)
                 with QMP(a.name) as q:
                     scr = q_screen(q, out)
                     reset(q, scr)
@@ -830,6 +942,9 @@ def main():
                 if PANEL.get("small"):
                     set_small_buttons(a.name, False)
                     time.sleep(0.8)
+
+            if LAYOUT["layout"] != "auto":
+                set_start_layout(a.name, "auto")
             entry["missing"] = NOT_YET + sorted(skipped)
             manifest["screen"] = list(scr)
             with open(manifest_path + ".tmp", "w") as f:
