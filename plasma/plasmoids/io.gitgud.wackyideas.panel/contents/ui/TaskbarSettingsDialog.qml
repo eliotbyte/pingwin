@@ -2,17 +2,21 @@
 
 // "Taskbar settings" — the window behind the item of the same name in the
 // panel's menu, the way Windows opens its own: right click the taskbar, choose
-// Taskbar settings, get a window with the options.
+// Properties (XP, 7) or Taskbar settings (10, 11), get a window with the
+// options.
 //
-// The contents follow Windows 7's "Taskbar and Start Menu Properties": the
-// taskbar options first, the Start menu's below, OK / Cancel at the bottom.
+// One set of settings, three presentations (T13): XP and 7 get Windows' own
+// property sheet — two tabs, group boxes with their names, check boxes in a
+// column, OK / Cancel / Apply — and 10 and 11 get the settings page: a big
+// heading, a row per setting with a switch, drop-down lists, and every change
+// applies at once. The reading and writing of the settings stays here; the two
+// views only show them (TaskbarPropertiesClassic.qml, TaskbarSettingsPage.qml).
 import QtQuick
-import QtQuick.Layouts
 import QtQuick.Window
 
 import org.kde.plasma.plasmoid
 import org.kde.plasma.core as PlasmaCore
-import org.kde.plasma.components as PC3
+import org.kde.plasma.shell as PlasmoidShell
 import org.kde.kirigami as Kirigami
 import org.aeroshell.style
 
@@ -22,172 +26,53 @@ Window {
     // The panel's ContainmentItem.
     property var panelRoot
 
-    flags: Qt.Dialog
-    title: i18n("Taskbar and Start Menu Properties")
-    width: Kirigami.Units.gridUnit * 32
-    height: column.implicitHeight + Kirigami.Units.gridUnit * 2
-    color: Kirigami.Theme.backgroundColor
+    // XP and 7 have Windows' property sheet, 10 and 11 the settings page.
+    readonly property bool classic: Style.family === "xp" || Style.family === "7"
 
-    // Windows closes these dialogs with Esc; a plain Window does not.
+    flags: Qt.Dialog
+    title: classic ? i18n("Taskbar and Start Menu Properties") : i18n("Taskbar settings")
+    width: loader.item ? loader.item.implicitWidth : Kirigami.Units.gridUnit * 30
+    height: loader.item ? loader.item.implicitHeight : Kirigami.Units.gridUnit * 26
+    color: loader.item && loader.item.faceColour !== undefined ? loader.item.faceColour
+                                                               : Kirigami.Theme.backgroundColor
+
+    // Windows closes these windows with Esc; a plain Window does not.
     Shortcut {
         sequences: ["Escape"]
-        onActivated: dialog.visible = false
+        onActivated: dialog.reject()
     }
-
-    ColumnLayout {
-        id: column
-        anchors.fill: parent
-        anchors.margins: Kirigami.Units.gridUnit
-
-    
-            PC3.Label {
-                text: i18n("Taskbar")
-                font.bold: true
-            }
-
-            GridLayout {
-                columns: 2
-                columnSpacing: Kirigami.Units.largeSpacing
-                rowSpacing: Kirigami.Units.smallSpacing
-
-                PC3.Label { text: i18n("Start button:") }
-                RowLayout {
-                    PC3.RadioButton {
-                        text: i18n("left")
-                        checked: !dialog.startCentred
-                        onClicked: dialog.startCentred = false
-                    }
-                    PC3.RadioButton {
-                        text: i18n("centred")
-                        checked: dialog.startCentred
-                        onClicked: dialog.startCentred = true
-                    }
-                }
-
-                PC3.Label { text: i18n("Height:") }
-                RowLayout {
-                    Repeater {
-                        model: [{t: i18n("thin"), v: 30}, {t: i18n("normal"), v: 40}, {t: i18n("large"), v: 48}]
-                        PC3.RadioButton {
-                            required property var modelData
-                            text: modelData.t
-                            checked: dialog.panelHeight === modelData.v
-                            onClicked: dialog.panelHeight = modelData.v
-                        }
-                    }
-                }
-
-                PC3.Label { text: i18n("Taskbar location on screen:") }
-                Flow {
-                    spacing: Kirigami.Units.smallSpacing
-                    Repeater {
-                        model: [{t: i18n("Bottom"), v: PlasmaCore.Types.BottomEdge},
-                                {t: i18n("Top"), v: PlasmaCore.Types.TopEdge},
-                                {t: i18n("Left"), v: PlasmaCore.Types.LeftEdge},
-                                {t: i18n("Right"), v: PlasmaCore.Types.RightEdge}]
-                        PC3.RadioButton {
-                            required property var modelData
-                            text: modelData.t
-                            checked: dialog.panelLocation === modelData.v
-                            onClicked: dialog.panelLocation = modelData.v
-                        }
-                    }
-                }
-
-                PC3.Label { text: i18n("Task buttons:") }
-                RowLayout {
-                    PC3.RadioButton {
-                        text: i18n("icons only")
-                        checked: !dialog.labels
-                        onClicked: dialog.labels = false
-                    }
-                    PC3.RadioButton {
-                        text: i18n("icons and text")
-                        checked: dialog.labels
-                        onClicked: dialog.labels = true
-                    }
-                }
-
-                PC3.Label { text: i18n("Hidden icons:") }
-                RowLayout {
-                    PC3.RadioButton {
-                        text: i18n("in the taskbar")
-                        checked: dialog.hiddenInline
-                        onClicked: dialog.hiddenInline = true
-                    }
-                    PC3.RadioButton {
-                        text: i18n("in a window")
-                        checked: !dialog.hiddenInline
-                        onClicked: dialog.hiddenInline = false
-                    }
-                }
-            }
-
-            // Windows 10 and 11: a lower taskbar with smaller icons (TB-015).
-            // XP and 7 have no such item in this window.
-            PC3.CheckBox {
-                visible: Style.family === "10" || Style.family === "11"
-                text: i18n("Use small taskbar buttons")
-                checked: dialog.smallButtons
-                onToggled: dialog.smallButtons = checked
-            }
-
-            PC3.CheckBox {
-                text: i18n("Hide inactive icons")
-                checked: dialog.hideInactive
-                onToggled: dialog.hideInactive = checked
-            }
-
-            PC3.CheckBox {
-                text: i18n("Show the Show Desktop button")
-                checked: dialog.showDesktopButton
-                onToggled: dialog.showDesktopButton = checked
-            }
-
-            Kirigami.Separator {}
-
-            PC3.Label {
-                text: i18n("Start menu")
-                font.bold: true
-            }
-
-            PC3.CheckBox {
-                text: i18n("Search box in the Start menu")
-                checked: dialog.search
-                onToggled: dialog.search = checked
-            }
-
-            RowLayout {
-                Layout.alignment: Qt.AlignRight
-                spacing: Kirigami.Units.smallSpacing
-
-                PC3.Button {
-                    text: i18n("OK")
-                    onClicked: {
-                        dialog.apply();
-                        dialog.visible = false;
-                    }
-                }
-                PC3.Button {
-                    text: i18n("Cancel")
-                    onClicked: dialog.visible = false
-                }
-                PC3.Button {
-                    text: i18n("Apply")
-                    onClicked: dialog.apply()
-                }
+    // Windows' property sheet changes tabs with Ctrl+Tab.
+    Shortcut {
+        sequences: ["Ctrl+Tab"]
+        enabled: dialog.classic
+        onActivated: {
+            if (loader.item) {
+                loader.item.nextTab();
             }
         }
+    }
 
+    // The settings the two views show, read from the panel and its applets.
+    property bool locked: true
+    property bool autohide: false
+    property bool smallButtons: false
     property bool labels: false
+    property bool grouping: true
     property bool search: true
     property bool startCentred: false
     property int panelHeight: 40
     property bool hideInactive: true
     property bool hiddenInline: false
     property bool showDesktopButton: true
-    property bool smallButtons: false
     property int panelLocation: PlasmaCore.Types.BottomEdge
+
+    function tabsConfig() {
+        return panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.seventasks") : null;
+    }
+
+    function startConfig() {
+        return panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.SevenStart") : null;
+    }
 
     function trayConfig() {
         return panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.systemtray") : null;
@@ -195,10 +80,16 @@ Window {
 
     // Read what the panel and its applets have now.
     function reload() {
-        const tasks = panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.seventasks") : null;
-        const start = panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.SevenStart") : null;
+        const tasks = tabsConfig();
+        const start = startConfig();
         const tray = trayConfig();
+        locked = Plasmoid.configuration.locked !== false;
+        // Auto-hide is the panel's own visibility, as Plasma's panel settings set it.
+        autohide = panelRoot && panelRoot.panel
+            ? panelRoot.panel.visibilityMode === PlasmoidShell.Panel.AutoHide : false;
+        smallButtons = Plasmoid.configuration.smallButtons === true;
         labels = tasks ? tasks.showLabels === true : false;
+        grouping = tasks ? tasks.groupingStrategy !== 0 : true;
         search = start ? start.showSearch !== false : true;
         panelHeight = Plasmoid.configuration.panelThickness || 40;
         startCentred = Plasmoid.configuration.startCentred === true;
@@ -207,17 +98,19 @@ Window {
         hideInactive = tray ? tray.showAllItems !== true : true;
         hiddenInline = tray ? tray.hiddenArea === "panel" : false;
         showDesktopButton = Plasmoid.configuration.showDesktopButton !== false;
-        smallButtons = Plasmoid.configuration.smallButtons === true;
         panelLocation = panelRoot && panelRoot.panel ? panelRoot.panel.location : PlasmaCore.Types.BottomEdge;
     }
 
+    // Write every setting; the views call it from Apply (XP, 7) or after each
+    // change (10, 11, where there is no Apply).
     function apply() {
-        const tasks = panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.seventasks") : null;
+        const tasks = tabsConfig();
         if (tasks) {
             tasks.showLabels = labels;
+            tasks.groupingStrategy = grouping ? 1 : 0;
             tasks.writeConfig();
         }
-        const start = panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.SevenStart") : null;
+        const start = startConfig();
         if (start) {
             start.showSearch = search;
             start.writeConfig();
@@ -232,6 +125,7 @@ Window {
         Plasmoid.configuration.startCentred = startCentred;
         Plasmoid.configuration.showDesktopButton = showDesktopButton;
         Plasmoid.configuration.smallButtons = smallButtons;
+        Plasmoid.configuration.locked = locked;
         Plasmoid.configuration.writeConfig();
         if (panelRoot && panelRoot.panel) {
             // The thickness follows the small-buttons switch, and the panel
@@ -240,6 +134,54 @@ Window {
             if (panelRoot.panel.location !== panelLocation) {
                 panelRoot.panel.location = panelLocation;
             }
+            // Auto-hide is the panel view's own visibility, the one Plasma's
+            // panel settings set; the view keeps it in appletsrc
+            // ([PlasmaViews][Panel N] panelVisibility), so it survives a login
+            // without a key of ours. No unlocking: PanelView::setVisibilityMode
+            // does not look at immutability.
+            const visibility = autohide ? PlasmoidShell.Panel.AutoHide : PlasmoidShell.Panel.NormalPanel;
+            if (panelRoot.panel.visibilityMode !== visibility) {
+                panelRoot.panel.visibilityMode = visibility;
+            }
         }
+        // "Lock the taskbar" is Plasma's immutability on the panel and on every
+        // widget in it; the panel keeps that in one place.
+        if (panelRoot && panelRoot.applyLock) {
+            panelRoot.applyLock();
+        }
+    }
+
+    // Windows' OK: write and close.
+    function accept() {
+        apply();
+        visible = false;
+    }
+
+    // Windows' Cancel, and the settings page's close button: nothing to keep
+    // (10 and 11 write every change at once), only the window goes.
+    function reject() {
+        visible = false;
+    }
+
+    // "Customize…" / "Выберите значки…": the notification area's own window,
+    // which lives with the tray applet. The tray has exactly one contextual
+    // action — the one that opens it.
+    function customizeNotifications() {
+        const applet = panelRoot ? panelRoot.appletPlasmoid("io.gitgud.wackyideas.systemtray") : null;
+        if (!applet) {
+            return;
+        }
+        const actions = applet.contextualActions;
+        if (actions && actions.length > 0) {
+            actions[0].trigger();
+        }
+    }
+
+    Loader {
+        id: loader
+        anchors.fill: parent
+        source: dialog.classic ? Qt.resolvedUrl("TaskbarPropertiesClassic.qml")
+                               : Qt.resolvedUrl("TaskbarSettingsPage.qml")
+        onLoaded: item.dialog = dialog
     }
 }
