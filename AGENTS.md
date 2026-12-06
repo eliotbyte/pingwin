@@ -905,3 +905,34 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   it with a KWin script (`print()` lands in the user journal; `journalctl
   --user -o cat`). A KWin 6 script can *read* `frameGeometry` but not set it —
   its engine has no `Qt.rect`, so moving a window from a scene does not work.
+
+## Start menu settings (T27)
+
+- The settings window lives in the panel containment, and an applet cannot
+  reach the containment's QML object (`Plasmoid.containment` is the C++
+  `Plasma::Containment`). The panel's applet container therefore hands its root
+  item to every applet (`root.registerPanelApplet(applet)` →
+  `applet.setPanelSettingsHost(root)` in the container's `onAppletChanged`
+  and `Component.onCompleted`), and SevenStart's right-click menu calls
+  `appletRoot.openStartProperties()`; the panel then runs
+  `settingsDialog.reload(true)` and shows the window. `reload()` without the
+  flag opens the taskbar page (the panel's own menu item).
+- `reload(startPage)` passes the page to the views: the classic one reads
+  `dialog.startPage` in its `sync()` (it also resets the tab on every open), the
+  10/11 one has `selectTab(index)` and a `TabBar`; a view without those methods
+  gets neither, so `TaskbarSettingsDialog` calls them after a reload.
+- A `QQC2.RadioButton` with a custom `contentItem` in the classic sheet took no
+  click at all (the label overlapped the indicator whatever the size, and the
+  same code as a checkbox worked). "Large icons / Small icons" is therefore
+  drawn by hand (an `Item` with a `Row` and a `MouseArea` filling it); keep it
+  that way for a new radio in that window.
+- `Plasmoid.configuration` does return main.xml's defaults for a new key, but
+  only after plasmashell is restarted - `aeroshell-style apply` reloads the
+  theme without recreating the applets. The menus still read the keys through
+  applet properties (`startLargeIcons: ... !== false`, a numeric fallback for
+  `startRecentCount`), so an old configuration can never turn a switch into
+  "false" by accident.
+- The property sheet's Apply button sits at a different y after the panel's
+  height changes (XP's bar is 30 px in some runs, 40 in others); a click at the
+  previous place lands under the window, closes it, and looks like "Apply wrote
+  nothing". Take a shot before clicking there.
