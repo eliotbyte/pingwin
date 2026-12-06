@@ -96,13 +96,42 @@ Item {
         hideInactiveCheck.setChecked(dialog.hideInactive);
         showDesktopCheck.setChecked(dialog.showDesktopButton);
         searchCheck.setChecked(dialog.search);
+        startFavoritesCheck.setChecked(dialog.startFavorites);
+        startRecentCheck.setChecked(dialog.startRecent);
+        startAllAppsCheck.setChecked(dialog.startAllApps);
+        largeIconsCheck.checked = dialog.startLargeIcons;
+        smallIconsCheck.checked = !dialog.startLargeIcons;
+        recentCountBox.value = dialog.startRecentCount;
+        powerBox.currentIndex = powerIndex(dialog.startPowerAction);
         locationBox.currentIndex = locationIndex(dialog.panelLocation);
         buttonsBox.currentIndex = !dialog.grouping ? 2 : (dialog.labels ? 1 : 0);
         // Windows builds its property sheet anew and shows its first tab;
         // ours is one window kept alive, and the last tab is still selected in
-        // it after a reopen.
-        tabs.currentIndex = 0;
+        // it after a reopen. The right click on Start asks for the second tab.
+        tabs.currentIndex = dialog.startPage ? 1 : 0;
     }
+
+    // Which page the window opens on: 0 "Taskbar", 1 "Start Menu".
+    function selectTab(index) {
+        tabs.currentIndex = index;
+    }
+
+    function powerIndex(action) {
+        switch (action) {
+        case "reboot":
+            return 1;
+        case "suspend":
+            return 2;
+        case "logout":
+            return 3;
+        case "lock":
+            return 4;
+        default:
+            return 0;
+        }
+    }
+
+    readonly property var powerActions: ["shutdown", "reboot", "suspend", "logout", "lock"]
 
     function locationIndex(location) {
         switch (location) {
@@ -152,6 +181,8 @@ Item {
 
         property alias text: label.text
         property bool checked: false
+        // Windows greys a setting that does not apply rather than hiding it.
+        property bool enabled: true
         signal toggled()
 
         // The value is written back from here, never only read: a click on the
@@ -167,6 +198,7 @@ Item {
         QQC2.CheckBox {
             id: box
             text: ""
+            enabled: check.enabled
             checked: check.checked
             onToggled: {
                 check.checked = checked;
@@ -176,13 +208,14 @@ Item {
         Text {
             id: label
             Layout.fillWidth: true
-            color: view.textColour
+            color: check.enabled ? view.textColour : view.disabledTextColour
             font: Kirigami.Theme.defaultFont
             verticalAlignment: Text.AlignVCenter
 
             // As in Windows, a click on the name is a click on the box.
             MouseArea {
                 anchors.fill: parent
+                enabled: check.enabled
                 cursorShape: Qt.PointingHandCursor
                 onClicked: box.toggle()
             }
@@ -534,10 +567,157 @@ Item {
                         name: i18n("Start menu")
                         Layout.topMargin: Kirigami.Units.smallSpacing
 
+                        // Windows' two choices of the menu itself (XP's "Start
+                        // menu" / "Classic Start menu", T28, T29) are not there
+                        // yet; the page holds the settings the menu has.
                         Check {
                             id: searchCheck
                             text: i18n("Search box in the Start menu")
                             onToggled: view.dialog.search = checked
+                        }
+                        Check {
+                            id: startFavoritesCheck
+                            // The sections of ST-012 are the 10 and 11 menus':
+                            // XP's and 7's have no such sections.
+                            enabled: false
+                            text: i18n("Show pinned items")
+                            onToggled: view.dialog.startFavorites = checked
+                        }
+                        Check {
+                            id: startRecentCheck
+                            enabled: false
+                            text: i18n("Show recent items")
+                            onToggled: view.dialog.startRecent = checked
+                        }
+                        Check {
+                            id: startAllAppsCheck
+                            enabled: false
+                            text: i18n("Show all programs")
+                            onToggled: view.dialog.startAllApps = checked
+                        }
+
+                        // "Large icons" / "Small icons", as XP's own page has
+                        // them. The circle comes from the QStyle, the label is
+                        // drawn here: a control's own text takes its colour from
+                        // the window's Plasma theme, which is dark in 7 (the
+                        // same trap as the tabs').
+                        // Windows' radio: the ring and its dot are drawn
+                        // here, as the check boxes' labels are. A Qt Quick
+                        // Controls radio took no click in this sheet at all
+                        // (whatever its size), and this one also keeps XP's
+                        // green dot in both of the style's modes.
+                        component Radio: Item {
+                            id: radio
+                            property string name
+                            property bool checked: false
+                            signal clicked
+
+                            implicitWidth: row.implicitWidth
+                            implicitHeight: Math.max(15, row.implicitHeight)
+
+                            Row {
+                                id: row
+                                anchors.verticalCenter: parent.verticalCenter
+                                spacing: Kirigami.Units.smallSpacing
+
+                                Rectangle {
+                                    width: 13
+                                    height: 13
+                                    radius: 6.5
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    color: view.pageColour
+                                    border.width: 1
+                                    border.color: view.borderColour
+
+                                    Rectangle {
+                                        anchors.centerIn: parent
+                                        width: 7
+                                        height: 7
+                                        radius: 3.5
+                                        color: view.styleDark ? "#7fd47f" : "#1a9b1a"
+                                        visible: radio.checked
+                                    }
+                                }
+                                Text {
+                                    anchors.verticalCenter: parent.verticalCenter
+                                    text: radio.name
+                                    color: view.textColour
+                                    font: Kirigami.Theme.defaultFont
+                                }
+                            }
+                            // The whole radio takes the click, as in Windows.
+                            MouseArea {
+                                anchors.fill: parent
+                                cursorShape: Qt.PointingHandCursor
+                                onClicked: radio.clicked()
+                            }
+                        }
+                        RowLayout {
+                            spacing: Kirigami.Units.largeSpacing
+                            Radio {
+                                id: largeIconsCheck
+                                name: i18n("Large icons")
+                                onClicked: {
+                                    view.dialog.startLargeIcons = true;
+                                    largeIconsCheck.checked = true;
+                                    smallIconsCheck.checked = false;
+                                }
+                            }
+                            Radio {
+                                id: smallIconsCheck
+                                name: i18n("Small icons")
+                                onClicked: {
+                                    view.dialog.startLargeIcons = false;
+                                    largeIconsCheck.checked = false;
+                                    smallIconsCheck.checked = true;
+                                }
+                            }
+                        }
+
+                        RowLayout {
+                            spacing: Kirigami.Units.largeSpacing
+                            Text {
+                                text: i18n("Number of recent programs:")
+                                color: view.seven ? view.textColour : view.disabledTextColour
+                                font: Kirigami.Theme.defaultFont
+                            }
+                            QQC2.SpinBox {
+                                id: recentCountBox
+                                // XP's and 7's menus list their recent programs
+                                // in their own way; only 7's dash has a list
+                                // this number can shorten.
+                                enabled: view.seven
+                                from: 0
+                                to: 30
+                                editable: true
+                                onValueModified: view.dialog.startRecentCount = value
+                            }
+                        }
+                    }
+
+                    Group {
+                        name: i18n("Power button action")
+
+                        RowLayout {
+                            spacing: Kirigami.Units.largeSpacing
+                            QQC2.ComboBox {
+                                id: powerBox
+                                Layout.preferredWidth: Kirigami.Units.gridUnit * 16
+                                model: [i18n("Shut down"), i18n("Restart"), i18n("Sleep"),
+                                        i18n("Sign out"), i18n("Lock")]
+                                onActivated: (index) => {
+                                    view.dialog.startPowerAction = view.powerActions[index];
+                                }
+                            }
+                        }
+                    }
+
+                    RowLayout {
+                        Layout.fillWidth: true
+                        Item { Layout.fillWidth: true }
+                        QQC2.Button {
+                            text: i18n("Restore defaults")
+                            onClicked: view.dialog.startDefaults()
                         }
                     }
 

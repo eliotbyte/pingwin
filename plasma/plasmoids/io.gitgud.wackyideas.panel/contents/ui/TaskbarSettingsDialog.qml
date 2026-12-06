@@ -62,6 +62,16 @@ Window {
     property bool labels: false
     property bool grouping: true
     property bool search: true
+    // The Start menu's own page (T27): ST-012's sections, the power button's
+    // action, large or small icons and how many recent programs to list. They
+    // are SevenStart's keys; the window shows and writes them, the Start menus
+    // read them.
+    property bool startFavorites: true
+    property bool startRecent: true
+    property bool startAllApps: true
+    property bool startLargeIcons: true
+    property int startRecentCount: 10
+    property string startPowerAction: "shutdown"
     property bool startCentred: false
     property int panelHeight: 40
     property bool hideInactive: true
@@ -76,6 +86,10 @@ Window {
     // 11 apply at once, and have no Apply button).
     property var appliedSettings: ({})
 
+    // Which page the window opens on: the panel's menu asks for the taskbar's,
+    // the right click on Start for the Start menu's (ST-015).
+    property bool startPage: false
+
     readonly property bool changed: {
         const was = appliedSettings;
         return was.locked !== undefined
@@ -85,6 +99,12 @@ Window {
                 || labels !== was.labels
                 || grouping !== was.grouping
                 || search !== was.search
+                || startFavorites !== was.startFavorites
+                || startRecent !== was.startRecent
+                || startAllApps !== was.startAllApps
+                || startLargeIcons !== was.startLargeIcons
+                || startRecentCount !== was.startRecentCount
+                || startPowerAction !== was.startPowerAction
                 || hideInactive !== was.hideInactive
                 || showDesktopButton !== was.showDesktopButton
                 || panelLocation !== was.panelLocation);
@@ -98,6 +118,12 @@ Window {
             labels: labels,
             grouping: grouping,
             search: search,
+            startFavorites: startFavorites,
+            startRecent: startRecent,
+            startAllApps: startAllApps,
+            startLargeIcons: startLargeIcons,
+            startRecentCount: startRecentCount,
+            startPowerAction: startPowerAction,
             hideInactive: hideInactive,
             showDesktopButton: showDesktopButton,
             panelLocation: panelLocation
@@ -116,8 +142,10 @@ Window {
         return panelRoot ? panelRoot.appletConfig("io.gitgud.wackyideas.systemtray") : null;
     }
 
-    // Read what the panel and its applets have now.
-    function reload() {
+    // Read what the panel and its applets have now. With startPage the window
+    // opens on "Start Menu" (the right click on Start), else on "Taskbar".
+    function reload(startPage) {
+        dialog.startPage = startPage === true;
         const tasks = tabsConfig();
         const start = startConfig();
         const tray = trayConfig();
@@ -129,6 +157,16 @@ Window {
         labels = tasks ? tasks.showLabels === true : false;
         grouping = tasks ? tasks.groupingStrategy !== 0 : true;
         search = start ? start.showSearch !== false : true;
+        startFavorites = start ? start.startShowFavorites !== false : true;
+        startRecent = start ? start.startShowRecent !== false : true;
+        startAllApps = start ? start.startShowAllApps !== false : true;
+        startLargeIcons = start ? start.startLargeIcons !== false : true;
+        const recent = start ? start.startRecentCount : 10;
+        startRecentCount = (recent === undefined || recent === null)
+            ? 10 : Math.max(0, Math.min(30, recent));
+        const power = start ? start.startPowerAction : "";
+        startPowerAction = ["shutdown", "reboot", "suspend", "logout", "lock"].indexOf(power) >= 0
+            ? power : "shutdown";
         panelHeight = Plasmoid.configuration.panelThickness || 40;
         startCentred = Plasmoid.configuration.startCentred === true;
         // Windows' "Hide inactive icons": Plasma keeps every icon in the panel
@@ -140,6 +178,9 @@ Window {
         appliedSettings = snapshot();
         if (loader.item && loader.item.sync) {
             loader.item.sync();
+        }
+        if (loader.item && loader.item.selectTab) {
+            loader.item.selectTab(dialog.startPage ? 1 : 0);
         }
     }
 
@@ -155,6 +196,12 @@ Window {
         const start = startConfig();
         if (start) {
             start.showSearch = search;
+            start.startShowFavorites = startFavorites;
+            start.startShowRecent = startRecent;
+            start.startShowAllApps = startAllApps;
+            start.startLargeIcons = startLargeIcons;
+            start.startRecentCount = startRecentCount;
+            start.startPowerAction = startPowerAction;
             start.writeConfig();
         }
         const tray = trayConfig();
@@ -194,6 +241,25 @@ Window {
         appliedSettings = snapshot();
     }
 
+    // Windows' "Default" of the Start menu's page: every setting of it back to
+    // what a fresh Windows and a fresh Plasma have. The page writes them like
+    // its own controls do (10 and 11 at once; XP and 7 with Apply / OK).
+    function startDefaults() {
+        search = true;
+        startFavorites = true;
+        startRecent = true;
+        startAllApps = true;
+        startLargeIcons = true;
+        startRecentCount = 10;
+        startPowerAction = "shutdown";
+        if (loader.item && loader.item.sync) {
+            loader.item.sync();
+        }
+        if (!classic) {
+            apply();
+        }
+    }
+
     // Windows' OK: write and close.
     function accept() {
         apply();
@@ -231,6 +297,9 @@ Window {
             // settings the window opened with.
             if (item.sync) {
                 item.sync();
+            }
+            if (item.selectTab) {
+                item.selectTab(dialog.startPage ? 1 : 0);
             }
         }
     }

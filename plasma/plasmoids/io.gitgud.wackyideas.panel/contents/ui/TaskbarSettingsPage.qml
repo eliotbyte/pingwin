@@ -35,6 +35,37 @@ Item {
 
     readonly property bool eleven: Style.family === "11"
 
+    // Which page is shown: 0 "Taskbar", 1 "Start Menu". The right click on
+    // Start opens the second one (ST-015).
+    property int page: 0
+    function selectTab(index) {
+        page = index === 1 ? 1 : 0;
+    }
+    function sync() {
+        favoritesSwitch.checked = view.dialog.startFavorites;
+        recentSwitch.checked = view.dialog.startRecent;
+        allAppsSwitch.checked = view.dialog.startAllApps;
+        searchSwitch.checked = view.dialog.search;
+        iconBox.currentIndex = view.dialog.startLargeIcons ? 0 : 1;
+        recentBox.value = view.dialog.startRecentCount;
+        powerBox.currentIndex = powerIndex(view.dialog.startPowerAction);
+    }
+    function powerIndex(action) {
+        switch (action) {
+        case "reboot":
+            return 1;
+        case "suspend":
+            return 2;
+        case "logout":
+            return 3;
+        case "lock":
+            return 4;
+        default:
+            return 0;
+        }
+    }
+    readonly property var powerActions: ["shutdown", "reboot", "suspend", "logout", "lock"]
+
     implicitWidth: Kirigami.Units.gridUnit * 34
     implicitHeight: column.implicitHeight + Kirigami.Units.gridUnit * 2
 
@@ -47,7 +78,12 @@ Item {
         property alias text: label.text
         property alias description: explanation.text
         property bool checked: false
+        property bool enabled: true
         signal toggled()
+        // A click on the switch breaks its own binding to `checked`; this puts
+        // the read value back when the window is read again (sync()) or the
+        // defaults are restored.
+        onCheckedChanged: knob.checked = checked
 
         Layout.fillWidth: true
         spacing: Kirigami.Units.smallSpacing
@@ -55,7 +91,7 @@ Item {
         Text {
             id: label
             Layout.fillWidth: true
-            color: view.textColour
+            color: toggle.enabled ? view.textColour : view.mutedColour
             elide: Text.ElideRight
         }
         Text {
@@ -71,7 +107,10 @@ Item {
             // 11 keeps the switch at the row's right end; 10 has it flush left.
             Layout.alignment: view.eleven ? Qt.AlignRight : Qt.AlignLeft
 
+            opacity: toggle.enabled ? 1 : 0.5
             WindowsSwitch {
+                id: knob
+                enabled: toggle.enabled
                 checked: toggle.checked
                 onToggled: {
                     toggle.checked = checked;
@@ -79,6 +118,7 @@ Item {
                 }
             }
             Text {
+                opacity: toggle.enabled ? 1 : 0.5
                 text: toggle.checked ? i18nc("Switch on, as Windows 10 writes it", "On")
                                      : i18nc("Switch off, as Windows 10 writes it", "Off")
                 color: view.textColour
@@ -93,15 +133,33 @@ Item {
         y: Kirigami.Units.gridUnit
         spacing: Kirigami.Units.gridUnit * 0.6
 
+        // The settings page has two pages where Windows 10 has two pages of
+        // Settings: the taskbar's, and the Start menu's (ST-015, T27).
+        QQC2.TabBar {
+            id: pageTabs
+            Layout.fillWidth: true
+            currentIndex: view.page
+            onCurrentIndexChanged: view.page = currentIndex
+
+            QQC2.TabButton { text: i18n("Taskbar") }
+            QQC2.TabButton { text: i18n("Start menu") }
+        }
+
         // Windows 10's page heading, in its 28 px semibold face.
         Text {
             Layout.fillWidth: true
             Layout.bottomMargin: Kirigami.Units.smallSpacing
-            text: i18n("Taskbar")
+            text: view.page === 1 ? i18n("Start menu") : i18n("Taskbar")
             color: view.textColour
             font.pixelSize: 26
             font.weight: Font.DemiBold
         }
+
+        ColumnLayout {
+            id: taskbarPage
+            Layout.fillWidth: true
+            visible: view.page === 0
+            spacing: Kirigami.Units.gridUnit * 0.6
 
         Toggle {
             text: i18nc("Check box of the taskbar properties", "Lock the taskbar")
@@ -231,6 +289,117 @@ Item {
                 view.dialog.grouping = index !== 2;
                 view.dialog.labels = index !== 0;
                 view.dialog.apply();
+            }
+        }
+        }
+
+        // ---- "Start Menu": ST-012's sections, the power button, the icons and
+        // the recent programs (T27) ----
+        ColumnLayout {
+            id: startPage
+            Layout.fillWidth: true
+            visible: view.page === 1
+            spacing: Kirigami.Units.gridUnit * 0.6
+
+            Toggle {
+                id: favoritesSwitch
+                text: i18n("Show pinned items")
+                description: i18n("The pinned applications of the Start screen.")
+                checked: view.dialog.startFavorites
+                onToggled: {
+                    view.dialog.startFavorites = checked;
+                    view.dialog.apply();
+                }
+            }
+            Toggle {
+                id: recentSwitch
+                text: i18n("Show recent items")
+                description: i18n("Recently added and most used applications.")
+                checked: view.dialog.startRecent
+                onToggled: {
+                    view.dialog.startRecent = checked;
+                    view.dialog.apply();
+                }
+            }
+            Toggle {
+                id: allAppsSwitch
+                text: i18n("Show all programs")
+                description: i18n("The alphabetical list of every application.")
+                checked: view.dialog.startAllApps
+                onToggled: {
+                    view.dialog.startAllApps = checked;
+                    view.dialog.apply();
+                }
+            }
+            Toggle {
+                id: searchSwitch
+                // 10 and 11 have no search box of their own: pressing a key
+                // opens the search, so there is nothing to switch here.
+                enabled: false
+                text: i18n("Search box in the Start menu")
+                description: i18n("The menu of this style searches as you type; it has no box.")
+                checked: view.dialog.search
+                onToggled: {
+                    view.dialog.search = checked;
+                    view.dialog.apply();
+                }
+            }
+
+            Text {
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                text: i18n("Icon size")
+                color: view.textColour
+            }
+            QQC2.ComboBox {
+                id: iconBox
+                Layout.fillWidth: true
+                model: [i18n("Large icons"), i18n("Small icons")]
+                currentIndex: view.dialog.startLargeIcons ? 0 : 1
+                onActivated: (index) => {
+                    view.dialog.startLargeIcons = index === 0;
+                    view.dialog.apply();
+                }
+            }
+
+            Text {
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                text: i18n("Number of recent programs:")
+                color: view.textColour
+            }
+            QQC2.SpinBox {
+                id: recentBox
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 8
+                from: 0
+                to: 30
+                editable: true
+                value: view.dialog.startRecentCount
+                onValueModified: {
+                    view.dialog.startRecentCount = value;
+                    view.dialog.apply();
+                }
+            }
+
+            Text {
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                text: i18n("Power button action")
+                color: view.textColour
+            }
+            QQC2.ComboBox {
+                id: powerBox
+                Layout.fillWidth: true
+                model: [i18n("Shut down"), i18n("Restart"), i18n("Sleep"),
+                        i18n("Sign out"), i18n("Lock")]
+                currentIndex: view.powerIndex(view.dialog.startPowerAction)
+                onActivated: (index) => {
+                    view.dialog.startPowerAction = view.powerActions[index];
+                    view.dialog.apply();
+                }
+            }
+
+            QQC2.Button {
+                Layout.topMargin: Kirigami.Units.smallSpacing
+                text: i18n("Restore defaults")
+                onClicked: view.dialog.startDefaults()
             }
         }
     }
