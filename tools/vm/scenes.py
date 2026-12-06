@@ -308,6 +308,23 @@ def start_menu_rclick(q, scr):
     time.sleep(1.0)
 
 
+def start_properties(q, scr):
+    """The Start menu's last item: the taskbar properties window on its "Start
+    Menu" tab (ST-015, T27).
+
+    The window is the panel's; the right click on Start asks it to open there.
+    The menu sits above the button's top edge (StartMenu.qml), and its rows are
+    1.6 grid units high (Kirigami's 18 px), so the last one is a row's height
+    above the panel.
+    """
+    q.click(*widget_xy(START, scr), scr, button="right")
+    time.sleep(0.9)
+    x = WIDGETS[START][0] + 40
+    y = scr[1] - PANEL["height"] - 16
+    q.click(x, y, scr)
+    time.sleep(1.5)
+
+
 def start_key(q, scr):
     """Press and release Win: the Start menu opens (KEY-001).
 
@@ -685,6 +702,7 @@ SCENES = {
     "start-hover": start_hover,
     "start": start,
     "start-menu-rclick": start_menu_rclick,
+    "start-properties": start_properties,
     "start-key": start_key,
     "start-type": start_type,
     "start-search": start_search,
