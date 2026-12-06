@@ -297,6 +297,9 @@
             "start.menu.text": "dark ? #f0efe8 : #000000",
             "start.menu.separator": "dark ? #4a4a50 : #dce3ea",
             "start.menu.highlight": "dark ? #316ac5 : #cde8ff",
+            "start.menu.highlightText": "contrast(start.menu.highlight)",
+            "start.menu.band": "mix(start.menu.background, start.menu.text, 0.08)",
+            "start.menu.bandText": "alpha(start.menu.text, 0.65)",
 
             "start.xp.body": "#4a7fae",
             "start.xp.header0": "#4a7fae",
