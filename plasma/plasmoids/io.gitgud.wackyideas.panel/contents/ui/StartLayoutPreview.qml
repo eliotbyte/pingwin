@@ -1,8 +1,9 @@
 // SPDX-License-Identifier: GPL-2.0-or-later
 
 // The little picture beside the Start menu layout's list (ST-016, T28): a
-// scheme of the menu that layout makes - two columns, the 7 dash, 10's strip
-// with its tiles, 11's grid of pinned items - not a photograph of any Windows.
+// scheme of the menu that layout makes - the classic single column, two
+// columns, the 7 dash, 10's strip with its tiles, 11's grid of pinned items -
+// not a photograph of any Windows.
 // It is drawn in the style's own menu colours, so it follows the style (and a
 // change of the colour inputs) as the menu does.
 import QtQuick
@@ -12,7 +13,8 @@ import org.aeroshell.style
 Item {
     id: preview
 
-    // "auto", "xp", "seven", "ten", "eleven"; "auto" draws the style's own.
+    // "auto", "classic", "xp", "seven", "ten", "eleven"; "auto" draws the
+    // style's own.
     property string layout: "auto"
     readonly property string shape: layout === "auto"
         ? (Style.family === "xp" ? "xp" : Style.family === "7" ? "seven"
@@ -51,6 +53,54 @@ Item {
         radius: 1
         color: preview.text
         opacity: 0.55
+    }
+
+    // Classic: one narrow column with the band down its left side and the
+    // arrows of the rows that open a cascade.
+    Item {
+        anchors.fill: parent
+        anchors.margins: 4
+        visible: preview.shape === "classic"
+
+        Rectangle {
+            id: classicBand
+            anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
+            width: 6
+            color: preview.accent
+            opacity: 0.5
+        }
+        Column {
+            anchors { left: classicBand.right; right: parent.right; top: parent.top; bottom: parent.bottom
+                      leftMargin: 3; topMargin: 1 }
+            spacing: 4
+            Repeater {
+                model: 5
+                delegate: Item {
+                    required property int index
+                    width: parent.width
+                    height: 4
+                    Rectangle {
+                        anchors { left: parent.left; verticalCenter: parent.verticalCenter }
+                        width: parent.width - (index < 3 ? 8 : 0)
+                        height: 4
+                        radius: 1
+                        color: preview.text
+                        opacity: 0.55
+                    }
+                    // The rows that open a menu ("Programs", "Documents",
+                    // "Settings") carry the small arrow on their right.
+                    Rectangle {
+                        anchors { right: parent.right; verticalCenter: parent.verticalCenter }
+                        width: 3
+                        height: 3
+                        rotation: 45
+                        color: preview.text
+                        opacity: 0.55
+                        visible: index < 3
+                    }
+                }
+            }
+        }
     }
 
     // XP: the header over two columns, places on the right, the footer below.

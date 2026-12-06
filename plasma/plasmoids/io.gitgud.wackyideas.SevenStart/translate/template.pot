@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 19:09+0300\n"
+"POT-Creation-Date: 2026-12-06 21:07+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -36,6 +36,54 @@ msgid "General"
 msgstr ""
 
 msgid "Side panel"
+msgstr ""
+
+msgid "Programs"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgctxt "Start menu item of the classic layout"
+msgid "Settings"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Help and Support"
+msgstr ""
+
+msgid "Run..."
+msgstr ""
+
+msgctxt "Start menu item of the classic layout"
+msgid "Log Off"
+msgstr ""
+
+msgctxt "Start menu item of the classic layout"
+msgid "Shut Down..."
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Control Panel"
+msgstr ""
+
+msgid "Network Connections"
+msgstr ""
+
+msgid "Printers and Faxes"
+msgstr ""
+
+msgid "Taskbar and Start Menu"
+msgstr ""
+
+msgid "My Documents"
+msgstr ""
+
+msgid "Type here to search"
 msgstr ""
 
 msgid "Unpin from Start Menu"
@@ -176,9 +224,6 @@ msgstr ""
 msgid "Open your personal folder."
 msgstr ""
 
-msgid "Documents"
-msgstr ""
-
 msgid "Access letters, reports, notes and other kinds of documents."
 msgstr ""
 
@@ -227,9 +272,6 @@ msgstr ""
 msgid "Access the computers and devices that are on your network."
 msgstr ""
 
-msgid "Control Panel"
-msgstr ""
-
 msgid "Change settings and customize the functionality of your computer."
 msgstr ""
 
@@ -247,17 +289,11 @@ msgid ""
 "activities."
 msgstr ""
 
-msgid "Help and Support"
-msgstr ""
-
 msgid ""
 "Find Help topics, tutorials, troubleshooting, and other support services."
 msgstr ""
 
 msgid "Run"
-msgstr ""
-
-msgid "Run..."
 msgstr ""
 
 msgid "Opens a program, folder, document, or web site."
@@ -275,9 +311,6 @@ msgstr ""
 msgid "System"
 msgstr ""
 
-msgid "Network Connections"
-msgstr ""
-
 msgid "Disk Management"
 msgstr ""
 
@@ -293,13 +326,7 @@ msgstr ""
 msgid "Task Manager"
 msgstr ""
 
-msgid "Settings"
-msgstr ""
-
 msgid "File Explorer"
-msgstr ""
-
-msgid "Search"
 msgstr ""
 
 msgid "Shut down or sign out"
@@ -395,9 +422,6 @@ msgstr ""
 msgid "Search programs and files"
 msgstr ""
 
-msgid "My Documents"
-msgstr ""
-
 msgid "My Pictures"
 msgstr ""
 
@@ -405,9 +429,6 @@ msgid "My Music"
 msgstr ""
 
 msgid "My Computer"
-msgstr ""
-
-msgid "Printers and Faxes"
 msgstr ""
 
 msgid "Log Off"

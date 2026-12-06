@@ -43,7 +43,7 @@ Item {
     readonly property string styleLayout: Style.family === "xp" ? "xp"
                                         : Style.family === "7" ? "seven"
                                         : Style.family === "11" ? "eleven" : "ten"
-    readonly property string startLayout: ["xp", "seven", "ten", "eleven"].indexOf(Plasmoid.configuration.startLayout) >= 0
+    readonly property string startLayout: ["xp", "seven", "ten", "eleven", "classic"].indexOf(Plasmoid.configuration.startLayout) >= 0
                                            ? Plasmoid.configuration.startLayout : styleLayout
     readonly property int startWidth: windowsStart ? (Style.family === "11" ? 44 : 40)
                                                      : (xpStart.active ? xpStart.buttonWidth : startButton.implicitWidth)
@@ -132,6 +132,10 @@ Item {
         }
         if (startLayout === "eleven") {
             win11Start.toggle();
+            return;
+        }
+        if (startLayout === "classic") {
+            classicStart.toggle();
             return;
         }
 
@@ -259,6 +263,15 @@ Item {
 
     Win11StartMenu {
         id: win11Start
+        visible: false
+        plasmoidItem: kicker
+        favorites: globalFavorites
+        button: root
+    }
+
+    // Windows 95/2000's single-column menu (ST-016, T29), whatever the style.
+    ClassicStartMenu {
+        id: classicStart
         visible: false
         plasmoidItem: kicker
         favorites: globalFavorites

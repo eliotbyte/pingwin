@@ -123,7 +123,7 @@
     </entry>
 
     <entry name="startLayout" type="String">
-      <label>The layout of the Start menu, apart from the style: auto (the style's own), xp, seven, ten or eleven (ST-016).</label>
+      <label>The layout of the Start menu, apart from the style: auto (the style's own), classic, xp, seven, ten or eleven (ST-016).</label>
       <default>auto</default>
     </entry>
 

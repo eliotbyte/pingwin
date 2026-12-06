@@ -134,7 +134,7 @@ Item {
 
     readonly property var powerActions: ["shutdown", "reboot", "suspend", "logout", "lock"]
     // ST-016's layouts, in the order of the list of the Start menu's page.
-    readonly property var layouts: ["auto", "xp", "seven", "ten", "eleven"]
+    readonly property var layouts: ["auto", "classic", "xp", "seven", "ten", "eleven"]
 
     function locationIndex(location) {
         switch (location) {
@@ -572,8 +572,7 @@ Item {
 
                         // ST-016: which layout the menu has, apart from the
                         // style, with a small scheme of it beside the list
-                        // (T28). XP's own two choices were the same idea; the
-                        // classic single column comes with T29.
+                        // (T28), the classic single column among them (T29).
                         RowLayout {
                             spacing: Kirigami.Units.smallSpacing
 
@@ -585,8 +584,9 @@ Item {
                             QQC2.ComboBox {
                                 id: layoutBox
                                 Layout.preferredWidth: Kirigami.Units.gridUnit * 14
-                                model: [i18n("Same as the style"), i18n("Two columns (XP)"),
-                                        i18n("Windows 7"), i18n("Windows 10"), i18n("Windows 11")]
+                                model: [i18n("Same as the style"), i18n("Classic (one column)"),
+                                        i18n("Two columns (XP)"), i18n("Windows 7"),
+                                        i18n("Windows 10"), i18n("Windows 11")]
                                 onActivated: (index) => view.dialog.startLayout = view.layouts[index]
                             }
                             StartLayoutPreview {

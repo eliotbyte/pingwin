@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 19:22+0300\n"
+"POT-Creation-Date: 2026-12-06 20:44+0300\n"
 "PO-Revision-Date: 2026-12-06 10:00+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -126,6 +126,9 @@ msgstr "Вид меню «Пуск»:"
 
 msgid "Same as the style"
 msgstr "Как в стиле"
+
+msgid "Classic (one column)"
+msgstr "Классический (одна колонка)"
 
 msgid "Two columns (XP)"
 msgstr "Две колонки (XP)"
