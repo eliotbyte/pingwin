@@ -35,11 +35,24 @@ Item {
     readonly property bool inPanel: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.RightEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge || Plasmoid.location == PlasmaCore.Types.LeftEdge)
     readonly property bool stickOutOrb: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge) && Plasmoid.configuration.stickOutOrb && kicker.height <= 30 && !editMode
     readonly property bool windowsStart: Style.family === "10" || Style.family === "11"
+
+    // ST-016: the layout of the menu is chosen apart from the style. "auto"
+    // (and an unknown value, or a key an older config does not have yet) is
+    // the style's own menu, as before; the others name a layout, which is
+    // drawn in the colours of whatever style is applied (ST-017).
+    readonly property string styleLayout: Style.family === "xp" ? "xp"
+                                        : Style.family === "7" ? "seven"
+                                        : Style.family === "11" ? "eleven" : "ten"
+    readonly property string startLayout: ["xp", "seven", "ten", "eleven"].indexOf(Plasmoid.configuration.startLayout) >= 0
+                                           ? Plasmoid.configuration.startLayout : styleLayout
     readonly property int startWidth: windowsStart ? (Style.family === "11" ? 44 : 40)
                                                      : (xpStart.active ? xpStart.buttonWidth : startButton.implicitWidth)
     readonly property color windowsLogoColor: Style.family === "11" ? "#0067c0" : "#ffffff"
 
     property QtObject dashWindow: null
+    // The XP menu, when the layout is XP in a style whose own button is not
+    // XP's (XpStart.qml makes its own for the XP style).
+    property var xpMenu: null
     // The applet itself (main.qml): the menu of a right click asks it to run
     // programs and to open the Start menu for "Search".
     property QtObject appletRoot: null
@@ -102,19 +115,27 @@ Item {
     }
 
     function showMenu() {
-        if (windowsStart) {
-            if (Style.family === "11") {
-                win11Start.toggle();
-            } else {
-                win10Start.toggle();
+        // The menu of the chosen layout (ST-016). XP's own button toggles its
+        // menu itself (XpStart.qml, a protected file), so its presses only get
+        // here when the style is XP and the layout is another one (the overlay
+        // below), or when the layout is XP in another style.
+        if (startLayout === "xp") {
+            if (!xpMenu) {
+                xpMenu = xpMenuComponent.createObject(root);
             }
+            xpMenu.visible = !xpMenu.visible;
             return;
         }
-        if (xpStart.active) {
-            xpStart.toggle();
+        if (startLayout === "ten") {
+            win10Start.toggle();
+            return;
+        }
+        if (startLayout === "eleven") {
+            win11Start.toggle();
             return;
         }
 
+        // "seven": the dash of SevenStart, whatever the style.
         const now = Date.now();
         if (now - lastShow < 200) {
             return;
@@ -195,6 +216,35 @@ Item {
         visible: active
         plasmoidItem: kicker
         favorites: globalFavorites
+    }
+
+    // XP's menu in a style that has another button (ST-016). The XP button
+    // toggles its own menu (XpStart.qml), so this one is only made when the XP
+    // style's button is not what is on the panel.
+    Component {
+        id: xpMenuComponent
+        XpStartMenu {
+            plasmoidItem: kicker
+            favorites: globalFavorites
+            button: root
+        }
+    }
+
+    // The XP button's own menu follows its own press (XpStart.qml, protected).
+    // When the layout is another one, this takes the left click above it, so
+    // that the chosen layout opens instead; the button's face stays XP's.
+    MouseArea {
+        anchors.fill: parent
+        visible: Style.family === "xp" && startLayout !== "xp"
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.RightButton) {
+                const pos = root.mapToGlobal(0, 0);
+                startMenu.showAt(pos.x, pos.y);
+            } else {
+                root.showMenu();
+            }
+        }
     }
 
     // Windows 10 and 11 have different Start menus: 10's strip, list and tiles

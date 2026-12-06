@@ -122,6 +122,11 @@
       <default>true</default>
     </entry>
 
+    <entry name="startLayout" type="String">
+      <label>The layout of the Start menu, apart from the style: auto (the style's own), xp, seven, ten or eleven (ST-016).</label>
+      <default>auto</default>
+    </entry>
+
     <entry name="startLargeIcons" type="Bool">
       <label>Large icons in the Start menu; off is Windows' "Small icons".</label>
       <default>true</default>
