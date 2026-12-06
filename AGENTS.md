@@ -971,3 +971,32 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 - The layout list on the Start menu page has its own row (label + list + a drawn scheme of the
   layout, `StartLayoutPreview.qml`). Keep it to one row: the 10/11 page already fills a 768 px
   screen, and a line above the list pushed "Restore defaults" off the bottom.
+
+## Classic Start menu (T29)
+
+- `ClassicStartMenu.qml` is the single-column "classic" layout (`startLayout: "classic"`);
+  `ClassicSubMenu.qml` is one cascade, `ClassicMenuRow.qml` one row. Colours are the style's
+  `start.menu.*`, with `start.menu.highlightText`, `start.menu.band` and `start.menu.bandText`
+  added to every `styles/*.json` for the highlighted row and the left band.
+- A `PlasmaCore.Dialog`'s default property is `mainItem`, so a `TextMetrics`, `Timer` or
+  `Component` written directly inside it is taken for the main item and fails with "Cannot
+  assign object of type ... to property of type QQuickItem*". They go inside `mainItem`.
+- A dialog's size comes from its own `width`/`height`, not from the main item's implicit size:
+  with only `implicitWidth`/`implicitHeight` the window stays 1x1 ("trying to show an empty
+  dialog"). XpStartMenu's fixed-size rectangle only looks like the opposite.
+- A Wayland window is placed from the client when it appears; a later move of a `PlasmaCore.
+  Dialog` never reaches the shell. The cascade therefore sets its size and place before
+  `visible = true` and nudges `place()` once 150 ms later - setting `x`/`y` afterwards alone
+  does nothing, and PlasmaQuick's `popupPosition` is only applied to dialogs with a layout.
+- A cascade must not take the keyboard: activating its window makes the level above lose
+  focus, and (even with the row as `visualParent`) the menu then closes on Wayland. The menu
+  that has focus keeps it and passes every key to `deepestMenu()`, which ends at the last
+  level opened; `requestActivate()` is not called on the cascades.
+- "Programs" is `Kicker.RootModel { flat: false; showAllApps: false; showTopLevelItems: true }`:
+  the rows are the application menu's groups (Графика, Интернет, ...), each with its own child
+  model from `modelForRow()`; a child model is an `AppsModel` and its `trigger(row, "", null)`
+  starts the program (with `showAllApps: true` the model also has "Все приложения" and an empty
+  separator row at the top).
+- `TaskbarSettingsDialog.reload()` keeps its own whitelist of layout ids; a new layout has to
+  be added there as well as to `layouts`/`CompactRepresentation`, or opening the settings
+  window and pressing Apply quietly writes `auto` back.
