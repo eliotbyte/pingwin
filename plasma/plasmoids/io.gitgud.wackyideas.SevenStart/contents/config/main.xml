@@ -142,6 +142,11 @@
       <default>shutdown</default>
     </entry>
 
+    <entry name="startPlaces" type="StringList">
+      <label>The places of the Start menu (ST-018), as "id=mode" entries with the modes link, menu and hidden; a place without an entry keeps the default of the layout that draws it (T30).</label>
+      <default></default>
+    </entry>
+
     <entry name="sidePanelVisibility" type="String">
       <default>{"Home directory":1,"Documents":1,"Pictures":1,"Music":1,"Computer":1,"Control Panel":1,"Devices and Printers":1,"Default Programs":1,"Help and Support":1}</default>
     </entry>

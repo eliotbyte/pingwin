@@ -29,6 +29,7 @@ import org.kde.ksvg as KSvg
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.plasma.private.sessions as Sessions
+import org.aeroshell.style
 
 PlasmoidItem {
     id: kicker
@@ -95,6 +96,102 @@ PlasmoidItem {
         default:
             return i18n("Shut down");
         }
+    }
+
+    // ---- The places of the Start menu (ST-018, T30) ----
+    // "Документы", "Изображения" and their like are drawn by every layout that
+    // has room for them: shown as a link, opened as a menu (a cascade of the
+    // folder's own contents, folders opening further menus) or not shown at
+    // all. The choice lives in one key, "id=mode" entries (main.xml's
+    // startPlaces); a place the key says nothing about keeps the default of the
+    // style, so a profile that never touched the setting looks as before
+    // (STY-022).
+    readonly property var startPlaceModes: {
+        const modes = ({});
+        const entries = Plasmoid.configuration.startPlaces;
+        if (entries) {
+            for (let i = 0; i < entries.length; ++i) {
+                const entry = String(entries[i]);
+                const at = entry.indexOf("=");
+                if (at > 0) {
+                    modes[entry.slice(0, at)] = entry.slice(at + 1);
+                }
+            }
+        }
+        return modes;
+    }
+
+    // The places, in the order of ST-018. `kind` says what the mode "menu" can
+    // open: only a folder has contents of its own; a command is a link or it is
+    // not shown.
+    readonly property var startPlaceList: [
+        { id: "documents", label: i18n("Documents"), icon: "folder-documents", kind: "folder",
+          target: StandardPaths.writableLocation(StandardPaths.DocumentsLocation) },
+        { id: "pictures", label: i18n("Pictures"), icon: "folder-pictures", kind: "folder",
+          target: StandardPaths.writableLocation(StandardPaths.PicturesLocation) },
+        { id: "music", label: i18n("Music"), icon: "folder-music", kind: "folder",
+          target: StandardPaths.writableLocation(StandardPaths.MusicLocation) },
+        { id: "downloads", label: i18n("Downloads"), icon: "folder-download", kind: "folder",
+          target: StandardPaths.writableLocation(StandardPaths.DownloadLocation) },
+        { id: "computer", label: i18n("Computer"), icon: "computer", kind: "folder",
+          target: "file:///" },
+        { id: "controlpanel",
+          label: (Style.family === "10" || Style.family === "11") ? i18n("Settings") : i18n("Control Panel"),
+          icon: "preferences-system", kind: "run", target: "systemsettings" },
+        { id: "network", label: i18n("Network"), icon: "folder-network", kind: "folder",
+          target: "remote:/" },
+        { id: "run", label: i18n("Run..."), icon: "system-run", kind: "run",
+          target: Plasmoid.configuration.defaultRunnerApp }
+    ];
+
+    function startPlace(id) {
+        const places = startPlaceList;
+        for (let i = 0; i < places.length; ++i) {
+            if (places[i].id === id) {
+                return places[i];
+            }
+        }
+        return null;
+    }
+
+    // "link", "menu" or "hidden": the key first, the style's default after it.
+    function startPlaceMode(id) {
+        const mode = startPlaceModes[id];
+        if (mode === "link" || mode === "menu" || mode === "hidden") {
+            return mode;
+        }
+        return startPlaceDefaultMode(id);
+    }
+
+    // What a place the key does not name shows as: the layout the style has now,
+    // so nothing appears by itself that was not there before (QUIET). XP's and
+    // 7's menus have always listed these few; 10's strip has its two folders and
+    // its settings; 11's row of folders is off until it is asked for.
+    function startPlaceDefaultMode(id) {
+        switch (Style.family) {
+        case "11":
+            return "hidden";
+        case "10":
+            return ["documents", "pictures", "controlpanel"].indexOf(id) >= 0 ? "link" : "hidden";
+        case "7":
+            // 7's menu has no "Run..." of its own (it lives in its search box),
+            // and its column never listed Downloads or Network.
+            return ["documents", "pictures", "music", "computer", "controlpanel"].indexOf(id) >= 0
+                ? "link" : "hidden";
+        default:
+            return ["documents", "pictures", "music", "computer", "controlpanel", "run"].indexOf(id) >= 0
+                ? "link" : "hidden";
+        }
+    }
+
+    // ST-019: the Start button's picture - the style's own, or the user's (a PNG
+    // or an SVG). The key is only ever written by the settings window: the
+    // applyer leaves it alone, so a style change keeps the user's picture
+    // (STY-022).
+    readonly property string startButtonImage: {
+        const image = Plasmoid.configuration.customButtonImage;
+        return (Plasmoid.configuration.useCustomButtonImage !== false && image !== undefined
+                && image !== null && image.toString().length > 0) ? image.toString() : "";
     }
 
     Sessions.SessionManagement { id: appletSession }
