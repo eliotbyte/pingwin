@@ -167,7 +167,7 @@ Window {
         startAllApps = start ? start.startShowAllApps !== false : true;
         startLargeIcons = start ? start.startLargeIcons !== false : true;
         const layout = start ? start.startLayout : "";
-        startLayout = ["xp", "seven", "ten", "eleven"].indexOf(layout) >= 0 ? layout : "auto";
+        startLayout = ["classic", "xp", "seven", "ten", "eleven"].indexOf(layout) >= 0 ? layout : "auto";
         const recent = start ? start.startRecentCount : 10;
         startRecentCount = (recent === undefined || recent === null)
             ? 10 : Math.max(0, Math.min(30, recent));
