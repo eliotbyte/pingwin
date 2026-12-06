@@ -430,6 +430,8 @@ PlasmaCore.Dialog {
 
         Rectangle {
 			id: backgroundGradient
+			// The shading of the glass; a flat menu needs none of it.
+			visible: Style.family === "7"
 			anchors.fill: parent
 			anchors.topMargin: 2
 			anchors.leftMargin: 2
@@ -779,6 +781,16 @@ PlasmaCore.Dialog {
 					anchors.left: parent.left
 					imagePath: Qt.resolvedUrl("svgs/lineedit.svg")
 					prefix: "base"
+
+					// The Aero glass field is the 7 style's; elsewhere the flat
+					// colour of the style's own menu (ST-017).
+					Rectangle {
+						anchors.fill: parent
+						anchors.margins: 1
+						radius: 2
+						color: Style.colours["start.seven.field"]
+						visible: Style.family !== "7"
+					}
 
 					Text {
 						anchors.fill: parent
@@ -1260,6 +1272,13 @@ PlasmaCore.Dialog {
 				}
 
                 KSvg.FrameSvgItem {
+					// In a style other than 7 the Aero glass pill is foreign art;
+					// a flat block of the menu's colours stands in for it.
+					Rectangle {
+						anchors.fill: parent
+						color: Style.colours["start.seven.itemSelected"]
+						visible: Style.family !== "7"
+					}
 					id: shutdownButton
 
 					anchors.fill:parent
@@ -1271,6 +1290,7 @@ PlasmaCore.Dialog {
 						else if(ma.containsMouse || lockma.containsMouse || shutdown.focus || lockScreenDelegate.focus || contextMenu.status == 1) return "hover";
 						else return "normal";
 					}
+					visible: Style.family === "7"
 				}
 
 				MouseArea {
@@ -1319,6 +1339,11 @@ PlasmaCore.Dialog {
 					}
 				}
                 KSvg.FrameSvgItem {
+					Rectangle {
+						anchors.fill: parent
+						color: Style.colours["start.seven.itemSelected"]
+						visible: Style.family !== "7"
+					}
 					id: lockButton
 
 					anchors.fill: parent;
@@ -1330,6 +1355,7 @@ PlasmaCore.Dialog {
 						else if((ma.containsMouse || lockma.containsMouse || shutdown.focus || lockScreenDelegate.focus)) return "rtl-hover";
 						else return "rtl-normal";
 					}
+					visible: Style.family === "7"
 				}
 				onFocusChanged: {
 					if(lockScreenDelegate.focus)
