@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:24+0300\n"
+"POT-Creation-Date: 2026-12-06 17:00+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -47,31 +47,26 @@ msgstr ""
 msgid "Lock the taskbar"
 msgstr ""
 
-msgid "Taskbar and Start Menu Properties"
-msgstr ""
-
 msgid "Taskbar"
 msgstr ""
 
-msgid "Start button:"
+msgid "Start Menu"
 msgstr ""
 
-msgid "left"
+msgid "Taskbar appearance"
 msgstr ""
 
-msgid "centred"
+msgctxt "Check box of the taskbar properties"
+msgid "Lock the taskbar"
 msgstr ""
 
-msgid "Height:"
+msgid "Auto-hide the taskbar"
 msgstr ""
 
-msgid "thin"
+msgid "Use small icons"
 msgstr ""
 
-msgid "normal"
-msgstr ""
-
-msgid "large"
+msgid "Group similar taskbar buttons"
 msgstr ""
 
 msgid "Taskbar location on screen:"
@@ -80,37 +75,37 @@ msgstr ""
 msgid "Bottom"
 msgstr ""
 
-msgid "Top"
-msgstr ""
-
 msgid "Left"
 msgstr ""
 
 msgid "Right"
 msgstr ""
 
-msgid "Task buttons:"
+msgid "Top"
 msgstr ""
 
-msgid "icons only"
+msgid "Taskbar buttons:"
 msgstr ""
 
-msgid "icons and text"
+msgid "Always combine, hide labels"
 msgstr ""
 
-msgid "Hidden icons:"
+msgid "Always combine"
 msgstr ""
 
-msgid "in the taskbar"
+msgid "Never combine"
 msgstr ""
 
-msgid "in a window"
-msgstr ""
-
-msgid "Use small taskbar buttons"
+msgid "Notification area"
 msgstr ""
 
 msgid "Hide inactive icons"
+msgstr ""
+
+msgid "Customize…"
+msgstr ""
+
+msgid "Use Aero Peek to preview the desktop"
 msgstr ""
 
 msgid "Show the Show Desktop button"
@@ -129,4 +124,60 @@ msgid "Cancel"
 msgstr ""
 
 msgid "Apply"
+msgstr ""
+
+msgid "Taskbar and Start Menu Properties"
+msgstr ""
+
+msgctxt "Switch on, as Windows 10 writes it"
+msgid "On"
+msgstr ""
+
+msgctxt "Switch off, as Windows 10 writes it"
+msgid "Off"
+msgstr ""
+
+msgid "Prevents moving or resizing the taskbar."
+msgstr ""
+
+msgid "Automatically hide the taskbar in desktop mode"
+msgstr ""
+
+msgid "The taskbar comes out when the pointer reaches the screen's edge."
+msgstr ""
+
+msgid "Use small taskbar buttons"
+msgstr ""
+
+msgid "Makes the taskbar lower and the buttons smaller."
+msgstr ""
+
+msgid "Select which icons appear in the notification area."
+msgstr ""
+
+msgid "Select which icons appear on the taskbar"
+msgstr ""
+
+msgid "The strip at the right end of the taskbar: a click shows the desktop."
+msgstr ""
+
+msgid "Taskbar location on screen"
+msgstr ""
+
+msgid "Align taskbar to the left or centre"
+msgstr ""
+
+msgid "Centre"
+msgstr ""
+
+msgid "Combine taskbar buttons"
+msgstr ""
+
+msgid "Always, hide labels"
+msgstr ""
+
+msgid "Always"
+msgstr ""
+
+msgid "Never"
 msgstr ""

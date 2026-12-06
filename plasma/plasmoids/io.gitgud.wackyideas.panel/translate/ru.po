@@ -7,8 +7,8 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-04 22:23+0300\n"
-"PO-Revision-Date: 2026-12-03 16:25+0300\n"
+"POT-Creation-Date: 2026-12-06 16:59+0300\n"
+"PO-Revision-Date: 2026-12-06 10:00+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
 "Language: ru\n"
@@ -48,32 +48,27 @@ msgstr "&Показать рабочий стол"
 msgid "Lock the taskbar"
 msgstr "&Закрепить панель задач"
 
-msgid "Taskbar and Start Menu Properties"
-msgstr "Свойства панели задач и меню «Пуск»"
-
 msgid "Taskbar"
 msgstr "Панель задач"
 
-msgid "Start button:"
-msgstr "Кнопка «Пуск»:"
+msgid "Start Menu"
+msgstr "Меню «Пуск»"
 
-msgid "left"
-msgstr "слева"
+msgid "Taskbar appearance"
+msgstr "Оформление панели задач"
 
-msgid "centred"
-msgstr "по центру"
+msgctxt "Check box of the taskbar properties"
+msgid "Lock the taskbar"
+msgstr "Закрепить панель задач"
 
-msgid "Height:"
-msgstr "Высота:"
+msgid "Auto-hide the taskbar"
+msgstr "Автоматически скрывать панель задач"
 
-msgid "thin"
-msgstr "малая"
+msgid "Use small icons"
+msgstr "Использовать маленькие значки"
 
-msgid "normal"
-msgstr "обычная"
-
-msgid "large"
-msgstr "большая"
+msgid "Group similar taskbar buttons"
+msgstr "Группировать сходные кнопки панели задач"
 
 msgid "Taskbar location on screen:"
 msgstr "Положение панели задач на экране:"
@@ -81,38 +76,38 @@ msgstr "Положение панели задач на экране:"
 msgid "Bottom"
 msgstr "Внизу"
 
-msgid "Top"
-msgstr "Вверху"
-
 msgid "Left"
 msgstr "Слева"
 
 msgid "Right"
 msgstr "Справа"
 
-msgid "Task buttons:"
+msgid "Top"
+msgstr "Вверху"
+
+msgid "Taskbar buttons:"
 msgstr "Кнопки панели задач:"
 
-msgid "icons only"
-msgstr "только значки"
+msgid "Always combine, hide labels"
+msgstr "Всегда группировать, скрывать метки"
 
-msgid "icons and text"
-msgstr "значки и текст"
+msgid "Always combine"
+msgstr "Всегда группировать"
 
-msgid "Hidden icons:"
-msgstr "Скрытые значки:"
+msgid "Never combine"
+msgstr "Не группировать"
 
-msgid "in the taskbar"
-msgstr "на панели задач"
-
-msgid "in a window"
-msgstr "в окне"
-
-msgid "Use small taskbar buttons"
-msgstr "Использовать маленькие кнопки панели задач"
+msgid "Notification area"
+msgstr "Область уведомлений"
 
 msgid "Hide inactive icons"
 msgstr "Скрывать неиспользуемые значки"
+
+msgid "Customize…"
+msgstr "Настроить…"
+
+msgid "Use Aero Peek to preview the desktop"
+msgstr "Использовать Aero Peek для предварительного просмотра рабочего стола"
 
 msgid "Show the Show Desktop button"
 msgstr "Отображать кнопку «Свернуть все окна»"
@@ -132,8 +127,58 @@ msgstr "Отмена"
 msgid "Apply"
 msgstr "Применить"
 
-# The source has the «…» of an item that opens the window, Windows writes the
-# item's name itself without one: renaming the item is T03, here it is only
-# translated.
-#~ msgid "Taskbar settings…"
-#~ msgstr "&Параметры панели задач…"
+msgid "Taskbar and Start Menu Properties"
+msgstr "Свойства панели задач и меню «Пуск»"
+
+msgctxt "Switch on, as Windows 10 writes it"
+msgid "On"
+msgstr "Вкл."
+
+msgctxt "Switch off, as Windows 10 writes it"
+msgid "Off"
+msgstr "Откл."
+
+msgid "Prevents moving or resizing the taskbar."
+msgstr "Запрещает перемещение и изменение размеров панели задач."
+
+msgid "Automatically hide the taskbar in desktop mode"
+msgstr "Автоматически скрывать панель задач в режиме рабочего стола"
+
+msgid "The taskbar comes out when the pointer reaches the screen's edge."
+msgstr "Панель задач появляется, когда указатель касается края экрана."
+
+msgid "Use small taskbar buttons"
+msgstr "Использовать маленькие кнопки панели задач"
+
+msgid "Makes the taskbar lower and the buttons smaller."
+msgstr "Делает панель задач ниже, а кнопки меньше."
+
+msgid "Select which icons appear in the notification area."
+msgstr "Выберите значки, которые будут отображаться в области уведомлений."
+
+msgid "Select which icons appear on the taskbar"
+msgstr "Выберите значки, которые отображаются на панели задач"
+
+msgid "The strip at the right end of the taskbar: a click shows the desktop."
+msgstr "Полоса у правого края панели задач: нажатие показывает рабочий стол."
+
+msgid "Taskbar location on screen"
+msgstr "Положение панели задач на экране"
+
+msgid "Align taskbar to the left or centre"
+msgstr "Выравнивание панели задач"
+
+msgid "Centre"
+msgstr "По центру"
+
+msgid "Combine taskbar buttons"
+msgstr "Группировать кнопки на панели задач"
+
+msgid "Always, hide labels"
+msgstr "Всегда, скрывать метки"
+
+msgid "Always"
+msgstr "Всегда"
+
+msgid "Never"
+msgstr "Никогда"
