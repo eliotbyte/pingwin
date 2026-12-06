@@ -38,6 +38,8 @@ import org.kde.ksvg as KSvg
 import org.kde.plasma.plasma5support as Plasma5Support
 import org.kde.kirigami as Kirigami
 
+import org.kde.plasma.private.sessions as Sessions
+
 import Qt5Compat.GraphicalEffects
 
 PlasmaCore.Dialog {
@@ -54,13 +56,21 @@ PlasmaCore.Dialog {
 	// Plasma 6.8's PlasmaCore.Dialog properties; a Plasma without them (6.6,
 	// 6.7) must still load the menu, so they are set in onCompleted below.
 
-    property int iconSize: Kirigami.Units.iconSizes.medium
-    property int iconSizeSide: Kirigami.Units.iconSizes.smallMedium
+    // ST-018's "Large icons / Small icons": the menu's list icons and the side
+    // panel's, as Windows XP's and 7's own switches change them.
+    property int iconSize: kicker.startLargeIcons
+                            ? Kirigami.Units.iconSizes.medium : Kirigami.Units.iconSizes.small
+    property int iconSizeSide: kicker.startLargeIcons
+                               ? Kirigami.Units.iconSizes.smallMedium : Kirigami.Units.iconSizes.small
     property int cellWidth: 254 // Width for all standard menu items.
     property int cellWidthSide: 139 // Width for sidebar menu items.
     property int cellHeight: iconSize + Kirigami.Units.smallSpacing - Kirigami.Units.smallSpacing/2
 
-	property int cellCount: Plasmoid.configuration.numberRows + faves.getFavoritesCount()
+	// ST-018's "Number of recent programs": the list of the programs used
+	// lately, as many as it says (never more than the menu's own rows setting
+	// allows, which is what Windows 7's "Customize" dialog says too).
+	property int recentRows: Math.min(Plasmoid.configuration.numberRows, kicker.startRecentCount)
+	property int cellCount: recentRows + faves.getFavoritesCount()
     property bool searching: (searchField.text != "")
     property bool showingAllPrograms: false
     property bool firstTimePopup: false // To make sure the user icon is displayed properly.
@@ -1210,7 +1220,7 @@ PlasmaCore.Dialog {
 
 				Text {
 					id: shutDownText
-					text: i18n("Shut down")
+					text: kicker.startPowerActionLabel
 
 					font.pixelSize: 12
 					color: searching ? shutdownTextColor : Kirigami.Theme.textColor
@@ -1256,10 +1266,11 @@ PlasmaCore.Dialog {
 						shutdown.focus = false;
 					}
 					onClicked: {
-						if(root.shutdownIndex !== -1) {
-							filteredMenuItemsModel.trigger(root.shutdownIndex)
-						}
+						// "Power button action" (ST-018): the button does what
+						// the taskbar properties window says; the arrow beside
+						// it still lists every action.
 						root.visible = false;
+						kicker.runPowerAction();
 					}
 				}
 			}

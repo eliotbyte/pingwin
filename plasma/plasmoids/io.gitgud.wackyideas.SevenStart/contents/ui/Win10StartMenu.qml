@@ -43,8 +43,11 @@ PlasmaCore.Dialog {
     readonly property int tileGap: 4
     readonly property int tileColumns: 3
     readonly property int rowHeight: 36
-    readonly property int iconSize: 24
+    // ST-018: large or small icons, and how many recent programs to list.
+    readonly property int iconSize: menu.plasmoidItem.startLargeIcons ? 24 : 16
     readonly property int iconBox: 32
+    readonly property int recentLimit: menu.plasmoidItem.startRecentCount
+    readonly property string powerActionLabel: menu.plasmoidItem.startPowerActionLabel
 
     // ---- the colours come from the style's colour inputs and formulas
     // (styles/10.json "colour", COL-002/003): no colour of the style lives
@@ -376,7 +379,7 @@ PlasmaCore.Dialog {
                 Text {
                     x: 12
                     width: parent.width - 24
-                    visible: Plasmoid.configuration.startShowRecent && newApps.count > 0
+                    visible: menu.plasmoidItem.startShowRecent && newApps.count > 0
                     text: i18n("Недавно добавленные")
                     color: menu.mutedColor
                     font.pixelSize: menu.headerFontSize
@@ -385,19 +388,20 @@ PlasmaCore.Dialog {
                 ListView {
                     width: parent.width
                     height: visible ? Math.min(3, newApps.count) * menu.rowHeight : 0
-                    visible: Plasmoid.configuration.startShowRecent && newApps.count > 0
+                    visible: menu.plasmoidItem.startShowRecent && newApps.count > 0
                     interactive: false
                     clip: true
                     model: newApps
                     delegate: AppRow { width: appList.width - 8; x: 4; triggerModel: newApps }
                 }
 
-                Item { width: 1; height: Plasmoid.configuration.startShowRecent && newApps.count > 0 ? 10 : 0 }
+                Item { width: 1; height: menu.plasmoidItem.startShowRecent && newApps.count > 0 ? 10 : 0 }
 
                 Text {
                     x: 12
                     width: parent.width - 24
-                    visible: Plasmoid.configuration.startShowRecent && oftenUsed.count > 0
+                    visible: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0
+                             && oftenUsed.count > 0
                     text: i18n("Часто используемые")
                     color: menu.mutedColor
                     font.pixelSize: menu.headerFontSize
@@ -405,15 +409,16 @@ PlasmaCore.Dialog {
                 }
                 ListView {
                     width: parent.width
-                    height: visible ? Math.min(6, oftenUsed.count) * menu.rowHeight : 0
-                    visible: Plasmoid.configuration.startShowRecent && oftenUsed.count > 0
+                    height: visible ? Math.min(menu.recentLimit, oftenUsed.count) * menu.rowHeight : 0
+                    visible: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0
+                             && oftenUsed.count > 0
                     interactive: false
                     clip: true
                     model: oftenUsed
                     delegate: AppRow { width: appList.width - 8; x: 4; triggerModel: oftenUsed }
                 }
 
-                Item { width: 1; height: Plasmoid.configuration.startShowRecent && oftenUsed.count > 0 ? 10 : 0 }
+                Item { width: 1; height: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0 && oftenUsed.count > 0 ? 10 : 0 }
 
                 // All programs, alphabetically, with a heading for each letter
                 // (Windows 10 keeps them in one flat alphabetical list).
@@ -421,7 +426,7 @@ PlasmaCore.Dialog {
                     id: appsList
                     width: parent.width
                     height: parent.height - y
-                    visible: Plasmoid.configuration.startShowAllApps
+                    visible: menu.plasmoidItem.startShowAllApps
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
                     model: allApps.modelForRow(0)
@@ -456,7 +461,7 @@ PlasmaCore.Dialog {
             x: appList.x + appList.width
             width: body.width - x - Kirigami.Units.smallSpacing
             height: body.height
-            visible: Plasmoid.configuration.startShowFavorites
+            visible: menu.plasmoidItem.startShowFavorites
 
             Text {
                 id: tilesHeader
@@ -580,11 +585,42 @@ PlasmaCore.Dialog {
                     label: i18n("Параметры")
                     onClicked: menu.run("systemsettings")
                 }
-                StripRow {
-                    id: powerRow
-                    icon: "system-shutdown"
-                    label: i18n("Завершение работы")
-                    onClicked: menu.flyout = menu.flyout === "power" ? "" : "power"
+                // The main power button does what the settings' "Power button
+                // action" says (ST-018); the arrow beside it opens the list of
+                // the other actions, as Windows 7 shows them.
+                Row {
+                    id: powerRowBox
+                    width: menu.expanded ? menu.stripExpandedWidth : menu.stripWidth
+
+                    StripRow {
+                        id: powerRow
+                        width: powerRowBox.width - 16
+                        icon: "system-shutdown"
+                        label: menu.powerActionLabel
+                        onClicked: { menu.visible = false; menu.plasmoidItem.runPowerAction(); }
+                    }
+                    Item {
+                        width: 16
+                        height: menu.stripWidth
+
+                        Rectangle {
+                            anchors.fill: parent
+                            color: powerMoreMouse.containsMouse || menu.flyout === "power"
+                                   ? menu.stripHoverColor : "transparent"
+                        }
+                        Text {
+                            anchors.centerIn: parent
+                            text: "›"
+                            color: menu.textColor
+                            font.pixelSize: 15
+                        }
+                        MouseArea {
+                            id: powerMoreMouse
+                            anchors.fill: parent
+                            hoverEnabled: true
+                            onClicked: menu.flyout = menu.flyout === "power" ? "" : "power"
+                        }
+                    }
                 }
             }
         }

@@ -122,6 +122,21 @@
       <default>true</default>
     </entry>
 
+    <entry name="startLargeIcons" type="Bool">
+      <label>Large icons in the Start menu; off is Windows' "Small icons".</label>
+      <default>true</default>
+    </entry>
+    <entry name="startRecentCount" type="Int">
+      <label>How many recently used programs the Start menu lists (ST-018).</label>
+      <default>10</default>
+      <min>0</min>
+      <max>30</max>
+    </entry>
+    <entry name="startPowerAction" type="String">
+      <label>What the Start menu's power button does: shutdown, reboot, suspend, logout or lock.</label>
+      <default>shutdown</default>
+    </entry>
+
     <entry name="sidePanelVisibility" type="String">
       <default>{"Home directory":1,"Documents":1,"Pictures":1,"Music":1,"Computer":1,"Control Panel":1,"Devices and Printers":1,"Default Programs":1,"Help and Support":1}</default>
     </entry>

@@ -231,8 +231,8 @@ PlasmaCore.Dialog {
                     required property int index
                     required property var model
                     width: ListView.view.width
-                    height: menu.searching ? 32 : (menu.allPrograms ? 24 : 40)
-                    iconSize: menu.searching ? 24 : (menu.allPrograms ? 16 : 32)
+                    height: menu.searching ? 32 : (menu.allPrograms ? 24 : (menu.plasmoidItem.startLargeIcons ? 40 : 24))
+                    iconSize: menu.searching ? 24 : (menu.allPrograms ? 16 : (menu.plasmoidItem.startLargeIcons ? 32 : 16))
                     icon: model.decoration
                     text: model.display
                     textColor: menu.theme.itemText
@@ -327,7 +327,7 @@ PlasmaCore.Dialog {
                 anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 spacing: 10
                 PowerButton { icon: "system-log-out"; text: i18n("Log Off"); onClicked: { menu.visible = false; session.requestLogout(); } }
-                PowerButton { icon: "system-shutdown"; text: i18n("Turn Off Computer"); onClicked: { menu.visible = false; session.requestShutdown(); } }
+                PowerButton { icon: "system-shutdown"; text: i18n("Turn Off Computer"); onClicked: { menu.visible = false; menu.plasmoidItem.runPowerAction(); } }
             }
         }
     }

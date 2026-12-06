@@ -28,6 +28,7 @@ import org.kde.kquickcontrolsaddons as KQuickControlsAddons
 import org.kde.ksvg as KSvg
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.plasma5support as Plasma5Support
+import org.kde.plasma.private.sessions as Sessions
 
 PlasmoidItem {
     id: kicker
@@ -43,6 +44,79 @@ PlasmoidItem {
 
     Plasmoid.constraintHints: Plasmoid.CanFillArea
     activationTogglesExpanded: false
+
+    // The Start button's right click menu opens the taskbar properties window on
+    // its "Start Menu" tab (T27). The window belongs to the panel containment,
+    // not to this applet; the containment hands this applet its own item when it
+    // builds the applet's container (see main.qml of the panel, "---- taskbar
+    // settings in the panel's own menu ----"), and the menu asks it to open it.
+    property var panelSettingsHost: null
+    function setPanelSettingsHost(item) {
+        panelSettingsHost = item;
+    }
+    function openStartProperties() {
+        if (panelSettingsHost && panelSettingsHost.openStartProperties) {
+            panelSettingsHost.openStartProperties();
+        }
+    }
+
+    // ST-018's settings, with their defaults spelled out: a key that the
+    // applet's configuration group has never been written to comes back
+    // undefined (not as main.xml's default), and an undefined `startLargeIcons`
+    // would be false - small icons for everybody after the update.
+    readonly property bool startShowFavorites: Plasmoid.configuration.startShowFavorites !== false
+    readonly property bool startShowRecent: Plasmoid.configuration.startShowRecent !== false
+    readonly property bool startShowAllApps: Plasmoid.configuration.startShowAllApps !== false
+    readonly property bool startLargeIcons: Plasmoid.configuration.startLargeIcons !== false
+    readonly property int startRecentCount: {
+        const count = Plasmoid.configuration.startRecentCount;
+        return (typeof count === "number" && count >= 0) ? Math.min(30, count) : 10;
+    }
+
+    // ST-018's "power button action": what every Start menu's main power button
+    // does (XP's "Turn Off Computer", 7's button, 10's and 11's icon). The menu
+    // of the other actions stays beside it.
+    readonly property string startPowerAction: {
+        const action = Plasmoid.configuration.startPowerAction;
+        return ["shutdown", "reboot", "suspend", "logout", "lock"].indexOf(action) >= 0
+            ? action : "shutdown";
+    }
+    // The action's own name, as the Start menu's power button shows it.
+    readonly property string startPowerActionLabel: {
+        switch (startPowerAction) {
+        case "reboot":
+            return i18n("Restart");
+        case "suspend":
+            return i18n("Sleep");
+        case "logout":
+            return i18n("Sign out");
+        case "lock":
+            return i18n("Lock");
+        default:
+            return i18n("Shut down");
+        }
+    }
+
+    Sessions.SessionManagement { id: appletSession }
+
+    function runPowerAction() {
+        switch (startPowerAction) {
+        case "reboot":
+            appletSession.requestReboot();
+            break;
+        case "suspend":
+            appletSession.requestSuspend();
+            break;
+        case "logout":
+            appletSession.requestLogout();
+            break;
+        case "lock":
+            appletSession.requestLock();
+            break;
+        default:
+            appletSession.requestShutdown();
+        }
+    }
 
     toolTipMainText: i18n("Start")
     toolTipSubText: ""

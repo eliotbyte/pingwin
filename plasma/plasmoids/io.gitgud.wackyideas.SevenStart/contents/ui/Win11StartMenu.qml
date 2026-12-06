@@ -47,7 +47,10 @@ PlasmaCore.Dialog {
     readonly property int recommendedColumns: 2
     readonly property int recommendedRows: 3
     readonly property int recommendedCellHeight: 56
-    readonly property int iconSize: 32
+    readonly property int iconSize: menu.plasmoidItem.startLargeIcons ? 32 : 24
+    readonly property int rowIconSize: menu.plasmoidItem.startLargeIcons ? 24 : 16
+    readonly property int recentLimit: menu.plasmoidItem.startRecentCount
+    readonly property string powerActionLabel: menu.plasmoidItem.startPowerActionLabel
     readonly property int rowHeight: 44
     readonly property int stripHeight: 64
     readonly property int cornerRadius: 8
@@ -282,6 +285,7 @@ PlasmaCore.Dialog {
                 height: menu.headerHeight
                 verticalAlignment: Text.AlignVCenter
                 text: i18n("Pinned")
+                visible: menu.plasmoidItem.startShowFavorites
                 color: menu.textColor
                 font { pixelSize: menu.headerFontSize; bold: true }
             }
@@ -290,13 +294,15 @@ PlasmaCore.Dialog {
                 anchors { right: parent.right; top: parent.top }
                 height: menu.headerHeight
                 text: i18n("All apps") + "  ›"
+                visible: menu.plasmoidItem.startShowAllApps
                 onClicked: menu.allAppsView = true
             }
 
             GridView {
                 id: pinnedGrid
                 anchors { left: parent.left; right: parent.right; top: pinnedHeader.bottom; topMargin: 8 }
-                height: Math.min(menu.pinnedRows, Math.ceil(count / menu.pinnedColumns)) * menu.pinnedCellHeight
+                height: menu.plasmoidItem.startShowFavorites
+                        ? Math.min(menu.pinnedRows, Math.ceil(count / menu.pinnedColumns)) * menu.pinnedCellHeight : 0
                 cellWidth: parent.width / menu.pinnedColumns
                 cellHeight: menu.pinnedCellHeight
                 clip: true
@@ -351,7 +357,7 @@ PlasmaCore.Dialog {
                 anchors { left: parent.left; top: pinnedGrid.bottom; topMargin: 20 }
                 height: menu.headerHeight
                 verticalAlignment: Text.AlignVCenter
-                visible: recentDocs.count > 0
+                visible: recentDocs.count > 0 && menu.recentLimit > 0 && menu.plasmoidItem.startShowRecent
                 text: i18n("Recommended")
                 color: menu.textColor
                 font { pixelSize: menu.headerFontSize; bold: true }
@@ -359,7 +365,7 @@ PlasmaCore.Dialog {
             HeaderButton {
                 anchors { right: parent.right; top: pinnedGrid.bottom; topMargin: 20 }
                 height: menu.headerHeight
-                visible: recentDocs.count > 0
+                visible: recentDocs.count > 0 && menu.recentLimit > 0 && menu.plasmoidItem.startShowRecent
                 text: i18n("More") + "  ›"
                 // Windows' "More" opens the whole history of recent files; the
                 // KIO "recentlyused" place is the same list.
@@ -372,8 +378,9 @@ PlasmaCore.Dialog {
             GridView {
                 id: recommendedGrid
                 anchors { left: parent.left; right: parent.right; top: recommendedHeader.bottom; topMargin: 8 }
-                height: visible ? Math.min(menu.recommendedRows, Math.ceil(count / menu.recommendedColumns)) * menu.recommendedCellHeight : 0
-                visible: recentDocs.count > 0
+                height: visible ? Math.min(menu.recommendedRows,
+                                           Math.ceil(Math.min(count, menu.recentLimit) / menu.recommendedColumns)) * menu.recommendedCellHeight : 0
+                visible: recentDocs.count > 0 && menu.recentLimit > 0 && menu.plasmoidItem.startShowRecent
                 cellWidth: parent.width / menu.recommendedColumns
                 cellHeight: menu.recommendedCellHeight
                 clip: true
@@ -435,7 +442,7 @@ PlasmaCore.Dialog {
         // ---- "All apps": the alphabetical list with its letters ----
         Item {
             id: allAppsArea
-            visible: menu.allAppsView && !menu.searching
+            visible: menu.allAppsView && !menu.searching && menu.plasmoidItem.startShowAllApps
             x: menu.sideMargin
             y: searchBox.y + searchBox.height + 16
             width: body.width - 2 * menu.sideMargin
@@ -493,8 +500,8 @@ PlasmaCore.Dialog {
                     Kirigami.Icon {
                         x: 12
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 24
-                        height: 24
+                        width: menu.rowIconSize
+                        height: menu.rowIconSize
                         source: model.decoration
                     }
                     Text {
@@ -563,8 +570,8 @@ PlasmaCore.Dialog {
                     Kirigami.Icon {
                         x: 16
                         anchors.verticalCenter: parent.verticalCenter
-                        width: 24
-                        height: 24
+                        width: menu.rowIconSize
+                        height: menu.rowIconSize
                         source: resultRow.model.decoration
                     }
                     Column {
@@ -691,6 +698,33 @@ PlasmaCore.Dialog {
                 }
                 MouseArea {
                     id: powerMouse
+                    anchors.fill: parent
+                    hoverEnabled: true
+                    onClicked: { menu.visible = false; menu.plasmoidItem.runPowerAction(); }
+                }
+            }
+
+            // The arrow of Windows' power button: the other actions, in the
+            // flyout above the strip. The button itself does what the settings'
+            // "Power button action" says (ST-018).
+            Item {
+                anchors { right: powerButton.left; rightMargin: 2; verticalCenter: powerButton.verticalCenter }
+                width: 20
+                height: 40
+
+                Rectangle {
+                    anchors.fill: parent
+                    radius: 4
+                    color: moreMouse.containsMouse || menu.flyout === "power" ? menu.hoverColor : "transparent"
+                }
+                Text {
+                    anchors.centerIn: parent
+                    text: "›"
+                    color: menu.textColor
+                    font.pixelSize: 15
+                }
+                MouseArea {
+                    id: moreMouse
                     anchors.fill: parent
                     hoverEnabled: true
                     onClicked: menu.flyout = menu.flyout === "power" ? "" : "power"
