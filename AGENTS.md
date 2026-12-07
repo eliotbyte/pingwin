@@ -62,6 +62,10 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
 - Windows shots are 1024x768 (the basic display driver offers no 1366x768): same height as
   the stand. Widgets are switched off in `win11` (policy `AllowNewsAndInterests=0`): their
   news feed got into the scenes.
+- `vmctl.py`/`qmp.py` take **QEMU qcodes**, not key names: the Meta key is `meta_l`, space is
+  `spc`, PrtScn is `sysrq` (`space` and `print` are rejected with "Parameter 'data' does not
+  accept value"). A tap is press+release at once, so a switcher that lives only while Alt is
+  held (Alt+Tab) cannot be photographed with a plain `key`.
 
 ## Where things get built
 
