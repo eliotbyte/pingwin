@@ -457,13 +457,15 @@ PlasmaCore.Dialog {
 
 		// T23: install the updates waiting for the next boot, then shut down
 		// or restart (UPD-002) - the two items after Plasma's own system
-		// actions, only while PackageKit has such updates ready.
+		// actions, only while PackageKit has such updates ready. The spaces are
+		// Plasma's own rows' left and right padding (the Instantiator above),
+		// so the two lines start where "Сон" and "Перезагрузка" do.
 		Instantiator {
 			model: kicker.updatesReady ? [{ reboot: false }, { reboot: true }] : []
 			delegate: PlasmaExtras.MenuItem {
 				required property var modelData
 
-				text: modelData.reboot ? i18n("Update and restart") : i18n("Update and shut down")
+				text: "       " + (modelData.reboot ? i18n("Update and restart") : i18n("Update and shut down")) + "      "
 				onClicked: {
 					root.visible = false;
 					kicker.updateThenPower(modelData.reboot);
