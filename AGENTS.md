@@ -85,6 +85,14 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   before believing such a report; `qdbus6 org.kde.KWin /Effects
   org.kde.kwin.Effects.unloadEffect zoom` puts the screen back at once, and
   `kwriteconfig6 --file kwinrc --group Plugins --key zoomEnabled false` keeps it off.
+- `kwin_wayland` on the stand can crash on its own (`QSGRenderLoop::
+  handleContextCreationFailure`, ABRT; three times in an hour in T46). Two things go with
+  it: `uac-polkit-agent` loses Wayland ("There are no outputs - creating placeholder
+  screen") and then exits at once when started by hand, so no "User Account Control"
+  window until the session is restarted; and the shortcuts of programs (PrtScn, Win+Shift+S
+  and Win+PrtScn for Spectacle) start working only after such a restart — before it they
+  did nothing, which T40 recorded as "снимков экрана нет". Check `pgrep -a kwin_wayland`
+  and the crasher before believing either.
 - A locked neon screen: `sudo loginctl unlock-sessions` over ssh (`session` turns autolock
   off for the future).
 - Windows 10 Setup refuses any answer file without a product key, even one that only sets
