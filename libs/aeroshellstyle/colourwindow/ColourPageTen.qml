@@ -82,6 +82,7 @@ Item {
                     color: view.accentColour
                 }
                 Column {
+                    width: parent.width - 16
                     anchors.top: parent.top
                     anchors.topMargin: 28
                     anchors.left: parent.left
@@ -90,7 +91,7 @@ Item {
                     Repeater {
                         model: 4
                         Rectangle {
-                            width: parent.width - 16 + (index * 12)
+                            width: parent.width * (0.9 - index * 0.12)
                             height: 4
                             color: view.mutedColour
                             opacity: 0.6
@@ -184,7 +185,7 @@ Item {
                 }
             }
             Text {
-                text: i18n("Custom color")
+                text: i18nc("Windows 10's and 11's extra accent colour", "Custom color")
                 color: view.textColour
                 font.pixelSize: 12
             }
@@ -247,7 +248,7 @@ Item {
 
     ColorDialog {
         id: colourDialog
-        title: i18n("Custom color")
+        title: i18nc("Windows 10's and 11's extra accent colour", "Custom color")
         onAccepted: Colour.setAccentColour(selectedColor.toString())
     }
 }

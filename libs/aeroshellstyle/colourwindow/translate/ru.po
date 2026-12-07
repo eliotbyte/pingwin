@@ -57,6 +57,10 @@ msgstr "Окна и кнопки"
 msgid "Custom color"
 msgstr "Свой цвет"
 
+msgctxt "Windows 10's and 11's extra accent colour"
+msgid "Custom color"
+msgstr "Дополнительный цвет"
+
 msgid "Custom color…"
 msgstr "Свой цвет…"
 

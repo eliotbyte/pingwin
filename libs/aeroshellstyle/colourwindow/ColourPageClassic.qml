@@ -31,7 +31,7 @@ Item {
     readonly property color accentColour: Style.colours["start.tile"]
     readonly property color borderColour: xp ? "#919b9c" : Style.colours["start.seven.separator"]
 
-    implicitWidth: xp ? 400 : 430
+    implicitWidth: xp ? 400 : 460
     implicitHeight: column.implicitHeight + 24
 
     // The Luna schemes Windows XP offers. Ours follow the style's colour
@@ -145,9 +145,11 @@ Item {
             spacing: 6
 
             Text {
+                Layout.fillWidth: true
                 text: i18n("Click a color to change the window borders, Start menu, and taskbar.")
                 color: view.textColour
                 font.pixelSize: 12
+                wrapMode: Text.Wrap
             }
             Grid {
                 columns: 8
