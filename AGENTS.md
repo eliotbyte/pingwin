@@ -125,10 +125,20 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   background is no longer XP cream.  Win10/11 use a four-square start button in
   CompactRepresentation (Plasma 6.8 directly; 6.6 via the second patch); it opens
   `WinStartMenu.qml` (search, app list, favourite tiles, power) instead of the SevenStart dash.
-  Their window decoration is Breeze for now (a placeholder, but every style must name its
-  decoration, cursor and `widgetStyle` - a style that leaves one out keeps the previous
-  style's, which is how Win11 windows once had the XP Luna frame). The Win10/Win11 Plasma
+  Their window decoration is Aurorae's `__aurorae__svg__Win10` / `Win11` (T12; it used to be
+  Breeze as a placeholder). The Win10/Win11 Plasma
   themes' `colors` are their colour schemes; they used to be a copy of XP's (cream windows).
+- 10 and 11 have a dark mode since T20 (`--mode dark`): `AeroshellWindows10Dark` /
+  `AeroshellWindows11Dark` and the Plasma themes `Win10Dark` / `Win11Dark`. A dark style needs
+  its **own** Plasma theme, not only a dark colour scheme: the light themes' `dialogs` and
+  `button.svg` are white pictures and the panel menu came out white otherwise; and 11's panel
+  is `#eeeeee` in `Win11` and `#202020` in `Win11Dark` (the light `panel-background.svg` is
+  protected - the dark modes have their own copy, the light panel is untouched). 10's taskbar
+  was dark in both modes already, so its dark theme only re-colours popups. The dark theme's
+  `colors` file must carry white text in `[Colors:Window]` (11's panel takes its text from
+  that group, not from Complementary as 10's does). The QStyle's dark application palette for
+  10/11 comes from their dark tokens (`setTokenDarkPalette`); XP's and 7's dark palettes are
+  the hand-measured values of T18/T19.
 - Style 7 has its QStyle slice: `styles/7.json` tokens (Aero button/scrollbar/field/
   indicator plus `chrome`: tabs, headers, menus, tool buttons, status bar) and `m_ours`
   accepts any style with tokens. Since T17 its look-and-feel block names
@@ -1409,7 +1419,8 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   Start menu flat when `Style.family === "7" && Style.dark` (its `dialog.svgz`, `menuitem.svg`,
   `lineedit.svg` and `startmenu-buttons.svg` are light pictures; white `start.seven.text` on
   them is unreadable). The same gate is on the task-button jump list (`TasksMenu.qml`) and the
-  desktop menu (`DesktopMenuStyle.js` takes `dark`); all other styles keep their old art.
+  desktop menu (`DesktopMenuStyle.js` takes `dark`); 10 and 11 got dark branches of their own
+  in T20, XP's menus stay light in its night mode and the light art is untouched.
 - `plasma/desktoptheme/Seven-Black` is the panel theme of both 7 modes, and its panel is dark
   either way. It is not a dark theme: popups made from its SVGs (the clock's calendar) stay
   light in dark 7. A real dark Plasma theme is a separate piece of work.
@@ -1417,3 +1428,20 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   `panelcheck.py` cannot compare it without `--update`. Comparing it against the light 7
   golden is meaningless: the panel is translucent, and the bottom strip takes its colour from
   the wallpaper, so nearly every pixel differs even though the panel's own art is untouched.
+- Dark 10 and 11 (T20): 10's Start menu is dark in **both** modes (Windows 10 draws it dark),
+  so `styles/10.json`'s dark mode only re-colours windows, menus and the clock popup; 11's
+  Start is white in light and turns dark through the `start.eleven.*` overrides of dark 11.
+  The jump list and the desktop menu gate on `Style.dark` for 7, 10 and 11 now (their light
+  `svgs/jumplistitem.svg` hover art is a picture and stays off in the dark); XP's stay light
+  in its night mode. The task buttons needed nothing: `FlatTaskButton` takes `dark` since T11.
+- The frames are **not** dark: `__aurorae__svg__Win10` / `Win11` are one set of pictures for
+  both modes, so dark 10/11 have a light title bar while Windows' is dark. A dark Aurorae set
+  is a piece of work of its own (as SMOD's glass was for dark XP/7).
+- `tools/vm/reference.py --dark` switches the Windows VMs to dark through Settings and shoots
+  into `scenes/reference-dark/`, so the light references stay; `sheet.py` compares a style
+  whose folder ends in `-dark` with those. Win10 is driven by clicks (Start > Settings >
+  Personalization > Colors), not by typing `ms-settings:colors`: its layout is Russian, and
+  toggling the layout is not repeatable. Win10 keeps its Windows mode dark already and the
+  app mode light, so that page's second group is the one to set.
+- `panelcheck.py` has no golden for `10-default-dark` / `11-default-dark` either; only the
+  five accepted light styles are checked (with `--style`), as for `7-aero-dark`.
