@@ -259,11 +259,12 @@ PlasmaCore.Dialog {
               : title === "" ? "" : i18n("Recent Places");
 
         var forget = actions.length > 0 ? actions.pop() : null;
-        if (actions.length > 0 && actions[actions.length - 1].separator === true) {
-            actions.pop();
-        }
+        // The backend puts a separator action before the "Forget" row. QAction's
+        // separator flag is not a property QML can read, and a separator left in
+        // the list makes an empty row of its own, so a row without text is the
+        // separator: it never becomes an item (T39, round 2).
         actions = actions.filter(function(action) {
-            return !nonFileUrl.test(action.text);
+            return action.text && !nonFileUrl.test(action.text);
         });
         if (actions.length === 0) {
             return [];
