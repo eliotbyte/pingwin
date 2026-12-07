@@ -240,7 +240,10 @@ DesktopSubmenu {
         }
         rowIn(menu, (family === "xp" || family === "7") ? i18n("Properties") : i18n("Personalize"),
               {icon: family === "xp" ? "" : "preferences-desktop-wallpaper",
-               trigger: () => Plasmoid.containment.configureRequested(Plasmoid)});
+               // The colour window of T32 (COL-007): Windows' "Personalize"
+               // leads to "Personalization > Colors", and the same window is
+               // the one XP's "Properties" and 7's "Personalization" open.
+               trigger: () => executable.exec("aeroshell-colour")});
     }
 
     /// Windows' "New" lists the folder first and the file templates the system
