@@ -1216,7 +1216,7 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   each compared inside a region with the frame taken before the input - the address bar for
   a folder, the strip right of the clicked icon for a menu. It prints median/worst and
   writes `research/vm/NAME/timing.json`; nothing there is in git. A whole style (4 actions
-  x 10 runs) takes about 9 minutes, mostly Dolphin's restarts between runs.
+  x 10 runs) takes 12-14 minutes, mostly Dolphin's restarts between runs.
 - **Meta+E does nothing on the stand** (checked 07.12, neon-6.8, Plasma 6.8.4): the action
   is registered as component `org.kde.dolphin.desktop`, action `_launch`, bound to Meta+E
   and `Component.invokeShortcut _launch` opens Dolphin, but a real press is ignored - no
