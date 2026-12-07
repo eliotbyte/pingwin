@@ -35,6 +35,7 @@ QMP serves one client at a time, so do not run this next to scenes.py.
 import argparse
 import json
 import os
+import shlex
 import statistics
 import subprocess
 import sys
@@ -108,51 +109,71 @@ def prepare_open(q, scr):
     q.move(scr[0] * 2 // 3, scr[1] // 3, scr)
 
 
-def open_explorer(name, folder="~/Documents"):
-    """A fresh, maximized explorer window on one folder.
+def wiggle(q, scr):
+    """Move the pointer across the screen before a frame is taken.
+
+    QEMU's framebuffer keeps what was drawn last: after a style change or a
+    window swap it can still show the previous window (the explorer's items
+    then sit 60 px off and a click lands beside them), and only a repaint puts
+    the real picture there. The hover redraws, and the pointer comes back.
+    """
+    for x, y in ((240, 300), (760, 300), (scr[0] * 2 // 3, scr[1] // 3)):
+        q.move(x, y, scr)
+        time.sleep(0.08)
+    time.sleep(0.3)
+
+
+def activate(name, part="Dolphin"):
+    """Make the named window the active one, through KWin's scripting API.
+
+    A window started by someone else (kglobalaccel here) does not always get
+    the focus: the first click of a double click then only activates it and is
+    swallowed, and the second click merely selects the icon. Leftovers of
+    earlier runs (an Okular opened by a stray double click) keep the focus as
+    well, so the view is emptied first in `open_explorer`.
+    """
+    script = ("const ws = workspace.windowList();"
+              "for (let i = 0; i < ws.length; i++) {"
+              f" if (String(ws[i].caption).indexOf({json.dumps(part)}) >= 0) {{"
+              " ws[i].active = true; } }")
+    scenes.ssh(name, "printf '%s\\n' " + shlex.quote(script) + " > /tmp/atp-active.js; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript /tmp/atp-active.js >/dev/null; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start")
+    time.sleep(0.7)
+
+
+def open_explorer(q, scr, name, folder="~/Documents"):
+    """A fresh, maximized, active explorer window on one folder.
 
     Maximized because the icons then start at the same place whatever style
     the window is drawn in; the window's own size is remembered between runs
-    otherwise.
+    otherwise. The window is asked for its geometry afterwards: a maximize that
+    did not take (another window was active, the shell was still starting)
+    leaves the icons somewhere else and every click of the run misses.
     """
-    scenes.ssh(name, "pkill -x dolphin; sleep 0.6; "
+    scenes.close_windows(q, 5)  # windows of earlier runs, an Okular say
+    # The explorer remembers its tabs, its size and the view's zoom per folder:
+    # a window of an earlier run comes back with a dozen tabs, and the icons
+    # then sit 30 px lower and elsewhere. A fresh profile keeps the runs alike.
+    scenes.ssh(name, "pkill -x dolphin; sleep 1.0; "
+                     "rm -rf ~/.config/dolphinrc ~/.local/state/dolphinstaterc "
+                     "~/.local/share/dolphin; "
                      f"(setsid dolphin --new-window {folder} >/dev/null 2>&1 &)", check=False)
     for _ in range(40):
         time.sleep(0.25)
         if "dolphin" in scenes.ssh(name, "pgrep -x dolphin", check=False):
             break
-    time.sleep(2.5)
+    time.sleep(2.0)
     scenes.set_dolphin_maximized(name)
-    time.sleep(1.5)
-
-
-def icons(frame, band, x_from):
-    """Centre x of every icon in the row at `band` (y), as the picture shows it.
-
-    The view's own background is taken from the empty right end of the band;
-    a column whose pixels differ from it in more than a few rows is an icon.
-    """
-    stride = frame.w * 3
-    bg = frame.data[(band[0] * frame.w + frame.w - 40) * 3:
-                    (band[0] * frame.w + frame.w - 40) * 3 + 3]
-    hits, run = [], None
-    for x in range(x_from, frame.w - 30):
-        n = 0
-        for y in band:
-            o = (y * frame.w + x) * 3
-            px = frame.data[o:o + 3]
-            if sum(abs(px[i] - bg[i]) for i in range(3)) > 40:
-                n += 1
-        busy = n >= 3
-        if busy and run is None:
-            run = x
-        elif not busy and run is not None:
-            if x - run >= 12:
-                hits.append((run + x) // 2)
-            run = None
-    if run is not None:
-        hits.append((run + frame.w - 30) // 2)
-    return hits
+    activate(name)
+    time.sleep(0.6)
+    for _ in range(3):
+        x, y, w, h = scenes.window_geometry(name, "Dolphin")
+        if w >= 1300:
+            return
+        scenes.set_dolphin_maximized(name)
+        time.sleep(1.2)
+    sys.exit(f"timing: the explorer window is {w} px wide, not maximized - is ~/{folder} there?")
 
 
 # ---------- the actions ----------
@@ -209,42 +230,51 @@ def act_explorer_open(q, scr, trigger):
 
 
 def _folder_window(q, scr):
-    open_explorer(VM, "~/Documents")
-    q.move(scr[0] * 2 // 3, scr[1] // 3, scr)
+    open_explorer(q, scr, VM, "~/Documents")
+    # A click on the view's empty part: QEMU's framebuffer can still hold the
+    # previous style's window (at another zoom, with a tab bar) and a pointer
+    # move alone does not make the compositor repaint the real one.
+    click_at(q, scr[0] * 2 // 3, scr[1] * 2 // 3, scr)
     time.sleep(0.4)
-    probe = shot(q, TMP, scr[0])
-    centres = icons(probe, band=range(96, 126), x_from=200)
-    if not centres:
-        sys.exit("timing: no icons in the explorer's view - is it maximized on ~/Documents?")
-    return centres
+    q.move(scr[0] * 2 // 3, scr[1] // 3, scr)
+    wiggle(q, scr)
+    time.sleep(0.3)
 
 
 def act_explorer_folder(q, scr, trigger):
-    centres = _folder_window(q, scr)
-    x, y = centres[0], 110
-    # The address bar is what changes once the folder is open: the click's own
-    # selection highlight is below it, the icons are below it as well.
+    _folder_window(q, scr)
+    # The folder is opened from the keyboard: Home selects the first item and
+    # Enter opens it. A double click on the icon could not be aimed on this
+    # stand - the captured frame is often one the screen has not repainted
+    # since (another window, another zoom), so the press lands beside the icon
+    # - and the keyboard path is certain (T25's report). The selection is made
+    # before the clock starts: only the opening is timed.
+    q.key("home")
+    time.sleep(0.3)
     return dict(
         region=(200, 40, 600, 30),
         min_changed=300,
-        move=(x, y),
-        do=lambda: double_click(q, x, y, scr),
+        move=(scr[0] * 2 // 3, scr[1] // 3),
+        do=lambda: q.key("ret"),
         timeout=5.0,
-        what=f"double click on the first folder at ({x}, {y})")
+        what="Enter on the first folder (selected with Home)")
 
 
 def act_explorer_menu(q, scr, trigger):
-    centres = _folder_window(q, scr)
-    x, y = centres[2], 110  # the third item of ~/Documents is a file
-    # Right of the clicked icon: the menu opens there, the selection highlight
-    # the click makes does not reach.
+    _folder_window(q, scr)
+    # The third item of ~/Documents is the file; Shift+F10 is Windows' menu key
+    # and opens the same menu a right click does (see the folder action above).
+    for key in ("home", "right", "right"):
+        q.key(key)
+        time.sleep(0.15)
+    time.sleep(0.3)
     return dict(
-        region=(x + 80, y + 10, 320, 400),
+        region=(190, 95, 1160, 560),  # the view: the menu opens at the item's edge
         min_changed=3000,
-        move=(x, y),
-        do=lambda: q.click(x, y, scr, button="right"),
+        move=(scr[0] * 2 // 3, scr[1] // 3),
+        do=lambda: q.key("shift", "f10"),
         timeout=5.0,
-        what=f"right click on the file at ({x}, {y})")
+        what="Shift+F10 on the file (selected with Home, Right, Right)")
 
 
 def act_desktop_menu(q, scr, trigger):
@@ -254,15 +284,48 @@ def act_desktop_menu(q, scr, trigger):
         region=(x, y, 400, 330),
         min_changed=3000,
         move=(x, y),
-        do=lambda: q.click(x, y, scr, button="right"),
+        do=lambda: click_here(q, button="right"),
         timeout=5.0,
         what=f"right click on the desktop at ({x}, {y})")
 
 
-def double_click(q, x, y, scr, gap=0.08):
-    q.click(x, y, scr)
-    time.sleep(gap)
-    q.click(x, y, scr)
+def place(q, x, y, scr):
+    """Put the pointer on (x, y) and let the guest apply it.
+
+    `q.click` moves and presses 150 ms later, but the guest can apply the
+    tablet move after the press: the press then lands where the pointer was,
+    the move turns it into a drag across the view, and every icon between the
+    two points comes out selected (seen in the XP dark style). Two moves and a
+    pause settle the position.
+    """
+    for _ in range(2):
+        q.move(x, y, scr)
+        time.sleep(0.12)
+    time.sleep(0.1)
+
+
+def click_here(q, button="left"):
+    q.button(True, button)
+    time.sleep(0.05)
+    q.button(False, button)
+
+
+def click_at(q, x, y, scr, button="left"):
+    place(q, x, y, scr)
+    click_here(q, button)
+
+
+def double_click_here(q, gap=0.08):
+    """Two clicks, one after the other - not two `click_at`: those pause before
+    each press, and the second one comes later than the double-click interval
+    (400 ms), so the explorer only selects the icon and opens nothing. The
+    pointer is already on the icon (see `one_run`), so the clock starts at the
+    press and not at the pointer's journey."""
+    for _ in range(2):
+        q.button(True)
+        time.sleep(0.04)
+        q.button(False)
+        time.sleep(gap)
 
 
 ACTIONS = {
@@ -278,8 +341,9 @@ ACTIONS = {
 def one_run(q, scr, act, tmp, frames=None):
     """One measurement: a still screen, the input, then frames until the result
     is drawn and the screen holds still again."""
-    q.move(*act["move"], scr)
-    time.sleep(0.25)
+    place(q, *act["move"], scr)  # the pointer is on the target before the clock
+    wiggle(q, scr)
+    place(q, *act["move"], scr)
     before = stable(q, tmp, scr[0], act["region"])
     t0 = time.perf_counter()
     act["do"]()
@@ -389,13 +453,21 @@ def main():
             for action in actions:
                 runs = []
                 for run in range(a.runs):
-                    with QMP(a.name) as q:
-                        scr = (1366, 768)
-                        act = ACTIONS[action](q, scr, trigger)
-                        frames = None
-                        if a.frames and run == 0:
-                            frames = os.path.join(a.frames, f"{sid}-{action}")
-                        r = one_run(q, scr, act, TMP, frames)
+                    frames = None
+                    if a.frames and run == 0:
+                        frames = os.path.join(a.frames, f"{sid}-{action}")
+                    for attempt in range(2):
+                        with QMP(a.name) as q:
+                            act = ACTIONS[action](q, (1366, 768), trigger)
+                            try:
+                                r = one_run(q, (1366, 768), act, TMP, frames)
+                                break
+                            except RuntimeError as e:
+                                if attempt:
+                                    raise
+                                print(f"   {sid} {action} {run + 1}/{a.runs}: {e}; again",
+                                      flush=True)
+                        time.sleep(1.0)
                     runs.append(r)
                     print(f"   {sid} {action} {run + 1}/{a.runs}: "
                           f"{round(r['first'] * 1000)} ms", flush=True)
