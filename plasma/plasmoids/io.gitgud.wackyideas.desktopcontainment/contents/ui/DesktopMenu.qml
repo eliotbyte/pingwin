@@ -265,7 +265,11 @@ DesktopSubmenu {
         }
     }
 
-    function show(point) {
+    /// The rows of the menu as they are now, made before the menu is asked to
+    /// show: `build()` is ~20 ms of item creation (T38) and the click can use
+    /// the time the button is held down for it. Nothing is visible until
+    /// `show()`; a rebuild replaces the last one.
+    function rebuild() {
         if (!menu.view || !menu.view.model) {
             return;
         }
@@ -273,6 +277,20 @@ DesktopSubmenu {
         // the menu is shut.
         menu.view.model.updateActions();
         menu.build();
+        menu.prepared = true;
+    }
+
+    /// True while the rows are the ones of the click that is still down.
+    property bool prepared: false
+
+    function show(point) {
+        if (!menu.view || !menu.view.model) {
+            return;
+        }
+        if (!menu.prepared) {
+            menu.rebuild();
+        }
+        menu.prepared = false;
         // Qt opens a menu a few pixels above the point it is given, which puts
         // the pointer on the first row - and a row under the pointer lights up
         // and opens its submenu by itself, where Windows shows the menu with

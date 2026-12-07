@@ -88,6 +88,14 @@ FocusScope {
         desktopMenu.show(point);
     }
 
+    /// Windows opens its desktop menu when the button comes up, but its rows
+    /// are ready before that: they are made while the button is held down
+    /// (T38), so that the menu appears as soon as the click ends. Only the
+    /// rows are made here - nothing is shown until `showDesktopMenu()`.
+    function prepareDesktopMenu() {
+        desktopMenu.rebuild();
+    }
+
     /// Where a menu opened from the keyboard (Menu, Shift+F10) appears: at the
     /// selected icon, as in Windows, or in the middle of the view when nothing
     /// is selected.
@@ -416,6 +424,7 @@ FocusScope {
                     // icon's own menu below.
                     if (dir.usedByContainment && !dir.creatingNewItems) {
                         contextMenuPoint = Qt.point(mouse.x, mouse.y);
+                        main.prepareDesktopMenu();
                         mouse.accepted = true;
                     } else if (!dir.creatingNewItems) {
                         dir.openContextMenu(main, mouse.modifiers);
@@ -465,6 +474,8 @@ FocusScope {
 
         onCanceled: {
             contextMenuPoint = Qt.point(-1, -1);
+            // The press's rows are not the ones of the next opening (T38).
+            desktopMenu.prepared = false;
             pressCanceled();
         }
 
