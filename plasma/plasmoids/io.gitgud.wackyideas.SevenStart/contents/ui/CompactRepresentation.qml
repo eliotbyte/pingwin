@@ -322,6 +322,19 @@ Item {
             anchors.centerIn: parent
             columns: 2
             spacing: 2
+            // Windows 11 presses its Start logo in (T43): the four squares
+            // shrink under the finger and spring back when the button comes up.
+            // The plate behind them does not move, and at rest scale is 1, so
+            // the still panel is the same picture as before.
+            scale: Style.family === "11" && mouse.pressed ? 0.86 : 1
+            transformOrigin: Item.Center
+            Behavior on scale {
+                NumberAnimation {
+                    duration: mouse.pressed ? 83 : 250
+                    easing.type: mouse.pressed ? Easing.OutQuad : Easing.OutBack
+                    easing.overshoot: 1.4
+                }
+            }
             Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
             Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
             Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
