@@ -1274,3 +1274,29 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   ~/.local/share/dolphin` before every window, as the tool does) the view is the same each
   run.
 
+- A pass of `timing.py` takes 15 minutes per style and **the stand drifts during it**: every
+  style measured later comes out slower, so a single pass shows the installed order as a
+  style's cost (10 < 11 < 7 < XP dark < XP light - exactly the order, in T25's table and
+  again in T38's first pass, 830 -> 1376 and 1553 -> 2172 ms). Run `--style` in the reverse
+  order and the order flips with it. Rotate the order between rounds (T38's
+  `research/vm/neon-6.8/timing-interleaved.txt`) and the five styles come out within 5 % of
+  one another. Never read a style's own start-up time from one pass.
+- What the explorer's window costs is Dolphin's own start, not the stand and not our parts:
+  with `QT_QPA_PLATFORM=offscreen` (nothing drawn, no window) it still burns the same 1.2 s of
+  user CPU, `QT_STYLE_OVERRIDE=Fusion`, the Breeze icons and a whole Breeze look-and-feel
+  change nothing (Breeze is 200 ms *slower*), and a Qt dialog with our style starts in 60 ms.
+  The same launch measured 0.83 s at 11:06, 1.47 s at 12:20 and 2.0 s at 14:00 on one boot -
+  always with the guest idle, at full clock speed and with a warm page cache, so it is not
+  the measurement: something in Dolphin's start-up grows over the day (kactivitymanagerd's
+  resource database and the plugin scan are the two suspects left). Check a start-up number
+  against the same hour before blaming a style.
+- `perf record` in the guest is not usable for this: a 2.5 s run where the process burns 1.9 s
+  of CPU comes back with ~120 samples, all in the first 100 ms (the vPMU counts a fraction of
+  it), which made the dynamic loader look like 50 % of a launch it is not. Time a launch with
+  `/proc/<pid>/stat` (utime+stime) and KWin's own clock: a script that does
+  `workspace.windowAdded.connect(...)` and `console.info(Date.now())` marks the moment the
+  window exists without a single screendump.
+- The desktop menu's 140 ms is not its rows: `build()` is ~20 ms of item creation, the rest is
+  the click (the tool holds the button 50 ms) and Qt's popup. Since T38 the rows are made on
+  the *press* (`DesktopMenu.rebuild()`, called from FolderView's press handler; `show()` only
+  pops the menu up), which takes those 20 ms out of the number the user feels.
