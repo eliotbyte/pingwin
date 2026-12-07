@@ -49,6 +49,8 @@ Item {
         recentSwitch.checked = view.dialog.startRecent;
         allAppsSwitch.checked = view.dialog.startAllApps;
         searchSwitch.checked = view.dialog.search;
+        searchOnTaskbarBox.currentIndex = view.taskbarSearchIndex();
+        taskViewSwitch.checked = view.dialog.taskView;
         iconBox.currentIndex = view.dialog.startLargeIcons ? 0 : 1;
         recentBox.value = view.dialog.startRecentCount;
         powerBox.currentIndex = powerIndex(view.dialog.startPowerAction);
@@ -70,6 +72,15 @@ Item {
     readonly property var powerActions: ["shutdown", "reboot", "suspend", "logout", "lock"]
     // ST-016's layouts, in the order of the list below.
     readonly property var layouts: ["auto", "classic", "xp", "seven", "ten", "eleven"]
+
+    // T42: Windows' choices for the search on the taskbar, in the order of the
+    // list below. 10 offers three (its menu has no "icon and label"), and a
+    // label chosen in 11 shows here as the box it falls back to.
+    readonly property var taskbarSearchModes: eleven ? ["hidden", "icon", "label", "box"]
+                                                     : ["hidden", "icon", "box"]
+    function taskbarSearchIndex() {
+        return Math.max(0, taskbarSearchModes.indexOf(view.dialog.taskbarSearchMode));
+    }
 
     // ST-018's places (T30): Windows' three choices, and two for a command,
     // which has no contents to open as a menu.
@@ -197,6 +208,53 @@ Item {
             Layout.fillWidth: true
             visible: view.page === 0
             spacing: Kirigami.Units.gridUnit * 0.6
+
+        // ---- Windows' taskbar items: search and the Task View button (T42).
+        // Windows 11 puts them first on its page; 10 has them in the panel's
+        // menu too (main.qml), as its own taskbar menu does. ----
+        Text {
+            Layout.topMargin: Kirigami.Units.smallSpacing
+            text: i18n("Taskbar items")
+            color: view.textColour
+            font.weight: Font.DemiBold
+        }
+
+        RowLayout {
+            Layout.fillWidth: true
+            spacing: Kirigami.Units.smallSpacing
+
+            Text {
+                Layout.fillWidth: true
+                text: i18n("Search")
+                color: view.textColour
+            }
+            QQC2.ComboBox {
+                id: searchOnTaskbarBox
+                Layout.preferredWidth: Kirigami.Units.gridUnit * 11
+                Layout.alignment: Qt.AlignVCenter
+                // Windows 11's four choices, 10's three (its menu has them too).
+                model: view.eleven
+                    ? [i18n("Hide"), i18n("Search icon only"), i18n("Search icon and label"),
+                       i18n("Search box")]
+                    : [i18n("Hide"), i18n("Search icon"), i18n("Search box")]
+                currentIndex: view.taskbarSearchIndex()
+                onActivated: (index) => {
+                    view.dialog.taskbarSearch = view.taskbarSearchModes[index];
+                    view.dialog.apply();
+                }
+            }
+        }
+
+        Toggle {
+            id: taskViewSwitch
+            text: i18n("Task view")
+            description: i18n("All windows and desktops at once, as Win+Tab shows them.")
+            checked: view.dialog.taskView
+            onToggled: {
+                view.dialog.taskView = checked;
+                view.dialog.apply();
+            }
+        }
 
         Toggle {
             text: i18nc("Check box of the taskbar properties", "Lock the taskbar")

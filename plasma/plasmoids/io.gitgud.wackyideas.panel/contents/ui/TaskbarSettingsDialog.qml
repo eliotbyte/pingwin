@@ -92,6 +92,17 @@ Window {
     property bool hideInactive: true
     property bool hiddenInline: false
     property bool showDesktopButton: true
+    // Windows' taskbar items (T42): the search field or icon and the Task View
+    // button. "auto" keeps the style's own (10's box, 11's icon); the others
+    // are Windows' choices.
+    property string taskbarSearch: "auto"
+    readonly property string taskbarSearchMode: {
+        if (["hidden", "icon", "label", "box"].indexOf(taskbarSearch) >= 0) {
+            return taskbarSearch === "label" && Style.family !== "11" ? "box" : taskbarSearch;
+        }
+        return Style.family === "11" ? "icon" : "box";
+    }
+    property bool taskView: true
     property int panelLocation: PlasmaCore.Types.BottomEdge
 
     // What the settings were when the window opened and after its last Apply:
@@ -127,6 +138,8 @@ Window {
                 || startPlacesWritten !== was.startPlacesWritten
                 || hideInactive !== was.hideInactive
                 || showDesktopButton !== was.showDesktopButton
+                || taskbarSearch !== was.taskbarSearch
+                || taskView !== was.taskView
                 || panelLocation !== was.panelLocation);
     }
 
@@ -151,6 +164,8 @@ Window {
             startButtonImage: startButtonImage,
             hideInactive: hideInactive,
             showDesktopButton: showDesktopButton,
+            taskbarSearch: taskbarSearch,
+            taskView: taskView,
             panelLocation: panelLocation
         };
     }
@@ -285,6 +300,9 @@ Window {
         hideInactive = tray ? tray.showAllItems !== true : true;
         hiddenInline = tray ? tray.hiddenArea === "panel" : false;
         showDesktopButton = Plasmoid.configuration.showDesktopButton !== false;
+        const searchKey = Plasmoid.configuration.taskbarSearch;
+        taskbarSearch = ["hidden", "icon", "label", "box"].indexOf(searchKey) >= 0 ? searchKey : "auto";
+        taskView = Plasmoid.configuration.taskViewButton !== false;
         panelLocation = panelRoot && panelRoot.panel ? panelRoot.panel.location : PlasmaCore.Types.BottomEdge;
         appliedSettings = snapshot();
         if (loader.item && loader.item.sync) {
@@ -334,6 +352,8 @@ Window {
         Plasmoid.configuration.panelThickness = panelHeight;
         Plasmoid.configuration.startCentred = startCentred;
         Plasmoid.configuration.showDesktopButton = showDesktopButton;
+        Plasmoid.configuration.taskbarSearch = taskbarSearch;
+        Plasmoid.configuration.taskViewButton = taskView;
         Plasmoid.configuration.smallButtons = smallButtons;
         Plasmoid.configuration.locked = locked;
         Plasmoid.configuration.writeConfig();
