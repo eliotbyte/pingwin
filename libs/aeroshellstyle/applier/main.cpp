@@ -5,7 +5,8 @@
 //   aeroshell-style get [--json]
 //   aeroshell-style list
 //   aeroshell-style apply [--family F] [--variant V] [--mode light|dark] [--dry-run]
-//   aeroshell-style colour [--accent #rrggbb] [--intensity 0.6] [--transparency on|off] [--reset] [--json]
+//   aeroshell-style colour [--accent #rrggbb] [--intensity 0.6] [--transparency on|off]
+//                         [--accent-on start,taskbar] [--reset] [--json]
 //
 // apply fills in what is not given from the current style, so
 // "aeroshell-style apply --mode dark" switches the current style to dark.
@@ -151,34 +152,31 @@ int cmdApply(const StyleCatalog &catalog, QString family, QString variant, QStri
     out() << "Applied " << catalog.familyName(family) << ' ' << catalog.variantName(family, variant) << " (" << mode << ')' << Qt::endl;
     return 0;
 }
-int cmdColour(const QString &accent, const QString &intensity, const QString &transparency, bool reset, bool json)
+int cmdColour(const QString &accent, const QString &intensity, const QString &transparency, const QString &accentOn, bool reset, bool json)
 {
-    const auto rc = KSharedConfig::openConfig(u"aeroshellrc"_s, KConfig::NoGlobals);
     if (reset) {
-        KConfigGroup(rc, u"Colour"_s).deleteGroup();
-        rc->sync();
+        resetColourChoice();
     } else {
-        QColor colour;
+        ColourOverrides choice;
         if (!accent.isEmpty()) {
-            colour = QColor(accent);
+            const QColor colour(accent);
             if (!colour.isValid()) {
                 err() << "aeroshell-style: '" << accent << "' is not a colour (#rrggbb or #aarrggbb)" << Qt::endl;
                 return 2;
             }
+            choice.accent = colour;
         }
-        std::optional<bool> transparent;
         if (!transparency.isEmpty()) {
             const QString value = transparency.toLower();
             if (value == u"on"_s || value == u"true"_s) {
-                transparent = true;
+                choice.transparency = true;
             } else if (value == u"off"_s || value == u"false"_s) {
-                transparent = false;
+                choice.transparency = false;
             } else {
                 err() << "aeroshell-style: --transparency takes on or off, not '" << transparency << '\'' << Qt::endl;
                 return 2;
             }
         }
-        std::optional<qreal> level;
         if (!intensity.isEmpty()) {
             bool ok = false;
             const qreal value = intensity.toDouble(&ok);
@@ -186,21 +184,35 @@ int cmdColour(const QString &accent, const QString &intensity, const QString &tr
                 err() << "aeroshell-style: --intensity takes a number from 0 to 1, not '" << intensity << '\'' << Qt::endl;
                 return 2;
             }
-            level = value;
+            choice.intensity = value;
+        }
+        if (!accentOn.isEmpty()) {
+            // The surfaces the accent is drawn on, exactly as given: the
+            // three boxes of 10's and 11's colour page (T32).
+            const QStringList surfaces = accentOn.toLower().split(u',', Qt::SkipEmptyParts);
+            bool start = false;
+            bool taskbar = false;
+            bool titlebars = false;
+            for (const QString &surface : surfaces) {
+                const QString name = surface.trimmed();
+                if (name == u"start"_s) {
+                    start = true;
+                } else if (name == u"taskbar"_s) {
+                    taskbar = true;
+                } else if (name == u"titlebars"_s) {
+                    titlebars = true;
+                } else if (name != u"none"_s) {
+                    err() << "aeroshell-style: --accent-on takes start, taskbar or titlebars, not '" << name << '\'' << Qt::endl;
+                    return 2;
+                }
+            }
+            choice.accentOnStart = start;
+            choice.accentOnTaskbar = taskbar;
+            choice.accentOnTitlebars = titlebars;
         }
         // Written with Notify: the shell's Style watches aeroshellrc and
         // recolours at once, without a restart (COL-004).
-        KConfigGroup group(rc, u"Colour"_s);
-        if (!accent.isEmpty()) {
-            group.writeEntry("Accent", colour.name(QColor::HexRgb), KConfig::Notify);
-        }
-        if (transparent) {
-            group.writeEntry("Transparency", *transparent, KConfig::Notify);
-        }
-        if (level) {
-            group.writeEntry("Intensity", *level, KConfig::Notify);
-        }
-        rc->sync();
+        writeColourChoice(choice);
     }
 
     Style::self()->reload();
@@ -240,9 +252,10 @@ int main(int argc, char **argv)
     const QCommandLineOption accentOption(u"accent"_s, u"colour: the accent colour, #rrggbb."_s, u"colour"_s);
     const QCommandLineOption intensityOption(u"intensity"_s, u"colour: the colour intensity, 0 to 1."_s, u"value"_s);
     const QCommandLineOption transparencyOption(u"transparency"_s, u"colour: on or off."_s, u"state"_s);
+    const QCommandLineOption accentOnOption(u"accent-on"_s, u"colour: where the accent shows: start,taskbar,titlebars (none for nowhere)."_s, u"surfaces"_s);
     const QCommandLineOption resetOption(u"reset"_s, u"colour: drop the person's choice, back to the style's."_s);
     const QCommandLineOption stylesDirOption(u"styles-dir"_s, u"Read style descriptions from this directory."_s, u"dir"_s);
-    parser.addOptions({jsonOption, familyOption, variantOption, modeOption, dryRunOption, accentOption, intensityOption, transparencyOption, resetOption,
+    parser.addOptions({jsonOption, familyOption, variantOption, modeOption, dryRunOption, accentOption, intensityOption, transparencyOption, accentOnOption, resetOption,
                        stylesDirOption});
     parser.process(app);
 
@@ -269,8 +282,8 @@ int main(int argc, char **argv)
         return cmdApply(catalog, parser.value(familyOption), parser.value(variantOption), parser.value(modeOption), parser.isSet(dryRunOption));
     }
     if (command == u"colour") {
-        return cmdColour(parser.value(accentOption), parser.value(intensityOption), parser.value(transparencyOption), parser.isSet(resetOption),
-                         parser.isSet(jsonOption));
+        return cmdColour(parser.value(accentOption), parser.value(intensityOption), parser.value(transparencyOption), parser.value(accentOnOption),
+                         parser.isSet(resetOption), parser.isSet(jsonOption));
     }
     parser.showHelp(1);
 }

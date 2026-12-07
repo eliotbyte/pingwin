@@ -55,37 +55,6 @@ QString modeFromColors(const KSharedConfigPtr &kdeglobals)
     const double luma = (0.299 * rgb[0] + 0.587 * rgb[1] + 0.114 * rgb[2]) / 255.0;
     return luma < 0.5 ? dark : light;
 }
-
-/// What the person chose in aeroshellrc [Colour] (T31, COL-001). Empty keys
-/// mean "as the style says".
-ColourOverrides readColourOverrides(const KSharedConfigPtr &aeroshellrc)
-{
-    ColourOverrides out;
-    const KConfigGroup group(aeroshellrc, u"Colour"_s);
-    const QString accent = group.readEntry("Accent", QString());
-    if (!accent.isEmpty()) {
-        const QColor colour(accent);
-        if (colour.isValid()) {
-            out.accent = colour;
-        }
-    }
-    if (group.hasKey("Intensity")) {
-        out.intensity = group.readEntry("Intensity", 0.6);
-    }
-    if (group.hasKey("Transparency")) {
-        out.transparency = group.readEntry("Transparency", true);
-    }
-    if (group.hasKey("AccentOnStart")) {
-        out.accentOnStart = group.readEntry("AccentOnStart", false);
-    }
-    if (group.hasKey("AccentOnTaskbar")) {
-        out.accentOnTaskbar = group.readEntry("AccentOnTaskbar", false);
-    }
-    if (group.hasKey("AccentOnTitlebars")) {
-        out.accentOnTitlebars = group.readEntry("AccentOnTitlebars", false);
-    }
-    return out;
-}
 } // namespace
 
 QJsonObject lookupInstalledPackage(const QString &packageId)
@@ -189,7 +158,7 @@ Style::Style(KSharedConfigPtr kdeglobals, KSharedConfigPtr aeroshellrc, PackageL
     d->aeroshellrc = std::move(aeroshellrc);
     d->lookup = std::move(lookup);
     d->info = resolveStyle(d->kdeglobals, d->aeroshellrc, d->lookup);
-    d->colour = ColourSet::load(d->info, readColourOverrides(d->aeroshellrc));
+    d->colour = ColourSet::load(d->info, readColourChoice(d->aeroshellrc.data()));
 
     // KConfigWatcher reports writes made with KConfig::Notify instantly;
     // KDirWatch catches everything else (tools writing the files directly).
@@ -216,7 +185,7 @@ void Style::reload()
     d->kdeglobals->reparseConfiguration();
     d->aeroshellrc->reparseConfiguration();
     const StyleInfo info = resolveStyle(d->kdeglobals, d->aeroshellrc, d->lookup);
-    const ColourSet colour = ColourSet::load(info, readColourOverrides(d->aeroshellrc));
+    const ColourSet colour = ColourSet::load(info, readColourChoice(d->aeroshellrc.data()));
     const bool styleChanged = !(info == d->info);
     const bool colourChanged = !(colour == d->colour);
     d->info = info;
@@ -282,6 +251,36 @@ QVariantMap Style::colours() const
 QString Style::colourError() const
 {
     return d->colour.errorString();
+}
+
+QColor Style::accent() const
+{
+    return d->colour.accent();
+}
+
+qreal Style::intensity() const
+{
+    return d->colour.intensity();
+}
+
+bool Style::transparency() const
+{
+    return d->colour.transparency();
+}
+
+bool Style::accentOnStart() const
+{
+    return d->colour.accentOnStart();
+}
+
+bool Style::accentOnTaskbar() const
+{
+    return d->colour.accentOnTaskbar();
+}
+
+bool Style::accentOnTitlebars() const
+{
+    return d->colour.accentOnTitlebars();
 }
 
 } // namespace Aeroshell

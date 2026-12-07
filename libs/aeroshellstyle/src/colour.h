@@ -13,6 +13,8 @@
 #include "aeroshellstyle_export.h"
 #include "style.h"
 
+class KConfig;
+
 namespace Aeroshell
 {
 
@@ -31,6 +33,18 @@ struct AEROSHELLSTYLE_EXPORT ColourOverrides {
 
     bool isEmpty() const;
 };
+
+/// The person's colour choice, aeroshellrc [Colour] (T31, COL-001). A key that
+/// is not there means "as the style says".
+AEROSHELLSTYLE_EXPORT ColourOverrides readColourChoice();
+/// The same out of a given configuration (Style reads its own aeroshellrc).
+AEROSHELLSTYLE_EXPORT ColourOverrides readColourChoice(KConfig *config);
+/// Writes the choice, with KConfig::Notify: the shell's Style watches the file
+/// and recolours at once, without a restart (COL-004). Fields left unset keep
+/// what was written before.
+AEROSHELLSTYLE_EXPORT void writeColourChoice(const ColourOverrides &overrides);
+/// Drops the choice; the style's own inputs come back.
+AEROSHELLSTYLE_EXPORT void resetColourChoice();
 
 /**
  * The colours a style draws with, worked out from a few inputs.
@@ -66,6 +80,37 @@ public:
     {
         return m_colours.contains(name);
     }
+    /// The inputs the colours were worked out from, after the person's choice
+    /// won over the style's: accent (#rrggbb), intensity, transparency and
+    /// accentOn.start / .taskbar / .titlebars.
+    QVariantMap inputs() const
+    {
+        return m_inputs;
+    }
+    QColor accent() const
+    {
+        return m_inputs.value(QStringLiteral("accent")).value<QColor>();
+    }
+    qreal intensity() const
+    {
+        return m_inputs.value(QStringLiteral("intensity")).toDouble();
+    }
+    bool transparency() const
+    {
+        return m_inputs.value(QStringLiteral("transparency")).toBool();
+    }
+    bool accentOnStart() const
+    {
+        return m_inputs.value(QStringLiteral("accentOn.start")).toBool();
+    }
+    bool accentOnTaskbar() const
+    {
+        return m_inputs.value(QStringLiteral("accentOn.taskbar")).toBool();
+    }
+    bool accentOnTitlebars() const
+    {
+        return m_inputs.value(QStringLiteral("accentOn.titlebars")).toBool();
+    }
     /// Invalid QColor for a name that is not there.
     QColor colour(const QString &name) const;
     QMap<QString, QColor> colours() const
@@ -77,11 +122,12 @@ public:
 
     bool operator==(const ColourSet &other) const
     {
-        return m_error == other.m_error && m_colours == other.m_colours;
+        return m_error == other.m_error && m_inputs == other.m_inputs && m_colours == other.m_colours;
     }
 
 private:
     QMap<QString, QColor> m_colours;
+    QVariantMap m_inputs;
     QString m_error;
 };
 

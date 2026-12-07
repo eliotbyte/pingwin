@@ -5,6 +5,9 @@
 #include <QJsonValue>
 #include <QRegularExpression>
 
+#include <KConfig>
+#include <KConfigGroup>
+
 #include <memory>
 
 #include "tokens.h"
@@ -13,6 +16,73 @@ using namespace Qt::StringLiterals;
 
 namespace Aeroshell
 {
+
+ColourOverrides readColourChoice()
+{
+    const auto rc = KSharedConfig::openConfig(u"aeroshellrc"_s, KConfig::NoGlobals);
+    return readColourChoice(rc.data());
+}
+
+ColourOverrides readColourChoice(KConfig *config)
+{
+    ColourOverrides out;
+    const KConfigGroup group(config, u"Colour"_s);
+    const QString accent = group.readEntry("Accent", QString());
+    if (!accent.isEmpty()) {
+        const QColor colour(accent);
+        if (colour.isValid()) {
+            out.accent = colour;
+        }
+    }
+    if (group.hasKey("Intensity")) {
+        out.intensity = group.readEntry("Intensity", 0.6);
+    }
+    if (group.hasKey("Transparency")) {
+        out.transparency = group.readEntry("Transparency", true);
+    }
+    if (group.hasKey("AccentOnStart")) {
+        out.accentOnStart = group.readEntry("AccentOnStart", false);
+    }
+    if (group.hasKey("AccentOnTaskbar")) {
+        out.accentOnTaskbar = group.readEntry("AccentOnTaskbar", false);
+    }
+    if (group.hasKey("AccentOnTitlebars")) {
+        out.accentOnTitlebars = group.readEntry("AccentOnTitlebars", false);
+    }
+    return out;
+}
+
+void writeColourChoice(const ColourOverrides &overrides)
+{
+    const auto rc = KSharedConfig::openConfig(u"aeroshellrc"_s, KConfig::NoGlobals);
+    KConfigGroup group(rc, u"Colour"_s);
+    if (overrides.accent) {
+        group.writeEntry("Accent", overrides.accent->name(QColor::HexRgb), KConfig::Notify);
+    }
+    if (overrides.intensity) {
+        group.writeEntry("Intensity", *overrides.intensity, KConfig::Notify);
+    }
+    if (overrides.transparency) {
+        group.writeEntry("Transparency", *overrides.transparency, KConfig::Notify);
+    }
+    if (overrides.accentOnStart) {
+        group.writeEntry("AccentOnStart", *overrides.accentOnStart, KConfig::Notify);
+    }
+    if (overrides.accentOnTaskbar) {
+        group.writeEntry("AccentOnTaskbar", *overrides.accentOnTaskbar, KConfig::Notify);
+    }
+    if (overrides.accentOnTitlebars) {
+        group.writeEntry("AccentOnTitlebars", *overrides.accentOnTitlebars, KConfig::Notify);
+    }
+    rc->sync();
+}
+
+void resetColourChoice()
+{
+    const auto rc = KSharedConfig::openConfig(u"aeroshellrc"_s, KConfig::NoGlobals);
+    KConfigGroup(rc, u"Colour"_s).deleteGroup();
+    rc->sync();
+}
 
 bool ColourOverrides::isEmpty() const
 {
@@ -657,6 +727,15 @@ ColourSet ColourSet::resolve(const QJsonObject &style, const QString &variant, c
     inputs.insert(u"accentOn.start"_s, Value::ofBoolean(accentOnStart));
     inputs.insert(u"accentOn.taskbar"_s, Value::ofBoolean(accentOnTaskbar));
     inputs.insert(u"accentOn.titlebars"_s, Value::ofBoolean(accentOnTitlebars));
+
+    // The inputs the colours were worked out from, for the windows that show
+    // and change them (T32) - the formulas only take QML no further.
+    out.m_inputs.insert(u"accent"_s, accent);
+    out.m_inputs.insert(u"intensity"_s, clamped(intensity, 0.0, 1.0));
+    out.m_inputs.insert(u"transparency"_s, transparency);
+    out.m_inputs.insert(u"accentOn.start"_s, accentOnStart);
+    out.m_inputs.insert(u"accentOn.taskbar"_s, accentOnTaskbar);
+    out.m_inputs.insert(u"accentOn.titlebars"_s, accentOnTitlebars);
 
     const QJsonObject derivedJson = colourJson.value(u"derived"_s).toObject();
     QMap<QString, ExpressionPtr> parsed;

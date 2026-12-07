@@ -86,6 +86,15 @@ class AEROSHELLSTYLE_EXPORT Style : public QObject
     Q_PROPERTY(QString darkPackage READ darkPackage NOTIFY changed)
     Q_PROPERTY(QVariantMap colours READ colours NOTIFY coloursChanged)
     Q_PROPERTY(QString colourError READ colourError NOTIFY coloursChanged)
+    // The colour inputs in force: the style's own, or the person's choice
+    // (COL-001, T32). QML draws with the derived colours; these are for the
+    // window that shows and changes them.
+    Q_PROPERTY(QColor accent READ accent NOTIFY coloursChanged)
+    Q_PROPERTY(qreal intensity READ intensity NOTIFY coloursChanged)
+    Q_PROPERTY(bool transparency READ transparency NOTIFY coloursChanged)
+    Q_PROPERTY(bool accentOnStart READ accentOnStart NOTIFY coloursChanged)
+    Q_PROPERTY(bool accentOnTaskbar READ accentOnTaskbar NOTIFY coloursChanged)
+    Q_PROPERTY(bool accentOnTitlebars READ accentOnTitlebars NOTIFY coloursChanged)
 
 public:
     static Style *self();
@@ -110,6 +119,13 @@ public:
     QVariantMap colours() const;
     /// The error of the colour formulas, empty when they all worked out.
     QString colourError() const;
+    /// The colour inputs in force (COL-001).
+    QColor accent() const;
+    qreal intensity() const;
+    bool transparency() const;
+    bool accentOnStart() const;
+    bool accentOnTaskbar() const;
+    bool accentOnTitlebars() const;
 
     /// Re-reads the configuration; emits changed() if the style changed.
     Q_INVOKABLE void reload();
