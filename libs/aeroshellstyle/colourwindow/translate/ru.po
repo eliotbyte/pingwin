@@ -1,0 +1,127 @@
+# Russian translations for aeroshell-colour (T32).
+# Copyright (C) 2026 THE aeroshell-colour'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the aeroshell-colour package.
+# Strings follow the Russian Windows 7 / 10 / XP wording.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: aeroshell-colour\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 12:00+0300\n"
+"PO-Revision-Date: 2026-12-07 12:00+0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgctxt "Window title of the screen properties"
+msgid "Display Properties"
+msgstr "Свойства: Экран"
+
+msgctxt "Window title of the window colour window"
+msgid "Window Color and Appearance"
+msgstr "Цвет и внешний вид окна"
+
+msgctxt "Window title of the colours page"
+msgid "Colors"
+msgstr "Цвета"
+
+msgid "Apply"
+msgstr "Применить"
+
+msgid "Cancel"
+msgstr "Отмена"
+
+msgid "OK"
+msgstr "ОК"
+
+msgid "Default (Blue)"
+msgstr "Голубая (по умолчанию)"
+
+msgid "Olive Green"
+msgstr "Оливковая (по умолчанию)"
+
+msgid "Silver"
+msgstr "Серебристая (по умолчанию)"
+
+msgid "Color scheme"
+msgstr "Цветовая схема"
+
+msgid "Window and buttons"
+msgstr "Окна и кнопки"
+
+msgid "Custom color"
+msgstr "Свой цвет"
+
+msgid "Custom color…"
+msgstr "Свой цвет…"
+
+msgid "Enable transparency"
+msgstr "Включить прозрачность"
+
+msgid "Color intensity:"
+msgstr "Интенсивность цвета:"
+
+msgid "Show color mixer"
+msgstr "Показать настройку цветов"
+
+msgid "Hue:"
+msgstr "Оттенок:"
+
+msgid "Saturation:"
+msgstr "Насыщенность:"
+
+msgid "Brightness:"
+msgstr "Яркость:"
+
+msgid "Click a color to change the window borders, Start menu, and taskbar."
+msgstr "Щелкните цвет, чтобы изменить цвет границ окон, меню «Пуск» и панели задач."
+
+msgid "Save changes"
+msgstr "Сохранить изменения"
+
+msgid "Windows colors"
+msgstr "Цвета Windows"
+
+msgid "Choose your accent color"
+msgstr "Выбор цвета элементов"
+
+msgid "Automatically pick an accent color from my background"
+msgstr "Автоматический выбор главного цвета фона"
+
+msgid "Transparency effects"
+msgstr "Эффекты прозрачности"
+
+msgid "Make windows and surfaces slightly transparent."
+msgstr "Обеспечивает небольшое размытие и прозрачность окон и поверхностей."
+
+msgid "Show accent color on the following surfaces"
+msgstr "Отображать цвет элементов на следующих поверхностях"
+
+msgid "Start, taskbar, and action center"
+msgstr "В меню «Пуск», на панели задач и в центре уведомлений"
+
+msgid "On"
+msgstr "Вкл."
+
+msgid "Off"
+msgstr "Откл."
+
+msgid "Colors"
+msgstr "Цвета"
+
+msgid "Personalization › Colors"
+msgstr "Персонализация › Цвета"
+
+msgid "Sample text"
+msgstr "Пример текста"
+
+msgid "Sample window"
+msgstr "Пример окна"
+
+msgid "Start"
+msgstr "Пуск"

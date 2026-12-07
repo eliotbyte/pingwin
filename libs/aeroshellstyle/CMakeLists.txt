@@ -86,6 +86,17 @@ install(FILES chooser/previews/xp.png chooser/previews/7.png chooser/previews/10
 install(FILES chooser/locale/ru/LC_MESSAGES/aeroshell-style-welcome.mo
         DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
 
+# aeroshell-colour: Windows' colour window in each style (T32, COL-007). It
+# writes the person's colour choice through the same path as
+# "aeroshell-style colour" (ColourOverrides in libaeroshellstyle).
+add_executable(aeroshell-colour colourwindow/main.cpp colourwindow/colourwindow.cpp colourwindow/colourwindow.h)
+target_link_libraries(aeroshell-colour PRIVATE AeroshellStyle Qt6::Quick Qt6::QuickControls2 KF6::I18n)
+install(TARGETS aeroshell-colour ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES colourwindow/ColourWindow.qml colourwindow/ColourPageClassic.qml colourwindow/ColourPageTen.qml
+        DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/colourwindow)
+install(FILES colourwindow/locale/ru/LC_MESSAGES/aeroshell-colour.mo
+        DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
+
 # Qt style plugin: XP push buttons and scroll bars from the style tokens,
 # the rest from Fusion.  Select it with `-style aeroshell`.
 add_library(aeroshellstyleplugin MODULE
