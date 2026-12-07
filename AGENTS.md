@@ -1457,3 +1457,14 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   app mode light, so that page's second group is the one to set.
 - `panelcheck.py` has no golden for `10-default-dark` / `11-default-dark` either; only the
   five accepted light styles are checked (with `--style`), as for `7-aero-dark`.
+- XP's sizes on a wide screen (T41): `panel/contents/ui/main.qml` has `xpLarge` /
+  `xpScale` - XP takes Windows' "Large size (120 DPI)", 125 % of its 96-DPI numbers, when
+  `Screen.width` (from `QtQuick.Window`, the *logical* width) is over 1600. The bar is 38 px
+  and `Plasmoid.configuration.panelThickness` stays in 96-DPI pixels (30), so a dragged
+  height is divided by `xpScale` before it is written. The Start button's own scale comes from
+  its height in `XpStart.qml` (so it is untouched at 30), and the task label's 10 pt is a
+  `Binding` in `Task.qml` gated on `height > 30` - a plain `font.pointSize:` line would have
+  touched 7/10/11 as well. **`Kirigami.Theme.defaultFont` is read-only in Kirigami 6**, so
+  QML cannot raise the theme's font: the panel can grow its own sizes, but system fonts only
+  grow with the screen scale (KScreen 125 %). XP's Start menu stays 380x478 - its numbers are
+  constants in `XpStartMenu.qml`, and `scale` on the menu would blur its text and 1-px lines.
