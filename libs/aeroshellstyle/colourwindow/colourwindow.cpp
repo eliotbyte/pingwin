@@ -124,6 +124,7 @@ void ColourWindow::sync()
     m_intensity = style->intensity();
     m_transparency = style->transparency();
     m_accentOnStart = style->accentOnStart();
+    m_accentChosen = Aeroshell::readColourChoice().accent.has_value();
     m_error = style->colourError();
     Q_EMIT changed();
 }
@@ -162,6 +163,11 @@ bool ColourWindow::transparency() const
 bool ColourWindow::accentOnStart() const
 {
     return m_accentOnStart;
+}
+
+bool ColourWindow::accentChosen() const
+{
+    return m_accentChosen;
 }
 
 bool ColourWindow::hasError() const
@@ -255,6 +261,7 @@ void ColourWindow::write()
     choice.accentOnTitlebars = Style::self()->accentOnTitlebars();
     Aeroshell::writeColourChoice(choice);
     m_choice = choice;
+    m_accentChosen = true;
     Style::self()->reload();
     m_error = Style::self()->colourError();
     Q_EMIT changed();
@@ -281,6 +288,7 @@ void ColourWindow::resetToStyle()
     Aeroshell::resetColourChoice();
     m_opened = {};
     m_choice = {};
+    m_accentChosen = false;
     Style::self()->reload();
     sync();
 }

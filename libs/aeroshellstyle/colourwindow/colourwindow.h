@@ -34,6 +34,10 @@ class AEROSHELLSTYLE_EXPORT ColourWindow : public QObject
     Q_PROPERTY(qreal intensity READ intensity NOTIFY changed)
     Q_PROPERTY(bool transparency READ transparency NOTIFY changed)
     Q_PROPERTY(bool accentOnStart READ accentOnStart NOTIFY changed)
+    // True when aeroshellrc [Colour] names an accent, i.e. the accent on
+    // screen is the person's and not the style's own (XP's list shows the
+    // installed scheme until a colour of one's own is chosen).
+    Q_PROPERTY(bool accentChosen READ accentChosen NOTIFY changed)
     Q_PROPERTY(bool error READ hasError NOTIFY changed)
     Q_PROPERTY(QString errorText READ errorText NOTIFY changed)
     // Windows 7's sixteen samples and 10's forty-eight, measured from the
@@ -53,6 +57,7 @@ public:
     qreal intensity() const;
     bool transparency() const;
     bool accentOnStart() const;
+    bool accentChosen() const;
     bool hasError() const;
     QString errorText() const;
 
@@ -90,5 +95,6 @@ private:
     qreal m_intensity = 0.6;
     bool m_transparency = true;
     bool m_accentOnStart = false;
+    bool m_accentChosen = false;
     QString m_error;
 };

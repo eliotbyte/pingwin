@@ -680,6 +680,35 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   switches to runner results while the query is non-empty.  The Start menu is a Plasma dialog;
   after changing its QML restart `plasma-plasmashell` in the VM and click Start to check.
 
+## The colour window (T32)
+
+- `aeroshell-colour` (`libs/aeroshellstyle/colourwindow`) is Windows' colour window in each
+  style: XP's "Display Properties > Appearance", 7's "Window Color and Appearance", 10's and
+  11's "Personalization > Colors" page. It is a **separate** program, not a window of the panel,
+  because the desktop menu that opens it (T06) lives in another package; `DesktopMenu.qml`
+  starts it with its `executable` data source. It writes through the same code as
+  `aeroshell-style colour` (`readColourChoice`/`writeColourChoice` in
+  `libs/aeroshellstyle/src/colour.*`), so every change is live (COL-004).
+- `Style` now exposes the inputs themselves (`accent`, `intensity`, `transparency`,
+  `accentOn*`) beside `colours`; the window shows those. A new engine property or QML module
+  member needs a plasmashell **restart** before the running shell sees it: with the old plugin
+  loaded, `Style.intensity` read undefined and a tint rectangle drew at full opacity.
+- 7's glass takes the accent as a pale rectangle (`start.seven.glassTint`, a formula; the
+  window sets its opacity from `Style.intensity`), drawn **above** the glass' black shading
+  gradient. Under it, the accent mixes with the shading and the dialog's dark glass and comes
+  out muddy brown; fill the menu first and it stops being transparent glass at all. The
+  left panel's `KSvg` glass has a tint rectangle of its own, inside `backgroundRect`.
+- Windows 11 paints the accent only on the taskbar, the Start button and a selected row, so an
+  open 11 Start menu at rest shows no accent; the taskbar is fixed (see above), so
+  `colour-red` for 11 looks like the reference Windows and nothing more.
+- The desktop menu answers **no key**: `End`/`Up`/`Return` leave it as it was. Stand scenes
+  click its last row, `COLOUR_ROW` in `tools/vm/scenes.py` (XP's menu is shorter than the
+  others and its row offset differs from 7/10/11).
+- Luna's olive and silver schemes are not in the tree: only `XPLuna` artwork exists (the
+  research extract `research/xp/luna-olive|silver` is not shipped), so XP's window lists the
+  installed Luna Blue and a colour of one's own, and a chosen accent only reaches the
+  accent-driven parts (the window's preview, the 10 layout's tiles), not the Luna bitmaps.
+
 ## XP style assets (icons, cursors, window frame)
 
 - `plasma/icons/XPLuna` (261 names, 16-256 px) is generated from the two community HD icon

@@ -49,7 +49,9 @@ Item {
                 return i;
             }
         }
-        return -1;
+        // No colour of the person's own: Luna Blue is the installed scheme,
+        // in the dark mode too (its accent is the style's, not a choice).
+        return Colour.accentChosen ? -1 : 0;
     }
 
     function sync() {

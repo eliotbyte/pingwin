@@ -82,7 +82,9 @@ Item {
                     color: view.accentColour
                 }
                 Column {
-                    width: parent.width - 16
+                    // A width of its own: children that took the column's
+                    // width made Column re-polish itself in a loop.
+                    width: 240
                     anchors.top: parent.top
                     anchors.topMargin: 28
                     anchors.left: parent.left
