@@ -31,6 +31,28 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
 | `kubuntu-26.04` | `tools/vm/create.sh` | Plasma 6.6 with upstream ATP; `ours` adds only QML-identical parts. For 6.6 compatibility only. |
 | `win10`, `win11` | `tools/vm/create-windows.sh` | Reference Windows 10 22H2 ru / 11 24H2 en, driven only over QMP (`tools/vm/reference.py`, `tools/vm/vmctl.py`). Nothing from them goes into git. |
 
+- Since T47 a Linux VM gets a **GL display**: `virtio-vga-gl` with `-display egl-headless`
+  for `--headless` and `gtk,gl=on` in a window; `--no-gl` (or `VM_GL=0`) gives the old plain
+  `virtio-vga`, and the Windows VMs keep it. KWin then composites with OpenGL ES over virgl
+  (`qdbus6 org.kde.KWin /KWin supportInformation`: "OpenGL renderer string: virgl (...)"),
+  which is what its QML effects need; the journal no longer says "Creating a swapchain for
+  OffscreenQuickView failed" or "KMS: DRM_IOCTL_MODE_CREATE_DUMB failed". `egl-headless`
+  renders on the host's `/dev/dri/renderD128`; QEMU must be able to open that node (here
+  both `/dev/dri` nodes carry an ACL for the login user; on a host where only the `render`
+  group has them, add the user to `render`). QEMU refuses the device outright if no display
+  backend has `gl=on`: "The display backend does not have OpenGL support enabled" - VNC is
+  such a backend, `gtk,gl=on` and `egl-headless` are not.
+- **QMP `screendump` cannot work with a GL display**: the scanout is a GL texture, so
+  `qemu_console_surface()` is NULL and the command answers "no surface" (ui/console.c, QEMU
+  10.2). `qmp.py`'s `screendump()` falls back to `guest_screendump()`: spectacle in the guest
+  (`-b -n -f -o`) writes the screen, base64 brings it back over the same ssh (about 0.6-1 s a
+  shot). `scenes.py`, `panelcheck.py`, `vmctl.py shot` and `live.sh` need no change for it,
+  and the frame is always the current one (the stale-frame trap of T42 goes away with GL).
+  `timing.py` is the exception: it asks QEMU for raw PPM screendumps itself, 130 a second, so
+  measure it on a VM started with `--no-gl`.
+- The GL frame is the same picture as the old VGA one: `panelcheck.py` on the GL stand gives
+  the XP and 7 strips at 0.00 % against their goldens (10 and 11 differ only by T42's search
+  box and Task View button, which their goldens predate).
 - neon logs in with **plasmalogin** (Plasma Login Manager), not SDDM: autologin and the
   session live in `/etc/plasmalogin.conf` (`[Autologin] User= Session=`); cloud-init writes
   it, `setup-atp.sh session` switches it to `aerothemeplasma`. The session's Wayland
@@ -1538,11 +1560,12 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   later in `reload()` made an earlier `search = ...` throw `ReferenceError: search is not
   defined`, and the settings window then never showed (`visible = true` was never reached).
   Name such locals differently (`searchKey`).
-- KWin's "Overview" and "Grid View" effects do not open on this stand at all, not even with
-  their own Meta+W / Meta+G: `invokeShortcut Overview` returns success, the effect is
-  loaded, and nothing happens (C++ effects such as `view_zoom_in` do work). So the Task View
-  button's effect cannot be shown on the stand; it calls the same kglobalaccel action
-  Plasma's own "Minimize All" uses.
+- KWin's "Overview" (Meta+W) and "Grid View" (Meta+G) do open on the stand since T47, and
+  Alt+Tab shows its thumbnails: they are QML effects and need a GL compositor. With the old
+  plain `virtio-vga` they were drawn by nothing at all - `invokeShortcut Overview` returned
+  success, the effect was loaded, and no frame appeared (C++ effects such as `view_zoom_in`
+  did work then). That is also why the Task View button's effect cannot be shown without GL.
+  The scenes are `task-view`, `grid-view` and `window-switcher`.
 - Restarting plasmashell over ssh can start it without the session's
   `PLASMA_DEFAULT_SHELL`: the shell then falls back to `org.kde.plasma.desktop`, which
   **rewrites the panel in `appletsrc` as Plasma's own default panel** (digitalclock,
