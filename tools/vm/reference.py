@@ -145,6 +145,16 @@ def explorer_max(q, scr, vm):
     time.sleep(2.0)
 
 
+def explorer_newfolder(q, scr, vm):
+    """Ctrl+Shift+N in the Explorer: the inline name field of a new folder
+    (FKEY-006). Windows creates the folder at once, its name selected, and
+    keeps it if the name is not changed - the reference VM ends up with one
+    more "Новая папка" in its home folder, nothing else."""
+    explorer(q, scr, vm)
+    q.key("ctrl", "shift", "n")
+    time.sleep(1.5)
+
+
 def run_dialog(q, scr, vm):
     q.key("meta_l", "r")
     time.sleep(1.2)
@@ -234,6 +244,7 @@ SCENES = {
     "explorer": explorer,
     "explorer-max": explorer_max,
     "explorer-menu": explorer_menu,
+    "explorer-newfolder": explorer_newfolder,
     "run-dialog": run_dialog,
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,

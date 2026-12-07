@@ -926,6 +926,19 @@ def set_dolphin_maximized(name, maximized=True):
               "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start")
 
 
+def explorer_newfolder(q, scr):
+    """Ctrl+Shift+N in the explorer: the new folder's dialog, its name field
+    filled and selected (FKEY-006). Windows puts the field straight into the
+    view; Dolphin asks in a small window - the same result, one Enter away."""
+    open_dolphin()
+    # a click into the view first: the scene may follow one that left the focus
+    # in a panel or the address bar
+    q.click(scr[0] // 2, scr[1] // 3, scr)
+    time.sleep(0.4)
+    q.key("ctrl", "shift", "n")
+    time.sleep(1.0)
+
+
 def explorer_max(q, scr):
     """Dolphin maximized: the title bar of a maximized window (T33).
 
@@ -1116,6 +1129,7 @@ SCENES = {
     "explorer": explorer,
     "explorer-max": explorer_max,
     "explorer-menu": explorer_menu,
+    "explorer-newfolder": explorer_newfolder,
     "explorer-close": explorer_close,
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
