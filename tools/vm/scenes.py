@@ -510,6 +510,22 @@ def power_menu_plain(q, scr):
     """The same menu without prepared updates: as it was before T23 (QUIET)."""
     set_updates(VM["name"], False)
     open_power_menu(q, scr)
+
+
+# ---------- the windows T15 added ----------
+
+def run_dialog(q, scr):
+    """Win+R: Windows' Run window in the bottom left corner (KEY-007)."""
+    q.key("meta_l", "r")
+    time.sleep(1.6)
+
+
+def shutdown_dialog(q, scr):
+    """Alt+F4 on the clean desktop: the shutdown window (KEY-036)."""
+    q.key("alt", "f4")
+    time.sleep(2.0)
+
+
 def start(q, scr):
     q.click(*widget_xy(START, scr), scr)
 
@@ -1141,6 +1157,8 @@ SCENES = {
     "colour-red": colour_red,
     "power-menu": power_menu,
     "power-menu-plain": power_menu_plain,
+    "run-dialog": run_dialog,
+    "shutdown-dialog": shutdown_dialog,
 }
 # The VM the scenes run in, for the ones that start a program over ssh.
 VM = {"name": None}

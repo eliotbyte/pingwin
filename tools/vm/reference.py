@@ -164,6 +164,12 @@ def run_dialog(q, scr, vm):
     time.sleep(1.2)
 
 
+def shutdown_dialog(q, scr, vm):
+    """Alt+F4 on the empty desktop (T15): Windows' shutdown window."""
+    q.key("alt", "f4")
+    time.sleep(1.2)
+
+
 # Where the Explorer button sits in the taskbar, screen x (1024 px wide):
 # win10 has Start, the search box, Task view, then the pinned apps, Explorer
 # second; win11 has a centred group of icons, Explorer second there as well.
@@ -250,6 +256,7 @@ SCENES = {
     "explorer-menu": explorer_menu,
     "explorer-newfolder": explorer_newfolder,
     "run-dialog": run_dialog,
+    "shutdown-dialog": shutdown_dialog,
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
     "colour": colour,
