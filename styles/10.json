@@ -370,6 +370,147 @@
                             "Image": "Ten"
                         }
                     }
+                },
+                "dark": {
+                    "previews": "plasma/look-and-feel/previews/xp-blue",
+                    "lookandfeel": {
+                        "kdeglobals/General": {
+                            "ColorScheme": "AeroshellWindows10Dark"
+                        },
+                        "plasmarc/Theme": {
+                            "name": "Win10Dark"
+                        },
+                        "kdeglobals/Icons": {
+                            "Theme": "breeze"
+                        },
+                        "kcminputrc/Mouse": {
+                            "cursorTheme": "aero-drop"
+                        },
+                        "kwinrc/org.kde.kdecoration2": {
+                            "library": "org.kde.kwin.aurorae.v2",
+                            "theme": "__aurorae__svg__Win10",
+                            "ButtonsOnLeft": "M",
+                            "ButtonsOnRight": "IAX"
+                        },
+                        "Wallpaper": {
+                            "Image": "Ten"
+                        }
+                    },
+                    "colour": {
+                        "derived": {
+                            "clock.link": "#4cc2ff",
+                            "clock.footer": "#2b2b2b",
+                            "clock.footerBorderTop": "#3b4250"
+                        }
+                    },
+                    "tokens": {
+                        "button": {
+                            "colors": {
+                                "text": "#ffffff",
+                                "textDisabled": "#6d6d6d",
+                                "border": "#4d4d4d",
+                                "borderDisabled": "#3a3a3a",
+                                "face": "#333333",
+                                "disabledFace": "#2e2e2e",
+                                "top": "#3a3a3a",
+                                "middle": "#333333",
+                                "bottom": "#2b2b2b",
+                                "pressedTop": "#454545",
+                                "pressedMiddle": "#3d3d3d",
+                                "pressedBottom": "#333333",
+                                "hoverOuter": "#23405c",
+                                "hoverInner": "#1c3550",
+                                "hoverBottom": "#0078d7",
+                                "defaultAccent": "#0078d7"
+                            }
+                        },
+                        "scrollbar": {
+                            "colors": {
+                                "trackNear": "#2b2b2b",
+                                "trackFar": "#333333",
+                                "trackEdge": "#1f1f1f",
+                                "thumbNear": "#4d4d4d",
+                                "thumbFar": "#3a3a3a",
+                                "thumbBorder": "#6d6d6d",
+                                "thumbHotNear": "#5a5a5a",
+                                "thumbHotFar": "#454545",
+                                "thumbPressedNear": "#3a3a3a",
+                                "thumbPressedFar": "#4d4d4d",
+                                "thumbDisabledNear": "#2e2e2e",
+                                "thumbDisabledFar": "#333333",
+                                "arrowNear": "#4d4d4d",
+                                "arrowFar": "#3a3a3a",
+                                "arrowHotNear": "#5a5a5a",
+                                "arrowHotFar": "#454545",
+                                "arrowPressedNear": "#3a3a3a",
+                                "arrowPressedFar": "#4d4d4d",
+                                "arrowDisabledNear": "#2e2e2e",
+                                "arrowDisabledFar": "#333333",
+                                "arrowGlyph": "#e0e0e0",
+                                "arrowGlyphDisabled": "#6d6d6d",
+                                "edgeSide": "#4d4d4d",
+                                "edgeEnd": "#3a3a3a",
+                                "edgeSideDisabled": "#333333",
+                                "edgeEndDisabled": "#2e2e2e",
+                                "gripperLight": "#6d6d6d",
+                                "gripperDark": "#3a3a3a"
+                            }
+                        },
+                        "field": {
+                            "colors": {
+                                "border": "#6d6d6d",
+                                "borderDisabled": "#3a3a3a",
+                                "background": "#202020",
+                                "backgroundDisabled": "#2b2b2b",
+                                "text": "#ffffff",
+                                "textDisabled": "#6d6d6d",
+                                "innerShadow": "#0d0d0d"
+                            }
+                        },
+                        "indicator": {
+                            "colors": {
+                                "border": "#6d6d6d",
+                                "borderDisabled": "#3a3a3a",
+                                "faceTop": "#2d2d2d",
+                                "faceBottom": "#262626",
+                                "faceDisabled": "#2a2a2a",
+                                "pressedFace": "#3a3a3a",
+                                "hotOuter": "#23405c",
+                                "hotInner": "#1c3550",
+                                "mark": "#4cc2ff",
+                                "markDisabled": "#6d6d6d"
+                            }
+                        },
+                        "chrome": {
+                            "tabTop": "#3a3a3a",
+                            "tabBottom": "#2b2b2b",
+                            "tabSelected": "#202020",
+                            "tabBorder": "#4d4d4d",
+                            "tabSelectedBorder": "#6d6d6d",
+                            "tabTopLine": "#0078d7",
+                            "headerTop": "#333333",
+                            "headerBottom": "#333333",
+                            "headerHot": "#3d3d3d",
+                            "headerPressed": "#2b2b2b",
+                            "headerBorder": "#4d4d4d",
+                            "headerTopLine": "#0078d7",
+                            "menuBackground": "#2b2b2b",
+                            "menuBorder": "#4d4d4d",
+                            "menuSelected": "#3d3d3d",
+                            "menuText": "#ffffff",
+                            "menuDisabledText": "#6d6d6d",
+                            "menuSelectedText": "#ffffff",
+                            "menuSeparator": "#4d4d4d",
+                            "toolHotTop": "#3d3d3d",
+                            "toolHotBottom": "#333333",
+                            "toolBorder": "#0078d7",
+                            "toolCheckedBorder": "#4cc2ff",
+                            "toolPressedTop": "#2b2b2b",
+                            "toolPressedBottom": "#333333",
+                            "statusBackground": "#202020",
+                            "statusBorder": "#333333"
+                        }
+                    }
                 }
             }
         }

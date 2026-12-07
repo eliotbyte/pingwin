@@ -370,6 +370,170 @@
                             "Image": "Eleven"
                         }
                     }
+                },
+                "dark": {
+                    "previews": "plasma/look-and-feel/previews/xp-blue",
+                    "lookandfeel": {
+                        "kdeglobals/General": {
+                            "ColorScheme": "AeroshellWindows11Dark"
+                        },
+                        "plasmarc/Theme": {
+                            "name": "Win11Dark"
+                        },
+                        "kdeglobals/Icons": {
+                            "Theme": "breeze"
+                        },
+                        "kcminputrc/Mouse": {
+                            "cursorTheme": "aero-drop"
+                        },
+                        "kwinrc/org.kde.kdecoration2": {
+                            "library": "org.kde.kwin.aurorae.v2",
+                            "theme": "__aurorae__svg__Win11",
+                            "ButtonsOnLeft": "M",
+                            "ButtonsOnRight": "IAX"
+                        },
+                        "Wallpaper": {
+                            "Image": "Eleven"
+                        }
+                    },
+                    "colour": {
+                        "derived": {
+                            "start.background": "alpha(#202020, transparency ? 0.97 : 1)",
+                            "start.search": "#1c1c1c",
+                            "start.strip": "#262626",
+                            "start.text": "#ffffff",
+                            "start.muted": "#c5c5c5",
+                            "start.hover": "alpha(start.text, 0.06)",
+                            "start.rowSelected": "alpha(start.text, 0.09)",
+                            "start.stripHover": "alpha(start.text, 0.08)",
+                            "start.stripBorder": "alpha(start.text, 0.10)",
+                            "start.flyout": "alpha(#2b2b2b, transparency ? 0.97 : 1)",
+                            "start.flyoutBorder": "alpha(start.text, 0.10)",
+                            "start.searchBox": "alpha(start.text, 0.06)",
+                            "start.searchBorder": "alpha(start.text, 0.12)",
+                            "start.eleven.window": "alpha(#202020, 0.97)",
+                            "start.eleven.border": "alpha(start.text, 0.08)",
+                            "start.eleven.card": "#2d2d2d",
+                            "start.eleven.strip": "#1c1c1c",
+                            "start.eleven.flyout": "#2b2b2b",
+                            "start.eleven.text": "#ffffff",
+                            "start.eleven.muted": "#c5c5c5",
+                            "start.eleven.hover": "alpha(start.text, 0.06)",
+                            "start.eleven.selected": "alpha(start.text, 0.09)",
+                            "start.eleven.accent": "#4cc2ff",
+                            "clock.link": "#4cc2ff",
+                            "clock.footer": "#2b2b2b",
+                            "clock.footerBorderTop": "#3b4250"
+                        }
+                    },
+                    "tokens": {
+                        "button": {
+                            "colors": {
+                                "text": "#ffffff",
+                                "textDisabled": "#6d6d6d",
+                                "border": "#3d3d3d",
+                                "borderDisabled": "#333333",
+                                "face": "#2d2d2d",
+                                "disabledFace": "#2a2a2a",
+                                "top": "#2d2d2d",
+                                "middle": "#2b2b2b",
+                                "bottom": "#282828",
+                                "pressedTop": "#262626",
+                                "pressedMiddle": "#2b2b2b",
+                                "pressedBottom": "#2f2f2f",
+                                "hoverOuter": "#2f2f2f",
+                                "hoverInner": "#2c2c2c",
+                                "hoverBottom": "#4cc2ff",
+                                "defaultAccent": "#4cc2ff"
+                            }
+                        },
+                        "scrollbar": {
+                            "colors": {
+                                "trackNear": "#1f1f1f",
+                                "trackFar": "#282828",
+                                "trackEdge": "#191919",
+                                "thumbNear": "#4d4d4d",
+                                "thumbFar": "#3d3d3d",
+                                "thumbBorder": "#6d6d6d",
+                                "thumbHotNear": "#5c5c5c",
+                                "thumbHotFar": "#474747",
+                                "thumbPressedNear": "#3d3d3d",
+                                "thumbPressedFar": "#4d4d4d",
+                                "thumbDisabledNear": "#2a2a2a",
+                                "thumbDisabledFar": "#333333",
+                                "arrowNear": "#4d4d4d",
+                                "arrowFar": "#3d3d3d",
+                                "arrowHotNear": "#5c5c5c",
+                                "arrowHotFar": "#474747",
+                                "arrowPressedNear": "#3d3d3d",
+                                "arrowPressedFar": "#4d4d4d",
+                                "arrowDisabledNear": "#2a2a2a",
+                                "arrowDisabledFar": "#333333",
+                                "arrowGlyph": "#e0e0e0",
+                                "arrowGlyphDisabled": "#6d6d6d",
+                                "edgeSide": "#3d3d3d",
+                                "edgeEnd": "#333333",
+                                "edgeSideDisabled": "#2e2e2e",
+                                "edgeEndDisabled": "#2a2a2a",
+                                "gripperLight": "#6d6d6d",
+                                "gripperDark": "#3d3d3d"
+                            }
+                        },
+                        "field": {
+                            "colors": {
+                                "border": "#3d3d3d",
+                                "borderDisabled": "#333333",
+                                "background": "#1c1c1c",
+                                "backgroundDisabled": "#242424",
+                                "text": "#ffffff",
+                                "textDisabled": "#6d6d6d",
+                                "innerShadow": "#0d0d0d"
+                            }
+                        },
+                        "indicator": {
+                            "colors": {
+                                "border": "#3d3d3d",
+                                "borderDisabled": "#333333",
+                                "faceTop": "#2d2d2d",
+                                "faceBottom": "#262626",
+                                "faceDisabled": "#2a2a2a",
+                                "pressedFace": "#3a3a3a",
+                                "hotOuter": "#2f2f2f",
+                                "hotInner": "#2c2c2c",
+                                "mark": "#4cc2ff",
+                                "markDisabled": "#6d6d6d"
+                            }
+                        },
+                        "chrome": {
+                            "tabTop": "#2b2b2b",
+                            "tabBottom": "#242424",
+                            "tabSelected": "#1c1c1c",
+                            "tabBorder": "#3d3d3d",
+                            "tabSelectedBorder": "#6d6d6d",
+                            "tabTopLine": "#4cc2ff",
+                            "headerTop": "#2b2b2b",
+                            "headerBottom": "#2b2b2b",
+                            "headerHot": "#333333",
+                            "headerPressed": "#242424",
+                            "headerBorder": "#3d3d3d",
+                            "headerTopLine": "#4cc2ff",
+                            "menuBackground": "#2b2b2b",
+                            "menuBorder": "#3d3d3d",
+                            "menuSelected": "#3d3d3d",
+                            "menuText": "#ffffff",
+                            "menuDisabledText": "#6d6d6d",
+                            "menuSelectedText": "#ffffff",
+                            "menuSeparator": "#3d3d3d",
+                            "toolHotTop": "#333333",
+                            "toolHotBottom": "#2b2b2b",
+                            "toolBorder": "#4cc2ff",
+                            "toolCheckedBorder": "#4cc2ff",
+                            "toolPressedTop": "#242424",
+                            "toolPressedBottom": "#2b2b2b",
+                            "statusBackground": "#1c1c1c",
+                            "statusBorder": "#3d3d3d"
+                        }
+                    }
                 }
             }
         }
