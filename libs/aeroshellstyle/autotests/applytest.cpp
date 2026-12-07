@@ -117,10 +117,11 @@ private Q_SLOTS:
         QVERIFY(m_repoCatalog.families().contains(u"7"_s));
         QCOMPARE(m_repoCatalog.familyName(u"7"_s), u"Windows 7"_s);
         QCOMPARE(m_repoCatalog.variants(u"7"_s), QStringList{u"aero"_s});
-        QCOMPARE(m_repoCatalog.modes(u"7"_s, u"aero"_s), QStringList{u"light"_s});
+        QCOMPARE(m_repoCatalog.modes(u"7"_s, u"aero"_s), (QStringList{u"dark"_s, u"light"_s}));
         QVERIFY(m_repoCatalog.contains(u"7"_s, u"aero"_s, u"light"_s));
-        QVERIFY(!m_repoCatalog.contains(u"7"_s, u"aero"_s, u"dark"_s));
+        QVERIFY(m_repoCatalog.contains(u"7"_s, u"aero"_s, u"dark"_s));
         QCOMPARE(packageIdFor(u"7"_s, u"aero"_s, u"light"_s), u"org.aeroshell.7.aero.light"_s);
+        QCOMPARE(packageIdFor(u"7"_s, u"aero"_s, u"dark"_s), u"org.aeroshell.7.aero.dark"_s);
 
         QVERIFY(m_repoCatalog.families().contains(u"xp"_s));
         QCOMPARE(m_repoCatalog.familyName(u"xp"_s), u"Windows XP"_s);
@@ -224,6 +225,49 @@ private Q_SLOTS:
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
         QVERIFY(m_repoCatalog.lookandfeelSettings(u"7"_s, u"aero"_s, u"light"_s)
                     .value(u"kdeglobals/KDE"_s).toObject().isEmpty());
+    }
+
+    void plan7Dark()
+    {
+        const ApplyPlan plan = buildApplyPlan(u"7"_s, u"aero"_s, u"dark"_s, m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"dark"_s),
+                                              m_repoCatalog.lookandfeelSettings(u"7"_s, u"aero"_s, u"dark"_s));
+        QVERIFY2(plan.warnings.isEmpty(), qPrintable(plan.warnings.join(u'\n')));
+
+        // the dark package of the same family and variant, applied first
+        QCOMPARE(plan.actions.first().kind, ApplyAction::Kind::Run);
+        QCOMPARE(plan.actions.first().program, u"plasma-apply-lookandfeel"_s);
+        QCOMPARE(plan.actions.first().arguments, (QStringList{u"--apply"_s, u"org.aeroshell.7.aero.dark"_s}));
+        QVERIFY(plan.actions.first().required);
+
+        // Aero Dark: the file id, not its display name (AGENTS.md, "Colour scheme")
+        const QJsonObject lf = m_repoCatalog.lookandfeelSettings(u"7"_s, u"aero"_s, u"dark"_s);
+        QCOMPARE(lf.value(u"kdeglobals/General"_s).toObject().value(u"ColorScheme"_s).toString(), u"AeroDark"_s);
+        // the panel theme is dark in both modes; dark 7 needs no second one
+        QCOMPARE(lf.value(u"plasmarc/Theme"_s).toObject().value(u"name"_s).toString(), u"Seven-Black"_s);
+        QCOMPARE(lf.value(u"Wallpaper"_s).toObject().value(u"Image"_s).toString(), u"Seven"_s);
+        // the SMOD frame and the Aero cursors stay: the task darkens windows,
+        // menus and panels, not the glass
+        QCOMPARE(lf.value(u"kwinrc/org.kde.kdecoration2"_s).toObject().value(u"library"_s).toString(), u"org.smod.smod"_s);
+        QCOMPARE(lf.value(u"kcminputrc/Mouse"_s).toObject().value(u"cursorTheme"_s).toString(), u"aero-drop"_s);
+
+        // Qt programs still take our QStyle, now in its dark tokens
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
+        QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s)->value,
+                 u"Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
+
+        // the wallpaper URL names the mode, which is how the image plugin finds
+        // contents/images_dark in the same package
+        bool darkWallpaper = false;
+        for (const auto &call : ofKind(plan, ApplyAction::Kind::DBusCall)) {
+            darkWallpaper = darkWallpaper || call.dbusArguments.value(0).contains(u"wallpapers/Seven#dark'"_s);
+        }
+        QVERIFY(darkWallpaper);
+
+        // the taskbar is the same 40 px panel, and the applied style is remembered as dark
+        QCOMPARE(plan.actions.at(plan.actions.size() - 2).kind, ApplyAction::Kind::DBusCall);
+        QVERIFY(plan.actions.at(plan.actions.size() - 2).dbusArguments.value(0).contains(u"p.height = 40;"_s));
+        QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
+        QCOMPARE(plan.actions.last().mode, u"dark"_s);
     }
 
     void planXP()

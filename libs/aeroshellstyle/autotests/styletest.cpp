@@ -282,6 +282,19 @@ private Q_SLOTS:
         QVERIFY(aero.loaded);
         QCOMPARE(aero.button.radius, 4);
         QCOMPARE(aero.button.borderColor.name(), u"#6a8db3"_s);
+
+        // 7's dark mode overrides only the colours the fact of darkness
+        // changes: the metrics stay the light ones (T19).
+        info.mode = u"dark"_s;
+        const StyleTokens dark = StyleTokens::load(info);
+        QVERIFY(dark.loaded);
+        QCOMPARE(dark.button.text.name(), u"#f0f0f0"_s);
+        QCOMPARE(dark.button.face.name(), u"#33414f"_s);
+        QCOMPARE(dark.field.background.name(), u"#1e2024"_s);
+        QCOMPARE(dark.chrome.menuBackground.name(), u"#2b2b30"_s);
+        QCOMPARE(dark.chrome.menuDisabledText.name(), u"#7a7a80"_s);
+        QCOMPARE(dark.button.height, aero.button.height);
+        QCOMPARE(dark.scrollbar.extent, aero.scrollbar.extent);
     }
 
     void stylePalette()
