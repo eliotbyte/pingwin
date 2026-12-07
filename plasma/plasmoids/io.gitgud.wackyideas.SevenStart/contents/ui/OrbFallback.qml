@@ -22,23 +22,30 @@ Item {
     // no separate window here, so nothing to do.
     function repositionWindow() {}
 
+    // The frame is square, as many pixels wide as the panel is thick - but the
+    // frame is the texture's own, 1.35 x the panel (54 px at 40, T36): square
+    // and drawn 1:1 it stays sharp, where stretching the three 54 px frames
+    // over the panel's height squashed the sphere.
+    readonly property int frame: buttonWidthOverride > 0 ? buttonWidthOverride : (height > 0 ? height : 30)
+
     // The orb is a square button filling the panel's height; the Loader anchors
     // its top and bottom, so the height is known and only the width is asked for.
-    implicitWidth: buttonWidthOverride > 0 ? buttonWidthOverride : (height > 0 ? height : 30)
+    implicitWidth: frame
 
     // The orb texture holds three square frames one under another: normal,
-    // hovered, pressed. The image is three items tall and shifted so that one
-    // frame fills the button.
+    // hovered, pressed. One frame fills the button, centred on it like the
+    // workspace's StartButton centres it: on a 40 px panel the 54 px frame
+    // hangs 7 px over each edge and its glow goes with it.
     Item {
         anchors.fill: parent
-        clip: true
 
         readonly property int row: (mouse.pressed || root.toggled) ? 2 : (mouse.containsMouse ? 1 : 0)
 
         Image {
-            width: parent.width
-            height: parent.height * 3
-            y: -parent.row * parent.height
+            x: (parent.width - width) / 2
+            y: (parent.height - root.frame) / 2 - parent.row * root.frame
+            width: root.frame
+            height: root.frame * 3
             source: root.textureSource
             fillMode: Image.Stretch
             smooth: true
