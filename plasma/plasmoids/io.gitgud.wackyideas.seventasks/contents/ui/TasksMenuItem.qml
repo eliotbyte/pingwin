@@ -18,6 +18,7 @@ import "code/layoutmetrics.js" as LayoutManager
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
 import org.kde.ksvg as KSvg
+import org.aeroshell.style
 
 Item {
     id: tasksMenuItem
@@ -44,8 +45,16 @@ Item {
         anchors.fill: parent
         imagePath: Qt.resolvedUrl("svgs/jumplistitem.svg")
         prefix: "hover"
-        visible: (tasksMA.containsMouse || selected) && parent.enabled
+        // Dark styles wash the row flat: the jump list's highlight is light art.
+        visible: !Style.dark && (tasksMA.containsMouse || selected) && parent.enabled
         opacity: selected ? 1.0 : 0.6
+    }
+    Rectangle {
+        z: -1
+        anchors.fill: parent
+        visible: Style.dark
+        color: "#2affffff"
+        opacity: texture.opacity
     }
     Timer {
         id: toolTipTimer
@@ -124,7 +133,7 @@ Item {
         horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignVCenter
         opacity: parent.enabled ? 1 : 0.75
-        color: "black"
+        color: Style.dark ? "#f0f0f0" : "black"
         style: Text.Sunken
         styleColor: "transparent"
     }

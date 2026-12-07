@@ -17,6 +17,7 @@ import org.kde.taskmanager as TaskManager
 import "code/layoutmetrics.js" as LayoutManager
 import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 
 Item {
     id: tasksMenuItemSeparator
@@ -42,7 +43,7 @@ Item {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignTop
-        color: "#002e89"
+        color: Style.dark ? "#9dc8f0" : "#002e89"
         style: Text.Sunken
         styleColor: "transparent"
     }
@@ -69,7 +70,7 @@ Item {
 
     Rectangle {
         id: separatorLine
-        color: "#afbedf"
+        color: Style.dark ? "#4a4a50" : "#afbedf"
         height: 1
         //width: parent.width
         anchors {

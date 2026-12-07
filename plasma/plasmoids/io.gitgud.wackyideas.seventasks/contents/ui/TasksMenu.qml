@@ -77,9 +77,11 @@ PlasmaCore.Dialog {
     // program to the taskbar" (glossary.md).
     readonly property bool windows10Labels: Style.family === "10" || Style.family === "11"
 
-    property color backgroundColorStatic: "#f1f6fb"
-    property color backgroundColorGradient: "white"
-    property color borderColor: "#ccd9ea"
+    // The light jump list of the glass era; in a dark style it is a dark
+    // panel with the style's own text colour (T19).
+    property color backgroundColorStatic: Style.dark ? "#232325" : "#f1f6fb"
+    property color backgroundColorGradient: Style.dark ? "#2b2b30" : "white"
+    property color borderColor: Style.dark ? "#4a4a50" : "#ccd9ea"
     property alias sliderAnimation: sliderAnimation
 
     // Functions inherited from the original ContextMenu
