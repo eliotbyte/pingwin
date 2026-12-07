@@ -1031,6 +1031,53 @@ def task_button(q, scr, shift=False):
     time.sleep(1.0)
 
 
+def window_menu(q, scr):
+    """Alt+Space: Windows' window menu at the window's top-left corner, wholly
+    on the screen (KEY-037).
+
+    The menu is the system's: a program that binds Alt+Space itself would take
+    the key first (Kate's quick open does), so the explorer is the window here.
+    """
+    open_dolphin()
+    q.click(scr[0] // 2, scr[1] // 3, scr)
+    time.sleep(0.6)
+    q.key("alt", "spc")
+    time.sleep(1.2)
+
+
+# notify-send is not installed on the stand, so the call goes through dbus
+# directly: the same org.freedesktop.Notifications.Notify a program makes.
+NOTIFY_SCRIPT = """import dbus, sys
+bus = dbus.SessionBus()
+i = dbus.Interface(bus.get_object("org.freedesktop.Notifications",
+                                  "/org/freedesktop/Notifications"),
+                   "org.freedesktop.Notifications")
+i.Notify(sys.argv[1], 0, "", sys.argv[2], "", [], {}, -1, timeout=10)
+"""
+
+
+def notification_popup(q, scr):
+    """A notification in the screen's bottom right corner (NOTIF-001)."""
+    ssh(VM["name"], "cat > /tmp/atp-notify.py <<'ATPPY'\n" + NOTIFY_SCRIPT
+        + "ATPPY\npython3 /tmp/atp-notify.py 'Проверка' 'Текст'")
+    time.sleep(1.2)
+
+
+def save_dialog(q, scr):
+    """A program's "Save as" dialog, wholly on the screen (DLG-FILE-001).
+
+    Kate, because it is installed on the stand and its dialog is the KDE
+    frameworks' one every program gets.
+    """
+    ssh(VM["name"], "pkill -x kate; (setsid kate >/dev/null 2>&1 &)", check=False)
+    time.sleep(6)
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+    q.key("ctrl", "n")
+    time.sleep(1.2)
+    q.key("ctrl", "shift", "s")
+    time.sleep(2.5)
+
+
 def task_menu(q, scr):
     task_button(q, scr)
 
@@ -1169,6 +1216,9 @@ SCENES = {
     "explorer-close": explorer_close,
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
+    "window-menu": window_menu,
+    "notification-popup": notification_popup,
+    "save-dialog": save_dialog,
     "login": login,
     "shell-restart": shell_restart,
     "usb": usb,
