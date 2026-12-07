@@ -640,8 +640,29 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   `{"kglobalshortcutsrc": {"<group>": {"<key>": "<shortcut>,<default>,<name>"}}}`. Nested groups
   are spelled `"services][org.kde.dolphin.desktop"` and the applier chains `KConfigGroup::group()`
   for them - a plain string name makes KConfig escape the `]` (`[services\x5d\x5b...]`).
-- The set is the same in all four styles (Win+E -> Dolphin, Ctrl+Shift+Esc -> System Monitor,
-  Win+D, Win+L). Verified in the VM: Win+E opens Dolphin right after `aeroshell-style apply`.
+- **The `[services]` group only works at login on Plasma 6.8** (T37): kglobalaccel is a library
+  inside kwin_wayland there, it reads those entries once when kwin starts and cannot be asked to
+  re-read them (nothing in its D-Bus API reloads; `kbuildsycoca6` does not help either). An entry
+  written by an apply is invisible to the running session - and that is why Win+E stopped working
+  after `aeroshell-style apply` although the file named it. Entries present at a login do get
+  grabbed, so old profiles keep a working Dolphin/System Monitor row.
+- The two Windows application shortcuts are therefore held by **`aerothemeplasma-shortcuts`**
+  (`misc/shortcuts/`, installed to `/usr/bin`, autostarted from `/etc/xdg/autostart/`): a client's
+  shortcut is grabbed at once, at any time. It registers "open-file-manager" (Meta+E -> Проводник,
+  Dolphin) and "open-task-manager" (Ctrl+Shift+Esc -> Диспетчер задач, plasma-systemmonitor);
+  System Settings -> Shortcuts shows them under "AeroThemePlasma". The styles write
+  `[services][...] _launch=none,none,...` so the daemon's own entries do not compete; `apply`
+  starts the client (an `ApplyAction::Kind::Start`, `QProcess::startDetached`) for a session that
+  was up before the package was installed; a `QLockFile` in `$XDG_RUNTIME_DIR` keeps one copy.
+- Two traps in that client (each cost a run): `QProcess::startDetached("plasma-systemmonitor")`
+  starts a process that exits at once (Dolphin does not) - launch through
+  `KIO::ApplicationLauncherJob` with the desktop file's service id instead. And **KIO's launcher
+  job takes and drops a Qt quit lock: a QGuiApplication quits right after its first successful
+  launch** unless `QCoreApplication::setQuitLockEnabled(false)` is called (`setQuitOnLastWindowClosed`
+  alone does not help); the helper then disappears after the first Win+E and Ctrl+Shift+Esc is dead.
+- Anything else that writes a *new* component into kglobalshortcutsrc is loaded by the daemon only
+  at the next login; a component that is in the file but whose program is not running still holds
+  its key at login and swallows presses (a test client left behind blocks the real one).
 - Win alone opens our Start: KWin's single-Meta press triggers plasmashell's "activate application
   launcher", and plasmashell opens the applet whose `metadata.json` lists
   `org.kde.plasma.launchermenu` in `X-Plasma-Provides`. Our SevenStart now does (T02), so Meta
@@ -1225,7 +1246,9 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   layout (US gave the same) and not the config group: `kglobalshortcutsrc` keeps the entry
   under `[services][org.kde.dolphin.desktop]`, which is what `apply.shortcuts` writes. T02
   had verified Win+E, so this regressed with Plasma 6.8.4, where kglobalacceld is a library
-  inside kwin_wayland and no longer a process of its own. `timing.py` therefore calls the
+  inside kwin_wayland and no longer a process of its own. T37 fixed it with the
+  `aerothemeplasma-shortcuts` client (see "Keyboard shortcuts"); the press now works in
+  all five styles and after a reboot. `timing.py` therefore calls the
   action itself and says so in its report; the product bug is not T25's to fix.
 - Restarting `plasma-kwin_wayland.service` by hand kills the session: kwin comes back on a
   new Wayland socket while the plasmashell unit still exports the old `WAYLAND_DISPLAY`, it
