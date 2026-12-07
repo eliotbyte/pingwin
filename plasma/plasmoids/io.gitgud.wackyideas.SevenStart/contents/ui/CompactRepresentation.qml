@@ -159,6 +159,26 @@ Item {
         dashWindow.m_searchField.focus = true;
     }
 
+    // Windows' search on the taskbar opens Start at its search (T42): 10's menu
+    // has no field of its own, typing goes into it; 11's focuses its field. A
+    // click while the menu is up is Windows' click into its field, not the
+    // toggle the Start button does.
+    function showSearch() {
+        if (startLayout === "ten") {
+            if (!win10Start.visible) {
+                win10Start.toggle();
+            }
+            return;
+        }
+        if (startLayout === "eleven") {
+            if (!win11Start.visible) {
+                win11Start.toggle();
+            }
+            return;
+        }
+        showMenu();
+    }
+
     // If the url is empty (default value), then use the fallback url. Otherwise, return the url path relative to
     // the location of the source code.
     function getResolvedUrl(url, fallback) {

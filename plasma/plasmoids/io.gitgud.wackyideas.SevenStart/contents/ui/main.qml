@@ -503,6 +503,12 @@ PlasmoidItem {
         compactRepresentation.showMenu();
     }
 
+    // Windows' search box on the taskbar (T42) opens the same menu at its
+    // search; the panel containment calls this for its own box and icon.
+    function showSearch() {
+        compactRepresentation.showSearch();
+    }
+
     // "Desktop": the same as a click on the Show Desktop button at the right end
     // of the panel, as in the panel's own menu (T03). The widgets are the
     // containment's - this applet has none of its own.
