@@ -52,7 +52,10 @@ Item {
     Rectangle {
         z: -1
         anchors.fill: parent
-        visible: Style.family === "7" && Style.dark
+        // Dark 7's highlight is a flat wash, not the light hover art - and
+        // only under the pointer, as in the light style: a row with no
+        // highlight must not look like a button of its own.
+        visible: Style.family === "7" && Style.dark && (tasksMA.containsMouse || selected) && parent.enabled
         color: "#2affffff"
         opacity: texture.opacity
     }
