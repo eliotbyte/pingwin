@@ -170,7 +170,15 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   commented out by hand; a real fix is to vendor the component or guard it per version.
 - The XP face of Start is `XpStart.qml`: the Luna button art is the three `Window::StartButton`
   frames from `luna.msstyles` (`contents/ui/images/start-*.png`, 99x33, BorderImage), with the
-  white XP flag icon and the italic "start" drawn on top.
+  white XP flag icon and the italic "start" drawn on top. `tools/decorations/build_startbutton.py`
+  writes those three PNGs from `research/xp/luna-blue/images/BLUE_STARTBUTTON_BMP.png`.
+- Luna's `StartButton` bitmap is a copy of the taskbar: its **last two rows are the blue strip
+  below the button**, not the button. Drawn as they come, they put a 2 px panel-coloured fringe
+  under the green face and it stopped 2 px above the screen's bottom edge (T35, the corner click
+  of Fitts' law). The generator continues the face's own bottom edge (dimmed twice) into those
+  rows; the button then fills the panel down to the screen's edge. Look for such a gap in the
+  art, not in the panel's margins: SevenStart declares `CanFillArea`, so its container gets no
+  top/bottom margin at all (`getMargins()` in the panel's `main.qml` returns 0).
 - The 7 orb is behind a `Loader`: `OrbButton.qml` wraps `AeroShellComponents.StartButton` (the
   6.8 workspace module) and `OrbFallback.qml` draws `orbs/orb.png` (three 54 px frames) on
   6.6/6.7. `MenuRepresentation.qml` sets its 6.8-only `customImagePath` inside the existing
@@ -637,7 +645,9 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   (`error: plasma-apply-lookandfeel: exit code -1`, exit 1) and applies **nothing**: it needs
   the session (`WAYLAND_DISPLAY=wayland-1`, `XDG_RUNTIME_DIR`, `DBUS_SESSION_BUS_ADDRESS`, as
   in `scenes.py`'s `SESSION_ENV`). Use `gallery.sh`/`scenes.py`, or export those first - a
-  style that "did not change" after a manual apply is usually this.
+  style that "did not change" after a manual apply is usually this. Without `WAYLAND_DISPLAY`
+  `plasma-apply-lookandfeel` itself sometimes aborts instead (rc 134, a kcrash backtrace in the
+  journal); with the three variables it applies and prints "Applied Windows XP Luna Blue".
 - `apply.icons` and `apply.widgetStyle` (both in `styles/xp.json`) are written by the applier
   itself into `kdeglobals` `[Icons] Theme` and `[KDE] widgetStyle`. The global style writes them
   too, but through Plasma's look-and-feel manager, which does nothing outside a session - over
