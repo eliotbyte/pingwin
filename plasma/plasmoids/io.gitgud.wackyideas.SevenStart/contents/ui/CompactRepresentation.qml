@@ -198,18 +198,19 @@ Item {
 
         onLoaded: {
             item.floating = Qt.binding(() => root.stickOutOrb && !xpStart.active)
-            // The orb texture is Windows 7's 54 px frame, and the StartButton
-            // draws it at its own size unless it is given one: on a 40 px panel
-            // the sphere was 44 px and its bottom went below the screen edge.
-            // Windows 7's sphere is as tall as its 40 px taskbar (~80% of the
-            // frame), so the frame is 1.25 x the panel's thickness: 50 px, the
-            // sphere 40, its transparent glow cut by the panel's edges. (A frame
-            // as wide as the panel made a 30 px orb - "too small".) It comes
-            // from the panel, not from this item's height, so the orb's size
-            // cannot feed back into the applet's own size (a binding loop).
+            // The orb texture is Windows 7's 54 px frame (explorer.exe 6801),
+            // and the StartButton draws it at its own size unless it is given
+            // one. Windows 7 draws the frame 1:1 at 96 DPI on its 40 px taskbar
+            // (T36): the sphere in the frame is 38 px, as tall as the taskbar,
+            // and the frame's transparent glow sticks out above and below. So
+            // the frame is 1.35 x the panel's thickness - exactly 54 px at 40,
+            // the texture's own size, not resampled and sharp - and smaller or
+            // taller panels keep the same proportion. It comes from the panel,
+            // not from this item's height, so the orb's size cannot feed back
+            // into the applet's own size (a binding loop).
             item.buttonWidthOverride = Qt.binding(() => Plasmoid.configuration.orbWidth > 0
                                                   ? Plasmoid.configuration.orbWidth
-                                                  : Math.round(1.25 * (Plasmoid.containment && Plasmoid.containment.thickness > 0
+                                                  : Math.round(1.35 * (Plasmoid.containment && Plasmoid.containment.thickness > 0
                                                                        ? Plasmoid.containment.thickness : 40)))
             item.toggled = Qt.binding(() => dashWindow ? dashWindow.visible : false)
             item.textureSource = Qt.binding(() => root.getResolvedUrl(Plasmoid.configuration.customButtonImage,
