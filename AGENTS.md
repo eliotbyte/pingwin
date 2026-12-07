@@ -94,6 +94,27 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
 - Windows shots are 1024x768 (the basic display driver offers no 1366x768): same height as
   the stand. Widgets are switched off in `win11` (policy `AllowNewsAndInterests=0`): their
   news feed got into the scenes.
+- **Frames of an animation come from KWin, and one frame is one process.** KWin hands the
+  composited frame over `org.kde.KWin.ScreenShot2` (`CaptureActiveScreen({}, <pipe fd>)`,
+  about 13 ms a frame; the reply's `width`/`height`/`stride` describe raw RGBA - read it as
+  `RGBA`, not `BGRA`, or the whole desktop comes out with red and blue swapped, which once
+  made a blue Win11 wallpaper look orange). But a second request **from the same process**
+  gets the picture KWin took first: a loop of 150 requests answers with 150 copies of one
+  frame, even with a window opening in the middle of it. One frame per process
+  (`spectacle -b -n -f -o` is ~200 ms a shot; a small helper that connects and asks once is
+  ~30 ms), or the animation is not in the frames at all. A gesture and its frames are timed
+  in one place by pressing with a uinput pointer **inside the guest** (`/dev/uinput`, an
+  absolute device; `chmod 666 /dev/uinput` there first) and grabbing in the same script -
+  QMP's press from the host plus a frame from the guest cannot be timed closer than the ssh
+  round trip (~200 ms), which is longer than the 83 ms press-in of T43.
+- `scenes.py`'s `AFTER["button"]` lets go of a mouse button after the shot, which is how the
+  `start-press` and `task-press` scenes photograph a held button without leaving it down for
+  the next scene.
+- The task manager's pinned launchers are `launchers` (lower case) in the applet's own
+  `plasma-io.gitgud.wackyideas.desktop-appletsrc` (not `plasma-org.kde.plasma.desktop-appletsrc`,
+  which holds Plasma's fallback panel), and a `StringList` there has **no space** after the
+  comma: `applications:org.kde.dolphin.desktop,applications:org.kde.konsole.desktop`. With
+  the space the second entry is dropped and the shell rewrites the key without it.
 - `vmctl.py`/`qmp.py` take **QEMU qcodes**, not key names: the Meta key is `meta_l`, space is
   `spc`, PrtScn is `sysrq` (`space` and `print` are rejected with "Parameter 'data' does not
   accept value"). A tap is press+release at once, so a switcher that lives only while Alt is
