@@ -76,6 +76,39 @@ Item {
         return height;
     }
 
+    // The keyboard: Windows' Win+X menu moves the highlight with the arrows,
+    // Enter opens the row, Right opens "Shut down or sign out" and Left closes
+    // it again (MENU-START, KEY-010). -1 is no row: nothing is highlighted
+    // until a key is pressed, as in Windows.
+    property int currentRow: -1
+    property int powerRow: -1
+
+    // The rows the keyboard can be on, as the column lays them out now.
+    function rows(column) {
+        const list = [];
+        for (let i = 0; i < column.children.length; ++i) {
+            const row = column.children[i];
+            if (row.visible && !row.separator) {
+                list.push(row);
+            }
+        }
+        return list;
+    }
+    // The highlight of one row at a time; -1 leaves every row unlit.
+    function markCurrent(column, index) {
+        const list = rows(column);
+        for (let i = 0; i < list.length; ++i) {
+            list[i].current = i === index;
+        }
+        return list.length;
+    }
+    function activateCurrent(column, index) {
+        const list = rows(column);
+        if (index >= 0 && index < list.length) {
+            list[index].clicked();
+        }
+    }
+
     // Above the Start button, its left edge where the button's is. The dialog
     // knows its height only once its column is laid out, so it is placed twice.
     property int anchorX: 0
@@ -84,6 +117,10 @@ Item {
         powerDialog.visible = false;
         anchorX = globalX;
         anchorY = globalY;
+        currentRow = -1;
+        powerRow = -1;
+        markCurrent(menuColumn, -1);
+        markCurrent(powerColumn, -1);
         if (appletRoot) {
             appletRoot.refreshUpdates();
         }
@@ -98,6 +135,8 @@ Item {
         powerDialog.visible = false;
         menuDialog.visible = false;
         menuDialog.hideOnWindowDeactivate = true;
+        currentRow = -1;
+        powerRow = -1;
     }
 
     // The four power items beside the arrow - what Windows opens from "Shut
@@ -107,6 +146,8 @@ Item {
             powerDialog.visible = false;
             return;
         }
+        powerRow = -1;
+        markCurrent(powerColumn, -1);
         menuDialog.hideOnWindowDeactivate = false;
         powerDialog.reposition();
         powerDialog.visible = true;
@@ -142,9 +183,75 @@ Item {
             implicitWidth: startMenu.menuWidth
             implicitHeight: startMenu.columnHeight(menuColumn)
 
+            // The power column keeps the focus in this window while it is open
+            // (see powerDialog below), so one handler serves both columns.
             Keys.onPressed: event => {
-                if (event.key === Qt.Key_Escape) {
-                    startMenu.hide();
+                const power = startMenu.powerOpen;
+                const column = power ? powerColumn : menuColumn;
+                const count = startMenu.rows(column).length;
+                let index = power ? startMenu.powerRow : startMenu.currentRow;
+                if (count === 0) {
+                    return;
+                }
+                switch (event.key) {
+                case Qt.Key_Escape:
+                    event.accepted = true;
+                    if (power) {
+                        powerDialog.visible = false;
+                    } else {
+                        startMenu.hide();
+                    }
+                    return;
+                case Qt.Key_Right:
+                    event.accepted = true;
+                    if (!power) {
+                        startMenu.openPower();
+                        startMenu.powerRow = -1;
+                        startMenu.markCurrent(powerColumn, -1);
+                    }
+                    return;
+                case Qt.Key_Left:
+                    event.accepted = true;
+                    if (power) {
+                        powerDialog.visible = false;
+                    }
+                    return;
+                case Qt.Key_Up:
+                    index = index <= 0 ? count - 1 : index - 1;
+                    break;
+                case Qt.Key_Down:
+                    index = index + 1 >= count ? 0 : index + 1;
+                    break;
+                case Qt.Key_Home:
+                    index = 0;
+                    break;
+                case Qt.Key_End:
+                    index = count - 1;
+                    break;
+                case Qt.Key_Return:
+                case Qt.Key_Enter:
+                    event.accepted = true;
+                    startMenu.activateCurrent(column, index);
+                    if (!startMenu.powerOpen) {
+                        startMenu.currentRow = -1;
+                        startMenu.markCurrent(menuColumn, -1);
+                    } else if (startMenu.powerOpen !== power) {
+                        // "Shut down or sign out" was the row: the power
+                        // column is up now and nothing in it is chosen yet.
+                        startMenu.powerRow = -1;
+                        startMenu.markCurrent(powerColumn, -1);
+                    }
+                    return;
+                default:
+                    return;
+                }
+                event.accepted = true;
+                if (startMenu.powerOpen) {
+                    startMenu.powerRow = index;
+                    startMenu.markCurrent(powerColumn, index);
+                } else {
+                    startMenu.currentRow = index;
+                    startMenu.markCurrent(menuColumn, index);
                 }
             }
 
