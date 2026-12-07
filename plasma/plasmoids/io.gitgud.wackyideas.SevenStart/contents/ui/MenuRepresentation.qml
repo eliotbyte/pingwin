@@ -514,7 +514,7 @@ PlasmaCore.Dialog {
             anchors.fill: parent
             anchors.margins: 2
             color: Style.colours["start.seven.glassTint"]
-            opacity: Math.min(1.0, Style.intensity * 0.35)
+            opacity: Math.min(1.0, Style.intensity * 0.45)
         }
 
         // "Enable transparency" off: Windows 7's glass stops being see-through
@@ -557,7 +557,7 @@ PlasmaCore.Dialog {
                 visible: Style.family === "7"
                 anchors.fill: parent
                 color: Style.colours["start.seven.glassTint"]
-                opacity: Math.min(1.0, Style.intensity * 0.35)
+                opacity: Math.min(1.0, Style.intensity * 0.45)
             }
 
         	CrossFadeBehavior on width {
