@@ -451,6 +451,57 @@ def start_hover(q, scr):
     q.move(*widget_xy(START, scr), scr)
 
 
+# ---------- the power menu with updates ready (T23, UPD-002) ----------
+# PackageKit's prepared offline update is the state the two extra items hang
+# on: with /var/lib/PackageKit/prepared-update there, UpdatePrepared is true
+# at once (the daemon watches the file), and the power menu offers "Обновить
+# и завершить работу" / "Обновить и перезагрузить". Without it the menu is
+# the one every other scene shows. Both scenes read PackageKit's own file
+# rather than a stand-only switch; the scene removes it again after the shot.
+
+def set_updates(name, on):
+    """Put PackageKit into "updates prepared for the next boot" (T23)."""
+    ssh(name, ("sudo -n touch /var/lib/PackageKit/prepared-update" if on
+               else "sudo -n rm -f /var/lib/PackageKit/prepared-update"), check=False)
+    time.sleep(1.2)
+
+
+def open_power_menu(q, scr):
+    """Open the style's own power list, wherever that style keeps it.
+
+    XP has no separate list: its two extra items stand in the Start menu's
+    footer. 7 opens the list from the arrow beside its power button (on hover),
+    10 from the arrow beside the power row of the strip, 11 from the arrow
+    beside the power button at the foot of the window.
+    """
+    family = PANEL.get("family")
+    start(q, scr)
+    time.sleep(1.6)
+    if family == "7":
+        q.move(408, 691, scr)
+        time.sleep(2.0)
+    elif family == "10":
+        q.click(39, 701, scr)
+        time.sleep(1.2)
+    elif family == "11":
+        q.click(927, 674, scr)
+        time.sleep(1.2)
+    # Off the row again: a tool tip of the row under the pointer would be in
+    # the shot.
+    q.move(scr[0] * 3 // 4, scr[1] // 4, scr)
+
+
+def power_menu(q, scr):
+    """The power menu while PackageKit has updates prepared for the next boot:
+    "Обновить и завершить работу" and "Обновить и перезагрузить" (T23)."""
+    set_updates(VM["name"], True)
+    open_power_menu(q, scr)
+
+
+def power_menu_plain(q, scr):
+    """The same menu without prepared updates: as it was before T23 (QUIET)."""
+    set_updates(VM["name"], False)
+    open_power_menu(q, scr)
 def start(q, scr):
     q.click(*widget_xy(START, scr), scr)
 
@@ -1066,6 +1117,8 @@ SCENES = {
     "style-welcome": style_welcome,
     "colour": colour_window,
     "colour-red": colour_red,
+    "power-menu": power_menu,
+    "power-menu-plain": power_menu_plain,
 }
 # The VM the scenes run in, for the ones that start a program over ssh.
 VM = {"name": None}
@@ -1187,6 +1240,9 @@ def main():
                 # next style) is the style's own again (T32, STY-022).
                 if COLOUR["written"]:
                     clear_accent(a.name)
+                # The prepared updates belong to the T23 scene that set them.
+                if scene in ("power-menu", "power-menu-plain"):
+                    set_updates(a.name, False)
 
             if LAYOUT["layout"] != "auto":
                 set_start_layout(a.name, "auto")
