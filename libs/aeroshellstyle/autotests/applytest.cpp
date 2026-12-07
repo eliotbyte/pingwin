@@ -48,11 +48,12 @@ const ApplyAction *findApplet(const ApplyPlan &plan, const QString &plugin, cons
     return nullptr;
 }
 
-// Without D-Bus calls, so tests never reconfigure the running KWin.
+// Without D-Bus calls, so tests never reconfigure the running KWin, and
+// without starting programs, so they never leave a process behind.
 ApplyPlan withoutDBus(ApplyPlan plan)
 {
     plan.actions.removeIf([](const ApplyAction &a) {
-        return a.kind == ApplyAction::Kind::DBusCall;
+        return a.kind == ApplyAction::Kind::DBusCall || a.kind == ApplyAction::Kind::Start;
     });
     return plan;
 }
@@ -255,11 +256,12 @@ private Q_SLOTS:
                     .value(u"kdeglobals/KDE"_s).toObject().isEmpty());
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"XPLuna"_s);
 
-        // The Windows keyboard set: Win+E opens Dolphin, Ctrl+Shift+Esc the monitor
+        // The Windows keyboard set: the [services] entries are emptied (kglobalaccel
+        // reads them only at its start; aerothemeplasma-shortcuts holds the keys)
         QCOMPARE(findWrite(plan, u"kglobalshortcutsrc"_s, u"services][org.kde.dolphin.desktop"_s, u"_launch"_s)->value,
-                 u"Meta+E,none,Home Folder"_s);
+                 u"none,none,Home Folder"_s);
         QCOMPARE(findWrite(plan, u"kglobalshortcutsrc"_s, u"services][org.kde.plasma-systemmonitor.desktop"_s, u"_launch"_s)->value,
-                 u"Ctrl+Shift+Esc,none,System Monitor"_s);
+                 u"none,none,System Monitor"_s);
         QStringList programs;
         for (const auto &a : ofKind(plan, ApplyAction::Kind::Run)) {
             programs << a.program;
@@ -445,7 +447,7 @@ private Q_SLOTS:
         const QJsonObject apply{{u"panel"_s, QJsonObject{{u"height"_s, u"tall"_s}}}};
         const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
         QCOMPARE(plan.warnings.size(), 1);
-        QCOMPARE(plan.actions.size(), 3); // no script with a made-up height
+        QCOMPARE(plan.actions.size(), 4); // no script with a made-up height
     }
 
     void planWarnings()
@@ -454,8 +456,8 @@ private Q_SLOTS:
         const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
         QCOMPARE(plan.warnings.size(), 2);
         QVERIFY(!findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s));
-        // minimal plan: look-and-feel, reconfigure, remember
-        QCOMPARE(plan.actions.size(), 3);
+        // minimal plan: look-and-feel, the shortcuts client, reconfigure, remember
+        QCOMPARE(plan.actions.size(), 4);
     }
 
     void planFontWeightMustBeBold()
