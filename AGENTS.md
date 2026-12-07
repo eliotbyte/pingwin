@@ -1128,3 +1128,37 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   tip, and in 7's dash it covered the cascade's own rows. The classic scene walks the column
   with the keyboard at 0.25 s per key: at 0.15 s Qt dropped one and the menu stopped on
   "Настройка" instead of "Документы".
+
+## Updates at shutdown (T23)
+
+- Plasma itself has **no** "install updates and shut down": `SessionManagement`
+  (`org.kde.plasma.private.sessions`) only has `requestShutdown`/`requestReboot` and knows
+  nothing of updates. The mechanism is PackageKit's offline update, which Discover uses:
+  Discover downloads with `OnlyDownload|OnlyTrusted`, PackageKit keeps
+  `/var/lib/PackageKit/prepared-update`, and `org.freedesktop.PackageKit.Offline.Trigger`
+  (`"power-off"` / `"reboot"`) writes `/system-update` so the next boot installs them and then
+  does what the trigger says. `UpdatePrepared` and `UpdateTriggered` are the two properties
+  to read; **touching `/var/lib/PackageKit/prepared-update` turns `UpdatePrepared` true at
+  once** (the daemon watches the file), which is how the stand fakes "updates are ready".
+- The APT backend (`libpk_backend_apt.so`) has no offline-update code at all (no
+  `pk_offline_*`, no prepared ids), so on KDE neon `UpdatePrepared` never becomes true on its
+  own: Discover applies APT updates online. The power items of T23 are therefore dormant there,
+  while on a dnf/zypper system they are the Windows 10 experience. Say so before testing.
+- From QML, `QtDBus` is not installed on neon. Use Plasma's own
+  `org.kde.plasma.workspace.dbus` (already used by `win7showdesktop`): `SystemBus.asyncCall({…})`
+  with `DBus.string` arguments and a promise. `Properties.Get` gives `reply.value` as the plain
+  JS value (a bool here). `DBusSignalWatcher` is exported as **`SignalWatcher`** and its
+  `onReceivedSignal` is a *method*, not a signal, so it cannot be used with an `on…` handler -
+  poll instead (`UpdateStatus.qml` reads the two properties on every menu open and once a
+  minute).
+- Polkit: `trigger-offline-update` is `allow_active=yes`, so a click in the session triggers
+  without a password; the same call over ssh fails with "failed to obtain auth" (an ssh
+  session is not the active seat) - check such calls through `sudo busctl --system` and
+  `Offline.Cancel` afterwards, never by actually rebooting: a triggered `/system-update` makes
+  the next boot run `packagekit-offline-update.service`, whose `FailureAction=reboot` turns a
+  failed (fake) update into a reboot loop.
+- `tools/vm/scenes.py` `power-menu` / `power-menu-plain` set the prepared file and open the
+  style's own power list (XP: the Start menu itself; 7: hover the arrow beside the power
+  button at (408, 691); 10: click the strip's arrow at (39, 701); 11: the arrow at (927, 674)).
+  The two long labels need more room than the menus had: 10's flyout 200->240, XP's menu
+  380->420 and height +34, the classic column 236->276, all only while the items are there.
