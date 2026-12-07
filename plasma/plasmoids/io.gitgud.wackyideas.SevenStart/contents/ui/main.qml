@@ -196,6 +196,30 @@ PlasmoidItem {
 
     Sessions.SessionManagement { id: appletSession }
 
+    // T23: updates PackageKit has ready for the next boot. Every power menu
+    // shows its two extra items while this is true and asks for a fresh
+    // answer when it opens; nothing is installed or restarted without the
+    // person's click (UPD-001, UPD-002).
+    UpdateStatus { id: updateStatus }
+    readonly property bool updatesReady: updateStatus.ready
+
+    function refreshUpdates() {
+        updateStatus.refresh();
+    }
+
+    // "Update and shut down" / "Update and restart": PackageKit's offline
+    // update trigger first, then the same SessionManagement call the plain
+    // items use. A refused trigger leaves the session as it is.
+    function updateThenPower(reboot) {
+        updateStatus.trigger(reboot ? "reboot" : "power-off", function () {
+            if (reboot) {
+                appletSession.requestReboot();
+            } else {
+                appletSession.requestShutdown();
+            }
+        });
+    }
+
     function runPowerAction() {
         switch (startPowerAction) {
         case "reboot":
