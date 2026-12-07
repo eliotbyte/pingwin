@@ -46,13 +46,13 @@ Item {
         imagePath: Qt.resolvedUrl("svgs/jumplistitem.svg")
         prefix: "hover"
         // Dark styles wash the row flat: the jump list's highlight is light art.
-        visible: !Style.dark && (tasksMA.containsMouse || selected) && parent.enabled
+        visible: !(Style.family === "7" && Style.dark) && (tasksMA.containsMouse || selected) && parent.enabled
         opacity: selected ? 1.0 : 0.6
     }
     Rectangle {
         z: -1
         anchors.fill: parent
-        visible: Style.dark
+        visible: Style.family === "7" && Style.dark
         color: "#2affffff"
         opacity: texture.opacity
     }
@@ -133,7 +133,7 @@ Item {
         horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignVCenter
         opacity: parent.enabled ? 1 : 0.75
-        color: Style.dark ? "#f0f0f0" : "black"
+        color: (Style.family === "7" && Style.dark) ? "#f0f0f0" : "black"
         style: Text.Sunken
         styleColor: "transparent"
     }
