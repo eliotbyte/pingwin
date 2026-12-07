@@ -1101,6 +1101,36 @@ def save_dialog(q, scr):
     time.sleep(2.5)
 
 
+def start_press(q, scr):
+    """Start held down (T43): in 11 the four squares shrink under the press and
+    spring back when it comes up, 7's orb shows its pressed frame, XP and 10 do
+    not move. The button is let go after the shot (AFTER["button"])."""
+    x, y = widget_xy(START, scr)
+    q.move(x, y, scr)
+    time.sleep(0.12)
+    q.move(x, y, scr)
+    time.sleep(0.15)
+    q.button(True)
+    AFTER["button"] = True
+    time.sleep(0.5)
+
+
+def task_press(q, scr):
+    """The task button of a running Dolphin held down (T43): 11's icon presses
+    in, 10 and 7 show their own pressed frame. Let go after the shot."""
+    open_dolphin()
+    read_panel(VM["name"])
+    x, y, w, h = widget_box("io.gitgud.wackyideas.seventasks")
+    px, py = round(x + 20), round(scr[1] - PANEL["height"] + y + h / 2)
+    q.move(px, py, scr)
+    time.sleep(0.12)
+    q.move(px, py, scr)
+    time.sleep(0.15)
+    q.button(True)
+    AFTER["button"] = True
+    time.sleep(0.5)
+
+
 def task_menu(q, scr):
     task_button(q, scr)
 
@@ -1183,7 +1213,7 @@ def usb(q, scr):
 # the modifier eats the next scene's keys), and `esc` closes an effect left
 # open - the next scene's reset() sends its Alt+F4s into it, and once they
 # land on the desktop, T15's "Выключить компьютер" ends up in that shot.
-AFTER = {"keys": [], "esc": False}
+AFTER = {"keys": [], "esc": False, "button": False}
 
 
 def open_effect(name):
@@ -1298,6 +1328,8 @@ SCENES = {
     "explorer-menu": explorer_menu,
     "explorer-newfolder": explorer_newfolder,
     "explorer-close": explorer_close,
+    "start-press": start_press,
+    "task-press": task_press,
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
     "window-menu": window_menu,
@@ -1409,12 +1441,15 @@ def main():
                 path = os.path.join(out, scene + ".png")
                 with QMP(a.name) as q:
                     q.screendump(path + ".tmp")
+                    if AFTER["button"]:
+                        q.button(False)
+                        time.sleep(0.2)
                     if AFTER["keys"]:
                         q.hold(*AFTER["keys"], down=False)
                     if AFTER["esc"]:
                         q.key("esc")
                         time.sleep(0.6)
-                    AFTER.update(keys=[], esc=False)
+                    AFTER.update(keys=[], esc=False, button=False)
                 # Keep the shot it replaces: tools/vm/sheet.py puts the two side
                 # by side, which is how a change is reviewed.
                 if os.path.exists(path):
