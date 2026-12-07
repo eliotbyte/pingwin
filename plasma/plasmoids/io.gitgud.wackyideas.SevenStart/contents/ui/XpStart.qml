@@ -26,7 +26,14 @@ Item {
     // advances 44 px and gives the picture's own 99: 10 px content edge + the
     // 20 px flag + a 5 px gap + the word + 20 px on the right. Qt's advance
     // already carries its synthetic bold (about a pixel a letter).
-    readonly property int buttonWidth: Math.max(59, 55 + Math.ceil(labelMetrics.advanceWidth))
+    readonly property int buttonWidth: customPicture ? 99
+                                                     : Math.max(59, 55 + Math.ceil(labelMetrics.advanceWidth))
+
+    // A picture of the user's own (ST-019) fills this button's place instead
+    // of the face; that place keeps the 99 px it had before the label sized
+    // the button, as the picture's own proportion, not the word, sets it.
+    readonly property bool customPicture: plasmoidItem !== null && plasmoidItem.startButtonImage !== undefined
+                                          && plasmoidItem.startButtonImage.length > 0
 
     // The face's own font, measured with the same settings as the Text below.
     TextMetrics {
