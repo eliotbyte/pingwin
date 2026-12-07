@@ -1,0 +1,30 @@
+<?xml version="1.0" encoding="UTF-8" standalone="no"?>
+<svg xmlns="http://www.w3.org/2000/svg" width="64" height="40" viewBox="0 0 64 40">
+  <defs>
+    <linearGradient id="bar" gradientUnits="userSpaceOnUse" x1="0" y1="0" x2="0" y2="40">
+      <stop offset="0" stop-color="#202020" stop-opacity="1"/>
+      <stop offset="1" stop-color="#202020" stop-opacity="1"/>
+    </linearGradient>
+  </defs>
+  <g id="frame">
+    <rect id="topleft" x="0" y="0" width="1" height="1" fill="#2e2e2e" fill-opacity="1"/>
+    <rect id="top" x="1" y="0" width="62" height="1" fill="#2e2e2e" fill-opacity="1"/>
+    <rect id="topright" x="63" y="0" width="1" height="1" fill="#2e2e2e" fill-opacity="1"/>
+    <rect id="left" x="0" y="1" width="1" height="38" fill="url(#bar)"/>
+    <rect id="center" x="1" y="1" width="62" height="38" fill="url(#bar)"/>
+    <rect id="right" x="63" y="1" width="1" height="38" fill="url(#bar)"/>
+    <rect id="bottomleft" x="0" y="39" width="1" height="1" fill="#202020" fill-opacity="1"/>
+    <rect id="bottom" x="1" y="39" width="62" height="1" fill="#202020" fill-opacity="1"/>
+    <rect id="bottomright" x="63" y="39" width="1" height="1" fill="#202020" fill-opacity="1"/>
+  </g>
+  <g id="hints" fill="none" stroke="none">
+    <rect id="hint-top-margin" x="0" y="0" width="1" height="1"/>
+    <rect id="hint-bottom-margin" x="0" y="39" width="1" height="1"/>
+    <rect id="hint-left-margin" x="0" y="2" width="1" height="1"/>
+    <rect id="hint-right-margin" x="63" y="2" width="1" height="1"/>
+    <rect id="hint-top-inset" x="0" y="0" width="1" height="1"/>
+    <rect id="hint-bottom-inset" x="0" y="39" width="1" height="1"/>
+    <rect id="hint-left-inset" x="0" y="2" width="1" height="1"/>
+    <rect id="hint-right-inset" x="63" y="2" width="1" height="1"/>
+  </g>
+</svg>

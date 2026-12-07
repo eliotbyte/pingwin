@@ -2,4 +2,6 @@ install(DIRECTORY ${CMAKE_SOURCE_DIR}/plasma/desktoptheme/Seven-Black DESTINATIO
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/plasma/desktoptheme/XPLuna DESTINATION ${CMAKE_INSTALL_PREFIX}/share/plasma/desktoptheme)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/plasma/desktoptheme/XPLunaDark DESTINATION ${CMAKE_INSTALL_PREFIX}/share/plasma/desktoptheme)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/plasma/desktoptheme/Win10 DESTINATION ${CMAKE_INSTALL_PREFIX}/share/plasma/desktoptheme)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/plasma/desktoptheme/Win10Dark DESTINATION ${CMAKE_INSTALL_PREFIX}/share/plasma/desktoptheme)
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/plasma/desktoptheme/Win11 DESTINATION ${CMAKE_INSTALL_PREFIX}/share/plasma/desktoptheme)
+install(DIRECTORY ${CMAKE_SOURCE_DIR}/plasma/desktoptheme/Win11Dark DESTINATION ${CMAKE_INSTALL_PREFIX}/share/plasma/desktoptheme)

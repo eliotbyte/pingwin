@@ -1,0 +1,14 @@
+{
+    "KPackageStructure": "Plasma/Theme",
+    "KPlugin": {
+        "Authors": [{ "Name": "wackyideas", "Email": "wackyideas@disroot.org" }],
+        "Category": "Plasma Theme",
+        "Description": "Windows 11 flat dark: taskbar, dialogs and controls",
+        "EnabledByDefault": false,
+        "Id": "Win11Dark",
+        "License": "AGPLv3",
+        "Name": "Windows 11 Dark",
+        "Version": "0.1"
+    },
+    "X-Plasma-API": "6.0"
+}
