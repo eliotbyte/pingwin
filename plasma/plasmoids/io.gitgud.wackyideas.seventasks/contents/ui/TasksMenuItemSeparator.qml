@@ -43,7 +43,8 @@ Item {
         elide: Text.ElideRight
         horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignTop
-        color: (Style.family === "7" && Style.dark) ? "#9dc8f0" : "#002e89"
+        color: (Style.dark && (Style.family === "7" || Style.family === "10" || Style.family === "11"))
+                   ? (Style.family === "7" ? "#9dc8f0" : "#a0a0a0") : "#002e89"
         style: Text.Sunken
         styleColor: "transparent"
     }
@@ -70,7 +71,8 @@ Item {
 
     Rectangle {
         id: separatorLine
-        color: (Style.family === "7" && Style.dark) ? "#4a4a50" : "#afbedf"
+        color: (Style.dark && (Style.family === "7" || Style.family === "10" || Style.family === "11"))
+                   ? (Style.family === "7" ? "#4a4a50" : "#4d4d4d") : "#afbedf"
         height: 1
         //width: parent.width
         anchors {

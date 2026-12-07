@@ -11,14 +11,15 @@
 // matches the menus of Qt programs of its style; XP's are Luna's own (a white
 // face, a beige border, the blue selection of Luna's menus).
 
-// `dark` is the style's mode. Only style 7 has a dark menu so far (T19):
-// its colours follow the same `chrome` tokens as its Qt menus.
-function backgrounds(family, dark) {
-    return dark && family === "7";
+// `dark` is the style's mode. 7 has had a dark menu since T19, 10 and 11 since
+// T20; their colours follow the same `chrome` tokens as their Qt menus. XP's
+// desktop menu stays light in its night mode (T19).
+function darkChrome(family, dark) {
+    return dark && (family === "7" || family === "10" || family === "11");
 }
 
 function background(family, dark) {
-    if (backgrounds(family, dark)) return "#2b2b30";
+    if (darkChrome(family, dark)) return family === "7" ? "#2b2b30" : "#2b2b2b";
     switch (family) {
     case "xp": return "#ffffff";
     case "7": return "#f0f4f9";
@@ -29,7 +30,7 @@ function background(family, dark) {
 }
 
 function border(family, dark) {
-    if (backgrounds(family, dark)) return "#4a4a50";
+    if (darkChrome(family, dark)) return family === "7" ? "#4a4a50" : (family === "10" ? "#4d4d4d" : "#3d3d3d");
     switch (family) {
     case "xp": return "#aca899";
     case "7": return "#a0b4c8";
@@ -40,7 +41,7 @@ function border(family, dark) {
 }
 
 function separator(family, dark) {
-    if (backgrounds(family, dark)) return "#4a4a50";
+    if (darkChrome(family, dark)) return family === "7" ? "#4a4a50" : (family === "10" ? "#4d4d4d" : "#3d3d3d");
     switch (family) {
     case "xp": return "#d3d3d3";
     case "7": return "#c5d7e8";
@@ -50,8 +51,10 @@ function separator(family, dark) {
     return "#d0d0d0";
 }
 
+// The row under the pointer. 10 and 11 darken it to a flat grey, as Windows
+// does; 7 keeps its Aero blue.
 function selected(family, dark) {
-    if (backgrounds(family, dark)) return "#3399ff";
+    if (darkChrome(family, dark)) return family === "7" ? "#3399ff" : "#3d3d3d";
     switch (family) {
     case "xp": return "#316ac5";
     case "7": return "#cce8ff";
@@ -69,15 +72,16 @@ function submenuArrow(family) {
 
 // Luna's selection is blue, so its text turns white; the others stay black.
 function selectedText(family, dark) {
-    if (backgrounds(family, dark)) return "#ffffff";
+    if (darkChrome(family, dark)) return "#ffffff";
     return family === "xp" ? "#ffffff" : "#000000";
 }
 
 function text(family, dark) {
-    return backgrounds(family, dark) ? "#f0f0f0" : "#000000";
+    if (darkChrome(family, dark)) return family === "7" ? "#f0f0f0" : "#ffffff";
+    return "#000000";
 }
 
 function disabled(family, dark) {
-    if (backgrounds(family, dark)) return "#7a7a80";
+    if (darkChrome(family, dark)) return family === "7" ? "#7a7a80" : "#6d6d6d";
     return family === "xp" ? "#aca899" : "#6d6d6d";
 }

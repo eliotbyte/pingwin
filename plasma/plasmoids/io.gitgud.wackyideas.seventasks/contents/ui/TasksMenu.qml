@@ -78,10 +78,13 @@ PlasmaCore.Dialog {
     readonly property bool windows10Labels: Style.family === "10" || Style.family === "11"
 
     // The light jump list of the glass era; in a dark style it is a dark
-    // panel with the style's own text colour (T19).
-    property color backgroundColorStatic: (Style.family === "7" && Style.dark) ? "#232325" : "#f1f6fb"
-    property color backgroundColorGradient: (Style.family === "7" && Style.dark) ? "#2b2b30" : "white"
-    property color borderColor: (Style.family === "7" && Style.dark) ? "#4a4a50" : "#ccd9ea"
+    // panel with the style's own text colour (T19 for 7, T20 for 10 and 11).
+    // XP's jump list stays light in its night mode.
+    readonly property bool darkChrome: Style.dark && (Style.family === "7" || Style.family === "10" || Style.family === "11")
+    property color backgroundColorStatic: !darkChrome ? "#f1f6fb" : (Style.family === "7" ? "#232325" : "#2b2b2b")
+    property color backgroundColorGradient: !darkChrome ? "white" : (Style.family === "7" ? "#2b2b30" : "#2b2b2b")
+    property color borderColor: !darkChrome ? "#ccd9ea"
+                                            : (Style.family === "7" ? "#4a4a50" : (Style.family === "10" ? "#4d4d4d" : "#3d3d3d"))
     property alias sliderAnimation: sliderAnimation
 
     // Functions inherited from the original ContextMenu

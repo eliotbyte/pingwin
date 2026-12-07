@@ -30,6 +30,9 @@ Item {
     property bool selected: false
     property QtObject wrapperItem: tasksMenuItem.parent
 
+    // The dark jump lists of 7, 10 and 11 (T19, T20).
+    readonly property bool darkChrome: Style.dark && (Style.family === "7" || Style.family === "10" || Style.family === "11")
+
     onSelectedChanged: {
         if(selected) {
             toolTipTimer.start()
@@ -46,17 +49,18 @@ Item {
         imagePath: Qt.resolvedUrl("svgs/jumplistitem.svg")
         prefix: "hover"
         // Dark styles wash the row flat: the jump list's highlight is light art.
-        visible: !(Style.family === "7" && Style.dark) && (tasksMA.containsMouse || selected) && parent.enabled
+        visible: !darkChrome && (tasksMA.containsMouse || selected) && parent.enabled
         opacity: selected ? 1.0 : 0.6
     }
     Rectangle {
         z: -1
         anchors.fill: parent
-        // Dark 7's highlight is a flat wash, not the light hover art - and
-        // only under the pointer, as in the light style: a row with no
-        // highlight must not look like a button of its own.
-        visible: Style.family === "7" && Style.dark && (tasksMA.containsMouse || selected) && parent.enabled
-        color: "#2affffff"
+        // A dark style's highlight is a flat wash, not the light hover art -
+        // and only under the pointer, as in the light style: a row with no
+        // highlight must not look like a button of its own. 7's wash is the
+        // Aero one, 10's and 11's the grey Windows uses in the dark (T20).
+        visible: tasksMenuItem.darkChrome && (tasksMA.containsMouse || selected) && parent.enabled
+        color: Style.family === "7" ? "#2affffff" : "#1fffffff"
         opacity: texture.opacity
     }
     Timer {
@@ -136,7 +140,8 @@ Item {
         horizontalAlignment: Text.AlignLeft
         verticalAlignment: Text.AlignVCenter
         opacity: parent.enabled ? 1 : 0.75
-        color: (Style.family === "7" && Style.dark) ? "#f0f0f0" : "black"
+        color: (Style.dark && (Style.family === "7" || Style.family === "10" || Style.family === "11"))
+                   ? (Style.family === "7" ? "#f0f0f0" : "#ffffff") : "black"
         style: Text.Sunken
         styleColor: "transparent"
     }
