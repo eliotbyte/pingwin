@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 05:30+0300\n"
+"POT-Creation-Date: 2026-12-07 06:00+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -441,4 +441,17 @@ msgid "Log Off"
 msgstr ""
 
 msgid "Turn Off Computer"
+msgstr ""
+
+msgctxt "Window title of the XP turn off window"
+msgid "Turn Off Computer"
+msgstr ""
+
+msgid "Stand By"
+msgstr ""
+
+msgid "Install updates and shut down"
+msgstr ""
+
+msgid "Cancel"
 msgstr ""
