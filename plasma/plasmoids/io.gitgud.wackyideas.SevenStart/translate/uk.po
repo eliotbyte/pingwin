@@ -1,0 +1,462 @@
+# Ukrainian translations for io.gitgud.wackyideas.SevenStart package.
+# Copyright (C) 2026 THE io.gitgud.wackyideas.SevenStart'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the io.gitgud.wackyideas.SevenStart package.
+# Automatically generated, 2026.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-07 19:18+0300\n"
+"PO-Revision-Date: 2026-12-07 19:18+0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: uk\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+"Plural-Forms: nplurals=3; plural=(n%10==1 && n%100!=11 ? 0 : n%10>=2 && "
+"n%10<=4 && (n%100<10 || n%100>=20) ? 1 : 2);\n"
+
+msgid "Remove from Favorites"
+msgstr ""
+
+msgid "Add to Favorites"
+msgstr ""
+
+msgid "On All Activities"
+msgstr ""
+
+msgid "On The Current Activity"
+msgstr ""
+
+msgid "Show In Favorites"
+msgstr ""
+
+msgid "General"
+msgstr ""
+
+msgid "Side panel"
+msgstr ""
+
+msgid "Programs"
+msgstr ""
+
+msgid "Documents"
+msgstr ""
+
+msgctxt "Start menu item of the classic layout"
+msgid "Settings"
+msgstr ""
+
+msgid "Search"
+msgstr ""
+
+msgid "Help and Support"
+msgstr ""
+
+msgid "Run..."
+msgstr ""
+
+msgctxt "Start menu item of the classic layout"
+msgid "Log Off"
+msgstr ""
+
+msgctxt "Start menu item of the classic layout"
+msgid "Shut Down..."
+msgstr ""
+
+msgid "Update and shut down"
+msgstr ""
+
+msgid "Update and restart"
+msgstr ""
+
+msgid "Settings"
+msgstr ""
+
+msgid "Control Panel"
+msgstr ""
+
+msgid "Network Connections"
+msgstr ""
+
+msgid "Printers and Faxes"
+msgstr ""
+
+msgid "Taskbar and Start Menu"
+msgstr ""
+
+msgid "My Documents"
+msgstr ""
+
+msgid "Type here to search"
+msgstr ""
+
+msgid "Unpin from Start Menu"
+msgstr ""
+
+msgid "Pin to Start Menu"
+msgstr ""
+
+msgid "On the Current Activity"
+msgstr ""
+
+msgid "Orb texture"
+msgstr ""
+
+msgid "Orb size (0 for default/no scaling):"
+msgstr ""
+
+msgid "Behavior"
+msgstr ""
+
+msgid "Show applications as:"
+msgstr ""
+
+msgid "Name only"
+msgstr ""
+
+msgid "Description only"
+msgstr ""
+
+msgid "Name (Description)"
+msgstr ""
+
+msgid "Description (Name)"
+msgstr ""
+
+msgid "Switch categories on hover"
+msgstr ""
+
+msgid "Expand search to bookmarks, files and emails"
+msgstr ""
+
+msgid "Enable floating orb for shorter taskbars"
+msgstr ""
+
+msgid "Show recent programs"
+msgstr ""
+
+msgid "Display full name"
+msgstr ""
+
+msgid "Display generic folder icons for categories"
+msgstr ""
+
+msgid "Number of recent programs to display:"
+msgstr ""
+
+msgid "Меню «Пуск»"
+msgstr ""
+
+msgid "Закреплённое"
+msgstr ""
+
+msgid "Недавние"
+msgstr ""
+
+msgid "Все программы"
+msgstr ""
+
+msgid "Tweaks"
+msgstr ""
+
+msgid "Apply uneven padding on the search text box"
+msgstr ""
+
+msgid "Offset floating orb into the taskbar"
+msgstr ""
+
+msgid "Enable shadow"
+msgstr ""
+
+msgid "Choose runner for the 'Run' entry"
+msgstr ""
+
+msgid "KRunner"
+msgstr ""
+
+msgid "Execbin"
+msgstr ""
+
+msgid "Customize how links, icons, and menus look and behave."
+msgstr ""
+
+msgid "Unpin from taskbar"
+msgstr ""
+
+msgid "Pin to taskbar"
+msgstr ""
+
+msgctxt "@item:inmenu Open icon chooser dialog"
+msgid "Choose..."
+msgstr ""
+
+msgctxt "@item:inmenu Reset icon to default"
+msgid "Reset"
+msgstr ""
+
+msgid "Restart"
+msgstr ""
+
+msgid "Sleep"
+msgstr ""
+
+msgid "Sign out"
+msgstr ""
+
+msgid "Lock"
+msgstr ""
+
+msgid "Shut down"
+msgstr ""
+
+msgid "Pictures"
+msgstr ""
+
+msgid "Music"
+msgstr ""
+
+msgid "Downloads"
+msgstr ""
+
+msgid "Computer"
+msgstr ""
+
+msgid "Network"
+msgstr ""
+
+msgid "Start"
+msgstr ""
+
+msgid "All Programs"
+msgstr ""
+
+msgid " Search programs and files"
+msgstr ""
+
+msgid ""
+"Closes all open programs, shuts down Linux, and then turns off your computer."
+msgstr ""
+
+msgid "This folder is empty."
+msgstr ""
+
+msgid "Home directory"
+msgstr ""
+
+msgid "Open your personal folder."
+msgstr ""
+
+msgid "Access letters, reports, notes and other kinds of documents."
+msgstr ""
+
+msgid "View and organize digital pictures"
+msgstr ""
+
+msgid "Play music and other audio files."
+msgstr ""
+
+msgid "Videos"
+msgstr ""
+
+msgid "Watch home movies and other digital videos."
+msgstr ""
+
+msgid "Find Internet downloads and links to favorite websites."
+msgstr ""
+
+msgid "Games"
+msgstr ""
+
+msgid "Play and manage games on your computer."
+msgstr ""
+
+msgid "Recent Items"
+msgstr ""
+
+msgid "See the disk drives and other hardware connected to your computer."
+msgstr ""
+
+msgid "Access the computers and devices that are on your network."
+msgstr ""
+
+msgid "Change settings and customize the functionality of your computer."
+msgstr ""
+
+msgid "Devices and Printers"
+msgstr ""
+
+msgid "View and manage devices, printers and print jobs"
+msgstr ""
+
+msgid "Default Programs"
+msgstr ""
+
+msgid ""
+"Choose default programs for web browsing, e-mail, playing music, and other "
+"activities."
+msgstr ""
+
+msgid ""
+"Find Help topics, tutorials, troubleshooting, and other support services."
+msgstr ""
+
+msgid "Run"
+msgstr ""
+
+msgid "Opens a program, folder, document, or web site."
+msgstr ""
+
+msgid "Apps and Features"
+msgstr ""
+
+msgid "Installed apps"
+msgstr ""
+
+msgid "Power Options"
+msgstr ""
+
+msgid "System"
+msgstr ""
+
+msgid "Disk Management"
+msgstr ""
+
+msgid "Command Prompt"
+msgstr ""
+
+msgid "Terminal"
+msgstr ""
+
+msgid "Start Task Manager"
+msgstr ""
+
+msgid "Task Manager"
+msgstr ""
+
+msgid "File Explorer"
+msgstr ""
+
+msgid "Shut down or sign out"
+msgstr ""
+
+msgid "Desktop"
+msgstr ""
+
+msgid "Properties"
+msgstr ""
+
+msgid "Start menu settings"
+msgstr ""
+
+msgid "Приложения"
+msgstr ""
+
+msgid "Параметры"
+msgstr ""
+
+msgid "Документы"
+msgstr ""
+
+msgid "Папки"
+msgstr ""
+
+msgid "Интернет"
+msgstr ""
+
+msgid "Калькулятор"
+msgstr ""
+
+msgid "Окна"
+msgstr ""
+
+msgid "Другое"
+msgstr ""
+
+msgid "Лучшее соответствие"
+msgstr ""
+
+msgid "Недавно добавленные"
+msgstr ""
+
+msgid "Часто используемые"
+msgstr ""
+
+msgid "Начальный экран"
+msgstr ""
+
+msgid "Спящий режим"
+msgstr ""
+
+msgid "Завершение работы"
+msgstr ""
+
+msgid "Перезагрузка"
+msgstr ""
+
+msgid "Заблокировать"
+msgstr ""
+
+msgid "Выход"
+msgstr ""
+
+msgid "Открепить от начального экрана"
+msgstr ""
+
+msgid "Search for apps, settings, and documents"
+msgstr ""
+
+msgid "Pinned"
+msgstr ""
+
+msgid "All apps"
+msgstr ""
+
+msgid "Recommended"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "Recently"
+msgstr ""
+
+msgid "Back"
+msgstr ""
+
+msgid "My Pictures"
+msgstr ""
+
+msgid "My Music"
+msgstr ""
+
+msgid "My Computer"
+msgstr ""
+
+msgid "Search programs and files"
+msgstr ""
+
+msgid "Log Off"
+msgstr ""
+
+msgid "Turn Off Computer"
+msgstr ""
+
+msgctxt "Label of the Windows XP Start button, lowercase as in Windows"
+msgid "start"
+msgstr "пуск"
+
+msgctxt "Window title of the XP turn off window"
+msgid "Turn Off Computer"
+msgstr ""
+
+msgid "Stand By"
+msgstr ""
+
+msgid "Install updates and shut down"
+msgstr ""
+
+msgid "Cancel"
+msgstr ""
