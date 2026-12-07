@@ -1457,14 +1457,27 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   app mode light, so that page's second group is the one to set.
 - `panelcheck.py` has no golden for `10-default-dark` / `11-default-dark` either; only the
   five accepted light styles are checked (with `--style`), as for `7-aero-dark`.
-- XP's sizes on a wide screen (T41): `panel/contents/ui/main.qml` has `xpLarge` /
-  `xpScale` - XP takes Windows' "Large size (120 DPI)", 125 % of its 96-DPI numbers, when
-  `Screen.width` (from `QtQuick.Window`, the *logical* width) is over 1600. The bar is 38 px
-  and `Plasmoid.configuration.panelThickness` stays in 96-DPI pixels (30), so a dragged
-  height is divided by `xpScale` before it is written. The Start button's own scale comes from
-  its height in `XpStart.qml` (so it is untouched at 30), and the task label's 10 pt is a
-  `Binding` in `Task.qml` gated on `height > 30` - a plain `font.pointSize:` line would have
-  touched 7/10/11 as well. **`Kirigami.Theme.defaultFont` is read-only in Kirigami 6**, so
-  QML cannot raise the theme's font: the panel can grow its own sizes, but system fonts only
-  grow with the screen scale (KScreen 125 %). XP's Start menu stays 380x478 - its numbers are
-  constants in `XpStartMenu.qml`, and `scale` on the menu would blur its text and 1-px lines.
+- XP's size on a wide screen (T41) is the **screen's scale**, not the bar's: Windows XP's
+  "Large size (120 DPI)" made the whole interface 125 %, and growing the taskbar alone left
+  the Start menu and the fonts miniature next to it (the reviewer's round 2 of T41). The
+  bar, the Start button and the task labels are back at their 96-DPI sizes; nothing in QML
+  scales them. A style asks for the scale in `styles/xp.json` (`apply.display = {scale:
+  1.25, whenLogicalWidthOver: 1600}`) and `buildApplyPlan` turns it into
+  `kscreen-doctor output.<name>.scale.1.25` plus `aeroshellrc [Display]
+  ScaledByStyle=<output>`, only while the scale is still 100 % and the logical width is over
+  the style's threshold. A style without `apply.display` puts 100 % back only when that mark
+  is there, and erases it - a scale the person chose survives. An empty `WriteConfig` value
+  deletes the key (that is how the mark is taken back), so no `apply.*` entry may write an
+  empty string.
+- The screen's state for that step comes from `kscreen-doctor -j`, not from QScreen or
+  libkscreen: `aeroshell-style` is a `QCoreApplication`, also when it is run over ssh, and
+  libkscreen's backends want a `QGuiApplication` on the session's Wayland socket. With no
+  answer from `kscreen-doctor` there is simply no scale step - silently, so a hand run over
+  ssh without `SESSION_ENV` (scenes.py's) looks as if the style had no `apply.display`.
+- `tools/vm/scenes.py` works in device pixels while Plasma's scripting answers in logical
+  ones: `read_panel()` reads the scale (`screen_scale()`, `kscreen-doctor -j`) and
+  `widget_box()` multiplies a widget's geometry by it; `PANEL["height"]` is kept in device
+  pixels. Without this a click on Start on a 1920 screen at 125 % lands 16 px above the panel
+  and the `start` scene shoots the bare desktop.
+- **`Kirigami.Theme.defaultFont` is read-only in Kirigami 6**, so QML cannot raise the
+  theme's font: system fonts only grow with the screen scale (KScreen 125 %).
