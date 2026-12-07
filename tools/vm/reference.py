@@ -182,6 +182,45 @@ def task_window_menu(q, scr, vm):
     task_button(q, scr, vm, shift=True)
 
 
+def form_keys(q, text):
+    """Type an ASCII string on the reference keyboard (qcode names, no layout):
+    the Run dialog's URI needs a colon and dashes."""
+    for character in text:
+        if character == ":":
+            q.key("shift", "semicolon")
+        elif character == "-":
+            q.key("minus")
+        elif character == ".":
+            q.key("dot")
+        elif character == "\\":
+            q.key("backslash")
+        else:
+            q.key(character)
+        time.sleep(0.06)
+
+
+def colour(q, scr, vm):
+    """Settings > Personalization > Colors (T32): Win+R, the page's URI, then
+    the page scrolled to its palette and the surfaces' boxes, as our window
+    shows them on one page."""
+    q.key("meta_l", "r")
+    time.sleep(1.2)
+    form_keys(q, "ms-settings:colors")
+    time.sleep(0.4)
+    q.key("ret")
+    time.sleep(6.0)
+    q.move(scr[0] * 2 // 3, scr[1] * 3 // 4, scr)
+    time.sleep(0.3)
+    for _ in range(11):
+        q.cmd("input-send-event", events=[
+            {"type": "btn", "data": {"down": True, "button": "wheel-down"}},
+            {"type": "btn", "data": {"down": False, "button": "wheel-down"}}])
+        time.sleep(0.2)
+    # Off the palette: a swatch keeps its tooltip, which covered the samples.
+    q.move(scr[0] // 2, scr[1] // 2, scr)
+    time.sleep(1.2)
+
+
 SCENES = {
     "desktop": desktop,
     "start": start,
@@ -198,6 +237,7 @@ SCENES = {
     "run-dialog": run_dialog,
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
+    "colour": colour,
 }
 
 

@@ -133,6 +133,22 @@ def wait_plasma(name, tries=150):
 
 
 
+# T32: the person's colour choice, aeroshellrc [Colour]. Scenes that change it
+# put the style's own inputs back after the shot, as with the panel's edge.
+COLOUR = {"written": False}
+RED = "#e81123"
+
+
+def set_accent(name, colour):
+    ssh(name, "aeroshell-style colour --accent %s" % shlex.quote(colour))
+    COLOUR["written"] = True
+
+
+def clear_accent(name):
+    ssh(name, "aeroshell-style colour --reset")
+    COLOUR["written"] = False
+
+
 # ST-018's places of the Start menu (T30): SevenStart's own key, "id=mode"
 # entries as the settings window writes them. A place the key does not name
 # keeps the style's default, so an empty list is "nothing was ever set".
@@ -437,6 +453,42 @@ def start_hover(q, scr):
 
 def start(q, scr):
     q.click(*widget_xy(START, scr), scr)
+
+
+# Where the last row of the desktop menu sits under the click that opened it,
+# in each style's own menu (measured on the stand, 1366x768): XP's menu is
+# shorter than the others, and 7's icon rows are a little taller than 10's.
+COLOUR_ROW = {"xp": 161, "7": 209, "10": 213, "11": 213}
+
+
+def colour_window(q, scr):
+    """The colour window of T32 (COL-007): the desktop menu's last row,
+    "Personalize" (7, 10, 11) or "Properties" (XP), opens Windows' own colour
+    window of the style."""
+    x = scr[0] * 2 // 3
+    y = scr[1] // 3
+    q.click(x, y, scr, button="right")
+    time.sleep(0.9)
+    # The menu is ours (T06) and answers no key: the row is clicked, the way a
+    # person clicks it. The menu opens with its top at the click's y, and the
+    # last row - "Personalize", "Properties" in XP - sits COLOUR_ROW down.
+    q.click(x + 30, y + COLOUR_ROW.get(PANEL.get("family"), 210), scr)
+    time.sleep(4.0)
+
+
+def colour_red(q, scr):
+    """The accent red, as the colour window writes it, seen on the Start menu
+    (T32, COL-004): the tiles of 10 and 11 and the glass of 7 are Windows'
+    own places of the accent. The loop puts the style's accent back after the
+    shot."""
+    # The style's own Start menu, not a layout a scene left behind: the accent
+    # shows on 10's tiles and 11's buttons, which the other layouts do not
+    # draw.
+    set_start_layout(VM["name"], "auto")
+    set_accent(VM["name"], RED)
+    time.sleep(1.2)
+    start(q, scr)
+    time.sleep(1.6)
 
 
 # ---------- the taskbar on its other edges (TB-012) ----------
@@ -1012,6 +1064,8 @@ SCENES = {
     "shell-restart": shell_restart,
     "usb": usb,
     "style-welcome": style_welcome,
+    "colour": colour_window,
+    "colour-red": colour_red,
 }
 # The VM the scenes run in, for the ones that start a program over ssh.
 VM = {"name": None}
@@ -1129,6 +1183,10 @@ def main():
                 # (and every other scene) starts from the style's own set.
                 if PLACES["written"]:
                     set_start_places(a.name, [])
+                # And so does the colour: the accent of the next scene (and the
+                # next style) is the style's own again (T32, STY-022).
+                if COLOUR["written"]:
+                    clear_accent(a.name)
 
             if LAYOUT["layout"] != "auto":
                 set_start_layout(a.name, "auto")
