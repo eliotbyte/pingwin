@@ -231,6 +231,55 @@ PlasmaCore.Dialog {
         closeTimer.start();
     }
 
+    // Windows 7's jump list holds folders and files with readable names only.
+    // Dolphin's saved searches reach it as "filenamesearch:?search=…" URLs and
+    // the row's text is that whole URL; QAction.data carries the URL itself but
+    // QAction has no such property for QML, so the text's scheme is what tells
+    // a search from a place (T39).
+    readonly property var nonFileUrl: /^(filenamesearch|search|timeline|baloosearch|nepomuksearch|recentlyused|trash):/i
+
+    // The recents section as Windows shows it. The backend puts its own heading
+    // and its "Forget Recent Places" row in as English strings - the i18n() of
+    // that library runs in a translation domain that is never loaded - so both
+    // are said here, in the package's domain, and rows that are not files are
+    // dropped (T39).
+    function recentActions(launcherUrl) {
+        var actions = backend.recentDocumentActions(launcherUrl, tasksMenu);
+        if (actions.length === 0) {
+            return actions;
+        }
+        var title = "";
+        if (typeof actions[0] === "string") {
+            title = actions.shift();
+        }
+        // The backend marks the heading it wants: only the "places" case has a
+        // name of its own in Windows' wording.
+        title = title === "Recent Downloads" ? i18n("Recent Downloads")
+              : title === "Recent Connections" ? i18n("Recent Connections")
+              : title === "" ? "" : i18n("Recent Places");
+
+        var forget = actions.length > 0 ? actions.pop() : null;
+        if (actions.length > 0 && actions[actions.length - 1].separator === true) {
+            actions.pop();
+        }
+        actions = actions.filter(function(action) {
+            return !nonFileUrl.test(action.text);
+        });
+        if (actions.length === 0) {
+            return [];
+        }
+        if (forget) {
+            forget.text = i18n("Clear recent places");
+        }
+
+        var out = title === "" ? [] : [title];
+        out = out.concat(actions);
+        if (forget) {
+            out.push(forget);
+        }
+        return out;
+    }
+
     function loadDynamicLauncherActions(launcherUrl) {
         var sections = [
             {
@@ -241,7 +290,7 @@ PlasmaCore.Dialog {
             {
                 title:   i18n("Recent"),
                 group:   "recents",
-                actions: backend.recentDocumentActions(launcherUrl, tasksMenu)
+                actions: recentActions(launcherUrl)
             },
             {
                 title:   i18n("Tasks"),
@@ -272,7 +321,6 @@ PlasmaCore.Dialog {
             //addItemToMenu(sepHeader);
 
             for(var j = 0; j < section["actions"].length; j++) {
-                if(section["group"] == "recents" && j == section["actions"].length-2) continue;
                 var mAction = section["actions"][j];
                 var mItem = tasksMenu.newMenuItem(menuitems);
                 // Crude way of manually eliding...

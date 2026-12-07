@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.seventasks\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-03 22:40+0300\n"
+"POT-Creation-Date: 2026-12-07 16:33+0300\n"
 "PO-Revision-Date: 2026-12-03 22:40+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -54,7 +54,8 @@ msgid "Right"
 msgstr "Справа"
 
 msgid "Show mute button when an app is playing audio"
-msgstr "Показывать кнопку отключения звука, когда приложение воспроизводит звук"
+msgstr ""
+"Показывать кнопку отключения звука, когда приложение воспроизводит звук"
 
 msgid "General"
 msgstr "Общие"
@@ -359,6 +360,18 @@ msgstr "Закрыть все окна"
 
 msgid "Close window"
 msgstr "Закрыть окно"
+
+msgid "Recent Downloads"
+msgstr "Недавние загрузки"
+
+msgid "Recent Connections"
+msgstr "Недавние подключения"
+
+msgid "Recent Places"
+msgstr "Недавние места"
+
+msgid "Clear recent places"
+msgstr "Очистить список недавних"
 
 msgid "Frequent"
 msgstr "Часто используемые"
