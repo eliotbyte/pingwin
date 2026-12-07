@@ -18,6 +18,7 @@ import org.kde.plasma.shell as PanelShell
 import org.kde.kquickcontrolsaddons
 import org.kde.draganddrop as DragDrop
 import org.kde.kirigami as Kirigami
+import org.kde.plasma.workspace.dbus as DBus
 
 import "LayoutManager.js" as LayoutManager
 
@@ -188,6 +189,23 @@ ContainmentItem {
     // True when e.g. the task manager is drag and dropping tasks.
     property bool appletRequestsInhibitDnD: false
 
+    // Windows 10 and 11 carry search and the Task View button between Start
+    // and the program buttons (T42). "auto" is the style's own - 10's box,
+    // 11's icon - and the values are Windows' own choices. XP and 7 have
+    // neither button.
+    readonly property string taskbarSearchMode: {
+        const value = Plasmoid.configuration.taskbarSearch;
+        if (value === "hidden" || value === "icon" || value === "label" || value === "box") {
+            return value;
+        }
+        return Style.family === "11" ? "icon" : "box";
+    }
+    readonly property bool taskViewShown: Plasmoid.configuration.taskViewButton !== false
+    readonly property bool windowsTaskbar: Style.family === "10" || Style.family === "11"
+    // The applet container of Start: the search pane follows it wherever the
+    // person has put it, as Windows' search follows its Start button.
+    property Item taskbarStartContainer: null
+
 //END properties
 
 //BEGIN functions
@@ -204,6 +222,84 @@ ContainmentItem {
             }
         }
         hasSpacer = false;
+    }
+
+    // The applet container of Start, by its plugin name (T42). The pane of
+    // search and Task View is drawn into the space the panel gives Start's
+    // cell, so it needs that container, not the applet.
+    function findTaskbarStartContainer() {
+        for (let i = 0; i < currentLayout.children.length; ++i) {
+            const child = currentLayout.children[i];
+            if (child.isAppletContainer === true && child.applet
+                && child.applet.Plasmoid
+                && child.applet.Plasmoid.pluginName === "io.gitgud.wackyideas.SevenStart") {
+                return child;
+            }
+        }
+        return null;
+    }
+    function updateTaskbarStartContainer() {
+        const found = findTaskbarStartContainer();
+        if (taskbarStartContainer !== found) {
+            taskbarStartContainer = found;
+        }
+    }
+
+    // The space search and Task View take is a right margin of Start's own
+    // cell: the layout then moves everything after it by exactly that much, so
+    // the task buttons, the tray and the clock keep their places.
+    function taskbarPaneMargin(index) {
+        if (!windowsTaskbar || !isHorizontal || !taskbarStartContainer
+            || index !== taskbarStartContainer.appletIndex) {
+            return 0;
+        }
+        return taskbarPane.implicitWidth > 0
+            ? (Style.family === "11"
+                ? taskbarPane.implicitWidth + currentLayout.columnSpacing
+                : Math.max(0, taskbarPane.implicitWidth - currentLayout.columnSpacing))
+            : 0;
+    }
+    // Where the pane is drawn: the gap between Start and the next item.
+    function taskbarPaneX() {
+        const start = taskbarStartContainer;
+        return currentLayout.x + start.x + start.width
+            + (Style.family === "11" ? currentLayout.columnSpacing : 0);
+    }
+
+    // A click on the search box opens Start at its search (Windows 10 has no
+    // field of its own in the Start menu, and typing goes there; 11's Start
+    // focuses its own field). Without the Start applet nothing opens.
+    function showTaskbarSearch() {
+        for (let i = 0; i < appletsModel.count; ++i) {
+            const item = appletsModel.get(i);
+            const applet = item ? item.applet : null;
+            if (applet && applet.Plasmoid
+                && applet.Plasmoid.pluginName === "io.gitgud.wackyideas.SevenStart"
+                && typeof applet.showSearch === "function") {
+                applet.showSearch();
+                return;
+            }
+        }
+    }
+
+    // Windows' Task View (Win+Tab) is Plasma's "Overview" effect: the windows
+    // of the desktop and its neighbours with the desktops above them. KWin's
+    // shortcut does it; the call is the one its own shortcut makes (the task
+    // manager's "Minimize All" calls KWin the same way).
+    function showTaskView() {
+        DBus.SessionBus.asyncCall({
+            service: "org.kde.kglobalaccel",
+            path: "/component/kwin",
+            iface: "org.kde.kglobalaccel.Component",
+            member: "invokeShortcut",
+            arguments: [new DBus.string("Overview")],
+            signature: "(s)"
+        });
+    }
+
+    function setTaskbarSearchMode(mode) {
+        Plasmoid.configuration.taskbarSearch = mode;
+        Plasmoid.configuration.writeConfig();
     }
 
     // How the strip is placed in the panel: Start and the task buttons either at
@@ -237,9 +333,19 @@ ContainmentItem {
         if (groupEnd < 0 || groupEnd + 1 >= children.length || children[groupEnd + 1] === lastSpacer) {
             return none;
         }
+        // Search and the Task View button sit between Start and the task
+        // buttons (T42): they are part of the group 11 centres, and of the
+        // space the layout has to place, though they are not children of it -
+        // their space is a margin on Start's own cell.
+        let paneExtra = 0;
+        if (windowsTaskbar && taskbarStartContainer && taskbarPane.implicitWidth > 0) {
+            paneExtra = Style.family === "11"
+                ? taskbarPane.implicitWidth + 2 * currentLayout.columnSpacing
+                : Math.max(0, taskbarPane.implicitWidth - currentLayout.columnSpacing);
+        }
         // What the layout has left over, not counting the margins set here:
         // the trailing spacer is the only child that gives way.
-        let used = 0;
+        let used = paneExtra;
         for (let i = 0; i < children.length; ++i) {
             if (children[i] !== lastSpacer) {
                 used += children[i].width;
@@ -257,7 +363,7 @@ ContainmentItem {
         // ends up half-centred and the right part is pushed off the screen).
         let left = 0;
         if (startCentred && nameOf(children[0]) === "io.gitgud.wackyideas.SevenStart") {
-            let groupWidth = groupEnd * currentLayout.columnSpacing;
+            let groupWidth = groupEnd * currentLayout.columnSpacing + paneExtra;
             for (let i = 0; i <= groupEnd; ++i) {
                 groupWidth += children[i].width;
             }
@@ -298,6 +404,7 @@ ContainmentItem {
     Containment.onAppletAdded: (applet, geometry) => {
         LayoutManager.addApplet(applet, geometry.x, geometry.y);
         root.checkLastSpacer();
+        root.updateTaskbarStartContainer();
         // When a new preset panel is added, avoid calling save() multiple times
         Qt.callLater(LayoutManager.save);
         /*Qt.callLater(() => {
@@ -372,6 +479,7 @@ ContainmentItem {
             LayoutManager.marginHighlights = [];
             LayoutManager.appletsModel = appletsModel;
             LayoutManager.restore();
+            root.updateTaskbarStartContainer();
 
             root.Plasmoid.internalAction("configure").visible = Qt.binding(function() {
                 return !root.Plasmoid.immutable;
@@ -464,7 +572,7 @@ ContainmentItem {
                 Layout.topMargin: getMargins('top')
                 Layout.bottomMargin: getMargins('bottom')
                 Layout.leftMargin: root.panelShiftFor(container.appletIndex)
-                Layout.rightMargin: 0//getMargins('right')
+                Layout.rightMargin: root.taskbarPaneMargin(container.appletIndex)
 
                 // Always fill width/height, in order to still shrink the applet when there is not enough space.
                 // When the applet doesn't want to expand set a Layout.maximumWidth accordingly
@@ -705,6 +813,20 @@ ContainmentItem {
         XpTray {
             layout: currentLayout
         }
+        // Windows' search and Task View button, drawn into the margin Start's
+        // cell leaves for them (taskbarPaneMargin above). Declared before the
+        // layout: the containers' margins are bound to its width, and a binding
+        // that reads it while it is still being built would come out empty.
+        TaskbarSearchPane {
+            id: taskbarPane
+            z: 1
+            panelRoot: root
+            visible: root.windowsTaskbar && root.isHorizontal && root.taskbarStartContainer !== null
+                     && implicitWidth > 0
+            x: root.taskbarStartContainer ? root.taskbarPaneX() : 0
+            y: 0
+            height: root.height
+        }
         GridLayout {
             id: currentLayout
 
@@ -871,6 +993,46 @@ ContainmentItem {
     // its own panel and widget items next to these; with the panel locked they
     // are gone (see applyLock). The items have no icons, as in Windows.
     Plasmoid.contextualActions: [
+        // Windows 10's "Поиск" group and "Показать кнопку Просмотра задач"
+        // (T42). Plasma's panel menu is a QMenu built from these actions, and
+        // QML cannot make a QMenu to hang under one of them, so Windows' three
+        // search choices are three items in a group of their own rather than a
+        // submenu. 11 has the same settings on the taskbar settings page only,
+        // as Windows 11 does.
+        PlasmaCore.Action {
+            text: i18n("Hidden")
+            visible: Style.family === "10"
+            checkable: true
+            checked: root.taskbarSearchMode === "hidden"
+            onTriggered: root.setTaskbarSearchMode("hidden")
+        },
+        PlasmaCore.Action {
+            text: i18n("Show search icon")
+            visible: Style.family === "10"
+            checkable: true
+            checked: root.taskbarSearchMode === "icon"
+            onTriggered: root.setTaskbarSearchMode("icon")
+        },
+        PlasmaCore.Action {
+            text: i18n("Show search box")
+            visible: Style.family === "10"
+            checkable: true
+            checked: root.taskbarSearchMode === "box"
+            onTriggered: root.setTaskbarSearchMode("box")
+        },
+        PlasmaCore.Action {
+            text: i18n("Show Task View button")
+            visible: Style.family === "10"
+            checkable: true
+            checked: root.taskViewShown
+            onTriggered: {
+                Plasmoid.configuration.taskViewButton = !root.taskViewShown;
+                Plasmoid.configuration.writeConfig();
+            }
+        },
+        PlasmaCore.Action {
+            isSeparator: true
+        },
         PlasmaCore.Action {
             text: i18n("Show desktop")
             onTriggered: root.showDesktop()
@@ -907,7 +1069,10 @@ ContainmentItem {
     // applets while the shell loads) get the lock too.
     Connections {
         target: appletsModel
-        function onCountChanged() { root.applyLock(); }
+        function onCountChanged() {
+            root.applyLock();
+            root.updateTaskbarStartContainer();
+        }
     }
 
     Component.onCompleted: applyLock()

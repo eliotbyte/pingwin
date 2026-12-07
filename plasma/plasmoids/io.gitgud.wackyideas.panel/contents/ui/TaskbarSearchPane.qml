@@ -1,0 +1,188 @@
+// SPDX-License-Identifier: GPL-2.0-or-later
+
+// Windows 10's search box and Task View button on the taskbar (T42) - 11's
+// search icon, icon-and-label or box and the same button beside it. They are
+// part of the panel rather than a widget of their own: Windows' taskbar carries
+// them between Start and the program buttons, and a panel widget could be
+// moved, removed or put behind the task buttons by the person. The panel gives
+// them their place with a margin on Start's own cell (main.qml,
+// "taskbarPaneMargin") and draws this item into the gap that margin makes, so
+// every other widget keeps its layout.
+//
+// The numbers are the reference Windows': 10's box is 344 px wide and fills the
+// 40 px bar, 11's pill is 200x32 in its 48 px bar (research/vm/win10,
+// research/vm/win11; tools/win-research/stand/scenes/win10.js, win11.js have
+// the same numbers). The colours come from the style's own keys
+// ("taskbar.*", styles/10.json and styles/11.json).
+import QtQuick
+import QtQuick.Layouts
+import org.kde.kirigami as Kirigami
+import org.aeroshell.style
+
+Item {
+    id: pane
+
+    // The panel containment (main.qml): the style, the settings and the width.
+    required property var panelRoot
+
+    readonly property bool eleven: Style.family === "11"
+    readonly property int gap: Kirigami.Units.smallSpacing
+    // Windows 10's taskbar buttons touch each other - Start, the search box,
+    // Task View and the program buttons are one strip; 11 keeps a 4 px gap
+    // around its pill.
+    readonly property int rowSpacing: eleven ? gap : 0
+    // Windows' taskbar button: 48 px in both 10 and 11, the bar's own height in
+    // 10; a 48 px square looks the same in a 40 px bar because it is the bar.
+    readonly property int buttonSize: 48
+
+    // "hidden" | "icon" | "label" | "box". 10 has no "icon and label" (its menu
+    // offers three choices); a label set in 11 falls back to the box there.
+    readonly property string mode: {
+        const value = panelRoot ? panelRoot.taskbarSearchMode : "box";
+        return (value === "label" && !eleven) ? "box" : value;
+    }
+    readonly property bool showTaskView: panelRoot ? panelRoot.taskViewShown : false
+
+    // XP and 7 have no taskbar search: their styles name none of these keys,
+    // and the pane is not drawn there - the fallbacks keep the bindings from
+    // warning about an undefined colour.
+    readonly property color searchBoxColour: Style.colours["taskbar.searchBox"] || "transparent"
+    readonly property color searchBorderColour: Style.colours["taskbar.searchBorder"] || "transparent"
+    readonly property color searchHoverColour: Style.colours["taskbar.searchHover"] || "transparent"
+    readonly property color searchTextColour: Style.colours["taskbar.searchText"] || "transparent"
+    readonly property color iconColour: Style.colours["taskbar.icon"] || "transparent"
+
+    // Windows' wording, in the language of the system (ST-002, T01).
+    readonly property string placeholder: eleven
+        ? i18n("Search")
+        : i18n("Type here to search")
+
+    readonly property int iconSize: 16
+    // The pill's height in 11: 32 px of a 48 px bar, and less in the small
+    // buttons' 40 px one.
+    readonly property int pillHeight: Math.min(32, height - 8)
+
+    TextMetrics {
+        id: labelMetrics
+        font: Kirigami.Theme.defaultFont
+        text: pane.placeholder
+    }
+
+    readonly property int searchWidth: {
+        if (mode === "hidden") {
+            return 0;
+        }
+        if (mode === "box") {
+            return eleven ? 200 : 344;
+        }
+        if (mode === "label") {
+            return buttonSize + Math.ceil(labelMetrics.advanceWidth) + 12;
+        }
+        return buttonSize;
+    }
+    readonly property int viewWidth: showTaskView ? buttonSize : 0
+
+    implicitWidth: searchWidth + (searchWidth > 0 && viewWidth > 0 ? rowSpacing : 0) + viewWidth
+    implicitHeight: panelRoot ? panelRoot.height : 40
+
+    Row {
+        anchors.verticalCenter: parent.verticalCenter
+        spacing: pane.rowSpacing
+
+        // ---- search: the box, the icon or the icon and its label ----
+        Item {
+            id: searchButton
+            width: pane.searchWidth
+            height: pane.height
+            visible: pane.searchWidth > 0
+
+            HoverHandler {
+                id: searchHover
+            }
+
+            // The box: Windows 10's full-height field, 11's pill.
+            Rectangle {
+                id: searchFace
+                anchors.fill: parent
+                anchors.topMargin: pane.mode === "box" && pane.eleven
+                    ? Math.round((parent.height - pane.pillHeight) / 2) : 0
+                anchors.bottomMargin: anchors.topMargin
+                radius: pane.mode === "box" && pane.eleven ? height / 2 : 0
+                color: pane.mode === "box"
+                    ? pane.searchBoxColour
+                    : (searchHover.hovered ? pane.searchHoverColour : "transparent")
+                border.width: pane.mode === "box" && (pane.eleven || searchHover.hovered) ? 1 : 0
+                border.color: pane.eleven ? pane.searchBorderColour : pane.searchTextColour
+                opacity: pane.mode === "box" && searchHover.hovered ? 0.95 : 1
+            }
+
+            // 10 puts the magnifier 20 px from the box's left edge and the text
+            // 40 px in; 11's pill has the same 20/40 in its 200 px.
+            Kirigami.Icon {
+                x: pane.mode === "box" ? 12
+                    : (pane.mode === "label" ? 16 : Math.round((parent.width - width) / 2))
+                anchors.verticalCenter: parent.verticalCenter
+                width: pane.iconSize
+                height: pane.iconSize
+                isMask: true
+                color: pane.searchTextColour
+                source: "search-symbolic"
+            }
+
+            // The label sits right of the magnifier in "label", and inside the
+            // box in "box"; the box keeps its text even while the menu is open,
+            // as Windows' placeholder does.
+            Text {
+                visible: pane.mode !== "icon"
+                anchors.verticalCenter: parent.verticalCenter
+                x: 40
+                width: Math.max(0, parent.width - x - 8)
+                text: pane.placeholder
+                color: pane.searchTextColour
+                elide: Text.ElideRight
+                font: Kirigami.Theme.defaultFont
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: pane.panelRoot.showTaskbarSearch()
+            }
+        }
+
+        // ---- Task View: Windows' Win+Tab, Plasma's "Overview" effect ----
+        Item {
+            id: viewButton
+            width: pane.viewWidth
+            height: pane.height
+            visible: pane.viewWidth > 0
+
+            HoverHandler {
+                id: viewHover
+            }
+
+            Rectangle {
+                anchors.centerIn: parent
+                width: Math.min(pane.buttonSize, parent.height)
+                height: width
+                radius: pane.eleven ? 4 : 0
+                color: viewHover.hovered ? pane.searchHoverColour : "transparent"
+            }
+
+            Kirigami.Icon {
+                anchors.centerIn: parent
+                width: 18
+                height: 18
+                isMask: true
+                color: pane.iconColour
+                source: "window-duplicate-symbolic"
+            }
+
+            MouseArea {
+                anchors.fill: parent
+                cursorShape: Qt.PointingHandCursor
+                onClicked: pane.panelRoot.showTaskView()
+            }
+        }
+    }
+}

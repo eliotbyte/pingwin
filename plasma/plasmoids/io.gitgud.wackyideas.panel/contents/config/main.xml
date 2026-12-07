@@ -35,6 +35,15 @@
       <default>false</default>
     </entry>
 
+    <entry name="taskbarSearch" type="String">
+      <label>Windows' search on the taskbar (Windows 10 and 11): "auto" follows the style, else "hidden", "icon", "label" or "box".</label>
+      <default>auto</default>
+    </entry>
+    <entry name="taskViewButton" type="Bool">
+      <label>Windows' Task View button on the taskbar (Windows 10 and 11).</label>
+      <default>true</default>
+    </entry>
+
     <entry name="panelFloatingApplets" type="Bool">
       <default>true</default>
     </entry>
