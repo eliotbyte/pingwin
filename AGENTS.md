@@ -184,8 +184,24 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   6.6/6.7. `MenuRepresentation.qml` sets its 6.8-only `customImagePath` inside the existing
   `Component.onCompleted` with try/catch - a second `Component.onCompleted` on the same object
   is a QML error ("Property value set multiple times").
-- Known: `OrbFallback` sizes the orb from the panel height instead of Windows 7's 30x30, and
-  the only orb texture in the tree is 54 px, so it looks soft on a 40 px panel.
+- The orb's frame is the **texture's own 54 px** at a 40 px panel (T36): Windows 7 draws
+  `explorer.exe` 6801 1:1 on its 40 px taskbar, and the sphere in that frame is 38 px (36 px
+  of solid core), i.e. almost the panel's height. `buttonWidthOverride` is therefore 1.35 x the
+  panel's thickness, not 1.25: at 50 the 54 px texture was resampled to 0.93 and the sphere
+  came out 35-36 px and soft (measured on the `explorer` shot: 2.6 % of the taskbar strip
+  differs from the old golden). The frame is drawn 1:1 - check it by looking for an exact
+  pixel match of the 54x54 frame in the shot, and remember the orb shows frame 2 (pressed)
+  while the Start menu is open, frame 0 otherwise. The glow of frames 1 and 2 sticks out
+  above and below the panel and the panel view clips it; frame 0's own alpha starts at row 8,
+  so the sphere itself is fully on the panel.
+- `OrbFallback` (6.6/6.7, and whenever `aeroshell.components` is missing) draws the same
+  frame square and 1:1: its three 54 px frames used to be stretched over the panel's height
+  (54x40 each), which squashed the sphere. The frame is centred on the panel with
+  `(parent.height - frame) / 2`, as the workspace's StartButton centres it.
+- The 6.6 patch `tools/vm/patches/sevenstart-win-start-plasma6.6.patch` is **stale** in this
+  area: it still writes `buttonWidthOverride` = the panel's thickness (and its comment speaks
+  of the old 1.25), so the `kubuntu-26.04` stand shows the orb at 40 px whatever this tree
+  says. Regenerate it from the current `CompactRepresentation.qml` when that VM is next used.
 - `OrbButton` must give its own implicit size (`implicitWidth/Height: button.implicitWidth`):
   the applet's `Layout.minimumWidth` is the Loader's implicit width, and a bare `Item` around
   the StartButton leaves it 0, so the applet is 0 px wide, the orb is drawn centred on a point
@@ -410,10 +426,11 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   Start and tasks centred, one tray row, an 8 px strip. Labels, grouping and the Aero glow are
   `apply.tasks` in `styles/*.json` (T21).
 - The Start buttons are part of it: XP's flag is the colour `start-here` of the XPLuna icon
-  theme (not a white silhouette); 7's orb frame is 1.25 x the panel's thickness (50 px, the
-  sphere 40, as tall as the taskbar) - `buttonWidthOverride` in SevenStart's
-  `CompactRepresentation.qml`. Task labels have an explicit colour per style: the inherited
-  theme colour in the XP panel came out black or white from one shell start to the next.
+  theme (not a white silhouette); 7's orb frame is 1.35 x the panel's thickness (54 px, the
+  texture's own size, the sphere 38, as tall as the taskbar - T36) - `buttonWidthOverride` in
+  SevenStart's `CompactRepresentation.qml`. Task labels have an explicit colour per style: the
+  inherited theme colour in the XP panel came out black or white from one shell start to the
+  next.
 - Centring (11): the task manager fills the panel by default (`fill`), which leaves the panel
   nothing to centre; with the containment's `startCentred` it takes the width of its buttons
   (`tasks.centred` in its `main.qml`). Its scroll arrows are off then.
