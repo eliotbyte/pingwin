@@ -1177,6 +1177,63 @@ def usb(q, scr):
     time.sleep(6)
 
 
+# What the scene must undo right after its shot, when only then is it over
+# (T47's effects): `keys` are held keys main releases (released before the
+# shot, the Alt+Tab switcher closes and commits the choice; never released,
+# the modifier eats the next scene's keys), and `esc` closes an effect left
+# open - the next scene's reset() sends its Alt+F4s into it, and once they
+# land on the desktop, T15's "Выключить компьютер" ends up in that shot.
+AFTER = {"keys": [], "esc": False}
+
+
+def open_effect(name):
+    """Bring a QML effect of KWin up. On a GL display (run.sh, T47) they work
+    as they do on a real desktop; without GL KWin cannot create their textures
+    and they stay shut."""
+    ssh(VM["name"], "qdbus6 org.kde.kglobalaccel /component/kwin "
+                    "org.kde.kglobalaccel.Component.invokeShortcut " + shlex.quote(name), check=False)
+
+
+def close_shutdown_dialog(q):
+    """reset()'s Alt+F4s land on the desktop once the windows are gone, and
+    T15 answers them with "Выключить компьютер": the dialog is mapped after
+    reset()'s own Escs, so it is still on the desktop when the shot is taken.
+    A mapped one closes on Esc (checked in style 10, T47)."""
+    time.sleep(0.6)
+    for _ in range(3):
+        q.key("esc")
+        time.sleep(0.3)
+
+
+def task_view(q, scr):
+    """KWin's Overview (Win+W): the desktop's thumbnail and its windows."""
+    close_shutdown_dialog(q)
+    open_dolphin()
+    q.key("meta_l", "w")
+    AFTER["esc"] = True
+    time.sleep(1.5)
+
+
+def grid_view(q, scr):
+    """KWin's Grid View (Win+G): the desktops side by side."""
+    close_shutdown_dialog(q)
+    open_dolphin()
+    q.key("meta_l", "g")
+    AFTER["esc"] = True
+    time.sleep(1.5)
+
+
+def window_switcher(q, scr):
+    """Alt+Tab: the switcher with window thumbnails, while Alt is held."""
+    close_shutdown_dialog(q)
+    open_dolphin()
+    q.hold("alt", down=True)
+    time.sleep(0.2)
+    q.key("tab")
+    AFTER["keys"] = ["alt"]
+    time.sleep(1.2)
+
+
 def style_welcome(q, scr):
     """The style choice of a new user (T26): four cards, Windows 10 proposed.
 
@@ -1233,6 +1290,9 @@ SCENES = {
     "desktop-menu": desktop_menu,
     "desktop-menu-view": desktop_menu_view,
     "clock": clock,
+    "task-view": task_view,
+    "grid-view": grid_view,
+    "window-switcher": window_switcher,
     "explorer": explorer,
     "explorer-max": explorer_max,
     "explorer-menu": explorer_menu,
@@ -1349,6 +1409,12 @@ def main():
                 path = os.path.join(out, scene + ".png")
                 with QMP(a.name) as q:
                     q.screendump(path + ".tmp")
+                    if AFTER["keys"]:
+                        q.hold(*AFTER["keys"], down=False)
+                    if AFTER["esc"]:
+                        q.key("esc")
+                        time.sleep(0.6)
+                    AFTER.update(keys=[], esc=False)
                 # Keep the shot it replaces: tools/vm/sheet.py puts the two side
                 # by side, which is how a change is reviewed.
                 if os.path.exists(path):
