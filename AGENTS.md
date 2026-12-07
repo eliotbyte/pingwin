@@ -1158,7 +1158,24 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   the next boot run `packagekit-offline-update.service`, whose `FailureAction=reboot` turns a
   failed (fake) update into a reboot loop.
 - `tools/vm/scenes.py` `power-menu` / `power-menu-plain` set the prepared file and open the
-  style's own power list (XP: the Start menu itself; 7: hover the arrow beside the power
-  button at (408, 691); 10: click the strip's arrow at (39, 701); 11: the arrow at (927, 674)).
-  The two long labels need more room than the menus had: 10's flyout 200->240, XP's menu
-  380->420 and height +34, the classic column 236->276, all only while the items are there.
+  style's own power list (XP: its "Выключение" opens the "Выключить компьютер" window; 7:
+  hover the arrow beside the power button at (408, 691); 10: click the strip's arrow at
+  (39, 701); 11: the arrow at (927, 674)). The two long labels need more room than the menus
+  had: 10's flyout 200->240, the classic column 236->276, all only while the items are there.
+- XP has no list of its own: Windows puts these two in the "Выключить компьютер" window, so
+  T23's round 2 gave XP that window (`XpTurnOff.qml`, Luna's log-off screen with Stand By /
+  Turn Off / Restart) instead of two extra buttons in the Start menu's footer. Its Turn Off
+  button carries the shield and "Установка обновлений и выключение" while updates are ready,
+  and the footer's "Выключение" opens the window only then (without prepared updates it shuts
+  down at once, as it always did, and the settings' "Power button action" still applies).
+- A window declared inside the XP Start menu's `mainItem` is transient for the menu: on
+  Wayland it never maps if the menu is already hidden. Show it first, hide the menu after
+  (`onClicked: { menu.openTurnOff(); menu.visible = false; }`), or the click looks like it
+  did nothing at all. A `minimumWidth: width` on a fixed-size window is a binding loop
+  (`QML XpTurnOff: Binding loop detected for property "minimumWidth"`): write the numbers.
+- Discover's notifier takes a prepared update as "updates are ready" and keeps its tray icon
+  after `/var/lib/PackageKit/prepared-update` is gone, until its next check hours later. Every
+  `panelcheck.py` run then reports CHANGED for all five styles although the taskbar's own art
+  is identical (the difference sits in the tray's icons): `systemctl --user restart
+  app-org.kde.discover.notifier@autostart.service` gives 0.00 % again, and `scenes.py` does
+  that after the two power-menu scenes.
