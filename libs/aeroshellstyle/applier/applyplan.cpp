@@ -9,9 +9,12 @@
 #include <QDomDocument>
 #include <QFile>
 #include <QJsonArray>
+#include <QJsonDocument>
 #include <QProcess>
 #include <QSaveFile>
 #include <QStandardPaths>
+
+#include <climits>
 
 #include <KConfigGroup>
 #include <KSharedConfig>
@@ -88,6 +91,7 @@ const QStringList knownApplyKeys = {
     u"tray"_s,
     u"quiet"_s,
     u"tasks"_s,
+    u"display"_s,
 };
 
 // "fonts" key -> kdeglobals group/key
@@ -135,8 +139,54 @@ QString ApplyAction::describe() const
     return {};
 }
 
+int DisplayState::logicalWidth() const
+{
+    return scale > 0.0 ? qRound(width / scale) : width;
+}
+
+DisplayState currentDisplay()
+{
+    DisplayState state;
+    state.scaledByStyle = KConfigGroup(KSharedConfig::openConfig(u"aeroshellrc"_s, KConfig::NoGlobals), u"Display"_s)
+                              .readEntry(u"ScaledByStyle"_s, QString());
+    // kscreen-doctor is libkscreen's own command line, and the one call that
+    // works from a plain QCoreApplication: libkscreen's backends want a
+    // QGuiApplication on the session's Wayland socket, which a command line
+    // tool run over ssh does not have. Its JSON says everything needed.
+    QProcess doctor;
+    doctor.start(u"kscreen-doctor"_s, {u"-j"_s});
+    if (!doctor.waitForFinished(5000) || doctor.exitCode() != 0) {
+        return state;
+    }
+    const QJsonArray outputs = QJsonDocument::fromJson(doctor.readAllStandardOutput()).object().value(u"outputs"_s).toArray();
+    QJsonObject best;
+    int bestPriority = INT_MAX;
+    for (const QJsonValue &value : outputs) {
+        const QJsonObject output = value.toObject();
+        if (!output.value(u"enabled"_s).toBool() || !output.value(u"connected"_s).toBool()) {
+            continue;
+        }
+        // The primary screen is the one with the lowest priority (KScreen
+        // numbers them from 1); an output without one goes last.
+        const int priority = output.value(u"priority"_s).toInt();
+        const int score = priority > 0 ? priority : INT_MAX;
+        if (best.isEmpty() || score < bestPriority) {
+            best = output;
+            bestPriority = score;
+        }
+    }
+    if (best.isEmpty()) {
+        return state;
+    }
+    state.valid = true;
+    state.output = best.value(u"name"_s).toString();
+    state.width = best.value(u"size"_s).toObject().value(u"width"_s).toInt();
+    state.scale = best.value(u"scale"_s).toDouble(1.0);
+    return state;
+}
+
 ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode,
-                         const QJsonObject &apply, const QJsonObject &lookandfeel)
+                         const QJsonObject &apply, const QJsonObject &lookandfeel, const DisplayState &display)
 {
     ApplyPlan plan;
     for (const QString &key : apply.keys()) {
@@ -479,7 +529,34 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
         }
     }
 
-    // 9. Remember it for when a foreign look-and-feel is applied later
+    // 9. The screen's scale (T41). XP was drawn for 96 DPI, and its own answer
+    // to a large screen was Display Properties' "Large size (120 DPI)": the
+    // whole interface at 125 %, not a bigger taskbar alone. Plasma has the same
+    // handle - the screen scale in KScreen - and a style asks for it through
+    // apply.display.scale, with the logical width below which it makes no
+    // sense (at 125 % a 1920 screen reports 1536, so a person who scaled it
+    // themselves is left alone; the scale is only set while it is still 100 %).
+    // Going to a style that does not ask for it puts 100 % back, but only when
+    // this mark says a style set the scale: a camera, DPI or the person's own
+    // 125 % must survive a style change.
+    const QJsonObject displaySettings = apply.value(u"display").toObject();
+    const bool wantsScale = displaySettings.contains(u"scale");
+    const double wantedScale = displaySettings.value(u"scale").toDouble(0.0);
+    const int minWidth = displaySettings.value(u"whenLogicalWidthOver"_s).toInt(0);
+    if (wantsScale && wantedScale <= 0.0) {
+        plan.warnings << u"apply.display.scale must be a positive scale factor (1.25 for XP's 120 DPI)"_s;
+    } else if (wantsScale && display.valid) {
+        if (display.scale == 1.0 && display.logicalWidth() > minWidth) {
+            QString number = QString::number(wantedScale, 'g', 4);
+            plan.actions << write(u"aeroshellrc"_s, u"Display"_s, u"ScaledByStyle"_s, display.output);
+            plan.actions << run(u"kscreen-doctor"_s, {u"output.%1.scale.%2"_s.arg(display.output, number)});
+        }
+    } else if (!wantsScale && display.valid && !display.scaledByStyle.isEmpty()) {
+        plan.actions << run(u"kscreen-doctor"_s, {u"output.%1.scale.1"_s.arg(display.scaledByStyle)});
+        plan.actions << write(u"aeroshellrc"_s, u"Display"_s, u"ScaledByStyle"_s, QString());
+    }
+
+    // 10. Remember it for when a foreign look-and-feel is applied later
     ApplyAction save;
     save.kind = ApplyAction::Kind::SaveLastApplied;
     save.family = family;
@@ -651,7 +728,13 @@ ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
             for (qsizetype i = 1; i < parts.size(); ++i) {
                 group = group.group(parts.at(i));
             }
-            group.writeEntry(action.key, action.value, KConfig::Notify);
+            // An empty value removes the key: that is how a mark is taken
+            // back (aeroshellrc [Display] ScaledByStyle, T41).
+            if (action.value.isEmpty()) {
+                group.deleteEntry(action.key);
+            } else {
+                group.writeEntry(action.key, action.value, KConfig::Notify);
+            }
             if (!written.contains(config)) {
                 written << config;
             }

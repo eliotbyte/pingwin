@@ -560,6 +560,79 @@ private Q_SLOTS:
         QVERIFY(!findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s));
     }
 
+    void planDisplayScale()
+    {
+        // T41: XP asks for the screen's 125 % (Windows' "Large size (120 DPI)")
+        // instead of a bigger taskbar alone; a style without the setting takes
+        // that back, but only when its own mark says a style set the scale.
+        const auto scaleRun = [](const ApplyPlan &plan) -> QString {
+            for (const auto &a : ofKind(plan, ApplyAction::Kind::Run)) {
+                if (a.program == u"kscreen-doctor"_s) {
+                    return a.arguments.value(0);
+                }
+            }
+            return {};
+        };
+        const auto xpPlan = [this](const DisplayState &display) {
+            return buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, m_repoCatalog.applySettings(u"xp"_s, u"blue"_s, u"light"_s), {}, display);
+        };
+        const auto tenPlan = [this](const DisplayState &display) {
+            return buildApplyPlan(u"10"_s, u"default"_s, u"light"_s, m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s), {}, display);
+        };
+
+        DisplayState wide;
+        wide.valid = true;
+        wide.output = u"Virtual-1"_s;
+        wide.width = 1920;
+        wide.scale = 1.0;
+        const ApplyPlan xp = xpPlan(wide);
+        QCOMPARE(scaleRun(xp), u"output.Virtual-1.scale.1.25"_s);
+        const ApplyAction *mark = findWrite(xp, u"aeroshellrc"_s, u"Display"_s, u"ScaledByStyle"_s);
+        QVERIFY(mark);
+        QCOMPARE(mark->value, u"Virtual-1"_s);
+
+        // The person's own scale is left alone: 150 % is not 100 % ...
+        DisplayState person = wide;
+        person.scale = 1.5;
+        QVERIFY(scaleRun(xpPlan(person)).isEmpty());
+        QVERIFY(!findWrite(xpPlan(person), u"aeroshellrc"_s, u"Display"_s, u"ScaledByStyle"_s));
+        // ... and neither is a 125 % that is already there (1920 reports 1536).
+        person.scale = 1.25;
+        QCOMPARE(person.logicalWidth(), 1536);
+        QVERIFY(scaleRun(xpPlan(person)).isEmpty());
+
+        // A screen of the stand's own width gets nothing.
+        DisplayState small = wide;
+        small.width = 1366;
+        QVERIFY(scaleRun(xpPlan(small)).isEmpty());
+        QVERIFY(!findWrite(xpPlan(small), u"aeroshellrc"_s, u"Display"_s, u"ScaledByStyle"_s));
+
+        // Going to 10 puts 100 % back, and erases the mark.
+        DisplayState marked = wide;
+        marked.scaledByStyle = u"Virtual-1"_s;
+        const ApplyPlan ten = tenPlan(marked);
+        QCOMPARE(scaleRun(ten), u"output.Virtual-1.scale.1"_s);
+        const ApplyAction *clear = findWrite(ten, u"aeroshellrc"_s, u"Display"_s, u"ScaledByStyle"_s);
+        QVERIFY(clear);
+        QVERIFY(clear->value.isEmpty());
+        // Without the mark, 10 keeps whatever scale the person chose.
+        QVERIFY(scaleRun(tenPlan(wide)).isEmpty());
+        QVERIFY(!findWrite(tenPlan(wide), u"aeroshellrc"_s, u"Display"_s, u"ScaledByStyle"_s));
+
+        // The empty write really removes the key; an empty value left behind
+        // would read as a mark of an output named "".
+        auto config = KSharedConfig::openConfig(u"aeroshellrc"_s, KConfig::NoGlobals);
+        KConfigGroup(config, u"Display"_s).writeEntry(u"ScaledByStyle"_s, u"Virtual-1"_s);
+        config->sync();
+        const ApplyResult result = executeApplyPlan(withoutDBus(ten), [](const QString &, const QStringList &) {
+            return 0;
+        });
+        QVERIFY(result.ok);
+        auto after = KSharedConfig::openConfig(u"aeroshellrc"_s, KConfig::NoGlobals);
+        after->reparseConfiguration();
+        QVERIFY(!KConfigGroup(after, u"Display"_s).hasKey(u"ScaledByStyle"_s));
+    }
+
     void planWallpaperMustBeInstalled()
     {
         // The desktop's picture is the style's wallpaper package; a name that

@@ -31,7 +31,7 @@ struct ApplyAction {
     // Run, Start
     QString program;
     QStringList arguments;
-    // WriteConfig
+    // WriteConfig; an empty value removes the key.
     QString file;
     QString group;
     QString key;
@@ -61,13 +61,34 @@ struct ApplyPlan {
 };
 
 /**
+ * The screen as KScreen sees it (T41), and whether a style scaled it.
+ *
+ * A default-constructed state is "no screen known": nothing about the scale is
+ * planned, which is what every caller that does not care gets.
+ */
+struct DisplayState {
+    bool valid = false; ///< an output was found
+    QString output; ///< its KScreen name, e.g. "Virtual-1" (the name kscreen-doctor takes)
+    int width = 0; ///< the current mode's width in device pixels
+    qreal scale = 1.0; ///< KScreen's scale for it (1.0 = 100 %)
+    QString scaledByStyle; ///< aeroshellrc [Display] ScaledByStyle: the output a style scaled
+
+    /// The width the screen shows at its current scale.
+    int logicalWidth() const;
+};
+
+/// Asks kscreen-doctor for the screen and reads aeroshellrc's mark.
+DisplayState currentDisplay();
+
+/**
  * Builds the steps to apply a style: the look-and-feel package first, then
  * everything from the style's "apply" section Plasma cannot apply itself.
  */
 /// The "lookandfeel" section, for the settings Plasma's look-and-feel manager
 /// drops (the decoration's theme name); empty: those steps are not planned.
 ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode,
-                         const QJsonObject &applySettings, const QJsonObject &lookandfeelSettings = {});
+                         const QJsonObject &applySettings, const QJsonObject &lookandfeelSettings = {},
+                         const DisplayState &display = {});
 
 /// Font entry in the kdeglobals format ("Segoe UI,9,-1,5,400,0,...").
 QString fontEntry(const QString &family, double pointSize);

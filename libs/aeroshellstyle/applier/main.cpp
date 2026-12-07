@@ -130,7 +130,7 @@ int cmdApply(const StyleCatalog &catalog, QString family, QString variant, QStri
     }
 
     const ApplyPlan plan = buildApplyPlan(family, variant, mode, catalog.applySettings(family, variant, mode),
-                                          catalog.lookandfeelSettings(family, variant, mode));
+                                          catalog.lookandfeelSettings(family, variant, mode), currentDisplay());
     for (const QString &warning : plan.warnings) {
         err() << "warning: " << warning << Qt::endl;
     }
