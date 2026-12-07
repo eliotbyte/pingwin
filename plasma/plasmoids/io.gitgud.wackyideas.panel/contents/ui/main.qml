@@ -8,7 +8,6 @@
 import org.aeroshell.style
 import QtQuick
 import QtQuick.Layouts
-import QtQuick.Window
 import org.kde.plasma.plasmoid
 import org.kde.plasma.plasma5support as Plasma5Support
 
@@ -60,21 +59,7 @@ ContainmentItem {
     // brings Windows' small buttons as well. It takes effect at once, on the
     // running panel; nothing logs out.
     readonly property bool smallButtons: Plasmoid.configuration.smallButtons === true
-
-    // Windows XP drew its taskbar for 96 DPI: 30 px high, Tahoma 8 pt, 16 px
-    // icons. On a wide screen at 100 % (a 1920x1080 laptop, most monitors) that
-    // is a miniature, so XP takes Windows' own answer to the same problem -
-    // Display Properties' "Large size (120 DPI)" - for its bar: 125 % of those
-    // 96-DPI numbers. Screen.width is the screen's *logical* width, so a display
-    // the person has already scaled (1920 at 125 % reports 1536) gets nothing
-    // extra, and nothing changes below 1600 px (the stand's 1366x768 included).
-    readonly property bool xpLarge: Style.family === "xp" && Screen.width > 1600
-    readonly property real xpScale: xpLarge ? 1.25 : 1.0
-
-    // panelThickness is kept in XP's own 96-DPI pixels; the bar itself is
-    // xpScale times that. 30 -> 38 at 125 %.
-    readonly property int baseThickness: Math.max(24, Plasmoid.configuration.panelThickness || 40)
-    readonly property int normalThickness: Math.round(baseThickness * xpScale)
+    readonly property int normalThickness: Math.max(24, Plasmoid.configuration.panelThickness || 40)
     // Windows 11's bar is 48 px and its small buttons are 40 (a -8); Windows 10
     // goes 40 -> 30 as the reference does.
     readonly property int smallThickness: Style.family === "11" ? 40 : normalThickness - 10
@@ -104,9 +89,7 @@ ContainmentItem {
     onPanelThicknessChanged: {
         if(root.panel) {
             if(root.panel.userConfiguring) {
-                // The person drags the bar in screen pixels; the setting keeps
-                // XP's 96-DPI pixels, so 38 px here is 30 there.
-                Plasmoid.configuration.panelThickness = Math.round(root.panel.thickness / root.xpScale);
+                Plasmoid.configuration.panelThickness = root.panel.thickness;
                 Plasmoid.configuration.writeConfig();
             }
         }
