@@ -20,6 +20,7 @@ tools/vm/run.sh neon-6.8 --headless                            # in the backgrou
 tools/vm/ssh.sh neon-6.8 'bash /mnt/repo/tools/vm/setup-atp.sh ours'
 tools/vm/gallery.sh neon-6.8 --scene panel-menu                # all five styles
 tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | current | Windows
+tools/vm/timing.py neon-6.8                                    # ms to a window, a folder, a menu (T25)
 ```
 
 ## Test VMs
@@ -1206,3 +1207,27 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   (its Wi-Fi toggle did) - not chased here.
 - `settings.modify.system` carries no details, so a rule that lets a user join Wi-Fi also
   lets them edit any system connection (IP, DNS): the price of the one action NM offers.
+
+## Speed measurements (T25)
+
+- `tools/vm/timing.py NAME [--style ...] [--action ...] [--runs 10] [--frames DIR]` times
+  the explorer's window, a folder change, a file's menu and the desktop's menu per style:
+  raw PPM screendumps over QMP (130+ a second at 1366x768, ~70 with the diff in Python),
+  each compared inside a region with the frame taken before the input - the address bar for
+  a folder, the strip right of the clicked icon for a menu. It prints median/worst and
+  writes `research/vm/NAME/timing.json`; nothing there is in git. A whole style (4 actions
+  x 10 runs) takes about 9 minutes, mostly Dolphin's restarts between runs.
+- **Meta+E does nothing on the stand** (checked 07.12, neon-6.8, Plasma 6.8.4): the action
+  is registered as component `org.kde.dolphin.desktop`, action `_launch`, bound to Meta+E
+  and `Component.invokeShortcut _launch` opens Dolphin, but a real press is ignored - no
+  component holds that key (`getGlobalShortcutsByKey 268435525` is empty), and
+  Ctrl+Shift+Esc (the system monitor's `_launch`) is the same. It is not the keyboard
+  layout (US gave the same) and not the config group: `kglobalshortcutsrc` keeps the entry
+  under `[services][org.kde.dolphin.desktop]`, which is what `apply.shortcuts` writes. T02
+  had verified Win+E, so this regressed with Plasma 6.8.4, where kglobalacceld is a library
+  inside kwin_wayland and no longer a process of its own. `timing.py` therefore calls the
+  action itself and says so in its report; the product bug is not T25's to fix.
+- Restarting `plasma-kwin_wayland.service` by hand kills the session: kwin comes back on a
+  new Wayland socket while the plasmashell unit still exports the old `WAYLAND_DISPLAY`, it
+  dies in `createPlatformIntegration`, and only a VM poweroff and `run.sh` bring it back.
+
