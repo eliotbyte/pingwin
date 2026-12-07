@@ -7,9 +7,13 @@
 For every style the tool plays four actions, `--runs` times each:
 
   explorer-open    Win+E on the empty desktop    -> the explorer window is drawn
-  explorer-folder  a double click on a folder     -> the address bar names it
-  explorer-menu    a right click on a file        -> its menu is drawn
-  desktop-menu     a right click on the desktop   -> the menu is drawn
+  explorer-folder  Enter on the first folder     -> the address bar names it
+  explorer-menu    Shift+F10 on a file           -> its menu is drawn
+  desktop-menu     a right click on the desktop  -> the menu is drawn
+
+(The folder and the file are picked with the keyboard, Home and Right: a click
+aimed from a screendump lands beside the icon too often on this stand - see
+T25's report.)
 
 It measures what PERF-006 asks for (docs/experience/spec/01-foundations.md):
 the time from the input to the first frame that shows the result, taken over a
