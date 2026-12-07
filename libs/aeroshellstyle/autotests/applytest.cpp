@@ -395,6 +395,52 @@ private Q_SLOTS:
         }
     }
 
+    void planTenElevenDark()
+    {
+        // T20: 10 and 11 have a dark mode of their own. Each names its own
+        // dark colour scheme and its dark Plasma theme - the light theme's
+        // popups and buttons are white pictures, which dark 10/11 would show
+        // as white blobs.
+        const QPair<QString, QString> schemes[] = {{u"10"_s, u"AeroshellWindows10Dark"_s}, {u"11"_s, u"AeroshellWindows11Dark"_s}};
+        for (const auto &[family, scheme] : schemes) {
+            const ApplyPlan plan = buildApplyPlan(family, u"default"_s, u"dark"_s, m_repoCatalog.applySettings(family, u"default"_s, u"dark"_s),
+                                                  m_repoCatalog.lookandfeelSettings(family, u"default"_s, u"dark"_s));
+            QVERIFY2(plan.warnings.isEmpty(), qPrintable(plan.warnings.join(u'\n')));
+
+            QCOMPARE(plan.actions.first().kind, ApplyAction::Kind::Run);
+            QCOMPARE(plan.actions.first().program, u"plasma-apply-lookandfeel"_s);
+            QCOMPARE(plan.actions.first().arguments, (QStringList{u"--apply"_s, u"org.aeroshell.%1.default.dark"_s.arg(family)}));
+            QVERIFY(plan.actions.first().required);
+
+            const QJsonObject lf = m_repoCatalog.lookandfeelSettings(family, u"default"_s, u"dark"_s);
+            QCOMPARE(lf.value(u"kdeglobals/General"_s).toObject().value(u"ColorScheme"_s).toString(), scheme);
+            QCOMPARE(lf.value(u"plasmarc/Theme"_s).toObject().value(u"name"_s).toString(),
+                     family == u"10"_s ? u"Win10Dark"_s : u"Win11Dark"_s);
+            // 11's wallpaper package holds a dark picture; 10's has only the
+            // light one (the dark one is the owner's to give), so both name
+            // the package as they do in light
+            QCOMPARE(lf.value(u"Wallpaper"_s).toObject().value(u"Image"_s).toString(),
+                     family == u"10"_s ? u"Ten"_s : u"Eleven"_s);
+            // the frames stay; the task darkens windows, menus and panels
+            QCOMPARE(lf.value(u"kwinrc/org.kde.kdecoration2"_s).toObject().value(u"theme"_s).toString(),
+                     family == u"10"_s ? u"__aurorae__svg__Win10"_s : u"__aurorae__svg__Win11"_s);
+
+            // Qt programs draw in the dark tokens, not the light ones
+            QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s)->value, u"aeroshell"_s);
+            // the desktop's picture is asked for the dark variant (the image
+            // plugin picks contents/images_dark, or keeps the one picture)
+            bool darkWallpaper = false;
+            for (const auto &call : ofKind(plan, ApplyAction::Kind::DBusCall)) {
+                darkWallpaper = darkWallpaper
+                    || call.dbusArguments.value(0).contains(u"wallpapers/%1#dark'"_s.arg(family == u"10"_s ? u"Ten"_s : u"Eleven"_s));
+            }
+            QVERIFY2(darkWallpaper, qPrintable(family));
+
+            QCOMPARE(plan.actions.last().kind, ApplyAction::Kind::SaveLastApplied);
+            QCOMPARE(plan.actions.last().mode, u"dark"_s);
+        }
+    }
+
     void planQuiet()
     {
         const ApplyPlan plan = buildApplyPlan(u"7"_s, u"aero"_s, u"light"_s, m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"light"_s));

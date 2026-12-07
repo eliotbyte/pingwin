@@ -296,6 +296,31 @@ private Q_SLOTS:
         QCOMPARE(dark.chrome.menuDisabledText.name(), u"#7a7a80"_s);
         QCOMPARE(dark.button.height, aero.button.height);
         QCOMPARE(dark.scrollbar.extent, aero.scrollbar.extent);
+
+        // 10 and 11 have a dark mode of their own (T20): the colours of the
+        // dark Windows, the metrics of the light style.
+        for (const auto &family : {u"10"_s, u"11"_s}) {
+            info.family = family;
+            info.variant = u"default"_s;
+            info.mode = u"light"_s;
+            const StyleTokens light = StyleTokens::load(info);
+            QVERIFY(light.loaded);
+            info.mode = u"dark"_s;
+            const StyleTokens darkmode = StyleTokens::load(info);
+            QVERIFY(darkmode.loaded);
+            QCOMPARE(darkmode.button.text.name(), u"#ffffff"_s);
+            QCOMPARE(darkmode.field.text.name(), u"#ffffff"_s);
+            QCOMPARE(darkmode.chrome.menuText.name(), u"#ffffff"_s);
+            QCOMPARE(darkmode.chrome.menuBackground.name(), u"#2b2b2b"_s);
+            QCOMPARE(darkmode.chrome.menuDisabledText.name(), u"#6d6d6d"_s);
+            QCOMPARE(darkmode.chrome.statusBackground.name(),
+                     family == u"10"_s ? u"#202020"_s : u"#1c1c1c"_s);
+            QCOMPARE(darkmode.button.face.name(),
+                     family == u"10"_s ? u"#333333"_s : u"#2d2d2d"_s);
+            QCOMPARE(darkmode.button.height, light.button.height);
+            QCOMPARE(darkmode.button.radius, light.button.radius);
+            QCOMPARE(darkmode.scrollbar.extent, light.scrollbar.extent);
+        }
     }
 
     void stylePalette()

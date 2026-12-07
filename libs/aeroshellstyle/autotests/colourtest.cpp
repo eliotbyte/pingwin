@@ -200,7 +200,7 @@ private Q_SLOTS:
                 }
             }
         }
-        QCOMPARE(styles, 6); // xp light and dark, 7 light and dark, 10, 11
+        QCOMPARE(styles, 8); // xp light and dark, 7 light and dark, 10 and 11 light and dark
     }
 
     void tenStartColoursAreTheOldOnes()
@@ -221,6 +221,34 @@ private Q_SLOTS:
         QCOMPARE(set.colourMap().value(u"start.flyout"_s).toString(), u"#2b2b2b"_s);
         QCOMPARE(set.colourMap().value(u"start.searchBox"_s).toString(), u"#14ffffff"_s);
         QCOMPARE(name(set, "start.search"), u"#1f1f1f"_s);
+
+        // Windows 10's own Start menu is dark in both modes, so its dark mode
+        // keeps those colours (T20).
+        const ColourSet tenDark = ColourSet::resolve(style, u"default"_s, u"dark"_s);
+        QVERIFY2(tenDark.isValid(), qPrintable(tenDark.errorString()));
+        QCOMPARE(tenDark.colourMap().value(u"start.background"_s).toString(), u"#e61f1f1f"_s);
+        QCOMPARE(name(tenDark, "start.text"), u"#ffffff"_s);
+    }
+
+    void elevenStartTurnsDark()
+    {
+        // T20: Windows 11's Start menu is white in light and #202020 in dark;
+        // the light values stay as they were (the formulas branch on `dark`).
+        const QJsonObject style = loadStyleDescription(u"11"_s);
+        const ColourSet light = ColourSet::resolve(style, u"default"_s, u"light"_s);
+        QVERIFY2(light.isValid(), qPrintable(light.errorString()));
+        QCOMPARE(name(light, "start.eleven.window"), u"#f3f3f3"_s);
+        QCOMPARE(name(light, "start.eleven.text"), u"#1b1b1b"_s);
+
+        const ColourSet dark = ColourSet::resolve(style, u"default"_s, u"dark"_s);
+        QVERIFY2(dark.isValid(), qPrintable(dark.errorString()));
+        QCOMPARE(name(dark, "start.eleven.window"), u"#202020"_s);
+        QCOMPARE(name(dark, "start.eleven.text"), u"#ffffff"_s);
+        QCOMPARE(name(dark, "start.eleven.muted"), u"#c5c5c5"_s);
+        QCOMPARE(name(dark, "start.eleven.card"), u"#2d2d2d"_s);
+        QCOMPARE(name(dark, "start.eleven.accent"), u"#4cc2ff"_s);
+        QCOMPARE(name(dark, "start.text"), u"#ffffff"_s);
+        QCOMPARE(name(dark, "start.search"), u"#1c1c1c"_s);
     }
 
     void aeroshellrcOverridesTheStyle()
