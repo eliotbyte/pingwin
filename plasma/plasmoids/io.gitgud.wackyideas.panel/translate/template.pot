@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 21:55+0300\n"
+"POT-Creation-Date: 2026-12-07 20:57+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -39,6 +39,18 @@ msgid "Start Task Manager"
 msgstr ""
 
 msgid "Task Manager"
+msgstr ""
+
+msgid "Hidden"
+msgstr ""
+
+msgid "Show search icon"
+msgstr ""
+
+msgid "Show search box"
+msgstr ""
+
+msgid "Show Task View button"
 msgstr ""
 
 msgid "Show desktop"
@@ -227,6 +239,12 @@ msgstr ""
 msgid "Apply"
 msgstr ""
 
+msgid "Search"
+msgstr ""
+
+msgid "Type here to search"
+msgstr ""
+
 msgid "Taskbar and Start Menu Properties"
 msgstr ""
 
@@ -297,6 +315,30 @@ msgid "Select which icons appear on the taskbar"
 msgstr ""
 
 msgid "The strip at the right end of the taskbar: a click shows the desktop."
+msgstr ""
+
+msgid "Taskbar items"
+msgstr ""
+
+msgid "Hide"
+msgstr ""
+
+msgid "Search icon only"
+msgstr ""
+
+msgid "Search icon and label"
+msgstr ""
+
+msgid "Search box"
+msgstr ""
+
+msgid "Search icon"
+msgstr ""
+
+msgid "Task view"
+msgstr ""
+
+msgid "All windows and desktops at once, as Win+Tab shows them."
 msgstr ""
 
 msgid "Taskbar location on screen"

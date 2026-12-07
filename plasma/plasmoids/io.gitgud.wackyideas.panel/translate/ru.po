@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 21:54+0300\n"
+"POT-Creation-Date: 2026-12-07 20:57+0300\n"
 "PO-Revision-Date: 2026-12-06 10:00+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -41,6 +41,18 @@ msgstr "Запустить &диспетчер задач"
 
 msgid "Task Manager"
 msgstr "&Диспетчер задач"
+
+msgid "Hidden"
+msgstr "Скрыто"
+
+msgid "Show search icon"
+msgstr "Показать значок поиска"
+
+msgid "Show search box"
+msgstr "Показать поле поиска"
+
+msgid "Show Task View button"
+msgstr "Показать кнопку Просмотра задач"
 
 msgid "Show desktop"
 msgstr "&Показать рабочий стол"
@@ -230,6 +242,12 @@ msgstr "Параметры по умолчанию"
 msgid "Apply"
 msgstr "Применить"
 
+msgid "Search"
+msgstr "Поиск"
+
+msgid "Type here to search"
+msgstr "Чтобы начать поиск, введите здесь"
+
 msgid "Taskbar and Start Menu Properties"
 msgstr "Свойства панели задач и меню «Пуск»"
 
@@ -301,6 +319,30 @@ msgstr "Выберите значки, которые отображаются �
 
 msgid "The strip at the right end of the taskbar: a click shows the desktop."
 msgstr "Полоса у правого края панели задач: нажатие показывает рабочий стол."
+
+msgid "Taskbar items"
+msgstr "Элементы панели задач"
+
+msgid "Hide"
+msgstr "Скрыть"
+
+msgid "Search icon only"
+msgstr "Только значок"
+
+msgid "Search icon and label"
+msgstr "Значок и метка"
+
+msgid "Search box"
+msgstr "Поле поиска"
+
+msgid "Search icon"
+msgstr "Значок поиска"
+
+msgid "Task view"
+msgstr "Представление задач"
+
+msgid "All windows and desktops at once, as Win+Tab shows them."
+msgstr "Все окна и рабочие столы сразу, как по Win+Tab."
 
 msgid "Taskbar location on screen"
 msgstr "Положение панели задач на экране"
