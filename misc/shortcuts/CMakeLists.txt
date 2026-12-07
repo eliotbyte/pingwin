@@ -1,11 +1,18 @@
-# The process behind Win+E and Ctrl+Shift+Esc (see AGENTS.md, "Keyboard
-# shortcuts"): KGlobalAccel only reads the [services] entries of
+# The process behind Win+E, Ctrl+Shift+Esc, Win+R and Alt+F4 (see AGENTS.md,
+# "Keyboard shortcuts"): KGlobalAccel only reads the [services] entries of
 # kglobalshortcutsrc at its start, so a running session needs a client that
-# holds those two shortcuts.
+# holds those shortcuts - and one that hands Alt+F4 to our KWin script.
 
 add_executable(aerothemeplasma-shortcuts aerothemeplasma-shortcuts.cpp)
-target_link_libraries(aerothemeplasma-shortcuts Qt6::Core Qt6::Gui KF6::GlobalAccel KF6::KIOGui)
+target_link_libraries(aerothemeplasma-shortcuts Qt6::Core Qt6::Gui Qt6::DBus KF6::GlobalAccel KF6::KIOGui)
 install(TARGETS aerothemeplasma-shortcuts ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 
 install(FILES aerothemeplasma-shortcuts.desktop DESTINATION ${KDE_INSTALL_DATADIR}/applications)
+install(FILES aeroshell-run.desktop DESTINATION ${KDE_INSTALL_DATADIR}/applications)
 install(FILES autostart/aerothemeplasma-shortcuts.desktop DESTINATION ${KDE_INSTALL_SYSCONFDIR}/xdg/autostart/)
+
+# Alt+F4 on the empty desktop (T15): the KWin script the client loads, and the
+# D-Bus service file that starts the shutdown window when it is not running.
+install(FILES ${CMAKE_SOURCE_DIR}/misc/kwin/aeroshell-alt-f4.js
+        DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/kwin)
+install(FILES org.aeroshell.Shutdown.service DESTINATION ${KDE_INSTALL_DATADIR}/dbus-1/services)

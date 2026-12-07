@@ -26,6 +26,12 @@
                 },
                 "services][org.kde.plasma-systemmonitor.desktop": {
                     "_launch": "none,none,System Monitor"
+                },
+                "services][aeroshell-run.desktop": {
+                    "_launch": "none,none,Run"
+                },
+                "services][org.kde.spectacle.desktop": {
+                    "RecordRegion": "Meta+Shift+R,Meta+Shift+R,Запустить или остановить запись области"
                 }
             }
         },

@@ -2,13 +2,18 @@
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 
-// Windows' two application shortcuts, owned by us because kglobalaccel only
+// Windows' application shortcuts, owned by us because kglobalaccel only
 // reads the [services] group of kglobalshortcutsrc when it starts: a style
 // applied in a running session cannot make it grab those. A client's
 // shortcuts are grabbed at any time, so this small autostarted process keeps
-// Win+E and Ctrl+Shift+Esc alive. See AGENTS.md, "Keyboard shortcuts".
+// Win+E, Ctrl+Shift+Esc and Win+R alive, and it hands Alt+F4 to our KWin
+// script (which closes a window or, on the desktop, opens the shutdown
+// window - T15). See AGENTS.md, "Keyboard shortcuts".
 
 #include <QAction>
+#include <QDBusArgument>
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <QGuiApplication>
 #include <QLockFile>
 #include <QStandardPaths>
@@ -21,8 +26,101 @@ using namespace Qt::StringLiterals;
 
 namespace
 {
-void addShortcut(QObject *parent, const QString &name, const QString &text,
-                 const QKeySequence &key, const QString &serviceId)
+const QStringList kWindowCloseAction{u"kwin"_s, u"Window Close"_s, u"Close Window"_s, QString()};
+// Plasma 6.8 gives Spectacle's "record a region" Meta+R by default, the key
+// Win+R needs (it keeps Meta+Shift+R). The entry in styles/*.json does the
+// same for the next login; this is for the session that is already running.
+const QStringList kSpectacleRecordAction{u"org.kde.spectacle.desktop"_s, u"RecordRegion"_s,
+                                         u"Spectacle"_s, u""_s};
+
+QList<int> shortcutOf(const QStringList &actionId)
+{
+    QDBusMessage call = QDBusMessage::createMethodCall(u"org.kde.kglobalaccel"_s, u"/kglobalaccel"_s,
+                                                       u"org.kde.KGlobalAccel"_s, u"shortcut"_s);
+    call.setArguments({actionId});
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(call);
+    if (reply.type() != QDBusMessage::ReplyMessage) {
+        return {};
+    }
+    return qdbus_cast<QList<int>>(reply.arguments().value(0));
+}
+
+bool kwinScriptLoaded(const QString &name)
+{
+    QDBusMessage call = QDBusMessage::createMethodCall(u"org.kde.KWin"_s, u"/Scripting"_s,
+                                                       u"org.kde.kwin.Scripting"_s, u"isScriptLoaded"_s);
+    call.setArguments({name});
+    const QDBusMessage reply = QDBusConnection::sessionBus().call(call);
+    return reply.type() == QDBusMessage::ReplyMessage && reply.arguments().value(0).toBool();
+}
+
+// Frees one key of another program's action, keeping the rest of its keys.
+void freeKey(const QStringList &actionId, int key)
+{
+    const QList<int> keys = shortcutOf(actionId);
+    if (!keys.contains(key)) {
+        return;
+    }
+    QList<int> remaining = keys;
+    remaining.removeAll(key);
+    QDBusMessage call = QDBusMessage::createMethodCall(u"org.kde.kglobalaccel"_s, u"/kglobalaccel"_s,
+                                                       u"org.kde.KGlobalAccel"_s, u"setForeignShortcut"_s);
+    call.setArguments({actionId, QVariant::fromValue(remaining)});
+    if (QDBusConnection::sessionBus().call(call).type() != QDBusMessage::ReplyMessage) {
+        qWarning() << "could not free a key of" << actionId.value(0) << actionId.value(1);
+    }
+}
+
+// Alt+F4 on the desktop (T15, KEY-036). KWin's "Window Close" action owns the
+// key, so KGlobalAccel can give it to nobody else; this moves that action to
+// Meta+Alt+F4 (still a way to close a window if our script is missing) and
+// loads the KWin script that closes the active window or, on the empty
+// desktop, opens the shutdown window.
+void installAltF4()
+{
+    const auto altF4 = int(Qt::ALT | Qt::Key_F4);
+    if (shortcutOf(kWindowCloseAction).contains(altF4)) {
+        QDBusMessage call = QDBusMessage::createMethodCall(u"org.kde.kglobalaccel"_s, u"/kglobalaccel"_s,
+                                                           u"org.kde.KGlobalAccel"_s, u"setForeignShortcut"_s);
+        call.setArguments({kWindowCloseAction,
+                           QVariant::fromValue(QList<int>{int(Qt::META | Qt::ALT | Qt::Key_F4)})});
+        if (QDBusConnection::sessionBus().call(call).type() != QDBusMessage::ReplyMessage) {
+            qWarning() << "could not move Window Close off Alt+F4";
+        }
+    }
+
+    const QString script = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
+                                                  u"aeroshell/kwin/aeroshell-alt-f4.js"_s);
+    if (script.isEmpty()) {
+        qWarning() << "aeroshell-alt-f4.js not found, Alt+F4 does not open the shutdown window";
+        return;
+    }
+    const QString name = u"aeroshell-alt-f4"_s;
+    // An apply starts this program again: replace the script it loaded before.
+    if (kwinScriptLoaded(name)) {
+        QDBusMessage unload = QDBusMessage::createMethodCall(u"org.kde.KWin"_s, u"/Scripting"_s,
+                                                             u"org.kde.kwin.Scripting"_s, u"unloadScript"_s);
+        unload.setArguments({name});
+        QDBusConnection::sessionBus().call(unload);
+    }
+    QDBusMessage load = QDBusMessage::createMethodCall(u"org.kde.KWin"_s, u"/Scripting"_s,
+                                                       u"org.kde.kwin.Scripting"_s, u"loadScript"_s);
+    load.setArguments({script, name});
+    if (QDBusConnection::sessionBus().call(load).type() != QDBusMessage::ReplyMessage) {
+        qWarning() << "could not load the Alt+F4 script";
+        return;
+    }
+    QDBusMessage start = QDBusMessage::createMethodCall(u"org.kde.KWin"_s, u"/Scripting"_s,
+                                                        u"org.kde.kwin.Scripting"_s, u"start"_s);
+    QDBusConnection::sessionBus().call(start);
+    // KWin's own action now shows it under Meta+Alt+F4 whatever this returns.
+    if (!kwinScriptLoaded(name)) {
+        qWarning() << "the Alt+F4 script did not stay loaded";
+    }
+}
+
+QAction *addShortcut(QObject *parent, const QString &name, const QString &text,
+                     const QKeySequence &key, const QString &serviceId)
 {
     auto *action = new QAction(text, parent);
     action->setObjectName(name);
@@ -50,6 +148,7 @@ void addShortcut(QObject *parent, const QString &name, const QString &text,
     if (!KGlobalAccel::setGlobalShortcut(action, key)) {
         qWarning() << "shortcut" << key.toString() << "is taken," << serviceId << "not bound";
     }
+    return action;
 }
 } // namespace
 
@@ -79,11 +178,20 @@ int main(int argc, char **argv)
     }
 
     // Names per the Russian Windows wording (glossary.md): File Explorer ->
-    // Проводник, Task Manager -> Диспетчер задач.
+    // Проводник, Task Manager -> Диспетчер задач, Run -> Выполнить.
     addShortcut(&app, u"open-file-manager"_s, u"Проводник"_s,
                 QKeySequence(Qt::META | Qt::Key_E), u"org.kde.dolphin.desktop"_s);
     addShortcut(&app, u"open-task-manager"_s, u"Диспетчер задач"_s,
                 QKeySequence(Qt::CTRL | Qt::SHIFT | Qt::Key_Escape), u"org.kde.plasma-systemmonitor.desktop"_s);
+    QAction *runAction = addShortcut(&app, u"open-run-dialog"_s, u"Выполнить"_s,
+                                     QKeySequence(Qt::META | Qt::Key_R), u"aeroshell-run.desktop"_s);
+
+    // Win+R: Spectacle holds Meta+R until it is asked to let go.
+    freeKey(kSpectacleRecordAction, int(Qt::META | Qt::Key_R));
+    // Our own action was registered above while the key was still taken.
+    KGlobalAccel::setGlobalShortcut(runAction, QKeySequence(Qt::META | Qt::Key_R));
+
+    installAltF4();
 
     return app.exec();
 }
