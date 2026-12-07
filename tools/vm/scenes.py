@@ -181,6 +181,20 @@ def set_start_places(name, entries):
     PLACES["written"] = True
 
 
+# T45: the XP Start button's face - Windows' word on it, or the flag alone.
+FACE = {"written": False}
+
+
+def set_start_face(name, face):
+    """The XP button's face ("label" or "flag"), through the applet's config
+    map - what the settings window's "Start button" radios write on Apply."""
+    plasma(name, 'panels()[0].widgets().forEach(function (w) { '
+                 'if (w.type === "io.gitgud.wackyideas.SevenStart") { '
+                 'w.currentConfigGroup = ["General"]; '
+                 'w.writeConfig("startButtonFace", "%s"); } });' % face)
+    FACE["written"] = True
+
+
 def restart_shell(name):
     ssh(name, "systemctl --user reset-failed plasma-plasmashell.service; "
               "systemctl --user restart plasma-plasmashell.service", check=False)
@@ -732,6 +746,15 @@ def start_places_classic(q, scr):
     time.sleep(2.0)
 
 
+def start_flag_only(q, scr):
+    """T45: the narrow XP button with only the flag on it, after a shell
+    restart (the setting has to stick, not only redraw)."""
+    if not FACE["written"]:
+        set_start_face(VM["name"], "flag")
+        restart_shell(VM["name"])
+    time.sleep(1.5)
+
+
 def start_button(q, scr):
     """ST-019: a picture of the user's own on the Start button. The key is
     written once per run and left in place: every style after this one applies
@@ -1031,6 +1054,53 @@ def task_button(q, scr, shift=False):
     time.sleep(1.0)
 
 
+def window_menu(q, scr):
+    """Alt+Space: Windows' window menu at the window's top-left corner, wholly
+    on the screen (KEY-037).
+
+    The menu is the system's: a program that binds Alt+Space itself would take
+    the key first (Kate's quick open does), so the explorer is the window here.
+    """
+    open_dolphin()
+    q.click(scr[0] // 2, scr[1] // 3, scr)
+    time.sleep(0.6)
+    q.key("alt", "spc")
+    time.sleep(1.2)
+
+
+# notify-send is not installed on the stand, so the call goes through dbus
+# directly: the same org.freedesktop.Notifications.Notify a program makes.
+NOTIFY_SCRIPT = """import dbus, sys
+bus = dbus.SessionBus()
+i = dbus.Interface(bus.get_object("org.freedesktop.Notifications",
+                                  "/org/freedesktop/Notifications"),
+                   "org.freedesktop.Notifications")
+i.Notify(sys.argv[1], 0, "", sys.argv[2], "", [], {}, -1, timeout=10)
+"""
+
+
+def notification_popup(q, scr):
+    """A notification in the screen's bottom right corner (NOTIF-001)."""
+    ssh(VM["name"], "cat > /tmp/atp-notify.py <<'ATPPY'\n" + NOTIFY_SCRIPT
+        + "ATPPY\npython3 /tmp/atp-notify.py 'Проверка' 'Текст'")
+    time.sleep(1.2)
+
+
+def save_dialog(q, scr):
+    """A program's "Save as" dialog, wholly on the screen (DLG-FILE-001).
+
+    Kate, because it is installed on the stand and its dialog is the KDE
+    frameworks' one every program gets.
+    """
+    ssh(VM["name"], "pkill -x kate; (setsid kate >/dev/null 2>&1 &)", check=False)
+    time.sleep(6)
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+    q.key("ctrl", "n")
+    time.sleep(1.2)
+    q.key("ctrl", "shift", "s")
+    time.sleep(2.5)
+
+
 def task_menu(q, scr):
     task_button(q, scr)
 
@@ -1155,6 +1225,7 @@ SCENES = {
     "start-places-hidden": start_places_hidden,
     "start-places-classic": start_places_classic,
     "start-button": start_button,
+    "start-flag-only": start_flag_only,
     "start-key": start_key,
     "start-type": start_type,
     "start-search": start_search,
@@ -1169,6 +1240,9 @@ SCENES = {
     "explorer-close": explorer_close,
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
+    "window-menu": window_menu,
+    "notification-popup": notification_popup,
+    "save-dialog": save_dialog,
     "login": login,
     "shell-restart": shell_restart,
     "usb": usb,
@@ -1296,6 +1370,10 @@ def main():
                 # (and every other scene) starts from the style's own set.
                 if PLACES["written"]:
                     set_start_places(a.name, [])
+                if FACE["written"]:
+                    set_start_face(a.name, "label")
+                    restart_shell(a.name)
+                    FACE["written"] = False
                 # And so does the colour: the accent of the next scene (and the
                 # next style) is the style's own again (T32, STY-022).
                 if COLOUR["written"]:

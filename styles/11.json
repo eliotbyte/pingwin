@@ -13,7 +13,8 @@
         "shortcuts": {
             "kglobalshortcutsrc": {
                 "kwin": {
-                    "Show Desktop": "Meta+D,Meta+D,Show the desktop"
+                    "Show Desktop": "Meta+D,Meta+D,Show the desktop",
+                    "Window Operations Menu": "Alt+Space,Alt+Space,Меню окна"
                 },
                 "ksmserver": {
                     "Lock Session": "Meta+L,Meta+L,Lock the session"

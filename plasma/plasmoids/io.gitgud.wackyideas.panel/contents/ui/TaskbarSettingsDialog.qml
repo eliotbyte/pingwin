@@ -87,6 +87,8 @@ Window {
     // user's. The key is never written by the style's applyer (STY-022).
     property bool startButtonCustom: false
     property string startButtonImage: ""
+    // T45: the XP button's face - Windows' word on it, or the flag alone.
+    property bool startFlagOnly: false
     property bool startCentred: false
     property int panelHeight: 40
     property bool hideInactive: true
@@ -134,6 +136,7 @@ Window {
                 || startPowerAction !== was.startPowerAction
                 || startButtonCustom !== was.startButtonCustom
                 || startButtonImage !== was.startButtonImage
+                || startFlagOnly !== was.startFlagOnly
                 || JSON.stringify(startPlaceModes) !== JSON.stringify(was.startPlaceModes)
                 || startPlacesWritten !== was.startPlacesWritten
                 || hideInactive !== was.hideInactive
@@ -162,6 +165,7 @@ Window {
             startPlacesWritten: startPlacesWritten,
             startButtonCustom: startButtonCustom,
             startButtonImage: startButtonImage,
+            startFlagOnly: startFlagOnly,
             hideInactive: hideInactive,
             showDesktopButton: showDesktopButton,
             taskbarSearch: taskbarSearch,
@@ -290,6 +294,7 @@ Window {
         startButtonImage = start && start.customButtonImage !== undefined && start.customButtonImage !== null
             ? start.customButtonImage.toString() : "";
         startButtonCustom = startButtonImage.length > 0 && start.useCustomButtonImage !== false;
+        startFlagOnly = start && start.startButtonFace === "flag";
         const power = start ? start.startPowerAction : "";
         startPowerAction = ["shutdown", "reboot", "suspend", "logout", "lock"].indexOf(power) >= 0
             ? power : "shutdown";
@@ -341,6 +346,7 @@ Window {
             start.startPlaces = places;
             start.customButtonImage = startButtonCustom ? startButtonImage : "";
             start.useCustomButtonImage = startButtonCustom;
+            start.startButtonFace = startFlagOnly ? "flag" : "label";
             start.writeConfig();
         }
         const tray = trayConfig();
@@ -401,6 +407,7 @@ Window {
         startPlaceModes = ({});
         startButtonCustom = false;
         startButtonImage = "";
+        startFlagOnly = false;
         if (loader.item && loader.item.sync) {
             loader.item.sync();
         }

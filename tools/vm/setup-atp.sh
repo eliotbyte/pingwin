@@ -60,6 +60,9 @@ deps() {
         qt6-base-private-dev qt6-declarative-private-dev qt6-wayland-dev qt6-wayland-private-dev libkf6package-dev libkf6config-dev
         qt6-declarative-dev libksysguard-dev libplasmaactivitiesstats-dev libkf6service-dev libkf6windowsystem-dev libdrm-dev
         wayland-protocols qt-style-kvantum cabextract
+        # notify-send: the notification scenes and NOTIF-001's check use it, and
+        # a bare Kubuntu/neon image has no libnotify's program.
+        libnotify-bin
     )
     declare -A ALT=(
         [libplasma5support6]=plasma5support [libplasma5support-dev]=plasma5support-dev

@@ -147,6 +147,11 @@
       <default></default>
     </entry>
 
+    <entry name="startButtonFace" type="String">
+      <label>The face of the XP Start button: "label" is Windows' own green button with the word on it, "flag" the same button narrow with only the flag (T45).</label>
+      <default>label</default>
+    </entry>
+
     <entry name="sidePanelVisibility" type="String">
       <default>{"Home directory":1,"Documents":1,"Pictures":1,"Music":1,"Computer":1,"Control Panel":1,"Devices and Printers":1,"Default Programs":1,"Help and Support":1}</default>
     </entry>

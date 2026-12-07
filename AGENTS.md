@@ -53,6 +53,16 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   cannot take a shot. The guest is fine over ssh. Restart the VM (`sudo systemctl poweroff`
   in it, then `tools/vm/run.sh NAME --headless`) - a dead chardev does not come back on a
   guest reboot.
+- KWin's **Zoom effect** is the stand's most convincing fake bug (T44). A test of Win+"+"
+  (KEY-033) turns it on and it stays on screen *and in the config*
+  (`kwinrc [Effect-zoom] InitialZoom=1.44`): the whole desktop is drawn 1.44x larger, the
+  bottom of the screen (the panel) falls off it, every dialog and menu appears where its
+  window is not, and clicks land on another row of it. That is what "the Start menu's items
+  do nothing", "Start is cut at the top", "the window menu is off the left edge" and "the
+  save dialog hangs off the right edge" in T40's audit were. Read `InitialZoom` in kwinrc
+  before believing such a report; `qdbus6 org.kde.KWin /Effects
+  org.kde.kwin.Effects.unloadEffect zoom` puts the screen back at once, and
+  `kwriteconfig6 --file kwinrc --group Plugins --key zoomEnabled false` keeps it off.
 - A locked neon screen: `sudo loginctl unlock-sessions` over ssh (`session` turns autolock
   off for the future).
 - Windows 10 Setup refuses any answer file without a product key, even one that only sets
@@ -62,6 +72,10 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
 - Windows shots are 1024x768 (the basic display driver offers no 1366x768): same height as
   the stand. Widgets are switched off in `win11` (policy `AllowNewsAndInterests=0`): their
   news feed got into the scenes.
+- `vmctl.py`/`qmp.py` take **QEMU qcodes**, not key names: the Meta key is `meta_l`, space is
+  `spc`, PrtScn is `sysrq` (`space` and `print` are rejected with "Parameter 'data' does not
+  accept value"). A tap is press+release at once, so a switcher that lives only while Alt is
+  held (Alt+Tab) cannot be photographed with a plain `key`.
 
 ## Where things get built
 
@@ -181,8 +195,27 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   commented out by hand; a real fix is to vendor the component or guard it per version.
 - The XP face of Start is `XpStart.qml`: the Luna button art is the three `Window::StartButton`
   frames from `luna.msstyles` (`contents/ui/images/start-*.png`, 99x33, BorderImage), with the
-  white XP flag icon and the italic "start" drawn on top. `tools/decorations/build_startbutton.py`
-  writes those three PNGs from `research/xp/luna-blue/images/BLUE_STARTBUTTON_BMP.png`.
+  flag of explorer.exe **BITMAP 143** (25x20, 32-bit, alpha in the fourth byte, not
+  premultiplied - not the icon theme's `start-here`, which is a redrawing) 10 px from the left
+  edge and vertically centred, and the italic "start" 36 px in (1 px after the flag, as XP has
+  them). `tools/decorations/build_startbutton.py` writes those three PNGs from
+  `research/xp/luna-blue/images/BLUE_STARTBUTTON_BMP.png`; `tools/decorations/build_startflag.py`
+  writes `images/flag*.png` from `research/xp/assets/explorer/143.png`: `flag.png` is the bitmap
+  itself (pixel for pixel), and @1.25x/@1.5x/@2x are its panes traced and drawn again at that
+  size - XP has no larger copy of this drawing (shell32/msgina/logonui have none; winbrand's
+  275x174 logo is a different, glossy 3D one), so a screen ratio is never a blow-up of the
+  25x20 raster. `tools/vm/flagcheck.py NAME` checks the flag on the stand against the bitmap
+  (0 differing pixels at 100 %, and at 200 %).
+- **`Screen.devicePixelRatio` lies on this stand**: at a 125 % scale (a 1093 px logical screen)
+  it says 2 while the panel is drawn at 1.25, so a @2x flag was squeezed into half its pixels
+  and the flag came out soft. Read the ratio from the window - `root.Window.window.devicePixelRatio`,
+  as `Panel.qml` and `FolderItemDelegate.qml` do - and give the Image its raster's size in device
+  pixels divided by the ratio (`Math.round(25 * ratio) / ratio`), so the raster is drawn one
+  pixel to one. At 125 % the panel's own 30 px button sits at a fractional device y, hence
+  `snapped()` in `XpStart.qml`; 200 % is exact either way.
+- "Flag only" (T45) is the same Luna face cut down to 6 + 25 + 52 px with the flag centred,
+  written by the settings window's "Start button" group into SevenStart's `startButtonFace`
+  ("label" is Windows' own, with the word). It reaches the button as `startButtonFlagOnly`.
 - Since T16 the word is `i18nc("Label of the Windows XP Start button, lowercase as in Windows",
   "start")` (Windows' explorer.exe string 578; Russian `пуск`) and the button's width follows it,
   as in Windows: the BorderImage keeps the theme's `SIZINGMARGINS` 6 px left and 52 right and
@@ -448,9 +481,11 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   and icons, a 5 px Show Desktop strip; 11 - `FlatTaskButton.qml` (40 px rounded plate, pill),
   Start and tasks centred, one tray row, an 8 px strip. Labels, grouping and the Aero glow are
   `apply.tasks` in `styles/*.json` (T21).
-- The Start buttons are part of it: XP's flag is the colour `start-here` of the XPLuna icon
-  theme (not a white silhouette); 7's orb frame is 1.35 x the panel's thickness (54 px, the
-  texture's own size, the sphere 38, as tall as the taskbar - T36) - `buttonWidthOverride` in
+- The Start buttons are part of it: XP's flag is BITMAP 143 of explorer.exe (see "XP Start
+  menu"), drawn as `images/flag*.png` at the button's own 25x20 and not the icon theme's
+  `start-here` (a redrawing, not a white silhouette); 7's orb frame is 1.35 x the panel's
+  thickness (54 px, the texture's own size, the sphere 38, as tall as the taskbar - T36) -
+  `buttonWidthOverride` in
   SevenStart's `CompactRepresentation.qml`. Task labels have an explicit colour per style: the
   inherited theme colour in the XP panel came out black or white from one shell start to the
   next.

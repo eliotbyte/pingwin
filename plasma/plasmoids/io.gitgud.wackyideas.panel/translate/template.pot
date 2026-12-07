@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:57+0300\n"
+"POT-Creation-Date: 2026-12-07 22:56+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -215,6 +215,12 @@ msgstr ""
 msgid "Browse..."
 msgstr ""
 
+msgid "With the word"
+msgstr ""
+
+msgid "Flag only"
+msgstr ""
+
 msgid "Power button action"
 msgstr ""
 
@@ -293,30 +299,6 @@ msgctxt "Switch off, as Windows 10 writes it"
 msgid "Off"
 msgstr ""
 
-msgid "Prevents moving or resizing the taskbar."
-msgstr ""
-
-msgid "Automatically hide the taskbar in desktop mode"
-msgstr ""
-
-msgid "The taskbar comes out when the pointer reaches the screen's edge."
-msgstr ""
-
-msgid "Use small taskbar buttons"
-msgstr ""
-
-msgid "Makes the taskbar lower and the buttons smaller."
-msgstr ""
-
-msgid "Select which icons appear in the notification area."
-msgstr ""
-
-msgid "Select which icons appear on the taskbar"
-msgstr ""
-
-msgid "The strip at the right end of the taskbar: a click shows the desktop."
-msgstr ""
-
 msgid "Taskbar items"
 msgstr ""
 
@@ -339,6 +321,30 @@ msgid "Task view"
 msgstr ""
 
 msgid "All windows and desktops at once, as Win+Tab shows them."
+msgstr ""
+
+msgid "Prevents moving or resizing the taskbar."
+msgstr ""
+
+msgid "Automatically hide the taskbar in desktop mode"
+msgstr ""
+
+msgid "The taskbar comes out when the pointer reaches the screen's edge."
+msgstr ""
+
+msgid "Use small taskbar buttons"
+msgstr ""
+
+msgid "Makes the taskbar lower and the buttons smaller."
+msgstr ""
+
+msgid "Select which icons appear in the notification area."
+msgstr ""
+
+msgid "Select which icons appear on the taskbar"
+msgstr ""
+
+msgid "The strip at the right end of the taskbar: a click shows the desktop."
 msgstr ""
 
 msgid "Taskbar location on screen"

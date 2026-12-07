@@ -23,6 +23,9 @@ Item {
 
     property string text: ""
     property bool separator: false
+    // The row the keyboard is on (StartMenu.qml): Windows highlights the row
+    // the arrows moved to, and Enter opens it.
+    property bool current: false
 
     // The colours of the jump list (TasksMenu.qml), from the style: a light
     // menu with black text in the light styles, and in a dark one (XP's night
@@ -53,7 +56,7 @@ Item {
     // invisible on the white dialog), and the dialog's palette is the app's.
     Rectangle {
         anchors.fill: parent
-        visible: !row.separator && mouse.containsMouse
+        visible: !row.separator && (mouse.containsMouse || row.current)
         color: row.highlightColor
     }
 
