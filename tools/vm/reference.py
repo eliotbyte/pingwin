@@ -151,6 +151,10 @@ def explorer_newfolder(q, scr, vm):
     keeps it if the name is not changed - the reference VM ends up with one
     more "Новая папка" in its home folder, nothing else."""
     explorer(q, scr, vm)
+    # Explorer's view has to have the focus; a click into it also moves the
+    # pointer away from the tabs, where the new folder's row would come up
+    q.click(scr[0] // 2, scr[1] * 2 // 3, scr)
+    time.sleep(0.5)
     q.key("ctrl", "shift", "n")
     time.sleep(1.5)
 
