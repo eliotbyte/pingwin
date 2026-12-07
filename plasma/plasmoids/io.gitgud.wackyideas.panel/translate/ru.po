@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-06 21:54+0300\n"
+"POT-Creation-Date: 2026-12-07 21:51+0300\n"
 "PO-Revision-Date: 2026-12-06 10:00+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -205,6 +205,12 @@ msgstr "Своя картинка..."
 
 msgid "Browse..."
 msgstr "Обзор..."
+
+msgid "With the word"
+msgstr "С надписью"
+
+msgid "Flag only"
+msgstr "Только флажок"
 
 msgid "Power button action"
 msgstr "Действие кнопки питания"

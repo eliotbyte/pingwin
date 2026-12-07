@@ -106,6 +106,8 @@ Item {
         powerBox.currentIndex = powerIndex(dialog.startPowerAction);
         styleButtonRadio.checked = !dialog.startButtonCustom;
         ownButtonRadio.checked = dialog.startButtonCustom;
+        labelFaceRadio.checked = !dialog.startFlagOnly;
+        flagFaceRadio.checked = dialog.startFlagOnly;
         buttonPreview.source = dialog.startButtonCustom ? dialog.startButtonImage : "";
         locationBox.currentIndex = locationIndex(dialog.panelLocation);
         buttonsBox.currentIndex = !dialog.grouping ? 2 : (dialog.labels ? 1 : 0);
@@ -774,6 +776,33 @@ Item {
                                 height: 24
                                 fillMode: Image.PreserveAspectFit
                                 asynchronous: true
+                            }
+                        }
+
+                        // T45: Windows' own face carries the word; the same
+                        // Luna button is made narrow with only the flag for
+                        // those who want it. XP is the style with that button,
+                        // so 7 does not show the choice.
+                        RowLayout {
+                            visible: !view.seven
+                            spacing: Kirigami.Units.largeSpacing
+                            Radio {
+                                id: labelFaceRadio
+                                name: i18n("With the word")
+                                onClicked: {
+                                    view.dialog.startFlagOnly = false;
+                                    labelFaceRadio.checked = true;
+                                    flagFaceRadio.checked = false;
+                                }
+                            }
+                            Radio {
+                                id: flagFaceRadio
+                                name: i18n("Flag only")
+                                onClicked: {
+                                    view.dialog.startFlagOnly = true;
+                                    labelFaceRadio.checked = false;
+                                    flagFaceRadio.checked = true;
+                                }
                             }
                         }
                     }

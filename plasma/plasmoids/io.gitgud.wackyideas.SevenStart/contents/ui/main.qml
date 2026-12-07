@@ -194,6 +194,11 @@ PlasmoidItem {
                 && image !== null && image.toString().length > 0) ? image.toString() : "";
     }
 
+    // T45: the XP Start button's face. Windows' own is the green button with
+    // the word on it; the narrow flag-only one is the same button for those
+    // who want it (the settings window's "Start button" group writes the key).
+    readonly property bool startButtonFlagOnly: Plasmoid.configuration.startButtonFace === "flag"
+
     Sessions.SessionManagement { id: appletSession }
 
     // T23: updates PackageKit has ready for the next boot. Every power menu
