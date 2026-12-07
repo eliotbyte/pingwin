@@ -304,6 +304,7 @@
             "start.seven.sectionLine": "start.flyoutBorder",
             "start.seven.newHighlight": "mix(start.background, start.tile, 0.35)",
             "start.seven.window": "start.search",
+            "start.seven.glassTint": "start.tile",
             "start.seven.itemHover": "start.stripHover",
             "start.seven.itemSelected": "start.rowSelected",
             "start.seven.dragIndicator": "start.muted",

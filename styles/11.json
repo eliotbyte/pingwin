@@ -304,6 +304,7 @@
             "start.seven.sectionLine": "#e5e5e5",
             "start.seven.newHighlight": "#ffe599",
             "start.seven.window": "#ffffff",
+            "start.seven.glassTint": "start.tile",
             "start.seven.itemHover": "alpha(#1b1b1b, 0.05)",
             "start.seven.itemSelected": "alpha(#1b1b1b, 0.08)",
             "start.seven.dragIndicator": "#ababab",
