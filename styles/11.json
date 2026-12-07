@@ -22,10 +22,10 @@
                     "activate application launcher": "Meta\tAlt+F1\tCtrl+Esc,Meta\tAlt+F1,Вызвать меню «Пуск»"
                 },
                 "services][org.kde.dolphin.desktop": {
-                    "_launch": "Meta+E,none,Home Folder"
+                    "_launch": "none,none,Home Folder"
                 },
                 "services][org.kde.plasma-systemmonitor.desktop": {
-                    "_launch": "Ctrl+Shift+Esc,none,System Monitor"
+                    "_launch": "none,none,System Monitor"
                 }
             }
         },
