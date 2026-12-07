@@ -183,6 +183,18 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   frames from `luna.msstyles` (`contents/ui/images/start-*.png`, 99x33, BorderImage), with the
   white XP flag icon and the italic "start" drawn on top. `tools/decorations/build_startbutton.py`
   writes those three PNGs from `research/xp/luna-blue/images/BLUE_STARTBUTTON_BMP.png`.
+- Since T16 the word is `i18nc("Label of the Windows XP Start button, lowercase as in Windows",
+  "start")` (Windows' explorer.exe string 578; Russian `пуск`) and the button's width follows it,
+  as in Windows: the BorderImage keeps the theme's `SIZINGMARGINS` 6 px left and 52 right and
+  stretches the middle, and `buttonWidth` is 55 px of padding plus a `TextMetrics` advance. **Qt's
+  advance is not `QFontMetricsF`'s**: there is no real bold Franklin Gothic, so the synthetic bold
+  is in it (about a pixel a letter), and English "start" advances 44 px where `QFontMetricsF` on
+  the host says 38 - that is why the padding is 55 and not the theme's 59. **English "start" must
+  keep the picture's 99 px**: the accepted `panel-xp-*` goldens are shot with it. The width reaches
+  the applet through `startWidth` in `CompactRepresentation.qml` (its `Layout.minimumWidth` and
+  `maximumWidth`), so the task buttons shift by the difference; `panelcheck.py` then reports the
+  XP strips as CHANGED (about 2 %, the button and the shifted first task), which is expected here
+  and only here.
 - Luna's `StartButton` bitmap is a copy of the taskbar: its **last two rows are the blue strip
   below the button**, not the button. Drawn as they come, they put a 2 px panel-coloured fringe
   under the green face and it stopped 2 px above the screen's bottom edge (T35, the corner click
