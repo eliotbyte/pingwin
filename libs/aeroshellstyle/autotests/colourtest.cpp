@@ -215,7 +215,10 @@ private Q_SLOTS:
         QCOMPARE(name(set, "start.muted"), u"#a0a0a0"_s);
         QCOMPARE(name(set, "start.tile"), u"#0078d7"_s);
         QCOMPARE(set.colourMap().value(u"start.hover"_s).toString(), u"#2affffff"_s);
-        QCOMPARE(set.colourMap().value(u"start.flyout"_s).toString(), u"#f22b2b2b"_s);
+        // Opaque since T23's second round: Windows 10's power flyout is a dark
+        // acrylic without a see-through, and the list's rows read through the
+        // old 0.95 one.
+        QCOMPARE(set.colourMap().value(u"start.flyout"_s).toString(), u"#2b2b2b"_s);
         QCOMPARE(set.colourMap().value(u"start.searchBox"_s).toString(), u"#14ffffff"_s);
         QCOMPARE(name(set, "start.search"), u"#1f1f1f"_s);
     }

@@ -225,7 +225,7 @@
             "start.rowSelected": "alpha(start.text, 0.14)",
             "start.stripHover": "alpha(start.text, 0.08)",
             "start.stripBorder": "alpha(start.text, 0.06)",
-            "start.flyout": "alpha(#2b2b2b, 0.95)",
+            "start.flyout": "#2b2b2b",
             "start.flyoutBorder": "alpha(start.text, 0.12)",
             "start.searchBox": "alpha(start.text, 0.08)",
             "start.searchBorder": "alpha(start.text, 0.25)",
