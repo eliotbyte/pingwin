@@ -466,18 +466,25 @@ def set_updates(name, on):
     time.sleep(1.2)
 
 
-def open_power_menu(q, scr):
+def open_power_menu(q, scr, updates=False):
     """Open the style's own power list, wherever that style keeps it.
 
-    XP has no separate list: its two extra items stand in the Start menu's
-    footer. 7 opens the list from the arrow beside its power button (on hover),
-    10 from the arrow beside the power row of the strip, 11 from the arrow
-    beside the power button at the foot of the window.
+    XP has no separate list: with updates prepared its "Выключение" opens
+    Windows XP's own "Выключить компьютер" window, whose Turn Off button then
+    carries "Установка обновлений и выключение"; without them the button shuts
+    the computer down at once, so the shot is the menu itself. 7 opens the list
+    from the arrow beside its power button (on hover), 10 from the arrow beside
+    the power row of the strip, 11 from the arrow beside the power button at the
+    foot of the window.
     """
     family = PANEL.get("family")
     start(q, scr)
     time.sleep(1.6)
-    if family == "7":
+    if family == "xp" and updates:
+        # The footer's Turn Off button, the second of its two.
+        q.click(330, 718, scr)
+        time.sleep(1.6)
+    elif family == "7":
         q.move(408, 691, scr)
         time.sleep(2.0)
     elif family == "10":
@@ -493,9 +500,10 @@ def open_power_menu(q, scr):
 
 def power_menu(q, scr):
     """The power menu while PackageKit has updates prepared for the next boot:
-    "Обновить и завершить работу" and "Обновить и перезагрузить" (T23)."""
+    "Обновить и завершить работу" and "Обновить и перезагрузить" (T23); in XP
+    the "Выключить компьютер" window with its update caption."""
     set_updates(VM["name"], True)
-    open_power_menu(q, scr)
+    open_power_menu(q, scr, updates=True)
 
 
 def power_menu_plain(q, scr):
@@ -1243,6 +1251,14 @@ def main():
                 # The prepared updates belong to the T23 scene that set them.
                 if scene in ("power-menu", "power-menu-plain"):
                     set_updates(a.name, False)
+                    # Discover's notifier reads the prepared update as "updates
+                    # are ready" and keeps its tray icon after the file is gone,
+                    # until it looks again (hours later). A restarted notifier
+                    # has a clean tray, so panelcheck still sees the taskbar's
+                    # own look rather than this scene's leftovers.
+                    ssh(a.name, "systemctl --user restart "
+                                "app-org.kde.discover.notifier@autostart.service", check=False)
+                    time.sleep(6)
 
             if LAYOUT["layout"] != "auto":
                 set_start_layout(a.name, "auto")
