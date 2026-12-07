@@ -548,8 +548,11 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     } else if (wantsScale && display.valid) {
         if (display.scale == 1.0 && display.logicalWidth() > minWidth) {
             QString number = QString::number(wantedScale, 'g', 4);
-            plan.actions << write(u"aeroshellrc"_s, u"Display"_s, u"ScaledByStyle"_s, display.output);
+            // The mark after the call: a kscreen-doctor that is missing or
+            // refuses leaves the screen as it was, and nothing claims a style
+            // scaled it.
             plan.actions << run(u"kscreen-doctor"_s, {u"output.%1.scale.%2"_s.arg(display.output, number)});
+            plan.actions << write(u"aeroshellrc"_s, u"Display"_s, u"ScaledByStyle"_s, display.output);
         }
     } else if (!wantsScale && display.valid && !display.scaledByStyle.isEmpty()) {
         plan.actions << run(u"kscreen-doctor"_s, {u"output.%1.scale.1"_s.arg(display.scaledByStyle)});
