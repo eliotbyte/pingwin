@@ -23,7 +23,7 @@ MenuSeparator {
             x: 4
             width: parent.width - 8
             height: 1
-            color: MenuStyle.separator(Style.family)
+            color: MenuStyle.separator(Style.family, Style.dark)
         }
     }
 }

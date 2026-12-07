@@ -11,7 +11,14 @@
 // matches the menus of Qt programs of its style; XP's are Luna's own (a white
 // face, a beige border, the blue selection of Luna's menus).
 
-function background(family) {
+// `dark` is the style's mode. Only style 7 has a dark menu so far (T19):
+// its colours follow the same `chrome` tokens as its Qt menus.
+function backgrounds(family, dark) {
+    return dark && family === "7";
+}
+
+function background(family, dark) {
+    if (backgrounds(family, dark)) return "#2b2b30";
     switch (family) {
     case "xp": return "#ffffff";
     case "7": return "#f0f4f9";
@@ -21,7 +28,8 @@ function background(family) {
     return "#f2f2f2";
 }
 
-function border(family) {
+function border(family, dark) {
+    if (backgrounds(family, dark)) return "#4a4a50";
     switch (family) {
     case "xp": return "#aca899";
     case "7": return "#a0b4c8";
@@ -31,7 +39,8 @@ function border(family) {
     return "#c5c5c5";
 }
 
-function separator(family) {
+function separator(family, dark) {
+    if (backgrounds(family, dark)) return "#4a4a50";
     switch (family) {
     case "xp": return "#d3d3d3";
     case "7": return "#c5d7e8";
@@ -41,7 +50,8 @@ function separator(family) {
     return "#d0d0d0";
 }
 
-function selected(family) {
+function selected(family, dark) {
+    if (backgrounds(family, dark)) return "#3399ff";
     switch (family) {
     case "xp": return "#316ac5";
     case "7": return "#cce8ff";
@@ -58,14 +68,16 @@ function submenuArrow(family) {
 }
 
 // Luna's selection is blue, so its text turns white; the others stay black.
-function selectedText(family) {
+function selectedText(family, dark) {
+    if (backgrounds(family, dark)) return "#ffffff";
     return family === "xp" ? "#ffffff" : "#000000";
 }
 
-function text(family) {
-    return "#000000";
+function text(family, dark) {
+    return backgrounds(family, dark) ? "#f0f0f0" : "#000000";
 }
 
-function disabled(family) {
+function disabled(family, dark) {
+    if (backgrounds(family, dark)) return "#7a7a80";
     return family === "xp" ? "#aca899" : "#6d6d6d";
 }

@@ -25,8 +25,8 @@ Menu {
     delegate: DesktopMenuItem {}
 
     background: Rectangle {
-        color: MenuStyle.background(Style.family)
+        color: MenuStyle.background(Style.family, Style.dark)
         border.width: 1
-        border.color: MenuStyle.border(Style.family)
+        border.color: MenuStyle.border(Style.family, Style.dark)
     }
 }

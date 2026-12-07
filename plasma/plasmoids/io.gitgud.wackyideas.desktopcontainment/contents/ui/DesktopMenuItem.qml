@@ -80,9 +80,9 @@ MenuItem {
 
                 anchors.verticalCenter: parent.verticalCenter
                 text: item.text
-                color: !item.enabled ? MenuStyle.disabled(Style.family)
-                     : item.highlighted ? MenuStyle.selectedText(Style.family)
-                     : MenuStyle.text(Style.family)
+                color: !item.enabled ? MenuStyle.disabled(Style.family, Style.dark)
+                     : item.highlighted ? MenuStyle.selectedText(Style.family, Style.dark)
+                     : MenuStyle.text(Style.family, Style.dark)
             }
         }
 
@@ -103,6 +103,6 @@ MenuItem {
     background: Rectangle {
         // The gutter and the arrow stay part of the selection, as in Windows:
         // the whole row lights up, edge to edge.
-        color: item.highlighted ? MenuStyle.selected(Style.family) : "transparent"
+        color: item.highlighted ? MenuStyle.selected(Style.family, Style.dark) : "transparent"
     }
 }
