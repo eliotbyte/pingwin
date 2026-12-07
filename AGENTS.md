@@ -1238,12 +1238,16 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   - a click after `QMP.move` can be delivered at the pointer's *previous* place, the move
     turning it into a drag: every icon between the two points comes out selected. Two moves
     and ~0.2 s settle it (`timing.py`'s `place()`).
+  - the click that remains - a right click on the desktop - starts the clock at the press,
+    not at the pointer's journey: the run places the pointer first, then takes the baseline.
 - QEMU's framebuffer keeps the last frame the card drew: with no damage it serves a picture
   minutes old (another style's window, another zoom, another sidebar width). Anything read
   from a screendump - an icon's place, say - has to come from a frame taken right after
-  something forced a repaint; a pointer move alone does not.
-- The explorer's window on the stand keeps its own size and comes back with a tab bar
-  (folders open in tabs), so the icon row is not at a fixed y. `timing.py` finds the icons in
-  the picture instead: thresholded against the view's colour, the band of rows that splits
-  into separate columns wins over the tab bar's one long run.
+  something forced a repaint; a pointer move alone does not. The explorer's window on the
+  stand also keeps its own size and comes back with a tab bar (folders open in tabs), so its
+  icons are not at a fixed row: `timing.py` measures the folder and the file's menu from the
+  keyboard (Home, Enter; Home, Right, Right, Shift+F10) and does not aim at an icon at all.
+  With the tabs gone (`rm -rf ~/.config/dolphinrc ~/.local/state/dolphinstaterc
+  ~/.local/share/dolphin` before every window, as the tool does) the view is the same each
+  run.
 
