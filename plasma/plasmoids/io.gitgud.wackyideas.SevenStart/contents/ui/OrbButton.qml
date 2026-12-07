@@ -41,6 +41,11 @@ Item {
         buttonWidthOverride: root.buttonWidthOverride
         toggled: root.toggled
         textureSource: root.textureSource
+        // Windows 7 lights the orb up as the pointer comes to it, and the
+        // light goes out as slowly when it leaves (T43): the workspace's
+        // StartButton cross-fades its hover frame over this many ms instead
+        // of swapping it in one frame.
+        animate: true
         onClicked: root.clicked()
     }
 }
