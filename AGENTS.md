@@ -1000,3 +1000,75 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 - `TaskbarSettingsDialog.reload()` keeps its own whitelist of layout ids; a new layout has to
   be added there as well as to `layouts`/`CompactRepresentation`, or opening the settings
   window and pressing Apply quietly writes `auto` back.
+
+## Start menu places and the Start button's picture (T30)
+
+- The eight places of ST-018 (`documents`, `pictures`, `music`, `downloads`, `computer`,
+  `controlpanel`, `network`, `run`) are one key of SevenStart's, `startPlaces`, a StringList
+  of `id=mode` entries with the modes `link`, `menu`, `hidden`. The list itself, its labels,
+  icons and targets are `main.qml`'s `startPlaceList` / `startPlace()` / `startPlaceMode()`;
+  **the ids are the interface**: the settings window (`TaskbarSettingsDialog.startPlaces`,
+  its own `defaultPlaceMode()`) holds a second copy of the labels and of the per-style
+  defaults, because it lives in the panel's package and cannot import a file of another one.
+  A new place has to be added in both, or the window writes modes for an id the menus do not
+  know.
+- A place the key does not name keeps its style's default, so a profile that never touched
+  the setting looks exactly as before (STY-022, QUIET); "Restore defaults" **empties** the
+  key instead of writing today's defaults into it, so the next style still decides. The
+  defaults per style are what each layout drew before T30: XP all of its column (including
+  `run`), 7 without `run` (it has no "Run..." there), 10 its two folders and its settings,
+  11 nothing (its folder row is new and off until asked for).
+- `PlacesMenu.qml` is one window per level; a folder row opens the next level. Three traps,
+  each cost a run on the stand:
+  - a `PlasmaCore.Dialog`'s default property takes **items only**: the `FolderModel`, the
+    `Connections` and the `Component` of a level have to be inside `mainItem`, or the file
+    fails with "Cannot assign object of type ... to property of type QQuickItem*".
+  - a QML file cannot instantiate itself in a `Component` ("PlacesMenu is instantiated
+    recursively"): the next level comes from `Qt.createComponent(Qt.resolvedUrl(...))` at run
+    time.
+  - a Wayland window keeps the place and the size it *appeared* with, and a client's later
+    move is only a hint the shell ignores. So the level is created hidden, the opener sets
+    its colours, its row height and its anchor row on it, and `revealIfListed()` shows it once
+    the folder's listing is in (`Folder.FolderModel.Ready`/`Canceled`, plus a 700 ms fallback
+    timer) - with its real height, and `place()` having run just before `visible = true`.
+    Showing it at creation gave a one-row-high window at 0,0 that never moved.
+  - the level is placed from `anchorItem`, **not** `visualParent`: with a visualParent
+    PlasmaQuick positions the dialog itself, and in the 7 dash and the 10 strip its answer put
+    the level over the menu's own list instead of at the row's right end.
+  - while a level is open the Start menu that opened it must not treat the level's click as a
+    click outside itself: the level sets `owner.hideOnWindowDeactivate = false` before it
+    shows and puts it back in `closeAll()`. Each menu re-arms its own
+    `hideOnWindowDeactivate = true` when it opens - without that the menu stops closing on a
+    click on the desktop after the first cascade.
+- `Folder.FolderModel` (the desktop containment's plugin, `io.gitgud.wackyideas.
+  desktopcontainment.folder`) is the only directory model in QML here. Its `Status` is a
+  `Q_ENUM`, its role enums are **not**: read the roles in a delegate (`model.isDir`,
+  `model.url`, `model.display`), never as `FolderModel.UrlRole`. It has no `count` property -
+  `rowCount()` - and no count signal: the level counts rows in `onRowsInserted` /
+  `onRowsRemoved` / `onModelReset` / `onStatusChanged` (its `Ready` arrives before the rows do,
+  so the count is taken again on every insert).
+- The 10/11 settings page scrolls now (`Flickable` + `QQC2.ScrollBar.vertical: QQC2.ScrollBar
+  {}`): the Start page carries the folders and the button, and the rows no longer fit 768 px.
+  `ScrollView` with the *attached* `ScrollBar` put the bar at the page's left edge; the
+  Flickable's content also has to be `Kirigami.Units.smallSpacing * 2` narrower than the
+  flickable, or the lists end under the bar.
+- "Своя картинка" uses `QtQuick.Dialogs.FileDialog` (the portal's own picker). It could not be
+  clicked on the stand - the scenes write `customButtonImage` through the applet's config map
+  instead - so whether the picker comes up in the session is unchecked.
+- The stand's `PLACE_ROW` in `scenes.py` holds where the first place of each style's own menu
+  is: XP and 7 at the top of their columns, 10 after opening its "≡" strip, 11 in the row of
+  folders at the foot of the window.
+- The picture of the user's own **replaces** the style's face (`hasCustomButton` in
+  `CompactRepresentation.qml` hides XpStart, the 7 orb Loader and the four squares). Drawn
+  over the face instead, XP showed the Luna flag on one side of a picture that is not the
+  button's shape and the tail of the "start" label on the other; the picture's own MouseArea
+  opens the menu, so a hidden XP button still answers a click (it goes through `showMenu()`,
+  which makes the XP menu of `XpStartMenu.qml` itself).
+- The 10/11 settings window has two tabs since T30 ("Панель задач", "Меню «Пуск»") and its
+  TabBar answers no `Ctrl+Tab`: the stand's `taskbar-settings-start` clicks the second tab
+  there, while XP and 7 keep the key. Both styles' windows are placed by KWin at the same
+  spot, the tab's click at (566, 66).
+- `open_place_row` moves the pointer off the row before the shot: a place row shows its tool
+  tip, and in 7's dash it covered the cascade's own rows. The classic scene walks the column
+  with the keyboard at 0.25 s per key: at 0.15 s Qt dropped one and the menu stopped on
+  "Настройка" instead of "Документы".

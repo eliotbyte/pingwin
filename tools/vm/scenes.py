@@ -534,6 +534,9 @@ def open_place_row(q, scr):
     for x, y in PLACE_ROW.get(PANEL.get("family"), []):
         q.click(x, y, scr)
         time.sleep(1.2)
+    # Off the row again: the menu shows a tool tip for the row under the
+    # pointer, and in 7's dash it covered the cascade's own rows on the shot.
+    q.move(scr[0] * 3 // 4, scr[1] // 4, scr)
 
 
 def start_places_link(q, scr):
@@ -571,11 +574,13 @@ def start_places_classic(q, scr):
     q.move(scr[0] // 2, scr[1] // 3, scr)
     q.key("meta_l")
     time.sleep(1.4)
-    # From nothing, Up selects the last row ("Shut Down..."); "Documents" is
-    # seven rows above it: Log Off, Run, Help, Find, Settings, Documents.
+    # From nothing, the first Up selects the last row ("Shut Down..."), and six
+    # more land on "Documents": Log Off, Run, Help, Find, Settings, Documents.
+    # The gap matters: at 0.15 s Qt drops keys and the menu stopped one row
+    # short, on "Settings" (checked row by row on the stand).
     for _ in range(7):
         q.key("up")
-        time.sleep(0.15)
+        time.sleep(0.25)
     q.key("right")
     time.sleep(2.0)
 
@@ -711,9 +716,15 @@ def taskbar_settings(q, scr):
 
 def taskbar_settings_start(q, scr):
     """The property sheet's second tab (T13): Ctrl+Tab moves from "Taskbar" to
-    "Start Menu" (XP and 7 only; 10 and 11 have a single page, so there it is
-    the same shot as taskbar-settings)."""
+    "Start Menu" (XP and 7). 10's and 11's page answers no key for its two tabs
+    (the second one came with T30, when the Start page got the places and the
+    button's picture), so there the tab is clicked: the window is placed the
+    same way in both styles, the tab at its top left."""
     taskbar_settings(q, scr)
+    if PANEL.get("family") in ("10", "11"):
+        q.click(566, 66, scr)
+        time.sleep(1.0)
+        return
     q.key("ctrl", "tab")
     time.sleep(0.8)
 
