@@ -1230,4 +1230,20 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
 - Restarting `plasma-kwin_wayland.service` by hand kills the session: kwin comes back on a
   new Wayland socket while the plasmashell unit still exports the old `WAYLAND_DISPLAY`, it
   dies in `createPlatformIntegration`, and only a VM poweroff and `run.sh` bring it back.
+- Two traps in aiming the pointer (each cost a run of measurements that looked like "the
+  click does nothing"):
+  - a double click is two presses inside the double-click interval (400 ms). Put the
+    pointer on the target and *then* press twice 80 ms apart; a helper that pauses before
+    every press makes the second one too late and the explorer only selects the icon.
+  - a click after `QMP.move` can be delivered at the pointer's *previous* place, the move
+    turning it into a drag: every icon between the two points comes out selected. Two moves
+    and ~0.2 s settle it (`timing.py`'s `place()`).
+- QEMU's framebuffer keeps the last frame the card drew: with no damage it serves a picture
+  minutes old (another style's window, another zoom, another sidebar width). Anything read
+  from a screendump - an icon's place, say - has to come from a frame taken right after
+  something forced a repaint; a pointer move alone does not.
+- The explorer's window on the stand keeps its own size and comes back with a tab bar
+  (folders open in tabs), so the icon row is not at a fixed y. `timing.py` finds the icons in
+  the picture instead: thresholded against the view's colour, the band of rows that splits
+  into separate columns wins over the tab bar's one long run.
 
