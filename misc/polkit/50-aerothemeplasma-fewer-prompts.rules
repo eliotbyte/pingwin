@@ -1,0 +1,39 @@
+/*
+ * DLG-UAC-004 (docs/experience/spec/08-dialogs.md): a password is asked only
+ * where Windows shows the shield - installing or removing programs for
+ * everyone, system settings for all users, other people's files. The actions
+ * below are the ones Windows does without a shield; each is named exactly and
+ * only the active local session gets the answer. Nothing here is granted to a
+ * group, and nothing outside the active session is affected.
+ *
+ * Installed by `cmake --install` to share/polkit-1/rules.d/. A distribution
+ * rule that already answers one of these (KDE neon allows the udisks mounts to
+ * every local user) is not replaced: this file repeats the actions so the
+ * behaviour does not depend on the distribution.
+ */
+polkit.addRule(function(action, subject) {
+    if (!subject.local || !subject.active)
+        return null;
+
+    var actions = [
+        // "подключить флешку и диск": udisks mounts the volume for the user
+        // sitting at the computer, as Windows mounts a stick or a second disk.
+        "org.freedesktop.udisks2.filesystem-mount",
+        "org.freedesktop.udisks2.filesystem-mount-system",
+        // "Wi-Fi и Bluetooth": NetworkManager saves the profile of the network
+        // the user has just joined (plasma-nm makes it a system connection by
+        // default). Bluetooth pairing has no polkit action of its own.
+        "org.freedesktop.NetworkManager.settings.modify.system",
+        // "часовой пояс": timedated changes the zone. The clock itself
+        // (set-time) and NTP keep their shield, as in Windows.
+        "org.freedesktop.timedate1.set-timezone",
+        // "добавить принтер": cups-pk-helper adds and edits a local printer.
+        "org.opensuse.cupspkhelper.mechanism.printeraddremove",
+        "org.opensuse.cupspkhelper.mechanism.printer-local-edit"
+    ];
+
+    if (actions.indexOf(action.id) != -1)
+        return polkit.Result.YES;
+
+    return null;
+});
