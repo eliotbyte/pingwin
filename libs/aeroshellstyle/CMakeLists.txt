@@ -4,7 +4,7 @@
 set(AEROSHELLSTYLE_VERSION 0.1.0)
 
 find_package(Qt6 REQUIRED COMPONENTS Core Gui Qml Quick QuickControls2 DBus Widgets)
-find_package(KF6 REQUIRED COMPONENTS Config CoreAddons I18n)
+find_package(KF6 REQUIRED COMPONENTS Config CoreAddons I18n Service)
 
 include(GenerateExportHeader)
 include(ECMQmlModule)
@@ -95,6 +95,26 @@ install(TARGETS aeroshell-colour ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 install(FILES colourwindow/ColourWindow.qml colourwindow/ColourPageClassic.qml colourwindow/ColourPageTen.qml
         DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/colourwindow)
 install(FILES colourwindow/locale/ru/LC_MESSAGES/aeroshell-colour.mo
+        DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
+
+# aeroshell-run and aeroshell-shutdown: Windows' "Run" and shutdown windows
+# (T15, KEY-007, DLG-RUN-001, DLG-SHUT-001). Qt Widgets, so our QStyle draws
+# their controls; the text is in each program's own translation domain.
+add_library(aeroshelldialogs STATIC dialogs/sessionactions.cpp dialogs/sessionactions.h
+    dialogs/windowplacement.cpp dialogs/windowplacement.h)
+target_link_libraries(aeroshelldialogs PUBLIC AeroshellStyle Qt6::Core Qt6::Gui Qt6::DBus KF6::I18n)
+set_target_properties(aeroshelldialogs PROPERTIES POSITION_INDEPENDENT_CODE ON)
+
+add_executable(aeroshell-run dialogs/runmain.cpp dialogs/rundialog.cpp dialogs/rundialog.h)
+target_link_libraries(aeroshell-run PRIVATE aeroshelldialogs Qt6::Widgets KF6::I18n KF6::Service)
+install(TARGETS aeroshell-run ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES dialogs/locale/ru/LC_MESSAGES/aeroshell-run.mo
+        DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
+
+add_executable(aeroshell-shutdown dialogs/shutdownmain.cpp dialogs/shutdowndialog.cpp dialogs/shutdowndialog.h)
+target_link_libraries(aeroshell-shutdown PRIVATE aeroshelldialogs Qt6::Widgets KF6::I18n)
+install(TARGETS aeroshell-shutdown ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES dialogs/locale/ru/LC_MESSAGES/aeroshell-shutdown.mo
         DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
 
 # Qt style plugin: XP push buttons and scroll bars from the style tokens,
