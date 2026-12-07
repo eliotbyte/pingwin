@@ -22,10 +22,11 @@ Item {
     // Windows sizes the button from the label: luna.msstyles' Window::StartButton
     // keeps 6 px on the left and 52 on the right as they are and stretches the
     // middle, and the word sits in the strip left by CONTENTMARGINS (10 px from
-    // the left, 24 from the right). The English "start" measures the picture's
-    // own 99 px: 10 + the 20 px flag + 5 px gap + the word + 25 on the right -
-    // the 24 px margin plus the italic's overhang past the advance.
-    readonly property int buttonWidth: Math.max(59, 60 + Math.ceil(labelMetrics.advanceWidth))
+    // the left, 24 from the right). Measured on the stand, the English "start"
+    // advances 44 px and gives the picture's own 99: 10 px content edge + the
+    // 20 px flag + a 5 px gap + the word + 20 px on the right. Qt's advance
+    // already carries its synthetic bold (about a pixel a letter).
+    readonly property int buttonWidth: Math.max(59, 55 + Math.ceil(labelMetrics.advanceWidth))
 
     // The face's own font, measured with the same settings as the Text below.
     TextMetrics {
