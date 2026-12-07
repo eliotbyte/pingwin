@@ -1387,3 +1387,18 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   required step. It needs the session's display: `WAYLAND_DISPLAY` (plus the
   `XDG_RUNTIME_DIR` and bus address that `scenes.py`'s `SESSION_ENV` exports). `scenes.py`
   has them; a hand run does not.
+
+## Notes
+
+- Dark 7 (T19) does not reuse the light Aero glass art: `MenuRepresentation.qml` draws the
+  Start menu flat when `Style.family === "7" && Style.dark` (its `dialog.svgz`, `menuitem.svg`,
+  `lineedit.svg` and `startmenu-buttons.svg` are light pictures; white `start.seven.text` on
+  them is unreadable). The same gate is on the task-button jump list (`TasksMenu.qml`) and the
+  desktop menu (`DesktopMenuStyle.js` takes `dark`); all other styles keep their old art.
+- `plasma/desktoptheme/Seven-Black` is the panel theme of both 7 modes, and its panel is dark
+  either way. It is not a dark theme: popups made from its SVGs (the clock's calendar) stay
+  light in dark 7. A real dark Plasma theme is a separate piece of work.
+- `tools/vm/golden` has no `panel-<style>.png` for a new style (`7-aero-dark`), and
+  `panelcheck.py` cannot compare it without `--update`. Comparing it against the light 7
+  golden is meaningless: the panel is translucent, and the bottom strip takes its colour from
+  the wallpaper, so nearly every pixel differs even though the panel's own art is untouched.
