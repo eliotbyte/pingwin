@@ -283,7 +283,9 @@ void ShutdownDialog::updateDescription()
     if (!m_description || !m_actions) {
         return;
     }
-    if (!m_description->isVisible()) {
+    // isVisible() is false while the dialog is still being built (its parent
+    // is not shown yet), so the style decides, not the widget's state.
+    if (m_family != u"10"_s && m_family != u"11"_s) {
         m_description->clear();
         return;
     }
@@ -333,6 +335,7 @@ void ShutdownDialog::showDialog()
     show();
     raise();
     activateWindow();
+    updateDescription();
 }
 
 ShutdownAdaptor::ShutdownAdaptor(ShutdownDialog *dialog)
