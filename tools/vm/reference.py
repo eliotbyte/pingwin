@@ -4,12 +4,15 @@
     tools/vm/reference.py VM [--scene ID ...] [--settle 1.5]
     tools/vm/reference.py win10
     tools/vm/reference.py win11 --scene start --scene desktop-menu
+    tools/vm/reference.py win11 --dark          # the dark theme, separate folder
 
 The VMs come from tools/vm/create-windows.sh and are driven only through
 QEMU (QMP): screenshots, keys and the USB tablet; nothing runs inside them.
 Shots go to research/vm/VM/scenes/reference/<scene>.png (research/ is not
 published: these are pictures of Windows, see VISION.md). tools/vm/sheet.py
---reference VM puts them next to ours.
+--reference VM puts them next to ours. With --dark the VM's dark mode is
+switched on first and the shots go to scenes/reference-dark/, so the light
+ones stay as they were (T20: styles 10 and 11 have a dark mode now).
 
 Scenes rely on Windows defaults (taskbar at the bottom, Start left in 10 and
 centred in 11). They start from a clean desktop: Win+D, Esc.
@@ -19,6 +22,8 @@ import argparse
 import os
 import sys
 import time
+
+from PIL import Image
 
 HERE = os.path.dirname(os.path.abspath(__file__))
 sys.path.insert(0, HERE)
@@ -241,6 +246,72 @@ def colour(q, scr, vm):
     time.sleep(1.2)
 
 
+def wheel(q, notches, down=True):
+    for _ in range(abs(notches)):
+        q.cmd("input-send-event", events=[
+            {"type": "btn", "data": {"down": True, "button": "wheel-down" if down else "wheel-up"}},
+            {"type": "btn", "data": {"down": False, "button": "wheel-down" if down else "wheel-up"}}])
+        time.sleep(0.2)
+
+
+def dark_mode(q, scr, vm):
+    """Settings > Personalisation > Colours, with dark chosen (T20).
+
+    Windows 11 has one "Choose your mode" combobox; Windows 10 keeps the
+    Windows mode and the app mode apart, and its Windows mode is already dark
+    on this VM while the app mode was light - so the app mode is the one that
+    has to be switched there. Both pages are scrolled to the top first: the
+    radios were measured at the page's own top (the scroll position matters).
+    Windows 10's app-mode group is five notches down from there.
+
+    Win10 is reached by clicks alone (Start -> Settings -> Personalization ->
+    Colors): typing its URI needs the English layout, and toggling the layout
+    is not repeatable - a second run starts from the other one.
+    """
+    q.key("esc")
+    time.sleep(0.3)
+    if vm == "win11":
+        q.key("meta_l", "r")
+        time.sleep(1.2)
+        form_keys(q, "ms-settings:colors")
+        time.sleep(0.4)
+        q.key("ret")
+        time.sleep(6.0)
+    else:
+        q.click(10, scr[1] - 26, scr)   # Start
+        time.sleep(1.2)
+        q.click(26, 654, scr)           # its gear: Settings
+        time.sleep(5.0)
+        q.click(128, 263, scr)          # Personalization
+        time.sleep(1.5)
+        q.click(113, 312, scr)          # Colors
+        time.sleep(3.0)
+    q.move(scr[0] * 2 // 3, scr[1] * 3 // 4, scr)
+    time.sleep(0.3)
+    wheel(q, 15, down=False)
+    if vm == "win11":
+        q.click(740, 385, scr)   # "Choose your mode"
+        time.sleep(1.2)
+        q.click(715, 428, scr)   # its "Dark" row
+        time.sleep(2.0)
+    else:
+        q.click(424, 617, scr)   # Windows mode: "Тёмный"
+        time.sleep(1.5)
+        wheel(q, 5)
+        q.click(424, 271, scr)   # app mode: "Тёмный"
+        time.sleep(2.5)
+    q.move(scr[0] // 2, scr[1] // 2, scr)
+
+
+def is_dark(path):
+    """True if the middle of the shot (the Settings window) came out dark."""
+    image = Image.open(path).convert("L")
+    width, height = image.size
+    patch = image.crop((width // 2 - 100, height // 3, width // 2 + 100, height // 3 + 100))
+    data = patch.tobytes()
+    return sum(data) / len(data) < 100
+
+
 SCENES = {
     "desktop": desktop,
     "start": start,
@@ -267,11 +338,27 @@ def main():
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("vm")
     ap.add_argument("--scene", action="append", choices=list(SCENES))
+    ap.add_argument("--dark", action="store_true",
+                    help="turn the VM's dark mode on and shoot into scenes/reference-dark")
     ap.add_argument("--settle", type=float, default=1.0)
     a = ap.parse_args()
 
-    out = os.path.join(REPO, "research", "vm", a.vm, "scenes", "reference")
+    out = os.path.join(REPO, "research", "vm", a.vm, "scenes",
+                       "reference-dark" if a.dark else "reference")
     os.makedirs(out, exist_ok=True)
+    if a.dark:
+        with QMP(a.vm) as q:
+            scr = screen(q, os.path.join(out, ".size.png"))
+            dark_mode(q, scr, a.vm)
+        probe = os.path.join(out, ".dark.png")
+        with QMP(a.vm) as q:
+            q.screendump(probe)
+        if not is_dark(probe):
+            sys.exit(f"{a.vm}: the dark mode did not take (see {probe}); nothing shot")
+        os.remove(probe)
+        with QMP(a.vm) as q:
+            q.key("alt", "f4")   # the Settings window, so the scenes start clean
+            time.sleep(1.5)
     for scene in a.scene or list(SCENES):
         with QMP(a.vm) as q:
             scr = screen(q, os.path.join(out, ".size.png"))

@@ -7,7 +7,8 @@ For every scene: one row per style, the previous shot on the left and the
 current one in the middle (scenes.py keeps the shot it replaces as
 <scene>.prev.png), and on the right real Windows of that style when a
 reference VM has the scene (tools/vm/reference.py: win10 for style 10, win11
-for style 11).
+for style 11; a dark style is compared with the VM's dark shots, shot with
+`reference.py --dark` into scenes/reference-dark).
 Written to research/vm/VM/sheets/<scene>.png; the paths are printed.
 
 The usual loop: shoot the scenes a task names (tools/vm/gallery.sh --scene ...),
@@ -63,7 +64,9 @@ def main():
             if not os.path.exists(now):
                 continue
             prev = os.path.join(root, s, scene + ".prev.png")
-            ref = next((os.path.join(REPO, "research", "vm", vm, "scenes", "reference", scene + ".png")
+            ref = next((os.path.join(REPO, "research", "vm", vm, "scenes",
+                                     "reference-dark" if s.endswith("-dark") else "reference",
+                                     scene + ".png")
                         for prefix, vm in REFERENCE.items() if s.startswith(prefix)), None)
             cells = [prev if os.path.exists(prev) else None, now, ref if ref and os.path.exists(ref) else None]
             cells = [Image.open(p).convert("RGB") if p else None for p in cells]
