@@ -1601,3 +1601,35 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   panel (opening and closing its menu) forces the frame; a pointer move does not. Before
   trusting a panelcheck number, look at the style's `explorer.png` - the window must end
   above the strip.
+
+## Reference animation frames (T48)
+
+- `tools/vm/animref.py NAME --action ID --repeat N --sheet` films one action of a
+  reference Windows VM over QMP: the input and the frames come from one script, so each
+  frame has a time; frames (full screen PNG, only those that differ) go to
+  `~/VMs/NAME-files/anim/<action>/<run>/` with `frames.json`, the sheet to
+  `research/vm/NAME/anim/<action>.png`. `--action all` does the whole set.
+- **The guest composites slowly**: the capture loop takes 150 PPM frames a second, but the
+  Windows compositor over the basic display driver draws 8-30 a second, so a duration is
+  good to ±50 ms and a 43-90 ms transition is one or two frames. Do not read a short
+  duration off the frames; the exact keyframes are in the taskbar's own binary (below).
+- The taskbar's group is **centred and moves** when a program's button joins it, so fixed
+  x coordinates go stale between takes: `animref.py` finds the Start button each time by
+  the light-blue of its four squares (`start_x`) and measures the rest from it. Windows 10's
+  logo is white and its Start does not move - there the place is a constant.
+- The Windows 11 taskbar's icons are **Lottie, compiled by LottieGen into C++/WinRT** in
+  `Windows/SystemApps/MicrosoftWindows.Client.Core_cw5n1h2txyewy/Taskbar.View.dll`
+  (`AnimatedVisuals::StartLight`, `TaskViewLight`, `SearchLight`, `Dashboard`) together with
+  the shared button animations (`SharedAnimations`: press 0.8 in 167 ms, release to 1.02 in
+  165 and to 1 in 500, entrance/minimize bounce 667 ms). No `.json`, no rasters; the marker
+  names are UTF-16 strings in the dll, the keyframes are numbers in the LottieGen code.
+  `~/VMs/win11-files/taskbar-scripts/` reads them out (public PDB from
+  `msdl.microsoft.com` for the names, a small register emulator for the keyframes);
+  `research/vm/win11/anim/decompile.md` has the tables.
+- **The system dlls on a Windows VM's disk are WOF-compressed**: `ntfscat` and `7z` on the
+  partition image give otherwise-sized files full of zeros (the real content is in an NTFS
+  alternate stream). Read them from `sources/install.wim` of the same ISO with
+  `7z x .../install.wim -oDIR '2/Windows/...'` - byte-identical to what the VM runs. The
+  disk itself can be read without root: `qemu-img convert -O raw` (short qcow2 read) and
+  `sfdisk`/`7z l` for the partitions; `qemu-storage-daemon`'s fuse export is refused here
+  ("fusermount3: failed to open ... Permission denied").
