@@ -1179,3 +1179,30 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
   is identical (the difference sits in the tray's icons): `systemctl --user restart
   app-org.kde.discover.notifier@autostart.service` gives 0.00 % again, and `scenes.py` does
   that after the two power-menu scenes.
+
+## Fewer password prompts (T24)
+
+- The stand has only `tester`, and it is in `sudo` **and** `adm`: testing "an ordinary user"
+  needs a second account (`standard`, groups `standard,users`), with tester's
+  `~/.ssh/authorized_keys`, `User=standard` in `/etc/plasmalogin.conf` and a `plasmalogin`
+  restart; switch back the same way. KDE neon already answers YES for the udisks mounts to
+  every local user and for time zone/NTP to `adm`, so a user in `adm` never sees the prompts
+  the task is about.
+- A process started over ssh is in the ssh session, not on the seat: polkit calls it
+  inactive and the UAC agent cannot answer. Run the check in the graphical session's user
+  manager - `systemd-run --user --scope -q bash -c 'pkcheck ...'` as that user - and polkit
+  sees `subject.local && subject.active`. `pkcheck --action-id X --process $$` prints 0 when
+  allowed and 2 when it would ask; first check the session with an action whose
+  `allow_active` is yes (`org.freedesktop.udisks2.filesystem-mount`).
+- The UAC dialog asks for an **administrator** account (`tester`) even when `standard`
+  triggered it: that is `auth_admin`, not a bug. `pkexec` from an ssh background job refuses
+  ("Refusing to render service to dead parents"); trigger a real prompt with e.g.
+  `hostnamectl set-hostname` instead.
+- No Wi-Fi radio in QEMU: `sudo modprobe mac80211_hwsim radios=2`, then
+  `sudo nmcli device wifi hotspot ifname wlan0 ssid ... password ...`; `wlan1` sees it. As
+  the normal user, `nmcli connection add type wifi` is the same
+  `org.freedesktop.NetworkManager.settings.modify.system` the applet uses when it saves a
+  network. The applet's available-network row did not answer QMP clicks in the 11 layout
+  (its Wi-Fi toggle did) - not chased here.
+- `settings.modify.system` carries no details, so a rule that lets a user join Wi-Fi also
+  lets them edit any system connection (IP, DNS): the price of the one action NM offers.
