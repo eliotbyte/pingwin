@@ -12,6 +12,7 @@ import org.kde.plasma.extras as PlasmaExtras
 import org.kde.kwindowsystem 1.0
 import org.kde.ksvg as KSvg
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 
 
 Item {
@@ -102,6 +103,8 @@ Item {
     KSvg.FrameSvgItem {
         id: itemFrame
         z: -1
+        // Dark 7 fills the row flat: the Aero highlight is light art (T19).
+        visible: !(Style.family === "7" && Style.dark)
         opacity: sidePanelMouseArea.containsMouse || parent.focus
 
         anchors.fill: parent
@@ -109,6 +112,14 @@ Item {
         imagePath: Qt.resolvedUrl("svgs/sidebaritem.svg")
         prefix: "menuitem"
 
+    }
+    Rectangle {
+        z: -1
+        anchors.fill: parent
+        anchors.rightMargin: 1
+        color: Style.colours["start.seven.itemHover"]
+        visible: Style.family === "7" && Style.dark
+        opacity: itemFrame.opacity
     }
     PlasmaComponents.Label {
         id: label
@@ -120,6 +131,7 @@ Item {
         anchors.verticalCenterOffset: -1
         style: Text.Sunken
         styleColor: "transparent"
+        color: Style.colours["start.seven.text"]
         text: itemText
     }
     PlasmaComponents.Label {
@@ -132,6 +144,7 @@ Item {
         anchors.verticalCenterOffset: -1
         style: Text.Sunken
         styleColor: "transparent"
+        color: Style.colours["start.seven.text"]
         opacity: 0.66
         text: itemText
     }

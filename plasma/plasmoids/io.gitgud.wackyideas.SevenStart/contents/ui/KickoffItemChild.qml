@@ -157,6 +157,8 @@ Item {
         id: background
         imagePath: Qt.resolvedUrl("svgs/menuitem.svg")
         prefix: "hover"
+        // As KickoffItem: dark 7 uses a flat wash, not the light Aero art (T19).
+        visible: !(Style.family === "7" && Style.dark)
         opacity: {
             if(ma.containsMouse) return 1;
             if(listItem.parentLayout.childIndex === model.index) return 0.5;
@@ -168,6 +170,13 @@ Item {
             rightMargin: listItem.smallIcon ? Kirigami.Units.smallSpacing/2+1 : Kirigami.Units.smallSpacing
 
         }
+    }
+
+    Rectangle {
+        anchors.fill: background
+        color: Style.colours["start.seven.itemHover"]
+        visible: Style.family === "7" && Style.dark
+        opacity: background.opacity
     }
 
     Kirigami.Icon {

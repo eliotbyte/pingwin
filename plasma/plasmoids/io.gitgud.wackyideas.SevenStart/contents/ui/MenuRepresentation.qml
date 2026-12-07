@@ -503,13 +503,15 @@ PlasmaCore.Dialog {
             anchors.margins: 2
             radius: 8
             color: Style.colours["start.seven.window"]
-            visible: Style.family !== "7"
+            // Dark 7 uses the flat fill too: its Aero glass art is a light
+            // picture, and a dark menu must not show it (T19).
+            visible: Style.family !== "7" || Style.dark
         }
 
         Rectangle {
 			id: backgroundGradient
 			// The shading of the glass; a flat menu needs none of it.
-			visible: Style.family === "7"
+			visible: Style.family === "7" && !Style.dark
 			anchors.fill: parent
 			anchors.topMargin: 2
 			anchors.leftMargin: 2
@@ -533,7 +535,7 @@ PlasmaCore.Dialog {
         // itself comes from the style ("start.seven.glassTint"), the window
         // only sets how much of it lies over the white glass.
         Rectangle {
-            visible: Style.family === "7"
+            visible: Style.family === "7" && !Style.dark
             anchors.fill: parent
             anchors.margins: 2
             color: Style.colours["start.seven.glassTint"]
@@ -543,7 +545,7 @@ PlasmaCore.Dialog {
         // "Enable transparency" off: Windows 7's glass stops being see-through
         // and is filled with the window's own light colour.
         Rectangle {
-            visible: Style.family === "7" && !Style.transparency
+            visible: Style.family === "7" && !Style.dark && !Style.transparency
             anchors.fill: parent
             anchors.margins: 2
             color: Style.colours["start.seven.window"]
@@ -572,12 +574,12 @@ PlasmaCore.Dialog {
         	Rectangle {
 				anchors.fill: parent
 				color: leftPanelBackgroundColor
-				visible: Style.family !== "7"
+				visible: Style.family !== "7" || Style.dark
         	}
 
             // The accent over the left panel's glass, as over the window (T32).
             Rectangle {
-                visible: Style.family === "7"
+                visible: Style.family === "7" && !Style.dark
                 anchors.fill: parent
                 color: Style.colours["start.seven.glassTint"]
                 opacity: Math.min(1.0, Style.intensity * 0.45)
@@ -818,11 +820,20 @@ PlasmaCore.Dialog {
 					imagePath: Qt.resolvedUrl("svgs/menuitem.svg")
 
 					prefix: "hover"
+					// The row's Aero highlight is light art; dark 7 draws the
+					// same selection as a flat wash of its own colour (T19).
+					visible: !(Style.family === "7" && Style.dark)
 					opacity: {
 						if(allButtonsArea.containsMouse) return 1.0;
 						else if(allButtonsArea.focus) return 0.5;
 						else return 0;
 					}
+				}
+				Rectangle {
+					anchors.fill: parent
+					color: Style.colours["start.seven.itemHover"]
+					visible: Style.family === "7" && Style.dark
+					opacity: allProgramsButton.opacity
 				}
 				KSvg.SvgItem {
 					id: arrowDirection
@@ -836,11 +847,19 @@ PlasmaCore.Dialog {
 
 					width: Kirigami.Units.iconSizes.small
 					height: Kirigami.Units.iconSizes.small
+					// The triangle is drawn black, for the light glass
+					opacity: Style.dark ? 0 : 1
+				}
+				Kirigami.Icon {
+					anchors.fill: arrowDirection
+					visible: Style.dark
+					source: showingAllPrograms ? "arrow-left" : "arrow-right"
 				}
 				Text {
 					id: showingAllProgramsText
 					text: "    " + i18n("All Programs")
 					font.pixelSize: 12
+					color: Style.colours["start.seven.text"]
 					anchors.left: arrowDirection.right
 					anchors.leftMargin: Kirigami.Units.mediumSpacing
 					anchors.verticalCenter: parent.verticalCenter
@@ -856,6 +875,7 @@ PlasmaCore.Dialog {
 					id: showingAllProgramsTextBack
 					text: "    Back"
 					font.pixelSize: 12
+					color: Style.colours["start.seven.text"]
 					anchors.left: arrowDirection.right
 					anchors.leftMargin: Kirigami.Units.mediumSpacing
 					anchors.verticalCenter: parent.verticalCenter
@@ -897,7 +917,7 @@ PlasmaCore.Dialog {
 						anchors.margins: 1
 						radius: 2
 						color: Style.colours["start.seven.field"]
-						visible: Style.family !== "7"
+						visible: Style.family !== "7" || Style.dark
 					}
 
 					Text {
@@ -1372,7 +1392,7 @@ PlasmaCore.Dialog {
 					text: kicker.startPowerActionLabel
 
 					font.pixelSize: 12
-					color: searching ? shutdownTextColor : Kirigami.Theme.textColor
+					color: (searching || Style.dark) ? shutdownTextColor : Kirigami.Theme.textColor
 					anchors.horizontalCenter: parent.horizontalCenter
 					anchors.verticalCenter: parent.verticalCenter
 					anchors.verticalCenterOffset: -1
@@ -1388,7 +1408,7 @@ PlasmaCore.Dialog {
 					Rectangle {
 						anchors.fill: parent
 						color: Style.colours["start.seven.itemSelected"]
-						visible: Style.family !== "7"
+						visible: Style.family !== "7" || Style.dark
 					}
 					id: shutdownButton
 
@@ -1401,7 +1421,7 @@ PlasmaCore.Dialog {
 						else if(ma.containsMouse || lockma.containsMouse || shutdown.focus || lockScreenDelegate.focus || contextMenu.status == 1) return "hover";
 						else return "normal";
 					}
-					visible: Style.family === "7"
+					visible: Style.family === "7" && !Style.dark
 				}
 
 				MouseArea {
@@ -1453,7 +1473,7 @@ PlasmaCore.Dialog {
 					Rectangle {
 						anchors.fill: parent
 						color: Style.colours["start.seven.itemSelected"]
-						visible: Style.family !== "7"
+						visible: Style.family !== "7" || Style.dark
 					}
 					id: lockButton
 
@@ -1466,7 +1486,7 @@ PlasmaCore.Dialog {
 						else if((ma.containsMouse || lockma.containsMouse || shutdown.focus || lockScreenDelegate.focus)) return "rtl-hover";
 						else return "rtl-normal";
 					}
-					visible: Style.family === "7"
+					visible: Style.family === "7" && !Style.dark
 				}
 				onFocusChanged: {
 					if(lockScreenDelegate.focus)
@@ -1524,7 +1544,7 @@ PlasmaCore.Dialog {
 			"shadowEnabled": Plasmoid.configuration.enableShadow,
 			"marginsEnabled": false,
 			// The 7 style's glass frame; in another style the menu is filled flat (windowFill above).
-			"customImagePath": Style.family === "7" ? Qt.resolvedUrl("svgs/dialog.svgz") : "",
+			"customImagePath": (Style.family === "7" && !Style.dark) ? Qt.resolvedUrl("svgs/dialog.svgz") : "",
 		};
 		for (const name in newer) {
 			try { root[name] = newer[name] } catch (e) { }
