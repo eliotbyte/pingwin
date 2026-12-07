@@ -32,6 +32,11 @@ const QStringList kWindowCloseAction{u"kwin"_s, u"Window Close"_s, u"Close Windo
 // same for the next login; this is for the session that is already running.
 const QStringList kSpectacleRecordAction{u"org.kde.spectacle.desktop"_s, u"RecordRegion"_s,
                                          u"Spectacle"_s, u""_s};
+// Windows' window menu (KEY-037): Alt+Space opens it and KWin's Alt+F3 goes.
+// The entry in styles/*.json does the same for the next login; here for the
+// session that is already running, because KGlobalAccel reads [kwin] only at
+// its start (it lives inside kwin_wayland on Plasma 6.8).
+const QStringList kWindowMenuAction{u"kwin"_s, u"Window Operations Menu"_s, u"Меню окна"_s, u""_s};
 
 QList<int> shortcutOf(const QStringList &actionId)
 {
@@ -119,6 +124,47 @@ void installAltF4()
     }
 }
 
+// Alt+Space is held by two things Windows does not have it on: KRunner's
+// "_launch" (its second key; Alt+F2 stays its own) and klipper's clipboard
+// menu at the pointer. Windows opens the window menu with it, so the key is
+// taken from them and given to KWin's "Window Operations Menu". Alt+F3, which
+// KWin had by default, is replaced as on Windows.
+void installWindowMenu()
+{
+    const QKeySequence altSpace(Qt::ALT | Qt::Key_Space);
+    const int altSpaceKey = int(Qt::ALT | Qt::Key_Space);
+    const QList<KGlobalShortcutInfo> holders = KGlobalAccel::globalShortcutsByKey(altSpace);
+    for (const KGlobalShortcutInfo &info : holders) {
+        if (info.componentUniqueName() == u"kwin"_s && info.uniqueName() == kWindowMenuAction.at(1)) {
+            continue;
+        }
+        QList<int> keys;
+        for (const QKeySequence &key : info.keys()) {
+            if (key != altSpace) {
+                keys << key[0].toCombined();
+            }
+        }
+        const QStringList id{info.componentUniqueName(), info.uniqueName(),
+                             info.friendlyName(), info.componentFriendlyName()};
+        QDBusMessage call = QDBusMessage::createMethodCall(u"org.kde.kglobalaccel"_s, u"/kglobalaccel"_s,
+                                                           u"org.kde.KGlobalAccel"_s, u"setForeignShortcut"_s);
+        call.setArguments({id, QVariant::fromValue(keys)});
+        if (QDBusConnection::sessionBus().call(call).type() != QDBusMessage::ReplyMessage) {
+            qWarning() << "could not take Alt+Space from" << info.componentUniqueName() << info.uniqueName();
+        }
+    }
+
+    if (shortcutOf(kWindowMenuAction).contains(altSpaceKey)) {
+        return;
+    }
+    QDBusMessage call = QDBusMessage::createMethodCall(u"org.kde.kglobalaccel"_s, u"/kglobalaccel"_s,
+                                                       u"org.kde.KGlobalAccel"_s, u"setForeignShortcut"_s);
+    call.setArguments({kWindowMenuAction, QVariant::fromValue(QList<int>{altSpaceKey})});
+    if (QDBusConnection::sessionBus().call(call).type() != QDBusMessage::ReplyMessage) {
+        qWarning() << "could not give Alt+Space to the window menu";
+    }
+}
+
 QAction *addShortcut(QObject *parent, const QString &name, const QString &text,
                      const QKeySequence &key, const QString &serviceId)
 {
@@ -168,6 +214,11 @@ int main(int argc, char **argv)
     // shortcuts die with it.
     QCoreApplication::setQuitLockEnabled(false);
     app.setQuitOnLastWindowClosed(false);
+
+    // Before the lock: a style applied in a running session starts this again
+    // and exits at the lock, but Alt+Space must still reach the window menu
+    // there. Setting it twice does nothing the second time.
+    installWindowMenu();
 
     // One copy per session: applying a style starts it again, and the second
     // start must leave the first one's shortcuts alone.
