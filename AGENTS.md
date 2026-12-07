@@ -1481,3 +1481,44 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   and the `start` scene shoots the bare desktop.
 - **`Kirigami.Theme.defaultFont` is read-only in Kirigami 6**, so QML cannot raise the
   theme's font: system fonts only grow with the screen scale (KScreen 125 %).
+
+## Taskbar search and Task View (T42)
+
+- They are part of the panel containment, not a widget: `TaskbarSearchPane.qml` is drawn
+  into the space the panel reserves with a right margin on Start's own cell
+  (`taskbarPaneMargin` in the panel's `main.qml`), so every other widget keeps its place,
+  and the pane follows Start wherever the person moves it. A widget of its own would need an
+  `addWidget` in every panel that already exists (the shell's `layout.js` runs only when a
+  panel is made), and could be removed by the person, which Windows' taskbar does not allow.
+- The pane is declared **before** the GridLayout: the containers' `Layout.rightMargin` reads
+  its `implicitWidth`, and a binding that reads an id created later comes out empty at the
+  panel's first layout. It carries `z: 1` so it still paints over the applets.
+- Windows 10's three search choices are flat items in the panel's menu: Plasma's panel menu
+  is a QMenu built from `PlasmaCore.Action`s, and QML cannot make a QMenu to hang under one
+  of them (`PlasmaCore.Action.menu` is a QMenu; QML has no QMenu type, and the private
+  QMenu component in `org.kde.plasma.core` exposes no `addAction`). Do not spend time on a
+  real submenu - the report of T42 names this difference.
+- A `const` inside a QML function shadows a property of the same name for the **whole**
+  function (temporal dead zone): `const search = Plasmoid.configuration.taskbarSearch;`
+  later in `reload()` made an earlier `search = ...` throw `ReferenceError: search is not
+  defined`, and the settings window then never showed (`visible = true` was never reached).
+  Name such locals differently (`searchKey`).
+- KWin's "Overview" and "Grid View" effects do not open on this stand at all, not even with
+  their own Meta+W / Meta+G: `invokeShortcut Overview` returns success, the effect is
+  loaded, and nothing happens (C++ effects such as `view_zoom_in` do work). So the Task View
+  button's effect cannot be shown on the stand; it calls the same kglobalaccel action
+  Plasma's own "Minimize All" uses.
+- Restarting plasmashell over ssh can start it without the session's
+  `PLASMA_DEFAULT_SHELL`: the shell then falls back to `org.kde.plasma.desktop`, which
+  **rewrites the panel in `appletsrc` as Plasma's own default panel** (digitalclock,
+  kickoff, icontasks...) and the ATP panel is gone. Check
+  `/proc/$(pgrep -x plasmashell)/environ` and the panel's `plugin=` before blaming the
+  panel's QML. A reboot does not bring the old panel back; recreate it with the layout
+  (`new Panel("io.gitgud.wackyideas.panel")` and `addWidget`) or from a fresh session.
+- `panelcheck.py` compares the bottom 50 px of the `explorer` scene, which includes 20 px
+  above the panel. On 07.12 the stand's screendumps returned stale frames there: the
+  explorer shot kept a Dolphin window at full height (and the panel from an older style),
+  so all five styles reported CHANGED although the panel itself was fine. A click on the
+  panel (opening and closing its menu) forces the frame; a pointer move does not. Before
+  trusting a panelcheck number, look at the style's `explorer.png` - the window must end
+  above the strip.
