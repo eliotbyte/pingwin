@@ -1428,6 +1428,19 @@ TaskManagerApplet.SmartLauncherItem { }
                 source: model.decoration
                 antialiasing: false
 
+                // Windows 11 presses the icon in (T43): it shrinks under the
+                // finger and springs back when the button comes up. The plate
+                // keeps its size, and at rest the icon is drawn as before.
+                scale: tasksRoot.styleFamily === "11" && dragArea.containsPress ? 0.86 : 1
+                transformOrigin: Item.Center
+                Behavior on scale {
+                    NumberAnimation {
+                        duration: dragArea.containsPress ? 83 : 250
+                        easing.type: dragArea.containsPress ? Easing.OutQuad : Easing.OutBack
+                        easing.overshoot: 1.4
+                    }
+                }
+
                 onSourceChanged: {
                     containerRect.glowColor = Plasmoid.getDominantColor(iconBox.source);
                     badge.badgeColor = containerRect.glowColor
