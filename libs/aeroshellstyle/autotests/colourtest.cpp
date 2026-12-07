@@ -200,7 +200,7 @@ private Q_SLOTS:
                 }
             }
         }
-        QCOMPARE(styles, 5); // xp light and dark, 7, 10, 11
+        QCOMPARE(styles, 6); // xp light and dark, 7 light and dark, 10, 11
     }
 
     void tenStartColoursAreTheOldOnes()
