@@ -263,6 +263,11 @@
             "start.flyoutBorder": "alpha(start.text, 0.12)",
             "start.searchBox": "alpha(start.text, 0.06)",
             "start.searchBorder": "alpha(start.text, 0.2)",
+            "taskbar.searchBox": "dark ? alpha(#ffffff, 0.08) : alpha(#ffffff, 0.75)",
+            "taskbar.searchText": "dark ? #cfcfcf : #5f5f5f",
+            "taskbar.searchBorder": "dark ? alpha(#ffffff, 0.1) : alpha(#000000, 0.1)",
+            "taskbar.searchHover": "dark ? alpha(#ffffff, 0.08) : alpha(#000000, 0.05)",
+            "taskbar.icon": "dark ? #ffffff : #1b1b1b",
 
             "start.menu.background": "dark ? #2b2b30 : #f1f6fb",
             "start.menu.text": "dark ? #f0efe8 : #000000",
