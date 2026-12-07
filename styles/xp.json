@@ -27,6 +27,30 @@
                 }
             }
         },
+        "actionShortcuts": {
+            "dolphin": {
+                "create_dir": "Ctrl+Shift+N",
+                "rename": "F2",
+                "trash": "Del",
+                "delete": "Shift+Del",
+                "properties": "Alt+Return; Alt+Enter",
+                "up": "Alt+Up",
+                "back": "Alt+Left; Backspace",
+                "forward": "Alt+Right",
+                "replace_location": "Ctrl+L; Alt+D; F4",
+                "find": "Ctrl+F",
+                "toggle_search": "Ctrl+E; F3",
+                "reload": "F5",
+                "new": "Ctrl+N",
+                "close": "Ctrl+W",
+                "quit": "Ctrl+Q",
+                "selectall": "Ctrl+A",
+                "show_filter_bar": "Ctrl+I",
+                "show_information_panel": "F11; Alt+P",
+                "show_terminal_panel": "none",
+                "split_view_menu": "none"
+            }
+        },
         "panel": { "height": 30, "startCentred": false, "showDesktopButton": false, "locked": true },
         "tasks": { "labels": true, "groupOnlyWhenFull": true, "glow": false },
         "tray": { "hiddenArea": "panel", "hideInactive": true },

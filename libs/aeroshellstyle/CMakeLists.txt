@@ -59,7 +59,7 @@ ecm_finalize_qml_module(aeroshellstyleqml)
 # aeroshell-style: show, list and apply styles
 add_library(aeroshellstyleapplier STATIC applier/stylecatalog.cpp applier/applyplan.cpp)
 target_include_directories(aeroshellstyleapplier PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/applier)
-target_link_libraries(aeroshellstyleapplier PUBLIC AeroshellStyle Qt6::Core Qt6::DBus KF6::ConfigCore)
+target_link_libraries(aeroshellstyleapplier PUBLIC AeroshellStyle Qt6::Core Qt6::DBus Qt6::Xml KF6::ConfigCore)
 set_target_properties(aeroshellstyleapplier PROPERTIES POSITION_INDEPENDENT_CODE ON)
 
 add_executable(aeroshell-style applier/main.cpp)

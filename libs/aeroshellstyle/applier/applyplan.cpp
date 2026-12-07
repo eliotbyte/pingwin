@@ -6,8 +6,11 @@
 #include <QDBusConnection>
 #include <QDBusMessage>
 #include <QDir>
+#include <QDomDocument>
+#include <QFile>
 #include <QJsonArray>
 #include <QProcess>
+#include <QSaveFile>
 #include <QStandardPaths>
 
 #include <KConfigGroup>
@@ -62,9 +65,19 @@ ApplyAction applet(const QString &plugin, const QString &group, const QString &k
     return a;
 }
 
+ApplyAction actionProperties(const QString &component, const QStringList &entries)
+{
+    ApplyAction a;
+    a.kind = ApplyAction::Kind::WriteActionProperties;
+    a.file = component;
+    a.entries = entries;
+    return a;
+}
+
 const QStringList knownApplyKeys = {
     u"icons"_s,
     u"shortcuts"_s,
+    u"actionShortcuts"_s,
     u"widgetStyle"_s,
     u"cursor"_s,
     u"sounds"_s,
@@ -109,6 +122,8 @@ QString ApplyAction::describe() const
         return u"start %1"_s.arg(program);
     case Kind::WriteConfig:
         return u"write %1 [%2] %3=%4"_s.arg(file, group, key, value);
+    case Kind::WriteActionProperties:
+        return u"shortcuts %1: %2"_s.arg(file, entries.join(u", "));
     case Kind::WriteAppletConfig:
         return u"write applet %1 [%2] %3=%4"_s.arg(plugin, group, key, value);
     case Kind::DBusCall:
@@ -273,6 +288,29 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     // Ctrl+Shift+Esc are held by our autostarted process; start it here too,
     // or they stay dead until the next login.
     plan.actions << start(u"aerothemeplasma-shortcuts"_s);
+
+    // 6c. Shortcuts of a KXMLGUI program. Dolphin has a ui.rc, and
+    // KXMLGUIFactory reads the user's key bindings from the ActionProperties
+    // section of that file (~/.local/share/kxmlgui5/dolphin/dolphinui.rc), not
+    // from dolphinrc [Shortcuts]: KActionCollection::readSettings() - what
+    // apply.shortcuts feeds - runs only for a client with no ui.rc at all. So
+    // the Windows set of the explorer goes into the XML, and only the entries
+    // named here: a key the user set in Dolphin's own shortcuts window stays.
+    const QJsonObject actionShortcuts = apply.value(u"actionShortcuts").toObject();
+    for (auto component = actionShortcuts.constBegin(); component != actionShortcuts.constEnd(); ++component) {
+        const QJsonObject actions = component.value().toObject();
+        QStringList entries;
+        for (auto action = actions.constBegin(); action != actions.constEnd(); ++action) {
+            if (!action.value().isString()) {
+                plan.warnings << u"apply.actionShortcuts.%1.%2 must be a string"_s.arg(component.key(), action.key());
+                continue;
+            }
+            entries << action.key() + u'=' + action.value().toString();
+        }
+        if (!entries.isEmpty()) {
+            plan.actions << actionProperties(component.key(), entries);
+        }
+    }
 
     const QString rules = apply.value(u"windowRules").toString();
     if (!rules.isEmpty()) {
@@ -495,6 +533,78 @@ bool writeAppletConfig(const QString &plugin, const QString &groupName, const QS
     }
     return found;
 }
+/// Writes action shortcuts into an app's local KXMLGUI file, keeping whatever
+/// is already there: Dolphin's own shortcuts window saves the whole merged
+/// document there, so the file is edited, not replaced. A shortcut list is
+/// written as KDE writes it ("Ctrl+L; Alt+D" - QKeySequence::listToString joins
+/// with "; ", not ", ", and QKeySequence::fromString reads only the first key
+/// of a ", "-separated list); an empty one as an empty attribute,
+/// which clears the key (`none` would be read as a key sequence of its own and
+/// collide with the next emptied action - Dolphin then starts with "Два
+/// действия ... привязаны к одной комбинации клавиш").
+bool writeActionProperties(const QString &component, const QStringList &entries)
+{
+    const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/kxmlgui5/"_s + component;
+    const QString path = dir + u'/' + component + u"ui.rc"_s;
+    QDomDocument doc;
+    QFile existing(path);
+    if (existing.exists()) {
+        if (!existing.open(QIODevice::ReadOnly) || !doc.setContent(&existing)) {
+            return false;
+        }
+    }
+    QDomElement root = doc.documentElement();
+    if (root.isNull()) {
+        root = doc.createElement(u"gui"_s);
+        root.setAttribute(u"version"_s, u"1"_s);
+        root.setAttribute(u"name"_s, component);
+        doc.appendChild(root);
+    }
+    QDomElement properties;
+    for (QDomElement e = root.firstChildElement(); !e.isNull(); e = e.nextSiblingElement()) {
+        if (e.tagName() == u"ActionProperties"_s
+            && (e.attribute(u"scheme"_s, u"Default"_s) == u"Default"_s)) {
+            properties = e;
+            break;
+        }
+    }
+    if (properties.isNull()) {
+        properties = doc.createElement(u"ActionProperties"_s);
+        properties.setAttribute(u"scheme"_s, u"Default"_s);
+        root.appendChild(properties);
+    }
+    for (const QString &entry : entries) {
+        const qsizetype eq = entry.indexOf(u'=');
+        if (eq <= 0) {
+            continue;
+        }
+        const QString name = entry.left(eq);
+        QString shortcut = entry.mid(eq + 1).trimmed();
+        if (shortcut == u"none"_s) {
+            shortcut.clear(); // KConfig's way of saying "no key"; the XML says it with an empty attribute
+        }
+        QDomElement action;
+        for (QDomElement e = properties.firstChildElement(); !e.isNull(); e = e.nextSiblingElement()) {
+            if (e.attribute(u"name"_s) == name) {
+                action = e;
+                break;
+            }
+        }
+        if (action.isNull()) {
+            action = doc.createElement(u"Action"_s);
+            action.setAttribute(u"name"_s, name);
+            properties.appendChild(action);
+        }
+        action.setAttribute(u"shortcut"_s, shortcut);
+    }
+    QDir().mkpath(dir);
+    QSaveFile file(path);
+    if (!file.open(QIODevice::WriteOnly)) {
+        return false;
+    }
+    file.write(doc.toByteArray(4));
+    return file.commit();
+}
 } // namespace
 
 ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
@@ -547,8 +657,13 @@ ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
             }
             break;
         }
-        case ApplyAction::Kind::WriteAppletConfig: {
-            if (!writeAppletConfig(action.plugin, action.group, action.key, action.value)) {
+        case ApplyAction::Kind::WriteActionProperties: {
+            if (!writeActionProperties(action.file, action.entries)) {
+                result.messages << u"%1: could not write the shortcuts into its ui.rc"_s.arg(action.file);
+            }
+            break;
+        }
+        case ApplyAction::Kind::WriteAppletConfig: {            if (!writeAppletConfig(action.plugin, action.group, action.key, action.value)) {
                 result.messages << u"%1: no such applet, %2 not written"_s.arg(action.plugin, action.key);
             }
             break;

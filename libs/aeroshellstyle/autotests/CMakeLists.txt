@@ -21,7 +21,7 @@ target_compile_definitions(aeroshellstyle-colourtest PRIVATE STYLES_DIR="${CMAKE
 
 ecm_add_test(applytest.cpp
     TEST_NAME aeroshellstyle-applytest
-    LINK_LIBRARIES Qt6::Test aeroshellstyleapplier
+    LINK_LIBRARIES Qt6::Test Qt6::Xml aeroshellstyleapplier
 )
 target_compile_definitions(aeroshellstyle-applytest PRIVATE STYLES_DIR="${CMAKE_SOURCE_DIR}/styles")
 

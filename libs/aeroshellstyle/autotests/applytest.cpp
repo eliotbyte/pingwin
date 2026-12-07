@@ -1,7 +1,9 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
+#include <QDomDocument>
 #include <QJsonArray>
 #include <QJsonDocument>
+#include <QMap>
 #include <QStandardPaths>
 #include <QTemporaryDir>
 #include <QTest>
@@ -480,6 +482,85 @@ private Q_SLOTS:
         for (const auto &call : ofKind(plan, ApplyAction::Kind::DBusCall)) {
             QVERIFY(!call.dbusArguments.value(0).contains(u"'Image'"_s));
         }
+    }
+
+    void planDolphinShortcuts()
+    {
+        // Dolphin is a KXMLGUI program: its Windows key set goes into the
+        // ActionProperties of its local ui.rc, not into dolphinrc [Shortcuts].
+        const auto findShortcuts = [](const ApplyPlan &plan) -> const ApplyAction * {
+            for (const auto &a : plan.actions) {
+                if (a.kind == ApplyAction::Kind::WriteActionProperties && a.file == u"dolphin"_s) {
+                    return &a;
+                }
+            }
+            return nullptr;
+        };
+        const QList<QStringList> families = {
+            {u"xp"_s, u"blue"_s, u"light"_s},
+            {u"7"_s, u"aero"_s, u"light"_s},
+            {u"10"_s, u"default"_s, u"light"_s},
+            {u"11"_s, u"default"_s, u"light"_s},
+        };
+        QStringList first;
+        for (const QStringList &f : families) {
+            const ApplyPlan plan = buildApplyPlan(f[0], f[1], f[2], m_repoCatalog.applySettings(f[0], f[1], f[2]),
+                                                  m_repoCatalog.lookandfeelSettings(f[0], f[1], f[2]));
+            const ApplyAction *shortcuts = findShortcuts(plan);
+            QVERIFY2(shortcuts, qPrintable(f[0]));
+            if (first.isEmpty()) {
+                first = shortcuts->entries;
+            } else {
+                QCOMPARE(shortcuts->entries, first); // one set for every style
+            }
+            QVERIFY(first.contains(u"create_dir=Ctrl+Shift+N"_s));
+            QVERIFY(first.contains(u"find=Ctrl+F"_s));
+            // Ctrl+E and F3 sit on the toolbar's toggle: the KStandardAction
+            // "find" keeps only the first shortcut of the list (see AGENTS.md)
+            QVERIFY(first.contains(u"toggle_search=Ctrl+E; F3"_s));
+            QVERIFY(first.contains(u"replace_location=Ctrl+L; Alt+D; F4"_s));
+            // F3 and F4 had Dolphin's own meanings (split view, terminal panel)
+            QVERIFY(first.contains(u"split_view_menu=none"_s));
+            QVERIFY(first.contains(u"show_terminal_panel=none"_s));
+            // ... and nothing of it goes into dolphinrc, which Dolphin ignores
+            QVERIFY(!findWrite(plan, u"dolphinrc"_s, u"Shortcuts"_s, u"create_dir"_s));
+        }
+    }
+
+    void dolphinShortcutsFile()
+    {
+        // The XML is merged, not replaced: an entry the user set stays, and an
+        // emptied action is written "none", the way KActionCollection clears.
+        const QString dir = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/kxmlgui5/dolphin"_s;
+        QDir().mkpath(dir);
+        QFile file(dir + u"/dolphinui.rc"_s);
+        QVERIFY(file.open(QIODevice::WriteOnly));
+        file.write("<?xml version=\"1.0\" encoding=\"UTF-8\"?>\n<gui version=\"1\" name=\"dolphin\">\n"
+                   "  <ActionProperties scheme=\"Default\">\n"
+                   "    <Action name=\"paste\" shortcut=\"Ctrl+Alt+V\"/>\n"
+                   "  </ActionProperties>\n</gui>\n");
+        file.close();
+
+        const ApplyPlan plan = withoutDBus(buildApplyPlan(u"7"_s, u"aero"_s, u"light"_s, m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"light"_s)));
+        const ApplyResult result = executeApplyPlan(plan, [](const QString &, const QStringList &) {
+            return 0;
+        });
+        QVERIFY(result.ok);
+
+        QFile written(dir + u"/dolphinui.rc"_s);
+        QVERIFY(written.open(QIODevice::ReadOnly));
+        QDomDocument doc;
+        QVERIFY(doc.setContent(&written));
+        const QDomElement properties = doc.documentElement().firstChildElement(u"ActionProperties"_s);
+        QVERIFY(!properties.isNull());
+        QMap<QString, QString> shortcuts;
+        for (QDomElement e = properties.firstChildElement(); !e.isNull(); e = e.nextSiblingElement()) {
+            shortcuts.insert(e.attribute(u"name"_s), e.attribute(u"shortcut"_s));
+        }
+        QCOMPARE(shortcuts.value(u"paste"_s), u"Ctrl+Alt+V"_s); // the user's own, kept
+        QCOMPARE(shortcuts.value(u"create_dir"_s), u"Ctrl+Shift+N"_s);
+        QCOMPARE(shortcuts.value(u"split_view_menu"_s), QString());
+        QFile::remove(dir + u"/dolphinui.rc"_s);
     }
 
     void execute()
