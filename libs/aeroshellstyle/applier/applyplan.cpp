@@ -32,6 +32,14 @@ ApplyAction run(const QString &program, const QStringList &arguments, bool requi
     return a;
 }
 
+ApplyAction start(const QString &program)
+{
+    ApplyAction a;
+    a.kind = ApplyAction::Kind::Start;
+    a.program = program;
+    return a;
+}
+
 ApplyAction write(const QString &file, const QString &group, const QString &key, const QString &value)
 {
     ApplyAction a;
@@ -97,6 +105,8 @@ QString ApplyAction::describe() const
     switch (kind) {
     case Kind::Run:
         return u"run %1 %2%3"_s.arg(program, arguments.join(u' '), required ? u" (required)"_s : QString());
+    case Kind::Start:
+        return u"start %1"_s.arg(program);
     case Kind::WriteConfig:
         return u"write %1 [%2] %3=%4"_s.arg(file, group, key, value);
     case Kind::WriteAppletConfig:
@@ -257,6 +267,12 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
             }
         }
     }
+    // kglobalaccel reads the [services] group of kglobalshortcutsrc only when
+    // it starts (it lives inside kwin in Plasma 6.8) and cannot be asked to
+    // re-read it. A client's shortcuts are grabbed at once, so Win+E and
+    // Ctrl+Shift+Esc are held by our autostarted process; start it here too,
+    // or they stay dead until the next login.
+    plan.actions << start(u"aerothemeplasma-shortcuts"_s);
 
     const QString rules = apply.value(u"windowRules").toString();
     if (!rules.isEmpty()) {
@@ -505,6 +521,13 @@ ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
                     result.ok = false;
                     return result;
                 }
+            }
+            break;
+        }
+        case ApplyAction::Kind::Start: {
+            flush();
+            if (!QProcess::startDetached(action.program, action.arguments)) {
+                result.messages << u"%1: not found"_s.arg(action.program);
             }
             break;
         }

@@ -16,6 +16,7 @@ namespace Aeroshell
 struct ApplyAction {
     enum class Kind {
         Run, ///< run a program
+        Start, ///< start a program and leave it running
         WriteConfig, ///< write one config entry (with change notification)
         WriteAppletConfig, ///< write one setting of an applet, by its plugin name
         DBusCall, ///< call a D-Bus method on the session bus
@@ -26,7 +27,7 @@ struct ApplyAction {
     /// Run: stop applying if the program fails or is missing.
     bool required = false;
 
-    // Run
+    // Run, Start
     QString program;
     QStringList arguments;
     // WriteConfig
