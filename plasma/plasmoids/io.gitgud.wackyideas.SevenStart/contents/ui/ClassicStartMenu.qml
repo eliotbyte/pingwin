@@ -50,7 +50,9 @@ PlasmaCore.Dialog {
     readonly property int iconSize: plasmoidItem.startLargeIcons ? 24 : 16
     readonly property int rowHeight: Math.max(22, iconSize + 8)
     readonly property int bandWidth: 22
-    readonly property int menuWidth: 236
+    // T23's "Обновить и завершить работу" needs 40 px more than the column's
+    // 236 while the two update items are in it.
+    readonly property int menuWidth: 236 + (plasmoidItem.updatesReady ? 40 : 0)
 
     // What the column lists below the pinned programs. A separator is drawn as
     // a line and skipped by the arrows.
@@ -71,6 +73,15 @@ PlasmaCore.Dialog {
             { key: "shutdown", text: i18nc("Start menu item of the classic layout", "Shut Down..."),
               icon: "system-shutdown" }
         ];
+        // T23: the two items that install the updates waiting for the next
+        // boot, then shut down or restart (UPD-002), only while there are such
+        // updates.
+        if (plasmoidItem.updatesReady) {
+            all.push({ key: "update-shutdown", text: i18n("Update and shut down"),
+                       icon: "system-software-update" });
+            all.push({ key: "update-reboot", text: i18n("Update and restart"),
+                       icon: "system-software-update" });
+        }
         const out = [];
         for (const item of all) {
             if (item.key === "documents" && plasmoidItem.startPlaceMode("documents") === "hidden") {
@@ -187,6 +198,9 @@ PlasmaCore.Dialog {
             searchMode = false;
             currentIndex = -1;
             resultIndex = 0;
+            if (plasmoidItem) {
+                plasmoidItem.refreshUpdates();
+            }
             place();
             requestActivate();
             body.forceActiveFocus();
@@ -347,6 +361,14 @@ PlasmaCore.Dialog {
         case "shutdown":
             closeAll();
             plasmoidItem.runPowerAction();
+            break;
+        case "update-shutdown":
+            closeAll();
+            plasmoidItem.updateThenPower(false);
+            break;
+        case "update-reboot":
+            closeAll();
+            plasmoidItem.updateThenPower(true);
             break;
         }
     }

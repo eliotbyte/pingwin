@@ -174,6 +174,9 @@ PlasmaCore.Dialog {
 			searchField.forceActiveFocus();
 			rootModel.refresh();
 			setFloatingAvatarPosition();
+			if (kicker) {
+				kicker.refreshUpdates();
+			}
         }
 
 		resetRecents(); // Resets the recents model to prevent errors and crashes.
@@ -449,6 +452,24 @@ PlasmaCore.Dialog {
 					root.shutdownIndex = index;
 				}
 			}
+			onObjectRemoved: (index, object) => contextMenu.removeMenuItem(object)
+		}
+
+		// T23: install the updates waiting for the next boot, then shut down
+		// or restart (UPD-002) - the two items after Plasma's own system
+		// actions, only while PackageKit has such updates ready.
+		Instantiator {
+			model: kicker.updatesReady ? [{ reboot: false }, { reboot: true }] : []
+			delegate: PlasmaExtras.MenuItem {
+				required property var modelData
+
+				text: modelData.reboot ? i18n("Update and restart") : i18n("Update and shut down")
+				onClicked: {
+					root.visible = false;
+					kicker.updateThenPower(modelData.reboot);
+				}
+			}
+			onObjectAdded: (index, object) => contextMenu.addMenuItem(object)
 			onObjectRemoved: (index, object) => contextMenu.removeMenuItem(object)
 		}
 

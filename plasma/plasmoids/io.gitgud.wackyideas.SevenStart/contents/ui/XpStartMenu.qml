@@ -80,6 +80,9 @@ PlasmaCore.Dialog {
             hideOnWindowDeactivate = true;
             allPrograms = false;
             searchField.text = "";
+            if (plasmoidItem) {
+                plasmoidItem.refreshUpdates();
+            }
             place();
             requestActivate();
             searchField.forceActiveFocus();
@@ -207,8 +210,11 @@ PlasmaCore.Dialog {
 
     mainItem: Rectangle {
         id: body
-        width: 380
-        height: 478
+        // T23's two update items get a row of their own above "Log Off" /
+        // "Turn Off Computer", and the window grows by it (and gets the 40 px
+        // the two labels need) so no place of the column below is covered.
+        width: 380 + (plasmoidItem.updatesReady ? 40 : 0)
+        height: 478 + (plasmoidItem.updatesReady ? 34 : 0)
         color: menu.theme.body
         topLeftRadius: 8
         topRightRadius: 8
@@ -450,7 +456,7 @@ PlasmaCore.Dialog {
             id: footer
             anchors.bottom: parent.bottom
             width: parent.width
-            height: 41
+            height: 41 + (plasmoidItem.updatesReady ? 34 : 0)
             gradient: Gradient {
                 GradientStop { position: 0.0; color: menu.theme.footer[0] }
                 GradientStop { position: 0.45; color: menu.theme.footer[1] }
@@ -464,8 +470,29 @@ PlasmaCore.Dialog {
                 textColor: menu.theme.footerText
             }
 
+            // T23: install the updates waiting for the next boot, then shut
+            // down or restart (UPD-002) - Windows XP's own "Turn Off Computer"
+            // dialog is where later Windows put these two, but our Turn Off
+            // button goes straight to the shutdown, so they stand beside it.
+            // Only while there are such updates.
             Row {
-                anchors { right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                visible: plasmoidItem.updatesReady
+                anchors { left: parent.left; leftMargin: 8; top: parent.top; topMargin: 3 }
+                spacing: 10
+                PowerButton {
+                    icon: "system-software-update"
+                    text: i18n("Update and shut down")
+                    onClicked: { menu.visible = false; plasmoidItem.updateThenPower(false); }
+                }
+                PowerButton {
+                    icon: "system-software-update"
+                    text: i18n("Update and restart")
+                    onClicked: { menu.visible = false; plasmoidItem.updateThenPower(true); }
+                }
+            }
+
+            Row {
+                anchors { right: parent.right; rightMargin: 8; bottom: parent.bottom; bottomMargin: 5 }
                 spacing: 10
                 PowerButton { icon: "system-log-out"; text: i18n("Log Off"); onClicked: { menu.visible = false; session.requestLogout(); } }
                 PowerButton { icon: "system-shutdown"; text: i18n("Turn Off Computer"); onClicked: { menu.visible = false; menu.plasmoidItem.runPowerAction(); } }

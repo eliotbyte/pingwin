@@ -166,6 +166,9 @@ PlasmaCore.Dialog {
             expanded = false;
             resultIndex = 0;
             rebuildSearch();
+            if (plasmoidItem) {
+                plasmoidItem.refreshUpdates();
+            }
             place();
             requestActivate();
             body.forceActiveFocus();
@@ -703,7 +706,8 @@ PlasmaCore.Dialog {
             x: 8
             // Above the power button, its bottom on the button's top edge.
             y: body.height - menu.stripWidth - height
-            width: 200
+            // Wide enough for T23's "Обновить и завершить работу" in full.
+            width: 240
             height: powerColumn.implicitHeight + 8
 
             Rectangle {
@@ -734,6 +738,21 @@ PlasmaCore.Dialog {
                     text: i18n("Перезагрузка")
                     visible: session.canReboot
                     onClicked: { menu.visible = false; session.requestReboot(); }
+                }
+                // T23: Windows 10's two items that install the updates waiting
+                // for the next boot, then shut down or restart (UPD-002). They
+                // are here only while there are such updates.
+                StartMenuRow {
+                    width: parent.width
+                    text: i18n("Update and shut down")
+                    visible: menu.plasmoidItem.updatesReady && session.canShutdown
+                    onClicked: { menu.visible = false; menu.plasmoidItem.updateThenPower(false); }
+                }
+                StartMenuRow {
+                    width: parent.width
+                    text: i18n("Update and restart")
+                    visible: menu.plasmoidItem.updatesReady && session.canReboot
+                    onClicked: { menu.visible = false; menu.plasmoidItem.updateThenPower(true); }
                 }
             }
         }

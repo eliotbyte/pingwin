@@ -84,6 +84,9 @@ Item {
         powerDialog.visible = false;
         anchorX = globalX;
         anchorY = globalY;
+        if (appletRoot) {
+            appletRoot.refreshUpdates();
+        }
         if (menuFocus.implicitHeight <= 0) {
             return; // no item has a program on this system: nothing to show
         }
@@ -388,6 +391,26 @@ Item {
                     onClicked: {
                         startMenu.hide();
                         startMenu.session.requestReboot();
+                    }
+                }
+                // T23: install the updates waiting for the next boot, then
+                // shut down or restart (UPD-002), only while there are any.
+                StartMenuRow {
+                    width: powerColumn.width
+                    text: i18n("Update and shut down")
+                    visible: startMenu.appletRoot.updatesReady && startMenu.session.canShutdown
+                    onClicked: {
+                        startMenu.hide();
+                        startMenu.appletRoot.updateThenPower(false);
+                    }
+                }
+                StartMenuRow {
+                    width: powerColumn.width
+                    text: i18n("Update and restart")
+                    visible: startMenu.appletRoot.updatesReady && startMenu.session.canReboot
+                    onClicked: {
+                        startMenu.hide();
+                        startMenu.appletRoot.updateThenPower(true);
                     }
                 }
             }

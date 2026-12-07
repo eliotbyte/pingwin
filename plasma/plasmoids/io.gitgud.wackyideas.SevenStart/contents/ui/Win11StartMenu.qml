@@ -135,6 +135,9 @@ PlasmaCore.Dialog {
             flyout = "";
             resultIndex = 0;
             searchField.text = "";
+            if (plasmoidItem) {
+                plasmoidItem.refreshUpdates();
+            }
             place();
             requestActivate();
             searchField.forceActiveFocus();
@@ -882,6 +885,22 @@ PlasmaCore.Dialog {
                     text: i18n("Restart")
                     visible: session.canReboot
                     onClicked: { menu.visible = false; session.requestReboot(); }
+                }
+                // T23: the two items that install the updates waiting for the
+                // next boot, then shut down or restart (UPD-002). Windows 11
+                // lists them at the foot of the power flyout; they are there
+                // only while there are such updates.
+                MenuRow {
+                    width: parent.width
+                    text: i18n("Update and shut down")
+                    visible: menu.plasmoidItem.updatesReady && session.canShutdown
+                    onClicked: { menu.visible = false; menu.plasmoidItem.updateThenPower(false); }
+                }
+                MenuRow {
+                    width: parent.width
+                    text: i18n("Update and restart")
+                    visible: menu.plasmoidItem.updatesReady && session.canReboot
+                    onClicked: { menu.visible = false; menu.plasmoidItem.updateThenPower(true); }
                 }
             }
         }
