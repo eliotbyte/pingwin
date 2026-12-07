@@ -35,6 +35,10 @@ Item {
     readonly property bool inPanel: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.RightEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge || Plasmoid.location == PlasmaCore.Types.LeftEdge)
     readonly property bool stickOutOrb: (Plasmoid.location == PlasmaCore.Types.TopEdge || Plasmoid.location == PlasmaCore.Types.BottomEdge) && Plasmoid.configuration.stickOutOrb && kicker.height <= 30 && !editMode
     readonly property bool windowsStart: Style.family === "10" || Style.family === "11"
+    // ST-019: the user's own picture of the Start button replaces the style's
+    // own face; drawn over it, XP's Luna art and its "start" label showed
+    // around a picture that is not the button's shape.
+    readonly property bool hasCustomButton: kicker.startButtonImage.length > 0
 
     // ST-016: the layout of the menu is chosen apart from the style. "auto"
     // (and an unknown value, or a key an older config does not have yet) is
@@ -181,7 +185,7 @@ Item {
     // whole applet down. On 6.6/6.7 OrbFallback draws the plain textured button.
     Loader {
         id: startButton
-        visible: !xpStart.active && !windowsStart
+        visible: !xpStart.active && !windowsStart && !root.hasCustomButton
 
         anchors {
             left: parent.left
@@ -217,7 +221,9 @@ Item {
     XpStart {
         id: xpStart
         anchors.fill: parent
-        visible: active
+        // The user's own picture stands in for the Luna button (ST-019); its
+        // own menu is opened by the picture's MouseArea through showMenu().
+        visible: active && !root.hasCustomButton
         plasmoidItem: kicker
         favorites: globalFavorites
     }
@@ -281,7 +287,7 @@ Item {
     // Windows 10/11 four-square logo instead of the Aero orb.
     Item {
         id: windowsButton
-        visible: windowsStart
+        visible: windowsStart && !root.hasCustomButton
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
         width: root.startWidth
 
@@ -308,13 +314,13 @@ Item {
         }
     }
 
-    // ST-019: the user's own picture of the Start button, drawn over the
-    // style's own face (XP's Luna button, 7's orb, 10's and 11's four squares)
-    // when the settings window has set one. The key is the applet's own and no
-    // style writes it, so a style change keeps the picture (STY-022).
+    // ST-019: the user's own picture of the Start button, in place of the
+    // style's own face (XP's Luna button, 7's orb, 10's and 11's four squares),
+    // which it hides. The key is the applet's own and no style writes it, so a
+    // style change keeps the picture (STY-022).
     Image {
         id: customButton
-        visible: kicker.startButtonImage.length > 0
+        visible: root.hasCustomButton
         anchors.fill: parent
         source: customButton.visible ? kicker.startButtonImage : ""
         fillMode: Image.PreserveAspectFit
