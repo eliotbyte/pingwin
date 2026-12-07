@@ -43,14 +43,28 @@ SESSION_ENV = ("export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus
 STARTS = ("io.gitgud.wackyideas.SevenStart", "org.kde.plasma.kickoff")
 START = "start"
 CLOCK = "io.gitgud.wackyideas.digitalclocklite"
-WIDGETS = {}  # type -> (x, y, width, height) inside the panel
-PANEL = {"height": 40, "edge": "bottom"}
+WIDGETS = {}  # type -> (x, y, width, height) inside the panel, in logical pixels
+# The screen: QMP's clicks are in device pixels, Plasma's scripting answers in
+# logical ones, so a screen at 125 % (the style's own scale, T41) needs the
+# factor between them. `height` is the panel's, already in device pixels.
+PANEL = {"height": 40, "edge": "bottom", "scale": 1.0}
 
 
 def plasma(name, script):
     """Run a Plasma desktop script in the VM, return what it prints."""
     return ssh(name, "qdbus6 org.kde.plasmashell /PlasmaShell org.kde.PlasmaShell.evaluateScript "
                      + shlex.quote(script))
+
+
+def screen_scale(name):
+    """The screen's KScreen scale, e.g. 1.25 for XP's own 125 % (T41)."""
+    out = ssh(name, "kscreen-doctor -j 2>/dev/null", check=False)
+    try:
+        outputs = json.loads(out)["outputs"]
+    except (ValueError, KeyError, TypeError):
+        return 1.0
+    enabled = [o for o in outputs if o.get("enabled") and o.get("connected")]
+    return float(enabled[0].get("scale", 1) or 1) if enabled else 1.0
 
 
 def read_panel(name):
@@ -71,7 +85,8 @@ def read_panel(name):
     missing = [w for w in (START, CLOCK) if w not in WIDGETS]
     if missing:
         sys.exit(f"{name}: the panel has no {', '.join(missing)}")
-    PANEL["height"] = height
+    PANEL["scale"] = screen_scale(name)
+    PANEL["height"] = height * PANEL["scale"]
     PANEL["edge"] = edge
 
 
@@ -347,6 +362,11 @@ def apply(name, s):
 # ---------- scenes ----------
 # Each takes (qmp, (W, H)) and leaves the screen in the state to shoot.
 
+def widget_box(widget):
+    """The widget's (x, y, width, height) inside the panel, in device pixels."""
+    return tuple(v * PANEL["scale"] for v in WIDGETS[widget])
+
+
 def widget_xy(widget, scr):
     """The widget's point on the screen, wherever the panel is (TB-012).
 
@@ -354,7 +374,7 @@ def widget_xy(widget, scr):
     at the bottom any more: at the top its origin is the screen's, on the right
     edge its left side is the screen's width less the panel's thickness.
     """
-    x, y, w, h = WIDGETS[widget]
+    x, y, w, h = widget_box(widget)
     edge = PANEL["edge"]
     if edge == "top" or edge == "left":
         return round(x + w / 2), round(y + h / 2)
@@ -637,7 +657,7 @@ def start_properties(q, scr):
     """
     q.click(*widget_xy(START, scr), scr, button="right")
     time.sleep(0.9)
-    x = WIDGETS[START][0] + 40
+    x = (WIDGETS[START][0] + 40) * PANEL["scale"]
     y = scr[1] - PANEL["height"] - 16
     q.click(x, y, scr)
     time.sleep(1.5)
@@ -1005,7 +1025,7 @@ def task_button(q, scr, shift=False):
     """
     open_dolphin()
     read_panel(VM["name"])  # the applet's width follows its buttons
-    x, y, w, h = WIDGETS["io.gitgud.wackyideas.seventasks"]
+    x, y, w, h = widget_box("io.gitgud.wackyideas.seventasks")
     q.click(round(x + 20), round(scr[1] - PANEL["height"] + y + h / 2), scr,
             button="right", modifiers=["shift"] if shift else ())
     time.sleep(1.0)
