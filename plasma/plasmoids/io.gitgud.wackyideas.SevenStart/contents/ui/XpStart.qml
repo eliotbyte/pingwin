@@ -14,8 +14,25 @@ Item {
     required property var favorites
 
     readonly property bool active: Style.family === "xp"
-    // Measured: the button picture is 99 x 30.
-    readonly property int buttonWidth: 99
+    // The word on the button is the Windows resource string 578, lower case
+    // as the English one, and translated per system language (Windows XP
+    // Russian says "пуск").
+    readonly property string label: i18nc("Label of the Windows XP Start button, lowercase as in Windows", "start")
+
+    // Windows sizes the button from the label: luna.msstyles' Window::StartButton
+    // keeps 6 px on the left and 52 on the right as they are and stretches the
+    // middle, and the word sits in the strip left by CONTENTMARGINS (10 px from
+    // the left, 24 from the right). The English "start" measures the picture's
+    // own 99 px: 10 + the 20 px flag + 5 px gap + the word + 25 on the right -
+    // the 24 px margin plus the italic's overhang past the advance.
+    readonly property int buttonWidth: Math.max(59, 60 + Math.ceil(labelMetrics.advanceWidth))
+
+    // The face's own font, measured with the same settings as the Text below.
+    TextMetrics {
+        id: labelMetrics
+        font { family: "Franklin Gothic Medium"; pixelSize: 19; italic: true; bold: true }
+        text: root.label
+    }
 
     property var menu: null
 
@@ -39,15 +56,16 @@ Item {
     }
 
     // The Luna button itself: the three frames of Window::StartButton from
-    // luna.msstyles (99x33), stretched like Windows stretches them, with the
-    // flag and the word drawn on top.
+    // luna.msstyles (99x33), stretched like Windows stretches them - the 6 px
+    // left and 52 px right ends fixed, the middle under the flag and the word -
+    // with the flag and the word drawn on top.
     BorderImage {
         id: face
         anchors.fill: parent
         readonly property bool pressed: mouse.pressed || (root.menu !== null && root.menu.visible)
         source: pressed ? "images/start-pressed.png"
                         : (mouse.containsMouse ? "images/start-hot.png" : "images/start-normal.png")
-        border { left: 9; right: 12; top: 4; bottom: 4 }
+        border { left: 6; right: 52; top: 4; bottom: 4 }
     }
 
     Row {
@@ -66,7 +84,7 @@ Item {
 
         Text {
             anchors.verticalCenter: parent.verticalCenter
-            text: "start"
+            text: root.label
             color: "white"
             style: Text.Raised
             styleColor: "#454c10"
