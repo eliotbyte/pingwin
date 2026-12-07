@@ -475,6 +475,18 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   than seven places, so `backend.placesActions(url, true, …)` being longer than the returned
   list means the last action is the row - it is dropped. Do not tell it by its text or its
   `view-more-symbolic` icon.
+- The recents section's heading and its "Forget Recent Places" row are the same C++ backend's
+  (T39): `i18n()` there runs in a domain that is never loaded, so they arrived in English even
+  though `plasma_applet_org.kde.plasma.taskmanager.mo` translates them. `TasksMenu.qml`'s
+  `recentActions()` drops the backend's heading and says its own (`i18n("Recent Places")` →
+  «Недавние места»), renames the last row to `i18n("Clear recent places")` and drops rows that
+  are not files. A QAction's `data` (the URL the row stands for) is **not** exposed to QML, so
+  a Dolphin saved search is recognised by the scheme of the row's text
+  (`filenamesearch:?search=…`) - `nonFileUrl` there.
+- A jump list row in dark 7 is flat: the light `hover` art is off and a `#2affffff`
+  rectangle stands in its place, and that rectangle must be gated on hover/selection like the
+  art is. Always visible, it made every row look like a light button of its own (T19 wrote it
+  that way, T39 fixed it).
 
 ## The right click menu of Start (T05)
 
