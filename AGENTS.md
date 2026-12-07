@@ -53,6 +53,16 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   cannot take a shot. The guest is fine over ssh. Restart the VM (`sudo systemctl poweroff`
   in it, then `tools/vm/run.sh NAME --headless`) - a dead chardev does not come back on a
   guest reboot.
+- KWin's **Zoom effect** is the stand's most convincing fake bug (T44). A test of Win+"+"
+  (KEY-033) turns it on and it stays on screen *and in the config*
+  (`kwinrc [Effect-zoom] InitialZoom=1.44`): the whole desktop is drawn 1.44x larger, the
+  bottom of the screen (the panel) falls off it, every dialog and menu appears where its
+  window is not, and clicks land on another row of it. That is what "the Start menu's items
+  do nothing", "Start is cut at the top", "the window menu is off the left edge" and "the
+  save dialog hangs off the right edge" in T40's audit were. Read `InitialZoom` in kwinrc
+  before believing such a report; `qdbus6 org.kde.KWin /Effects
+  org.kde.kwin.Effects.unloadEffect zoom` puts the screen back at once, and
+  `kwriteconfig6 --file kwinrc --group Plugins --key zoomEnabled false` keeps it off.
 - A locked neon screen: `sudo loginctl unlock-sessions` over ssh (`session` turns autolock
   off for the future).
 - Windows 10 Setup refuses any answer file without a product key, even one that only sets
