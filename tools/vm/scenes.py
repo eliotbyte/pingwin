@@ -181,6 +181,20 @@ def set_start_places(name, entries):
     PLACES["written"] = True
 
 
+# T45: the XP Start button's face - Windows' word on it, or the flag alone.
+FACE = {"written": False}
+
+
+def set_start_face(name, face):
+    """The XP button's face ("label" or "flag"), through the applet's config
+    map - what the settings window's "Start button" radios write on Apply."""
+    plasma(name, 'panels()[0].widgets().forEach(function (w) { '
+                 'if (w.type === "io.gitgud.wackyideas.SevenStart") { '
+                 'w.currentConfigGroup = ["General"]; '
+                 'w.writeConfig("startButtonFace", "%s"); } });' % face)
+    FACE["written"] = True
+
+
 def restart_shell(name):
     ssh(name, "systemctl --user reset-failed plasma-plasmashell.service; "
               "systemctl --user restart plasma-plasmashell.service", check=False)
@@ -732,6 +746,15 @@ def start_places_classic(q, scr):
     time.sleep(2.0)
 
 
+def start_flag_only(q, scr):
+    """T45: the narrow XP button with only the flag on it, after a shell
+    restart (the setting has to stick, not only redraw)."""
+    if not FACE["written"]:
+        set_start_face(VM["name"], "flag")
+        restart_shell(VM["name"])
+    time.sleep(1.5)
+
+
 def start_button(q, scr):
     """ST-019: a picture of the user's own on the Start button. The key is
     written once per run and left in place: every style after this one applies
@@ -1202,6 +1225,7 @@ SCENES = {
     "start-places-hidden": start_places_hidden,
     "start-places-classic": start_places_classic,
     "start-button": start_button,
+    "start-flag-only": start_flag_only,
     "start-key": start_key,
     "start-type": start_type,
     "start-search": start_search,
@@ -1346,6 +1370,10 @@ def main():
                 # (and every other scene) starts from the style's own set.
                 if PLACES["written"]:
                     set_start_places(a.name, [])
+                if FACE["written"]:
+                    set_start_face(a.name, "label")
+                    restart_shell(a.name)
+                    FACE["written"] = False
                 # And so does the colour: the accent of the next scene (and the
                 # next style) is the style's own again (T32, STY-022).
                 if COLOUR["written"]:
