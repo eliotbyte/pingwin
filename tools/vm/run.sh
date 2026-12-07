@@ -1,12 +1,16 @@
 #!/bin/bash
 # Start a test VM created by create.sh, in a window on this desktop.
 #
-#   tools/vm/run.sh NAME [--headless]
+#   tools/vm/run.sh NAME [--headless] [--no-gl]
 #
 # - SSH: tools/vm/ssh.sh NAME
 # - this repository is mounted read-only in the VM at /mnt/repo
 # - screenshots: tools/vm/screenshot.sh NAME out.png (QMP socket)
 # - screen size: VM_SCREEN=WxH (default 1366x768, the stand's scene size)
+# - graphics: a Linux VM gets a virtio-vga-gl (virgl) card and a GL-backed
+#   display, so KWin draws with GL and its QML effects (Overview, Grid View,
+#   Alt+Tab with thumbnails) open (T47). --no-gl, or VM_GL=0, gives the old
+#   plain virtio-vga with no GL; the Windows VMs always use the old path.
 set -euo pipefail
 
 NAME=${1:?name}
@@ -17,8 +21,33 @@ source "$DIR/vm.conf"
 
 SCREEN=${VM_SCREEN:-1366x768}
 
-display=(-display gtk,zoom-to-fit=on)
-[[ ${2:-} == --headless ]] && display=(-display none)
+HEADLESS=0
+GL=${VM_GL:-1}
+for arg in "$@"; do
+    case $arg in
+        --headless) HEADLESS=1 ;;
+        --no-gl) GL=0 ;;
+    esac
+done
+
+# The guest's screen. With GL the display keeps a host GL context: egl-headless
+# offloads it to the host's DRI device (renderD128 here) and keeps the VM
+# windowless; gtk,gl=on shows it in a window with GL.
+if [[ $GL == 1 ]]; then
+    gpu=(-device virtio-vga-gl,edid=on,xres="${SCREEN%x*}",yres="${SCREEN#*x}")
+    if [[ $HEADLESS == 1 ]]; then
+        display=(-display egl-headless)
+    else
+        display=(-display gtk,gl=on,zoom-to-fit=on)
+    fi
+else
+    gpu=(-device virtio-vga,edid=on,xres="${SCREEN%x*}",yres="${SCREEN#*x}")
+    if [[ $HEADLESS == 1 ]]; then
+        display=(-display none)
+    else
+        display=(-display gtk,zoom-to-fit=on)
+    fi
+fi
 
 # Reference Windows VMs (create-windows.sh): devices Windows has drivers for
 # out of the box (SATA, e1000e, standard VGA), BIOS boot. The install ISO and
@@ -57,7 +86,7 @@ exec qemu-system-x86_64 \
     -drive file="$DIR/disk.qcow2",if=virtio,discard=unmap \
     -drive file="$DIR/seed.iso",media=cdrom,readonly=on \
     -nic user,model=virtio-net-pci,hostfwd=tcp:127.0.0.1:"$SSH_PORT"-:22 \
-    -device virtio-vga,edid=on,xres="${SCREEN%x*}",yres="${SCREEN#*x}" \
+    "${gpu[@]}" \
     -device qemu-xhci -device usb-tablet \
     -virtfs local,path="$REPO",mount_tag=repo,security_model=none,readonly=on \
     -qmp unix:"$DIR/qmp.sock",server=on,wait=off \
