@@ -1456,6 +1456,18 @@ TaskManagerApplet.SmartLauncherItem { }
                 // white from one shell start to the next.
                 color: tasksRoot.styleFamily === "11" && !Style.dark ? "#1a1a1a" : "white"
 
+                // XP's task text is Tahoma 8 pt at 96 DPI; a 125 % bar on a wide
+                // screen (T41) has the 120 DPI 10 pt, as Windows had it. A
+                // Binding, not a font line, so every other style and XP's own
+                // 30 px bar keep the label's own font untouched.
+                Binding {
+                    target: label
+                    property: "font.pointSize"
+                    value: Math.round(Kirigami.Theme.defaultFont.pointSize * 1.25)
+                    when: tasksRoot.styleFamily === "xp" && tasksRoot.height > 30
+                    restoreMode: Binding.RestoreNone
+                }
+
                 visible: (!iconsOnly && !model.IsLauncher
                     && (parent.width - iconBox.height - Kirigami.Units.smallSpacing) >= LayoutMetrics.spaceRequiredToShowText())
                 Layout.topMargin: ((dragArea.containsPress || dragArea.held) ? 1 : 0)
