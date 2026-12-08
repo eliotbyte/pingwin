@@ -1259,6 +1259,89 @@ i.Notify(sys.argv[1], 0, "", sys.argv[2], "", [], {}, -1, timeout=10)
 """
 
 
+# T56: the notification centre's own list needs notifications of more than one
+# program - Windows groups them by it, and Plasma's model does the same. The
+# ids the server hands back are kept, so the scene can take its notifications
+# out again and the next style's scene starts with an empty centre.
+NOTIFY_MANY = """import dbus, json, sys
+bus = dbus.SessionBus()
+server = dbus.Interface(bus.get_object("org.freedesktop.Notifications",
+                                       "/org/freedesktop/Notifications"),
+                        "org.freedesktop.Notifications")
+ids = []
+with open("/tmp/atp-notify-ids", "w") as out:
+    for app, icon, summary, body in json.loads(sys.stdin.read()):
+        ids.append(int(server.Notify(app, 0, icon, summary, body,
+                                     ["default", "Открыть"], {"urgency": dbus.Byte(1)},
+                                     -1, timeout=60000)))
+    out.write(" ".join(str(i) for i in ids))
+"""
+
+
+def send_notifications(messages):
+    """A few notifications of different programs, as Windows' centre lists them."""
+    import json
+    ssh(VM["name"], "cat > /tmp/atp-notify-many.py <<'ATPPY'\n" + NOTIFY_MANY
+        + "ATPPY\npython3 /tmp/atp-notify-many.py <<'ATPJSON'\n"
+        + json.dumps(messages, ensure_ascii=False) + "\nATPJSON")
+    time.sleep(0.6)
+
+
+NOTIFY_CLOSE = """import dbus
+bus = dbus.SessionBus()
+server = dbus.Interface(bus.get_object("org.freedesktop.Notifications",
+                                       "/org/freedesktop/Notifications"),
+                        "org.freedesktop.Notifications")
+try:
+    ids = open("/tmp/atp-notify-ids").read().split()
+except OSError:
+    ids = []
+for i in ids:
+    server.CloseNotification(int(i))
+"""
+
+
+def close_notifications():
+    """Take the scene's notifications out of the centre again (the ids are the
+    ones the server answered the Notify calls with)."""
+    ssh(VM["name"], "cat > /tmp/atp-notify-close.py <<'ATPPY'\n" + NOTIFY_CLOSE
+        + "ATPPY\npython3 /tmp/atp-notify-close.py", check=False)
+    time.sleep(0.4)
+
+
+# The notifications of the two T56 scenes: three programs, one of them with two
+# notifications, so a group has something to fold.
+CENTRE_NOTIFICATIONS = [
+    ["Проводник", "system-file-manager", "Копирование завершено",
+     "12 файлов скопированы в папку «Документы»."],
+    ["Проводник", "system-file-manager", "USB-накопитель подключён",
+     "«KINGSTON» готов к работе: 14,5 ГБ свободно."],
+    ["Почта", "mail-message-new", "Новое письмо",
+     "Отчёт за декабрь готов к проверке."],
+    ["Браузер", "applications-internet", "Загрузка завершена",
+     "atp-1.2.iso — 1,4 ГБ, в папке «Загрузки»."],
+]
+
+
+def quick_settings(q, scr):
+    """Win+A (QS-001, KEY-011): 11's quick settings, and 10's action centre -
+    Windows 10 opens the same centre with this key. The tiles read the
+    session's own services, so the shot waits until they have answered."""
+    send_notifications(CENTRE_NOTIFICATIONS)
+    q.key("meta_l", "a")
+    time.sleep(3.5)
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+
+
+def notification_center(q, scr):
+    """Win+N (NOTIF-003, KEY-012): 11's calendar with the notifications under
+    it; in 10 the same action centre Win+A opens, as in Windows 10."""
+    send_notifications(CENTRE_NOTIFICATIONS)
+    q.key("meta_l", "n")
+    time.sleep(3.5)
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+
+
 def notification_popup(q, scr):
     """A notification in the screen's bottom right corner (NOTIF-001)."""
     ssh(VM["name"], "cat > /tmp/atp-notify.py <<'ATPPY'\n" + NOTIFY_SCRIPT
@@ -1520,6 +1603,8 @@ SCENES = {
     "task-window-menu": task_window_menu,
     "window-menu": window_menu,
     "notification-popup": notification_popup,
+    "quick-settings": quick_settings,
+    "notification-center": notification_center,
     "save-dialog": save_dialog,
     "login": login,
     "shell-restart": shell_restart,
@@ -1661,6 +1746,10 @@ def main():
                     time.sleep(0.8)
                 # The places belong to the scenes that set them: the next style
                 # (and every other scene) starts from the style's own set.
+                # The notifications of the T56 scenes belong to them: the
+                # next style's centre starts empty.
+                if scene in ("quick-settings", "notification-center"):
+                    close_notifications()
                 if PLACES["written"]:
                     set_start_places(a.name, [])
                 if FACE["written"]:
