@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 20:57+0300\n"
+"POT-Creation-Date: 2026-12-08 06:33+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -92,10 +92,46 @@ msgstr ""
 msgid "Type here to search"
 msgstr ""
 
+msgid "Unpin from Start"
+msgstr ""
+
+msgid "Pin to Start"
+msgstr ""
+
+msgid "Unpin from taskbar"
+msgstr ""
+
+msgid "Pin to taskbar"
+msgstr ""
+
+msgid "Open file location"
+msgstr ""
+
+msgid "More"
+msgstr ""
+
+msgid "Uninstall"
+msgstr ""
+
+msgid "Open"
+msgstr ""
+
 msgid "Unpin from Start Menu"
 msgstr ""
 
 msgid "Pin to Start Menu"
+msgstr ""
+
+msgid "Unpin this program from taskbar"
+msgstr ""
+
+msgid "Pin this program to taskbar"
+msgstr ""
+
+msgid "Remove from This List"
+msgstr ""
+
+msgid "Properties"
 msgstr ""
 
 msgid "On the Current Activity"
@@ -182,12 +218,6 @@ msgstr ""
 msgid "Customize how links, icons, and menus look and behave."
 msgstr ""
 
-msgid "Unpin from taskbar"
-msgstr ""
-
-msgid "Pin to taskbar"
-msgstr ""
-
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose..."
 msgstr ""
@@ -240,6 +270,19 @@ msgid ""
 msgstr ""
 
 msgid "This folder is empty."
+msgstr ""
+
+msgid "Application"
+msgstr ""
+
+msgid "Location:"
+msgstr ""
+
+msgid "Unknown"
+msgstr ""
+
+msgctxt "@action:button Close the properties window"
+msgid "OK"
 msgstr ""
 
 msgid "Home directory"
@@ -344,9 +387,6 @@ msgstr ""
 msgid "Desktop"
 msgstr ""
 
-msgid "Properties"
-msgstr ""
-
 msgid "Start menu settings"
 msgstr ""
 
@@ -401,9 +441,6 @@ msgstr ""
 msgid "Выход"
 msgstr ""
 
-msgid "Открепить от начального экрана"
-msgstr ""
-
 msgid "Search for apps, settings, and documents"
 msgstr ""
 
@@ -414,9 +451,6 @@ msgid "All apps"
 msgstr ""
 
 msgid "Recommended"
-msgstr ""
-
-msgid "More"
 msgstr ""
 
 msgid "Recently"
