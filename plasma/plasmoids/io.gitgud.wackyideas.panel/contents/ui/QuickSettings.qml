@@ -88,6 +88,15 @@ PlasmaCore.Dialog {
     mainItem: Item {
         id: body
 
+        // The flyout follows its own card, not the session's colour scheme:
+        // symbolic icons are drawn in the flyout's text colour (see the
+        // notification centre, T56).
+        Kirigami.Theme.inherit: false
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.textColor: settings.textColor
+        Kirigami.Theme.backgroundColor: settings.windowColor
+        Kirigami.Theme.highlightColor: settings.accentColor
+
         // Esc is what closes every flyout of Windows' shell.
         focus: true
         Keys.onEscapePressed: {

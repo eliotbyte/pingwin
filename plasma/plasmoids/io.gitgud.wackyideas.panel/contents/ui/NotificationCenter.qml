@@ -31,7 +31,7 @@ PlasmaCore.Dialog {
     readonly property int windowWidth: 360
     readonly property int windowGap: 12
     readonly property int sideMargin: 12
-    readonly property int tileHeight: 60
+    readonly property int tileHeight: 64
 
     // 10's centre is the acrylic of its Start menu, like the taskbar it grows
     // out of; 11's flyout is its own light card.
@@ -78,7 +78,9 @@ PlasmaCore.Dialog {
         const scrW = screen ? screen.width : 1366;
         const scrH = screen ? screen.height : 768;
         const thickness = plasmoidItem.height;
-        x = Math.round(scrW - width - windowGap);
+        // Windows 10's panel is flush with the right edge of the screen and its
+        // action centre with it; 11's flyout keeps a gap, as its taskbar.
+        x = ten ? Math.round(scrW - width) : Math.round(scrW - width - windowGap);
         // Windows 10's centre runs from the screen's top edge down to the
         // taskbar; 11's flyout sits above the clock with a 12 px gap.
         y = ten ? 0 : Math.round(scrH - thickness - windowGap - height);
@@ -134,6 +136,17 @@ PlasmaCore.Dialog {
 
     mainItem: Item {
         id: body
+
+        // 10's centre is the dark acrylic of its Start menu in both of its
+        // modes, so what it draws follows the window and not the session's
+        // colour scheme: on a light session the scheme's icons would be dark
+        // on this dark background. Coloured icons (a program's own) stay as
+        // they are; symbolic ones are drawn in the centre's text colour.
+        Kirigami.Theme.inherit: false
+        Kirigami.Theme.colorSet: Kirigami.Theme.Window
+        Kirigami.Theme.textColor: centre.textColor
+        Kirigami.Theme.backgroundColor: centre.windowColor
+        Kirigami.Theme.highlightColor: centre.accentColor
 
         focus: true
         Keys.onEscapePressed: centre.visible = false

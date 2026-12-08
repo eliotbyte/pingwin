@@ -36,7 +36,7 @@ Column {
 
     readonly property var allActions: [
         { kind: "wifi", label: i18n("Wi-Fi"), icon: "network-wireless-symbolic" },
-        { kind: "bluetooth", label: i18n("Bluetooth"), icon: "bluetooth-symbolic" },
+        { kind: "bluetooth", label: i18n("Bluetooth"), icon: "preferences-system-bluetooth-symbolic" },
         { kind: "airplane", label: i18n("Режим «В самолёте»"), icon: "network-flightmode-on-symbolic" },
         { kind: "nightlight", label: i18n("Ночной свет"), icon: "redshift-status-on-symbolic" },
         { kind: "energy", label: i18n("Энергосбережение"), icon: "battery-good-symbolic" },
@@ -143,8 +143,8 @@ Column {
                 borderColor: actions.borderColor
                 textColor: actions.textColor
                 mutedColor: actions.mutedColor
-                labelFontSize: actions.ten ? 11 : 11
-                iconSize: actions.ten ? 18 : 20
+                labelFontSize: 10
+                iconSize: 18
                 onClicked: actions.toggle(modelData.kind)
                 onDetails: actions.detailsRequested(modelData.kind)
             }

@@ -31,8 +31,8 @@ Item {
     property color textColor: "#000000"
     property color checkedTextColor: "#ffffff"
     property color mutedColor: "#6d6d6d"
-    property int labelFontSize: 11
-    property int iconSize: 20
+    property int labelFontSize: 10
+    property int iconSize: 18
 
     signal clicked()
     signal details()
@@ -66,10 +66,25 @@ Item {
         opacity: tile.available && tileMouse.pressed ? 0.12 : 0
     }
 
+    // A tile of Windows' size (108 px) cannot hold every Russian name at the
+    // label's size: names of more than one word wrap onto a second line, and a
+    // single long word ("Энергосбережение") is drawn one step smaller so that
+    // it is whole, not cut with an ellipsis.
+    readonly property real textWidth: Math.max(0, width - 16 - (showArrow ? 16 : 0))
+    readonly property int fittedLabelSize: label.indexOf(" ") >= 0 ? labelFontSize
+                                        : labelMetrics.advanceWidth > textWidth ? Math.max(8, labelFontSize - 1)
+                                        : labelFontSize
+
+    TextMetrics {
+        id: labelMetrics
+        font.pixelSize: tile.labelFontSize
+        text: tile.label
+    }
+
     Kirigami.Icon {
         id: iconImage
-        x: 12
-        y: 10
+        x: 10
+        y: 6
         width: tile.iconSize
         height: tile.iconSize
         source: tile.icon
@@ -79,18 +94,24 @@ Item {
     }
 
     Column {
-        x: 12
+        x: 8
         anchors.bottom: parent.bottom
-        anchors.bottomMargin: 8
-        width: parent.width - 24 - (tile.showArrow ? 16 : 0)
-        spacing: 1
+        anchors.bottomMargin: 6
+        width: tile.textWidth
+        spacing: 0
 
+        // Windows' tile names wrap: "Режим «В самолёте»" takes two lines
+        // rather than an ellipsis, and the icon above keeps its room.
         Text {
             width: parent.width
             text: tile.label
             color: tile.lit ? tile.checkedTextColor
                  : tile.available ? tile.textColor : tile.mutedColor
-            font.pixelSize: tile.labelFontSize
+            font.pixelSize: tile.fittedLabelSize
+            lineHeight: 0.85
+            lineHeightMode: Text.ProportionalHeight
+            wrapMode: Text.Wrap
+            maximumLineCount: 2
             elide: Text.ElideRight
         }
         Text {
@@ -98,7 +119,7 @@ Item {
             text: tile.sublabel
             visible: text.length > 0
             color: tile.lit ? tile.checkedTextColor : tile.mutedColor
-            font.pixelSize: tile.labelFontSize - 1
+            font.pixelSize: Math.max(9, tile.labelFontSize - 1)
             elide: Text.ElideRight
         }
     }
