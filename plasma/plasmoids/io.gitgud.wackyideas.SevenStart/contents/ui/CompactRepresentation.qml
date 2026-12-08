@@ -365,6 +365,9 @@ Item {
             anchors.centerIn: parent
             baseColor: root.windowsLogoColor
             animated: Style.family === "11"
+            // T51: 11's four gradients, 11 px squares and a 1 px gap; 10 keeps
+            // its plain white square and the accepted taskbar.
+            eleven: Style.family === "11"
             pressed: mouse.pressed
         }
         MouseArea {
