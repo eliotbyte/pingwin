@@ -1647,3 +1647,13 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   request. An absolute pointer needs `/dev/uinput` (`sudo chmod 666 /dev/uinput`) and
   `UI_ABS_SETUP` with `HB1xiiiiii` (a `uinput_abs_setup` is 4 + 24 bytes, not 6 + 24):
   libinput otherwise logs "kernel bug: device has min == max on ABS_X" and ignores the device.
+- **A panel whose background goes grey after `aeroshell-style apply`**: the panel takes the
+  theme's `panel-background` only at a plasmashell start, so a shot taken right after an apply
+  (`tools/vm/panelcheck.py --shoot`, which is `scenes.py --style …`) can show a white or grey
+  taskbar at the right size and report "CHANGED, 44 %" on an untouchable panel. Apply, restart
+  plasmashell, then shoot without another apply (T49 round 2).
+- **A popup's own opening animation starts when the dialog is shown, not at
+  `Component.onCompleted`**: Plasma makes the system tray's expanded representation with the
+  applet, long before it maps the dialog, so a 150 ms slide begun on completion was over before
+  the first composited frame (no frame of the opening ever caught it). Use
+  `onShownDialogChanged` / `dialog.visible` (T49 round 2, `ExpandedRepresentation.qml`).
