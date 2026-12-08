@@ -19,11 +19,11 @@
     report of T48:
 
       action      XP       7        10       11
-      minimize    200 In   250 In   150 In   250 In     contract to the
+      minimize    200 In   250 In   200 In   250 In     contract to the
                                                        taskbar button, fade out
       restore     200 Out  250 Out  400 Out  300 Out    grow back out of it
-      open        --       220 Out  150 Out  370 Out    scale up from <scaleFrom>
-                                                       and fade in
+      open        --       220 Out  150 Out  370 Out    scale up from 95 %
+                                                       (ANIM-001) and fade in
       close       --       220 In   150 In   250 In     scale down and fade out
       maximize    --       250 Out  250 Out  265 Out    stretch with an ease-out
                                                        (27 % -> 69 % -> 87 % ->
@@ -53,12 +53,12 @@ const STYLES = {
     "7": {
         minimize: {duration: 250, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0},
         unminimize: {duration: 250, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0},
-        open: {duration: 220, curve: QEasingCurve.OutCubic, scaleFrom: 0.8},
-        close: {duration: 220, curve: QEasingCurve.InCubic, scaleTo: 0.8},
+        open: {duration: 220, curve: QEasingCurve.OutCubic, scaleFrom: 0.95},
+        close: {duration: 220, curve: QEasingCurve.InCubic, scaleTo: 0.95},
         maximize: {duration: 250, curve: QEasingCurve.OutCubic},
     },
     "10": {
-        minimize: {duration: 150, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0},
+        minimize: {duration: 200, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0},
         unminimize: {duration: 400, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0},
         open: {duration: 150, curve: QEasingCurve.OutCubic, scaleFrom: 0.95},
         close: {duration: 150, curve: QEasingCurve.InCubic, scaleTo: 0.95},
@@ -67,8 +67,8 @@ const STYLES = {
     "11": {
         minimize: {duration: 250, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0},
         unminimize: {duration: 300, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0},
-        open: {duration: 370, curve: QEasingCurve.OutCubic, scaleFrom: 0.9},
-        close: {duration: 250, curve: QEasingCurve.InCubic, scaleTo: 0.9},
+        open: {duration: 370, curve: QEasingCurve.OutCubic, scaleFrom: 0.95},
+        close: {duration: 250, curve: QEasingCurve.InCubic, scaleTo: 0.95},
         maximize: {duration: 265, curve: QEasingCurve.OutCubic},
     },
 };
