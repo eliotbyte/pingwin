@@ -14,6 +14,14 @@ import QtQuick.Shapes 1.7
 
 ListView {
     property bool animating: false
+    // True once the shell has filled the taskbar: a button that appears after
+    // this is a new program and gets Windows' 667 ms entrance (T49).
+    property bool entranceReady: false
+    Timer {
+        interval: 1000
+        running: true
+        onTriggered: taskList.entranceReady = true
+    }
 
     layoutDirection: (Plasmoid.configuration.reverseMode && !tasks.vertical)
         ? (Qt.application.layoutDirection === Qt.LeftToRight)

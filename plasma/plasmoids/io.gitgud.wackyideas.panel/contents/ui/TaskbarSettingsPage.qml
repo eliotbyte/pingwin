@@ -51,6 +51,7 @@ Item {
         searchSwitch.checked = view.dialog.search;
         searchOnTaskbarBox.currentIndex = view.taskbarSearchIndex();
         taskViewSwitch.checked = view.dialog.taskView;
+        animationsSwitch.checked = view.dialog.animations;
         iconBox.currentIndex = view.dialog.startLargeIcons ? 0 : 1;
         recentBox.value = view.dialog.startRecentCount;
         powerBox.currentIndex = powerIndex(view.dialog.startPowerAction);
@@ -253,6 +254,21 @@ Item {
             onToggled: {
                 view.dialog.taskView = checked;
                 view.dialog.apply();
+            }
+        }
+
+        // ANIM-006: Windows' "Animation effects" (Settings > Accessibility >
+        // Visual effects): off means the taskbar buttons, Start's logo and
+        // menu, the search and Task View icons and the tray flyouts all move
+        // no more, while the state changes stay.
+        Toggle {
+            id: animationsSwitch
+            text: i18n("Animation effects")
+            description: i18n("Windows' animated taskbar buttons, Start menu and tray flyouts.")
+            checked: view.dialog.animations
+            onToggled: {
+                view.dialog.animations = checked;
+                Style.setAnimations(checked);
             }
         }
 

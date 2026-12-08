@@ -138,6 +138,7 @@ public:
     PackageLookup lookup;
     StyleInfo info;
     ColourSet colour;
+    bool animations = true;
     QList<KConfigWatcher::Ptr> watchers;
     KDirWatch dirWatch;
 };
@@ -159,6 +160,7 @@ Style::Style(KSharedConfigPtr kdeglobals, KSharedConfigPtr aeroshellrc, PackageL
     d->lookup = std::move(lookup);
     d->info = resolveStyle(d->kdeglobals, d->aeroshellrc, d->lookup);
     d->colour = ColourSet::load(d->info, readColourChoice(d->aeroshellrc.data()));
+    d->animations = KConfigGroup(d->aeroshellrc, u"Effects"_s).readEntry("Animations", true);
 
     // KConfigWatcher reports writes made with KConfig::Notify instantly;
     // KDirWatch catches everything else (tools writing the files directly).
@@ -186,10 +188,16 @@ void Style::reload()
     d->aeroshellrc->reparseConfiguration();
     const StyleInfo info = resolveStyle(d->kdeglobals, d->aeroshellrc, d->lookup);
     const ColourSet colour = ColourSet::load(info, readColourChoice(d->aeroshellrc.data()));
+    const bool animations = KConfigGroup(d->aeroshellrc, u"Effects"_s).readEntry("Animations", true);
     const bool styleChanged = !(info == d->info);
     const bool colourChanged = !(colour == d->colour);
+    const bool animationsDiffer = animations != d->animations;
     d->info = info;
     d->colour = colour;
+    d->animations = animations;
+    if (animationsDiffer) {
+        Q_EMIT animationsChanged();
+    }
     if (colourChanged) {
         Q_EMIT coloursChanged();
     }
@@ -281,6 +289,24 @@ bool Style::accentOnTaskbar() const
 bool Style::accentOnTitlebars() const
 {
     return d->colour.accentOnTitlebars();
+}
+
+bool Style::animations() const
+{
+    return d->animations;
+}
+
+void Style::setAnimations(bool on)
+{
+    if (on == d->animations) {
+        return;
+    }
+    KConfigGroup group(d->aeroshellrc, u"Effects"_s);
+    group.writeEntry("Animations", on, KConfig::Notify);
+    d->aeroshellrc->sync();
+    // KConfigWatcher normally reloads us at once; do it here too so a direct
+    // call from QML reads back the new value even when the watcher is late.
+    reload();
 }
 
 } // namespace Aeroshell

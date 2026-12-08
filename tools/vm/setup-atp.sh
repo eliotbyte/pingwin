@@ -238,7 +238,7 @@ xp_shell() {
     fi
     # The Start button's right click menu (T05) and the faces of Start: both
     # Start menus, the XP ones, and the dialog of StartMenu.qml with its rows.
-    sudo cp "$ours/$start"/contents/ui/Xp*.qml "$ours/$start"/contents/ui/Win*StartMenu.qml \
+    sudo cp "$ours/$start"/contents/ui/Xp*.qml "$ours/$start"/contents/ui/Win*StartMenu.qml "$ours/$start"/contents/ui/Win11StartLogo.qml \
         "$ours/$start"/contents/ui/Classic*.qml "$ours/$start"/contents/ui/PlacesMenu.qml \
         "$ours/$start"/contents/ui/StartMenu.qml "$ours/$start"/contents/ui/StartMenuRow.qml \
         "$plasmoids/$start/contents/ui/"

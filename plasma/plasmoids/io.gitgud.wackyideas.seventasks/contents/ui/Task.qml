@@ -694,6 +694,114 @@ TaskManagerApplet.SmartLauncherItem { }
 
         color: "transparent"
 
+        // Windows 11 presses the whole button in (T49): 0,80 over 167 ms
+        // (cubic-bezier(0,0,0,1)), back with a 2 % overshoot over 500 ms - the
+        // shared taskbar animation of Taskbar.View.dll (decompile.md §1), the
+        // same one Start and the search use. At rest the scale is 1.
+        property real pressScale: 1
+        scale: pressScale
+        transformOrigin: Item.Center
+        SequentialAnimation {
+            id: pressAnimation
+            NumberAnimation {
+                target: containerRect
+                property: "pressScale"
+                to: 0.8
+                duration: Style.animations ? 167 : 0
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0, 0, 0, 1, 1, 1]
+            }
+        }
+        SequentialAnimation {
+            id: releaseAnimation
+            NumberAnimation {
+                target: containerRect
+                property: "pressScale"
+                to: 1.02
+                duration: Style.animations ? 165 : 0
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0.85, 0, 0.75, 1, 1, 1]
+            }
+            NumberAnimation {
+                target: containerRect
+                property: "pressScale"
+                to: 1
+                duration: Style.animations ? 335 : 0
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0.35, 0, 0, 1, 1, 1]
+            }
+        }
+
+        // The button's entrance and its bounce when the window is minimized or
+        // restored (ANIM-002, decompile.md §1): Translation.Y with three keys,
+        // 667 ms - down 0,75 h on entrance, then -0,125 d up and +0,0417 d
+        // down, with d = h/2. The same three keys with the signs mirrored are
+        // the minimize/restore bounce Windows plays on the icon.
+        transform: Translate { id: bounceTransform; y: 0 }
+
+        property bool minimizedWindow: model.IsMinimized
+        onMinimizedWindowChanged: {
+            if (!Style.animations || tasksRoot.styleFamily !== "11" || model.IsLauncher) {
+                return;
+            }
+            const d = height * 0.5;
+            bounceRun(minimizedWindow ? 0 : 0, minimizedWindow ? 0.125 * d : -0.125 * d,
+                      minimizedWindow ? -0.0417 * d : 0.0417 * d);
+        }
+
+        function bounceRun(start, key1, key2) {
+            if (!Style.animations || tasksRoot.styleFamily !== "11") {
+                bounceTransform.y = 0;
+                return;
+            }
+            bounceAnimation.stop();
+            bounceTransform.y = start;
+            bounce1.from = start;
+            bounce1.to = key1;
+            bounce2.from = key1;
+            bounce2.to = key2;
+            bounce3.from = key2;
+            bounce3.to = 0;
+            bounceAnimation.restart();
+        }
+        SequentialAnimation {
+            id: bounceAnimation
+            NumberAnimation {
+                id: bounce1
+                target: bounceTransform
+                property: "y"
+                duration: Style.animations ? 167 : 0
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0, 0, 0, 1, 1, 1]
+            }
+            NumberAnimation {
+                id: bounce2
+                target: bounceTransform
+                property: "y"
+                duration: Style.animations ? 166 : 0
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0.85, 0, 0.75, 1, 1, 1]
+            }
+            NumberAnimation {
+                id: bounce3
+                target: bounceTransform
+                property: "y"
+                duration: Style.animations ? 334 : 0
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0.35, 0, 0, 1, 1, 1]
+            }
+        }
+        Component.onCompleted: {
+            // A program's button rises into its place from below (667 ms); the
+            // buttons the shell already had at its start do not, or every start
+            // of plasmashell would bounce the whole taskbar.
+            if (Style.animations && tasksRoot.styleFamily === "11" && !model.IsLauncher
+                    && tasksRoot.taskList && tasksRoot.taskList.entranceReady) {
+                const h = task.height;
+                bounceRun(0.75 * h, -0.0625 * h, 0.0208 * h);
+            }
+        }
+
         Drag.active: dragArea.held
         Drag.source: dragArea
         Drag.hotSpot.x: width / 2
@@ -1002,7 +1110,9 @@ TaskManagerApplet.SmartLauncherItem { }
                 opacity = Qt.binding(() => {return glow.shouldShow; });
             }
             Behavior on opacity {
-                NumberAnimation { id: glowAnimation; duration: 250; easing.type: Easing.Linear }
+                // ANIM-005: the glow goes out in about 150 ms (it comes on at
+                // once under the pointer).
+                NumberAnimation { id: glowAnimation; duration: Style.animations ? 150 : 0; easing.type: Easing.Linear }
             }
             Behavior on horizontalOffset {
                 NumberAnimation { duration: containerRect.state === "jumpListOpen" ? 250 : 0; easing.type: Easing.Linear }
@@ -1045,7 +1155,7 @@ TaskManagerApplet.SmartLauncherItem { }
                 opacity = Qt.binding(() => {return borderGradientRender.shouldShow; });
             }
             Behavior on opacity {
-                NumberAnimation { duration: 250; easing.type: Easing.Linear }
+                NumberAnimation { duration: Style.animations ? 150 : 0; easing.type: Easing.Linear }
             }
             Behavior on horizontalOffset {
                 NumberAnimation { duration: containerRect.state === "jumpListOpen" ? 250 : 0; easing.type: Easing.Linear }
@@ -1428,18 +1538,10 @@ TaskManagerApplet.SmartLauncherItem { }
                 source: model.decoration
                 antialiasing: false
 
-                // Windows 11 presses the icon in (T43): it shrinks under the
-                // finger and springs back when the button comes up. The plate
-                // keeps its size, and at rest the icon is drawn as before.
-                scale: tasksRoot.styleFamily === "11" && dragArea.containsPress ? 0.86 : 1
+                // Windows 11 has no scale of its own on the icon: the whole
+                // button presses in (T49, containerRect above); T43 shrank the
+                // icon alone, which was not what the reference does.
                 transformOrigin: Item.Center
-                Behavior on scale {
-                    NumberAnimation {
-                        duration: dragArea.containsPress ? 83 : 250
-                        easing.type: dragArea.containsPress ? Easing.OutQuad : Easing.OutBack
-                        easing.overshoot: 1.4
-                    }
-                }
 
                 onSourceChanged: {
                     containerRect.glowColor = Plasmoid.getDominantColor(iconBox.source);
@@ -1526,6 +1628,10 @@ TaskManagerApplet.SmartLauncherItem { }
         anchors.margins: -1
 
         onCanceled: {
+            if (Style.animations && tasksRoot.styleFamily === "11") {
+                pressAnimation.stop();
+                releaseAnimation.restart();
+            }
             if(held) {
                 sendItemBack();
             }
@@ -1575,6 +1681,12 @@ TaskManagerApplet.SmartLauncherItem { }
         onPressed: event => {
             dragArea.beginDrag = Qt.point(task.x, task.y);
             dragThreshold = Qt.point(mouseX, mouseY);
+            // Windows 11 presses the whole button in, whatever the program
+            // (T49); 7, 10 and XP have no such movement.
+            if (Style.animations && tasksRoot.styleFamily === "11") {
+                releaseAnimation.stop();
+                pressAnimation.restart();
+            }
         }
         onExited: {
             if((dragThreshold.x !== -1 && dragThreshold.y !== -1)) {
@@ -1603,6 +1715,10 @@ TaskManagerApplet.SmartLauncherItem { }
             dragThreshold = Qt.point(-1,-1);
         }
         onReleased: event => {
+            if (Style.animations && tasksRoot.styleFamily === "11") {
+                pressAnimation.stop();
+                releaseAnimation.restart();
+            }
             if(held) {
                 sendItemBack();
             } else {

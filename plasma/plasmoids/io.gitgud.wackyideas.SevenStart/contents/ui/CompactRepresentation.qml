@@ -312,38 +312,77 @@ Item {
         anchors { left: parent.left; top: parent.top; bottom: parent.bottom }
         width: root.startWidth
 
+        // Windows 11 presses the whole button in (T49): 0,80 over 167 ms on the
+        // press (cubic-bezier(0,0,0,1)), then a 2 % overshoot back in two steps
+        // over 500 ms — exactly the shared taskbar button animation of
+        // Taskbar.View.dll (decompile.md §1). The plate moves with the logo.
+        // At rest the scale is 1, so the still panel is the picture it was.
+        property real pressScale: 1
+        scale: pressScale
+        transformOrigin: Item.Center
+
+        SequentialAnimation {
+            id: pressAnimation
+            NumberAnimation {
+                target: windowsButton
+                property: "pressScale"
+                to: 0.8
+                duration: Style.animations ? 167 : 0
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0, 0, 0, 1, 1, 1]
+            }
+        }
+        SequentialAnimation {
+            id: releaseAnimation
+            NumberAnimation {
+                target: windowsButton
+                property: "pressScale"
+                to: 1.02
+                duration: Style.animations ? 165 : 0
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0.85, 0, 0.75, 1, 1, 1]
+            }
+            NumberAnimation {
+                target: windowsButton
+                property: "pressScale"
+                to: 1
+                duration: Style.animations ? 335 : 0
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0.35, 0, 0, 1, 1, 1]
+            }
+        }
+
         Rectangle {
             anchors.fill: parent
             color: mouse.containsMouse
                 ? (Style.family === "11" ? "#14000000" : "#22ffffff")
                 : "transparent"
         }
-        Grid {
+        // The four squares and their own wave (T49): the accent runs over them
+        // on the press, the turquoise glint on the release. 10's logo is the
+        // same four squares, still.
+        Win11StartLogo {
             anchors.centerIn: parent
-            columns: 2
-            spacing: 2
-            // Windows 11 presses its Start logo in (T43): the four squares
-            // shrink under the finger and spring back when the button comes up.
-            // The plate behind them does not move, and at rest scale is 1, so
-            // the still panel is the same picture as before.
-            scale: Style.family === "11" && mouse.pressed ? 0.86 : 1
-            transformOrigin: Item.Center
-            Behavior on scale {
-                NumberAnimation {
-                    duration: mouse.pressed ? 83 : 250
-                    easing.type: mouse.pressed ? Easing.OutQuad : Easing.OutBack
-                    easing.overshoot: 1.4
-                }
-            }
-            Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
-            Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
-            Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
-            Rectangle { width: 8; height: 8; color: root.windowsLogoColor }
+            baseColor: root.windowsLogoColor
+            animated: Style.family === "11"
+            pressed: mouse.pressed
         }
         MouseArea {
             id: mouse
             anchors.fill: parent
             hoverEnabled: true
+            onPressed: {
+                if (Style.family === "11") {
+                    releaseAnimation.stop();
+                    pressAnimation.start();
+                }
+            }
+            onReleased: {
+                if (Style.family === "11") {
+                    pressAnimation.stop();
+                    releaseAnimation.start();
+                }
+            }
             onClicked: root.showMenu()
         }
     }

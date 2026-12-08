@@ -95,6 +95,7 @@ Item {
         groupingCheck.setChecked(dialog.grouping);
         hideInactiveCheck.setChecked(dialog.hideInactive);
         showDesktopCheck.setChecked(dialog.showDesktopButton);
+        animationsCheck.setChecked(dialog.animations);
         searchCheck.setChecked(dialog.search);
         startFavoritesCheck.setChecked(dialog.startFavorites);
         startRecentCheck.setChecked(dialog.startRecent);
@@ -558,6 +559,18 @@ Item {
                             id: showDesktopCheck
                             text: i18n("Show the Show Desktop button")
                             onToggled: view.dialog.showDesktopButton = checked
+                        }
+                    }
+
+                    Group {
+                        name: i18n("Effects")
+                        Check {
+                            id: animationsCheck
+                            text: i18n("Animation effects")
+                            onToggled: {
+                                view.dialog.animations = checked;
+                                Style.setAnimations(checked);
+                            }
                         }
                     }
 

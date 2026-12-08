@@ -95,6 +95,9 @@ class AEROSHELLSTYLE_EXPORT Style : public QObject
     Q_PROPERTY(bool accentOnStart READ accentOnStart NOTIFY coloursChanged)
     Q_PROPERTY(bool accentOnTaskbar READ accentOnTaskbar NOTIFY coloursChanged)
     Q_PROPERTY(bool accentOnTitlebars READ accentOnTitlebars NOTIFY coloursChanged)
+    // Windows' "Animation effects" (ANIM-006): off means every animation of
+    // the shell is skipped at once. Stored in aeroshellrc [Effects] Animations.
+    Q_PROPERTY(bool animations READ animations NOTIFY animationsChanged)
 
 public:
     static Style *self();
@@ -127,6 +130,11 @@ public:
     bool accentOnTaskbar() const;
     bool accentOnTitlebars() const;
 
+    /// Whether animations are played at all (ANIM-006).
+    bool animations() const;
+    /// Writes the switch back to aeroshellrc [Effects] Animations.
+    Q_INVOKABLE void setAnimations(bool on);
+
     /// Re-reads the configuration; emits changed() if the style changed.
     Q_INVOKABLE void reload();
 
@@ -134,6 +142,8 @@ Q_SIGNALS:
     void changed();
     /// An input of the colours changed (aeroshellrc [Colour], COL-004).
     void coloursChanged();
+    /// The "Animation effects" switch changed (ANIM-006).
+    void animationsChanged();
 
 private:
     class Private;
