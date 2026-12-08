@@ -507,16 +507,21 @@ private Q_SLOTS:
         const ApplyAction *bin = findContainment(plan, u"io.gitgud.wackyideas.desktopcontainment"_s, u"General"_s, u"showTrashIcon"_s);
         QVERIFY(bin);
         QCOMPARE(bin->value, u"true"_s);
+        // DESK-001: 10 and 11 have the bin alone on a clean desktop, the
+        // computer is switched on in the desktop's settings (T52 round 2).
+        const ApplyAction *computer = findContainment(plan, u"io.gitgud.wackyideas.desktopcontainment"_s, u"General"_s, u"showComputerIcon"_s);
+        QVERIFY(computer);
+        QCOMPARE(computer->value, u"false"_s);
 
-        // Every style shows both, as the task asks: Windows 10's and 11's own
-        // default is the bin alone, see the report of T52.
         for (const QString &family : m_repoCatalog.families()) {
             const QString variant = m_repoCatalog.variants(family).value(0);
             const QString mode = m_repoCatalog.modes(family, variant).value(0);
             const QJsonObject desktop = m_repoCatalog.applySettings(family, variant, mode).value(u"desktop"_s).toObject();
             QCOMPARE(desktop.value(u"arrangement"_s).toInt(), 1);
             QCOMPARE(desktop.value(u"showTrashIcon"_s).toBool(), true);
-            QCOMPARE(desktop.value(u"showComputerIcon"_s).toBool(), true);
+            // DESK-001: "Этот компьютер" on the desktop by default in XP and 7.
+            const bool showsComputer = family == u"xp"_s || family == u"7"_s;
+            QVERIFY2(desktop.value(u"showComputerIcon"_s).toBool() == showsComputer, qPrintable(family));
         }
 
         const QJsonObject bad{{u"desktop"_s, QJsonObject{{u"arrangement"_s, 7}, {u"showTrashIcon"_s, u"yes"_s}}}};
