@@ -100,6 +100,11 @@ private Q_SLOTS:
         for (const auto &name : {u"XPLuna"_s, u"Seven"_s, u"Ten"_s, u"Eleven"_s}) {
             QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/wallpapers/" + name);
         }
+        // The programs' names (T68): the repository's, whether installed or not.
+        const QString apps = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/pingwin"_s;
+        QVERIFY(QDir().mkpath(apps));
+        QFile::remove(apps + u"/apps.json"_s);
+        QVERIFY(QFile::copy(QStringLiteral(STYLES_DIR "/../misc/apps.json"), apps + u"/apps.json"_s));
         // The icon themes the styles name, as far as the applier looks for them
         // (T73): a style whose icon theme is not installed falls back to Breeze.
         for (const auto &name : {u"XPLuna"_s, u"Win10"_s}) {
@@ -666,7 +671,7 @@ private Q_SLOTS:
         const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
         QCOMPARE(plan.warnings.size(), 1);
         // look-and-feel, shortcuts, reconfigure, remember, and the programs'
-        // names (T68, from the installed share/pingwin/apps.json)
+        // names (T68)
         QCOMPARE(plan.actions.size(), 5); // no script with a made-up height
     }
 
