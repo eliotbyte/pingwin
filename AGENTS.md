@@ -1768,3 +1768,54 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   applet, long before it maps the dialog, so a 150 ms slide begun on completion was over before
   the first composited frame (no frame of the opening ever caught it). Use
   `onShownDialogChanged` / `dialog.visible` (T49 round 2, `ExpandedRepresentation.qml`).
+
+## XP's frame outline (T55)
+
+- XP's minimize is **not** a shrinking window but its frame drawn as an outline and collapsed
+  into the taskbar button (`DrawAnimatedRects`). A scripted effect cannot draw it: the JS API
+  has no painter and no timer. The effect is a small C++ plugin of ours,
+  `plasma/kwin/effects/aeroshell-xp-outline` (a KWin `Effect`, built with
+  `kcoreaddons_add_plugin(... INSTALL_NAMESPACE "kwin/effects/plugins")`), and it paints with
+  KWin's own `Outline`, `Workspace::self()->outline()` - the rounded frame of the window
+  switcher. `styles/xp.json` enables it; the other styles disable it in their `disable` list.
+- **`Outline::hide()` is one-way.** `OutlineVisual::hide()` hides the QML window and calls
+  `destroy()` on it, while `OutlineVisual::show()` builds the QML object only once
+  (`if (!m_qmlComponent)`): after the first `hide()` the outline never appears again for the
+  rest of the session, and `isActive()` still answers true. So show it **once** (at effect load)
+  and never hide it: the effect animates `Outline::setGeometry()` itself (a `QVariantAnimation`
+  of 60 steps a second) and empties the geometry at the end, which takes the frame off screen.
+  `show()`/`hide()` in one script execution happens to look fine (the destroy is deferred), which
+  is why a hand test with `workspace.showOutline()` twice "works".
+- **The first `show()` builds a GL context and a QML scene**, and on this stand's virgl that
+  takes ~400 ms: a first outline started by a minimize missed most of its 200 ms animation.
+  Show it 2 s into the session at a 1x1 rectangle and empty the geometry again.
+- **A C++ effect's metadata must live in the plugin only.** Installing a copy of `metadata.json`
+  to `share/kwin/effects/<id>/` makes KWin read it as a KPackage of type "KWin/Effect", warns
+  "KPackageStructure … does not match requested format" and **never runs the effect** (it still
+  answers `isEffectLoaded` true). `aeroglide` ships no such folder - `kcoreaddons_add_plugin`
+  with an `INSTALL_NAMESPACE` of `kwin/effects/plugins` and `KWIN_EFFECT_FACTORY_SUPPORTED`
+  is all. Also leave `"Id"` out of the `KPlugin` block, or KWin asks for it to be removed.
+- **A changed C++ effect needs a new KWin**: `unloadEffect`/`loadEffect` re-reads a *scripted*
+  effect but KWin keeps the C++ plugin it has mapped (`KPluginMetaData` is cached), so a rebuilt
+  `.so` installed under a running KWin keeps answering with the old code - restart the session
+  (`systemctl --user restart plasma-kwin_wayland.service` **kills plasmashell and leaves the
+  user bus without `org.kde.KWin`** for a while; `sudo reboot` in the guest is the quick,
+  reliable way). `cmake --install` will not relink a plugin from a JSON-only change: `touch` the
+  sources of the plugin.
+- The outline is drawn from the Plasma theme's `widgets/translucentbackground`, so on the stand
+  it is a soft rounded white frame, not XP's thin plain border. Restore reuses it: the window
+  stays invisible (`Effect.Opacity` with `InExpo`, the `outline: true` entry of
+  `aeroshell-windowanim`'s "xp" numbers) until the frame has reached it.
+- **Style 7's window animation is split**: `styles/7.json` enables the scripted
+  `aeroshell-windowanim` with `Style=7`, but only its `maximize` numbers are set; minimize,
+  restore, open and close stay `null` so `squashaero` and `aeroglide` keep animating them (T50
+  round 2's decision). A style's `config` block is what reaches KWin as
+  `[Effect-aeroshell-windowanim] Style`, and `aeroshell-style apply` writes it - a hand run over
+  ssh without the session env stops at `plasma-apply-lookandfeel` ("exit code -1") before the
+  kwinrc writes, so use `scenes.apply()` when checking what a style really writes.
+- **The Windows 11 settings page (`TaskbarSettingsPage.qml`) puts each switch at the row's right
+  end**, and two things bite there: a `RowLayout` with `Layout.alignment: Qt.AlignRight` in a
+  `ColumnLayout` was measured at zero width and left the switch and its "Вкл." hanging past the
+  page's right edge (which read as "the switch is not drawn on 11"); and the page's
+  `QQC2.ScrollBar` is drawn *over* the page's right edge, so a right-aligned row must keep a
+  `Layout.rightMargin` of about `gridUnit`. Slack belongs in a filler `Item`, not in alignment.
