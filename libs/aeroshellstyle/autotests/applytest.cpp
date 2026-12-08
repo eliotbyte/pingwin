@@ -193,23 +193,25 @@ private Q_SLOTS:
         QVERIFY(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s));
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"Windows 7"_s);
 
-        // effects: 11 on / 16 off, as atpootb's list plus our window animation
+        // effects: 12 on / 15 off. Style 7 animates windows with AeroThemePlasma's
+        // own Aero effects (aeroglide for opening and closing - the slight
+        // perspective tilt of Vista/7 - and squashaero for minimize/restore),
+        // not with T50's own effect, which every other style uses.
         int on = 0, off = 0;
         for (const auto &a : ofKind(plan, ApplyAction::Kind::WriteConfig)) {
             if (a.file == u"kwinrc" && a.group == u"Plugins") {
                 (a.value == u"true" ? on : off)++;
             }
         }
-        QCOMPARE(on, 11);
-        QCOMPARE(off, 16);
+        QCOMPARE(on, 12);
+        QCOMPARE(off, 15);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroglassblurEnabled"_s)->value, u"true"_s);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"blurEnabled"_s)->value, u"false"_s);
-        // T50: every style animates windows with our own effect, which is told
-        // the style it animates for; KWin's own squash/scale/maximize are off.
-        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroshell-windowanimEnabled"_s)->value, u"true"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroglideEnabled"_s)->value, u"true"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"squashaeroEnabled"_s)->value, u"true"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroshell-windowanimEnabled"_s)->value, u"false"_s);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"squashEnabled"_s)->value, u"false"_s);
-        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"squashaeroEnabled"_s)->value, u"false"_s);
-        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Effect-aeroshell-windowanim"_s, u"Style"_s)->value, u"7"_s);
+        QVERIFY(!findWrite(plan, u"kwinrc"_s, u"Effect-aeroshell-windowanim"_s, u"Style"_s));
 
         // programs atpootb ran
         QStringList programs;
