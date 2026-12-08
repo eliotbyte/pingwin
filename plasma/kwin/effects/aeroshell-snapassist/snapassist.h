@@ -70,6 +70,9 @@ private:
         Rect picture;
         Rect caption;
         std::shared_ptr<GLTexture> captionTexture;
+        // Whether this effect hid the window for the offer (a window already
+        // hidden, by show desktop, is left as it was).
+        bool weHid = false;
     };
 
     void manage(EffectWindow *window);

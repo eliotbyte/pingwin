@@ -1328,16 +1328,17 @@ def snap_hint(q, scr):
 def snap_assist(q, scr):
     """A window snapped to the left half; the other half offers the rest (SNAP-002).
 
-    Konsole is opened first as the window the offer lists and Kate last, so Kate
-    is the active one: Meta+Left snaps it and the style's Snap Assist (10 and 11
-    only) fills the right half with Konsole's thumbnail. Neither window is used
-    by another scene, so a half left in their own remembered size cannot reach
-    the explorer shots - KCalc and Dolphin are for the snap-hint and explorer
-    scenes. Escape closes the offer so the next scene starts with the keyboard
-    free again.
+    Konsole and KCalc are opened first as the windows the offer lists and Kate
+    last, so Kate is the active one: Meta+Left snaps it and the style's Snap
+    Assist (10 and 11 only) fills the right half with the other two windows'
+    thumbnails - the reviewer asked for at least two in the picture. None of
+    them is used by another scene, so a half left in their own remembered size
+    cannot reach the explorer shots - Dolphin is for that scene. Escape closes
+    the offer so the next scene starts with the keyboard free again.
     """
-    ssh(VM["name"], "pkill -x kate; pkill -x konsole; sleep 1; "
+    ssh(VM["name"], "pkill -x kate; pkill -x konsole; pkill -x kcalc; sleep 1; "
                    "(setsid konsole >/dev/null 2>&1 &); sleep 4; "
+                   "(setsid kcalc >/dev/null 2>&1 &); sleep 3; "
                    "(setsid kate -n >/dev/null 2>&1 &); sleep 4")
     untile(VM["name"], "Kate")
     q.hold("meta_l", down=True)

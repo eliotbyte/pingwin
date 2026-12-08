@@ -52,9 +52,9 @@ struct Metrics {
 Metrics metricsFor(bool eleven, bool dark)
 {
     if (eleven) {
-        return dark ? Metrics{20, 12, 22, 8, 90, 60} : Metrics{20, 12, 22, 8, 150, 220};
+        return dark ? Metrics{20, 12, 22, 8, 205, 150} : Metrics{20, 12, 22, 8, 150, 220};
     }
-    return dark ? Metrics{24, 16, 22, 0, 80, 55} : Metrics{24, 16, 22, 0, 140, 225};
+    return dark ? Metrics{24, 16, 22, 0, 195, 140} : Metrics{24, 16, 22, 0, 140, 225};
 }
 
 // The half the snapped window did not take.
@@ -185,6 +185,20 @@ void SnapAssistEffect::windowDeleted(EffectWindow *window)
     if (window == m_placed) {
         m_placed = nullptr;
     }
+    if (m_active) {
+        const auto before = m_offers.size();
+        m_offers.removeIf([window](const Offer &offer) {
+            return offer.window == window;
+        });
+        if (m_offers.size() != before) {
+            if (m_offers.isEmpty()) {
+                close();
+            } else {
+                layout();
+                effects->addRepaintFull();
+            }
+        }
+    }
 }
 
 void SnapAssistEffect::maybeOffer(EffectWindow *window)
@@ -263,7 +277,16 @@ void SnapAssistEffect::offerFor(EffectWindow *window, QuickTileMode side)
     }
 
     m_active = true;
-    effects->addRepaint(m_panel);
+    // As in Windows, the windows the offer lists are not seen behind it: they
+    // are hidden from the scene while the offer is open (their thumbnails are
+    // drawn by drawWindow, which does not need them shown).
+    for (Offer &offer : m_offers) {
+        if (Window *w = offer.window->window(); w && !w->isHidden()) {
+            w->setHidden(true);
+            offer.weHid = true;
+        }
+    }
+    effects->addRepaintFull();
     effects->startMouseInterception(this, Qt::ArrowCursor);
     m_keyboardGrabbed = effects->grabKeyboard(this);
 }
@@ -274,6 +297,13 @@ void SnapAssistEffect::close()
         return;
     }
     m_active = false;
+    for (const Offer &offer : std::as_const(m_offers)) {
+        if (offer.weHid) {
+            if (Window *w = offer.window->window()) {
+                w->setHidden(false);
+            }
+        }
+    }
     m_offers.clear();
     m_hover = -1;
     effects->stopMouseInterception(this);
@@ -281,7 +311,7 @@ void SnapAssistEffect::close()
         effects->ungrabKeyboard();
         m_keyboardGrabbed = false;
     }
-    effects->addRepaint(m_panel);
+    effects->addRepaintFull();
     m_panel = Rect();
 }
 
@@ -290,22 +320,43 @@ void SnapAssistEffect::layout()
     const bool eleven = m_style == QLatin1String("11");
     const Metrics m = metricsFor(eleven, isDarkMode());
     const int count = int(m_offers.size());
-    // A fixed grid, as Windows has it: up to six windows in two columns of
-    // three; fewer leave the lower cells empty rather than growing.
-    const int columns = m_panel.width() >= 520 ? 2 : 1;
-    const int rows = 3;
+    if (count == 0) {
+        return;
+    }
+    // A grid as Windows has it: one window per cell, two columns (one on a
+    // narrow screen) and as many rows as the windows need. A cell is as tall as
+    // its picture, so the thumbnails stay large and the group sits in the
+    // middle of the half rather than in a corner.
+    const int columns = (count == 1 || m_panel.width() < 520) ? 1 : 2;
+    const int rows = (count + columns - 1) / columns;
     const int gap = m.gap;
     const int pad = m.padding;
-    const int cellWidth = (m_panel.width() - 2 * pad - (columns - 1) * gap) / std::max(1, columns);
-    const int cellHeight = (m_panel.height() - 2 * pad - (rows - 1) * gap) / std::max(1, rows);
-    const int titleHeight = std::min(m.caption, std::max(0, cellHeight / 4));
+    const int cellWidth = (m_panel.width() - 2 * pad - (columns - 1) * gap) / columns;
+    const int titleHeight = m.caption;
+
+    // The shape of the widest window decides how tall a cell is, so that all
+    // of them agree.
+    qreal aspect = 0.0;
+    for (const Offer &offer : m_offers) {
+        Window *window = offer.window ? offer.window->window() : nullptr;
+        if (window && window->width() > 0 && window->height() > 0) {
+            aspect = std::max(aspect, qreal(window->width()) / window->height());
+        }
+    }
+    if (aspect <= 0.0) {
+        aspect = 16.0 / 9.0;
+    }
+    const int pictureHeight = qRound(std::min(cellWidth / aspect, qreal(m_panel.height() - 2 * pad - titleHeight) / rows));
+    const int cellHeight = pictureHeight + titleHeight;
+    const int gridHeight = rows * cellHeight + (rows - 1) * gap;
+    const int top = m_panel.y() + (m_panel.height() - gridHeight) / 2;
 
     for (int i = 0; i < count; ++i) {
         const int column = i % columns;
         const int row = i / columns;
         Offer &offer = m_offers[i];
         offer.cell = Rect(m_panel.x() + pad + column * (cellWidth + gap),
-                          m_panel.y() + pad + row * (cellHeight + gap),
+                          top + row * (cellHeight + gap),
                           cellWidth, cellHeight);
 
         // The picture keeps the window's own shape inside its cell and the
@@ -314,18 +365,20 @@ void SnapAssistEffect::layout()
         const int boxWidth = cellWidth;
         const int boxHeight = std::max(0, cellHeight - titleHeight);
         int pictureWidth = boxWidth;
-        int pictureHeight = boxHeight;
+        int pictureHeightInCell = boxHeight;
         if (window && window->width() > 0 && window->height() > 0) {
-            const qreal aspect = window->width() / window->height();
-            pictureHeight = qRound(boxWidth / aspect);
-            if (pictureHeight > boxHeight) {
-                pictureHeight = boxHeight;
-                pictureWidth = qRound(boxHeight * aspect);
+            const qreal windowAspect = qreal(window->width()) / window->height();
+            pictureHeightInCell = qRound(boxWidth / windowAspect);
+            if (pictureHeightInCell > boxHeight) {
+                pictureHeightInCell = boxHeight;
+                pictureWidth = qRound(boxHeight * windowAspect);
             }
         }
-        offer.picture = Rect(offer.cell.x() + (cellWidth - pictureWidth) / 2, offer.cell.y(),
-                             pictureWidth, pictureHeight);
-        offer.caption = Rect(offer.cell.x(), offer.cell.y() + pictureHeight, cellWidth, titleHeight);
+        offer.picture = Rect(offer.cell.x() + (cellWidth - pictureWidth) / 2,
+                             offer.cell.y() + (boxHeight - pictureHeightInCell) / 2,
+                             pictureWidth, pictureHeightInCell);
+        offer.caption = Rect(offer.picture.x(), offer.picture.y() + pictureHeightInCell,
+                             pictureWidth, titleHeight);
     }
 }
 

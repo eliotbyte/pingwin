@@ -189,3 +189,11 @@
   untiles too (`setMaximize(false, false)` alone does not leave a quick tile).
 - QMP: one `send-key` with Meta+Left does **not** reach KWin's Quick Tile (the modifier is not
   held); hold `meta_l`, send the arrow, release it - that is how the scenes snap.
+- **A window the offer hides is hidden with `Window::setHidden(true)`**, not by returning
+  `false` from the effect's `paintWindow`: in 6.8 skipping a window there left every later
+  frame with all windows and the panel black (only the wallpaper painted), and
+  `multiplyOpacity(0)` did not take either; `setHidden` hides it and `drawWindow` still draws
+  its thumbnail. Unhide in `close()`.
+- The offer's grid grows with the number of windows (1x1, 2x1, 2x2, 2x3), each cell as tall
+  as the widest window's picture, and the grid sits in the middle of the half: a fixed 2x3
+  grid left one thumbnail small in a corner.
