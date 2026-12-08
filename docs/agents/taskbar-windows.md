@@ -150,6 +150,14 @@
   the face, the text and the arrow.
 - `Kirigami.Icon` for every icon by name: an `Image { source: "audio-volume-high-symbolic" }`
   resolves as a file next to the QML and logs "Cannot open".
+- **Both windows follow their own card, not the session's colour scheme**: `mainItem` sets
+  `Kirigami.Theme.inherit: false` with `textColor`/`backgroundColor`/`highlightColor`. Without
+  it a light session drew its dark symbolic icons on 10's centre, which is dark acrylic in
+  **both** modes (T56 rework, "значки тёмные на тёмном"); coloured program icons stay as they are.
+- A tile is 108 px wide: its name wraps onto two lines at 10 px (`lineHeight: 0.85`), a single
+  long word (`Энергосбережение`) drops to 9 px rather than an ellipsis, and the icon sits at
+  6 px with 18 px, so the label never covers it. Breeze has no `bluetooth-symbolic`:
+  `preferences-system-bluetooth-symbolic`.
 - The scenes are `quick-settings` and `notification-center` (scenes.py sends four
   notifications of three programs before them and takes them out again afterwards with the
   ids the server answered with - the next style must not inherit them). The sheets are made
