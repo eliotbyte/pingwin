@@ -377,6 +377,8 @@ def main():
         geo = open_window(a.vm)
         print(f"window at {geo}")
         for action in actions:
+            # Nothing of a previous run may be on the desk in the frames.
+            ssh(a.vm, "pkill -x kdialog || true", check=False)
             if action == "open":
                 # Nothing but the desktop behind the window that appears.
                 window_state(a.vm, "visible")

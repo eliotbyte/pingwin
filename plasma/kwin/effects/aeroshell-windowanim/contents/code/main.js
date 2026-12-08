@@ -141,7 +141,6 @@ class WindowAnimations {
     constructor() {
         this.style = DEFAULT_STYLE;
         this.params = STYLES[DEFAULT_STYLE];
-        this.durations = {};
 
         effect.configChanged.connect(this.loadConfig.bind(this));
         effect.animationEnded.connect(this.slotAnimationEnded.bind(this));
@@ -181,17 +180,18 @@ class WindowAnimations {
         for (const action in keys) {
             const params = this.params[action];
             if (!params) {
-                this.durations[action] = 0;
                 continue;
             }
             let wanted = effect.readConfig(keys[action], -1);
             if (typeof wanted !== "number" || wanted < 0) {
                 wanted = params.duration;
             }
-            // A duration of 0 means "no animation for this action at all";
-            // animationTime applies KWin's own animation speed on top.
-            params.duration = wanted > 0 ? animationTime(wanted) : 0;
-            this.durations[action] = params.duration;
+            // A duration of 0 means "no animation for this action at all".
+            // The number here is the style's own; `duration()` puts KWin's
+            // animation speed on it when the animation starts, so a change of
+            // that setting - or "animation speed off", which is what stands in
+            // for Windows' "Animation effects" switch - is seen at once.
+            params.duration = Math.max(0, wanted);
         }
         if (this.params.open) {
             const scale = effect.readConfig("OpenScale", -1);
@@ -205,6 +205,14 @@ class WindowAnimations {
                 this.params.close.scaleTo = scale;
             }
         }
+    }
+
+    duration(action) {
+        const params = this.params[action];
+        if (!params || !(params.duration > 0)) {
+            return 0;
+        }
+        return animationTime(params.duration);
     }
 
     // --- windows coming and going (open, close) ---------------------------
@@ -233,7 +241,8 @@ class WindowAnimations {
 
     slotWindowOpened(window) {
         const params = this.params.open;
-        if (!params || !this.durations.open) {
+        const duration = this.duration("open");
+        if (!params || !duration) {
             return;
         }
         if (effects.hasActiveFullScreenEffect || !window.visible || !isPlainWindow(window)) {
@@ -246,7 +255,7 @@ class WindowAnimations {
         window.atpOpenAnimation = animate({
             window: window,
             curve: params.curve,
-            duration: this.durations.open,
+            duration: duration,
             animations: [
                 {
                     type: Effect.Scale,
@@ -262,7 +271,8 @@ class WindowAnimations {
 
     slotWindowClosed(window) {
         const params = this.params.close;
-        if (!params || !this.durations.close) {
+        const duration = this.duration("close");
+        if (!params || !duration) {
             return;
         }
         if (effects.hasActiveFullScreenEffect || !window.visible || window.skipsCloseAnimation) {
@@ -279,7 +289,7 @@ class WindowAnimations {
         window.atpCloseAnimation = animate({
             window: window,
             curve: params.curve,
-            duration: this.durations.close,
+            duration: duration,
             animations: [
                 {
                     type: Effect.Scale,
@@ -297,7 +307,8 @@ class WindowAnimations {
 
     slotWindowMinimized(window) {
         const params = this.params.minimize;
-        if (!params || !this.durations.minimize) {
+        const duration = this.duration("minimize");
+        if (!params || !duration) {
             return;
         }
         if (effects.hasActiveFullScreenEffect || !isPlainWindow(window)) {
@@ -323,7 +334,7 @@ class WindowAnimations {
         window.minimizeAnimation = animate({
             window: window,
             curve: params.curve,
-            duration: this.durations.minimize,
+            duration: duration,
             animations: [
                 {
                     type: Effect.Size,
@@ -358,7 +369,8 @@ class WindowAnimations {
 
     slotWindowUnminimized(window) {
         const params = this.params.unminimize;
-        if (!params || !this.durations.unminimize) {
+        const duration = this.duration("unminimize");
+        if (!params || !duration) {
             return;
         }
         if (effects.hasActiveFullScreenEffect || !isPlainWindow(window)) {
@@ -384,7 +396,7 @@ class WindowAnimations {
         window.unminimizeAnimation = animate({
             window: window,
             curve: params.curve,
-            duration: this.durations.unminimize,
+            duration: duration,
             animations: [
                 {
                     type: Effect.Size,
@@ -421,17 +433,18 @@ class WindowAnimations {
 
     slotWindowMaximizedStateAboutToChange(window) {
         const params = this.params.maximize;
-        if (!params || !this.durations.maximize || !window.visible || !isPlainWindow(window)) {
+        const duration = this.duration("maximize");
+        if (!params || !duration || !window.visible || !isPlainWindow(window)) {
             return;
         }
         window.atpOldGeometry = Object.assign({}, window.geometry);
 
         cancelAnimation(window, "maximizeAnimation1");
-        if (!retargetAnimation(window, "maximizeAnimation2", 1.0, this.durations.maximize)) {
+        if (!retargetAnimation(window, "maximizeAnimation2", 1.0, duration)) {
             this.setupForcedRoles(window);
             window.maximizeAnimation2 = animate({
                 window: window,
-                duration: this.durations.maximize,
+                duration: duration,
                 animations: [{
                     type: Effect.CrossFadePrevious,
                     to: 1.0,
@@ -444,7 +457,8 @@ class WindowAnimations {
 
     slotWindowMaximizedStateChanged(window) {
         const params = this.params.maximize;
-        if (!params || !this.durations.maximize || !window.visible || !window.atpOldGeometry) {
+        const duration = this.duration("maximize");
+        if (!params || !duration || !window.visible || !window.atpOldGeometry) {
             return;
         }
         this.setupForcedRoles(window);
@@ -452,7 +466,7 @@ class WindowAnimations {
         const newGeometry = window.geometry;
         window.maximizeAnimation1 = animate({
             window: window,
-            duration: this.durations.maximize,
+            duration: duration,
             animations: [
                 {
                     type: Effect.Size,
@@ -482,7 +496,7 @@ class WindowAnimations {
         });
         // Both animations have to end on the same frame, or the forced blur
         // role is taken away before the cross-fade is over.
-        retargetAnimation(window, "maximizeAnimation2", 1.0, this.durations.maximize);
+        retargetAnimation(window, "maximizeAnimation2", 1.0, duration);
     }
 
     slotWindowFrameGeometryChanged(window, oldGeometry) {
