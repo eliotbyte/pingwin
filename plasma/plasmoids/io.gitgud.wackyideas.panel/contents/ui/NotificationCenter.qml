@@ -10,6 +10,8 @@
 // Plasma's notification applet shows, grouped by program as Windows groups
 // them - so what is read here is read everywhere (org.kde.notificationmanager,
 // T56).
+pragma ComponentBehavior: Bound
+
 import QtQuick
 import org.kde.kirigami as Kirigami
 import org.kde.plasma.core as PlasmaCore
@@ -53,6 +55,9 @@ PlasmaCore.Dialog {
     // Windows 10's "Развернуть" shows the rest of the quick actions under the
     // six of them; 11 has no such word.
     property bool tilesExpanded: false
+
+    // The list's timers stop while the flyout is closed.
+    readonly property bool hidden_: !visible
 
     location: PlasmaCore.Types.Floating
     flags: Qt.WindowStaysOnTopHint
@@ -240,15 +245,41 @@ PlasmaCore.Dialog {
                     boundsBehavior: Flickable.StopAtBounds
                     model: history
 
+                // A notification's actions and its reply arrive a moment
+                // after its row: `readyTick` is read by the bindings that use
+                // them, so they are worked out again when the row is complete
+                // (`model.role` alone does not follow that).
                 delegate: Loader {
                     id: rowLoader
                     required property var model
                     required property int index
+                    // A notification's fields - its actions and its reply above
+                    // all - fill in a moment after its row appears, and
+                    // `model.role` read in a binding does not follow that: the
+                    // revision counts every filling and `field()` reads through
+                    // it, so the card is built again when the row is complete.
+                    property int revision: 0
                     width: notificationList.width
                     sourceComponent: model.isGroup ? groupRow : notificationRow
 
-                    // The program's own row: its icon, its name and how many
-                    // notifications it has; a click folds its notifications.
+                    function field(name) {
+                        const tick = revision;
+                        return model[name];
+                    }
+
+                    // Every half second the row is read again: a notification
+                    // that starts a job or gains an action fills its roles in
+                    // after the row exists, and the model is a plain JS object
+                    // here, whose signals a Connections cannot follow.
+                    Timer {
+                        interval: 500
+                        running: true
+                        repeat: true
+                        onTriggered: if (!centre.hidden_) { rowLoader.revision++ }
+                    }
+
+                    // The program's own row: its icon, its name; a click folds
+                    // its notifications.
                     Component {
                         id: groupRow
                         Item {
@@ -280,7 +311,7 @@ PlasmaCore.Dialog {
                             Text {
                                 anchors.right: parent.right
                                 anchors.verticalCenter: parent.verticalCenter
-                                text: (parent.expanded ? "⌄" : "›")
+                                text: parent.expanded ? "\u2304" : "\u203a"
                                 color: centre.mutedColor
                                 font.pixelSize: 14
                             }
@@ -297,38 +328,52 @@ PlasmaCore.Dialog {
                         id: notificationRow
                         NotificationCard {
                             width: rowLoader.width
-                            applicationName: rowLoader.model.applicationName
-                            applicationIconName: rowLoader.model.applicationIconName
-                            iconName: rowLoader.model.iconName
-                            summary: rowLoader.model.summary
-                            body: rowLoader.model.body
-                            image: rowLoader.model.image
-                            time: rowLoader.model.created ? Qt.formatTime(rowLoader.model.created, "HH:mm") : ""
+                            applicationName: rowLoader.field("applicationName") || ""
+                            applicationIconName: rowLoader.field("applicationIconName") || ""
+                            iconName: rowLoader.field("iconName") || ""
+                            summary: rowLoader.field("summary") || ""
+                            body: rowLoader.field("body") || ""
+                            image: rowLoader.field("image") || ""
+                            time: rowLoader.field("created")
+                                  ? Qt.formatTime(rowLoader.field("created"), "HH:mm") : ""
+                            // NOTIF-002's up to three buttons: Windows' order
+                            // puts the default action ("Открыть") first.
                             actions: {
                                 const items = [];
-                                const names = rowLoader.model.actionNames || [];
-                                const labels = rowLoader.model.actionLabels || [];
-                                for (let i = 0; i < names.length && i < 3; ++i) {
+                                if (rowLoader.field("hasDefaultAction") === true) {
+                                    items.push({
+                                        name: "default",
+                                        label: rowLoader.field("defaultActionLabel")
+                                               ? rowLoader.field("defaultActionLabel") : i18n("Открыть")
+                                    });
+                                }
+                                const names = rowLoader.field("actionNames") || [];
+                                const labels = rowLoader.field("actionLabels") || [];
+                                for (let i = 0; i < names.length && items.length < 3; ++i) {
                                     items.push({ name: names[i], label: labels[i] });
                                 }
                                 return items;
                             }
-                            hasReply: rowLoader.model.hasReplyAction === true
-                            replyPlaceholderText: rowLoader.model.replyPlaceholderText
+                            hasReply: rowLoader.field("hasReplyAction") === true
+                            replyPlaceholderText: rowLoader.field("replyPlaceholderText") || ""
                             cardColor: centre.faceColor
                             textColor: centre.textColor
                             mutedColor: centre.mutedColor
                             hoverColor: centre.hoverColor
                             accentColor: centre.accentColor
                             borderColor: centre.eleven ? centre.borderColor : "transparent"
-                            onDismissed: centre.closeNotification(rowLoader.model.notificationId)
+                            onDismissed: centre.closeNotification(rowLoader.field("notificationId"))
                             onActivated: history.invokeDefaultAction(history.index(rowLoader.index, 0))
-                            onActionInvoked: actionName => history.invokeAction(history.index(rowLoader.index, 0),
-                                                                               actionName)
+                            onActionInvoked: actionName => {
+                                if (actionName === "default") {
+                                    history.invokeDefaultAction(history.index(rowLoader.index, 0));
+                                } else {
+                                    history.invokeAction(history.index(rowLoader.index, 0), actionName);
+                                }
+                            }
                             onReplied: text => history.reply(history.index(rowLoader.index, 0), text)
                         }
                     }
-                }
                 }
 
                 // Nothing to show is said in the room the list would take.
@@ -341,6 +386,7 @@ PlasmaCore.Dialog {
                     text: i18n("Нет новых уведомлений")
                     color: centre.mutedColor
                     font.pixelSize: 11
+                }
                 }
             }
 
