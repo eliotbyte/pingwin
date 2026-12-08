@@ -85,6 +85,26 @@
                 }
             }
         },
+        "effects": {
+            "enable": [
+                "aeroshell-windowanim"
+            ],
+            "disable": [
+                "squash",
+                "squashaero",
+                "scale",
+                "maximize",
+                "fade",
+                "slide",
+                "windowaperture",
+                "aeroglide"
+            ],
+            "config": {
+                "aeroshell-windowanim": {
+                    "Style": "11"
+                }
+            }
+        },
         "icons": "breeze",
         "widgetStyle": "aeroshell",
         "cursor": { "theme": "aero-drop", "size": 32 },

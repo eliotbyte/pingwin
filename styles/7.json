@@ -142,13 +142,12 @@
                 "smodpeekscript",
                 "minimizeall",
                 "aeroglassblur",
-                "aeroglide",
+                "aeroshell-windowanim",
                 "smodglow",
                 "smodpeekeffect",
                 "libkwin_effect_smodsnap",
                 "launchfeedback",
                 "fadingpopupsaero",
-                "squashaero",
                 "dimscreenaero",
                 "aeroshell-thumbnails"
             ],
@@ -160,6 +159,8 @@
                 "maximize",
                 "scale",
                 "squash",
+                "squashaero",
+                "aeroglide",
                 "slide",
                 "fade",
                 "slidingpopups",
@@ -167,7 +168,12 @@
                 "dialogparent",
                 "fadingpopups",
                 "windowaperture"
-            ]
+            ],
+            "config": {
+                "aeroshell-windowanim": {
+                    "Style": "7"
+                }
+            }
         }
     },
     "tokens": {
