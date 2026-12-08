@@ -131,10 +131,28 @@ Item {
         }
         RowLayout {
             spacing: Kirigami.Units.smallSpacing
-            // 11 keeps the switch at the row's right end; 10 has it flush left.
-            Layout.alignment: view.eleven ? Qt.AlignRight : Qt.AlignLeft
+            // 11 keeps the switch at the row's right end with the word in front
+            // of it; 10 has the switch flush left with the word after it. The
+            // slack of 11 is a filler, not `Layout.alignment: Qt.AlignRight`:
+            // an aligned row measured at zero width stayed at the page's right
+            // edge once its switch and word were there, and the word was cut
+            // off by the edge (T55, "the switch is not drawn on 11"). The right
+            // margin of 11 keeps the switch out from under the page's scroll
+            // bar, which Plasma draws over the page's right edge.
+            Layout.fillWidth: view.eleven
+            Layout.rightMargin: view.eleven ? Kirigami.Units.gridUnit : 0
 
             opacity: toggle.enabled ? 1 : 0.5
+            Item {
+                visible: view.eleven
+                Layout.fillWidth: true
+            }
+            Text {
+                visible: view.eleven
+                text: toggle.checked ? i18nc("Switch on, as Windows 10 writes it", "On")
+                                     : i18nc("Switch off, as Windows 10 writes it", "Off")
+                color: view.textColour
+            }
             WindowsSwitch {
                 id: knob
                 enabled: toggle.enabled
@@ -145,7 +163,7 @@ Item {
                 }
             }
             Text {
-                opacity: toggle.enabled ? 1 : 0.5
+                visible: !view.eleven
                 text: toggle.checked ? i18nc("Switch on, as Windows 10 writes it", "On")
                                      : i18nc("Switch off, as Windows 10 writes it", "Off")
                 color: view.textColour
