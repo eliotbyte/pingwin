@@ -1248,6 +1248,101 @@ def window_menu(q, scr):
     time.sleep(1.2)
 
 
+def untile(name, caption_part):
+    """Put a window back to its restored size if an earlier run left it tiled.
+
+    KWin remembers a window's geometry from one run to the next - a snapped
+    half among them - and setMaximize(false, false) is the way back to the
+    geometry it had before the tile (the same call open_dolphin() makes for a
+    window that was left maximized).
+    """
+    script = ("const ws = workspace.windowList();"
+              "for (let i = 0; i < ws.length; i++) { const w = ws[i];"
+              f" if (String(w.caption).indexOf({json.dumps(caption_part, ensure_ascii=False)}) >= 0) {{"
+              " w.setMaximize(false, false); } }")
+    ssh(name, "printf '%s\n' " + shlex.quote(script) + " > /tmp/atp-untile.js; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript /tmp/atp-untile.js >/dev/null; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start")
+    time.sleep(0.8)
+
+
+def drag_to_edge(q, scr, x, y, w, h, edge_x, edge_y):
+    """Drag the window by its caption to the edge and keep the button down."""
+    # Just right of the icon: pressing the icon itself opens the window menu
+    # instead of moving the window. The pointer stops 20 px from the edge -
+    # the border KWin takes the window as wanting the half - and the window's
+    # left edge then lands on the screen's.
+    q.move(x + 26, y + 16, scr)
+    time.sleep(0.4)
+    q.button(True)
+    time.sleep(0.4)
+    steps = 10
+    for i in range(steps):
+        q.move(round(x + 26 - (x + 26 - edge_x) * (i + 1) / steps),
+               round(y + 16 + (edge_y - y - 16) * (i + 1) / steps), scr)
+        time.sleep(0.1)
+    q.move(edge_x, edge_y, scr)
+    time.sleep(1.2)
+
+
+def snap_hint(q, scr):
+    """A window dragged to the left edge, the button still down (SNAP-001).
+
+    Windows shows the half it will take as a translucent veil with a thin line
+    (KWin's outline window, drawn from the Plasma theme's
+    widgets/translucentbackground); in XP nothing appears at all, because
+    Windows XP has no snapping and styles/xp.json turns KWin's off.
+
+    KWin remembers KCalc's geometry from one run to the next (a snapped half
+    among them), and a window's geometry cannot be set from its scripting API:
+    the scene drags the window's right edge in to a third of a half first, so
+    the veil is not hidden behind the window whatever size it opened with.
+    """
+    ssh(VM["name"], "pkill -x kcalc; sleep 1; (setsid kcalc >/dev/null 2>&1 &); sleep 3")
+    x, y, w, h = window_geometry(VM["name"], "KCalc")
+    if w > 500:
+        # The right edge in, at mid-height: the window keeps its own height,
+        # and a tile it may have opened in is left at once.
+        q.move(x + w - 3, y + h // 2, scr)
+        time.sleep(0.3)
+        q.button(True)
+        time.sleep(0.2)
+        for i in range(8):
+            q.move(round(x + w - 3 + (x + 360 - (x + w - 3)) * (i + 1) / 8), y + h // 2, scr)
+            time.sleep(0.1)
+        time.sleep(0.4)
+        q.button(False)
+        time.sleep(0.8)
+        x, y, w, h = window_geometry(VM["name"], "KCalc")
+    drag_to_edge(q, scr, x, y, w, h, 20, scr[1] // 2)
+    # The shot is taken here, with the button still down; AFTER["button"] lets
+    # it go once the picture is saved, as the press scenes do.
+    AFTER["button"] = True
+
+
+def snap_assist(q, scr):
+    """A window snapped to the left half; the other half offers the rest (SNAP-002).
+
+    Kate is opened first as the window the offer lists, Dolphin last so that it
+    is the active one; Meta+Left snaps it and the style's Snap Assist (10 and
+    11 only) fills the right half with Kate's thumbnail. Escape closes the
+    offer so the next scene starts with the keyboard free again.
+    """
+    ssh(VM["name"], "pkill -x dolphin; pkill -x kate; sleep 1; "
+                   "(setsid kate -n >/dev/null 2>&1 &); sleep 4; "
+                   "(setsid dolphin --new-window ~ >/dev/null 2>&1 &); sleep 4")
+    untile(VM["name"], "Dolphin")
+    q.hold("meta_l", down=True)
+    time.sleep(0.2)
+    q.key("left")
+    time.sleep(0.2)
+    q.hold("meta_l", down=False)
+    time.sleep(1.4)
+    q.move(scr[0] // 3, scr[1] // 2, scr)
+    time.sleep(0.6)
+    AFTER["esc"] = True  # the offer takes the keyboard: Escape closes it
+
+
 # notify-send is not installed on the stand, so the call goes through dbus
 # directly: the same org.freedesktop.Notifications.Notify a program makes.
 NOTIFY_SCRIPT = """import dbus, sys
@@ -1519,6 +1614,8 @@ SCENES = {
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
     "window-menu": window_menu,
+    "snap-hint": snap_hint,
+    "snap-assist": snap_assist,
     "notification-popup": notification_popup,
     "save-dialog": save_dialog,
     "login": login,
