@@ -17,18 +17,32 @@ Rectangle {
                                              "io.gitgud.wackyideas.keyboardlayout", "io.gitgud.wackyideas.digitalclocklite"]
     // The leftmost of them; everything to its right belongs to the area.
     readonly property real start: {
-        let found = -1;
+        return first ? first.x : -1;
+    }
+    readonly property Item first: {
+        let found = null;
         for (const item of layout.children) {
             if (firstTrayPlugins.indexOf(item.applet?.Plasmoid?.pluginName) >= 0
-                    && (found < 0 || item.x < found)) {
-                found = item.x;
+                    && (!found || item.x < found.x)) {
+                found = item;
             }
         }
         return found;
     }
+    // In XP the round arrow of the hidden icons sits astride the strip's left
+    // edge, half on the taskbar's darker blue.
+    readonly property Item arrow: first?.applet?.expanderArrow ?? null
+    readonly property real arrowCentre: {
+        if (!arrow || !arrow.visible) {
+            return -1;
+        }
+        // mapFromItem is not a binding: read what moves the arrow
+        void [start, layout.x, first.width, arrow.x, arrow.width];
+        return Math.round(strip.parent.mapFromItem(arrow, arrow.width / 2, 0).x);
+    }
 
     visible: Style.family === "xp" && start >= 0
-    x: layout.x + start - 6
+    x: arrowCentre >= 0 ? arrowCentre : layout.x + start - 6
     width: parent.width - x
     height: parent.height
 
