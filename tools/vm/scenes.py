@@ -1637,15 +1637,16 @@ def grid_view(q, scr):
 
 
 def alt_tab(q, scr):
-    """Alt+Tab: the style's own switcher, with window thumbnails while Alt is
-    held (T58). Two windows, so the list has something to choose between
-    (a second Dolphin window opens at once, where Konsole can still be
-    starting when the keys are sent), and the Alt is let go after the shot
-    (`AFTER["keys"]`)."""
+    """Alt+Tab: the style's own switcher, with the open windows while Alt is
+    held (T58). Three windows of different sizes, so the list has something to
+    choose between and the thumbnails differ (Konsole opens at once; a second
+    Dolphin is there in case a terminal is slow to draw), and the Alt is let go
+    after the shot (`AFTER["keys"]`)."""
     close_shutdown_dialog(q)
     open_dolphin()
     ssh(VM["name"], "(setsid dolphin --new-window /usr/share >/dev/null 2>&1 &)", check=False)
-    time.sleep(5)
+    ssh(VM["name"], "(setsid konsole >/dev/null 2>&1 &)", check=False)
+    time.sleep(6)
     q.hold("alt", down=True)
     time.sleep(0.2)
     q.key("tab")
