@@ -24,12 +24,6 @@ Item {
     // slide Start uses. 10 and the other styles open in place, as before.
     readonly property bool windows11: Style.family === "11"
     transform: Translate { id: flyoutSlide; y: 0 }
-    Component.onCompleted: {
-        if (windows11 && Style.animations) {
-            flyoutSlide.y = 24;
-            openingSlide.restart();
-        }
-    }
     SequentialAnimation {
         id: openingSlide
         ParallelAnimation {
@@ -79,6 +73,21 @@ Item {
 
     onShownDialogChanged: {
         updateHeight();
+        // ANIM-003: the slide runs when Plasma actually shows the flyout, not
+        // at Component.onCompleted: the item is made before the dialog is
+        // mapped, so the 150 ms were over before the first frame appeared
+        // (T49 round 2, no frame caught the slide).
+        if (shownDialog) {
+            if (windows11 && Style.animations) {
+                flyoutSlide.y = 24;
+                popup.opacity = 1;
+                openingSlide.restart();
+            }
+        } else {
+            openingSlide.stop();
+            flyoutSlide.y = 0;
+            popup.opacity = 1;
+        }
     }
 
     property alias hiddenLayout: hiddenItemsView.layout
