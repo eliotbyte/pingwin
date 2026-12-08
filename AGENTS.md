@@ -85,6 +85,14 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   before believing such a report; `qdbus6 org.kde.KWin /Effects
   org.kde.kwin.Effects.unloadEffect zoom` puts the screen back at once, and
   `kwriteconfig6 --file kwinrc --group Plugins --key zoomEnabled false` keeps it off.
+- `kwin_wayland` on the stand can crash on its own (`QSGRenderLoop::
+  handleContextCreationFailure`, ABRT; three times in an hour in T46). Two things go with
+  it: `uac-polkit-agent` loses Wayland ("There are no outputs - creating placeholder
+  screen") and then exits at once when started by hand, so no "User Account Control"
+  window until the session is restarted; and the shortcuts of programs (PrtScn, Win+Shift+S
+  and Win+PrtScn for Spectacle) start working only after such a restart — before it they
+  did nothing, which T40 recorded as "снимков экрана нет". Check `pgrep -a kwin_wayland`
+  and the crasher before believing either.
 - A locked neon screen: `sudo loginctl unlock-sessions` over ssh (`session` turns autolock
   off for the future).
 - Windows 10 Setup refuses any answer file without a product key, even one that only sets
@@ -792,6 +800,39 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
 - Win toggles: `showMenu()` closes the dash when it is open, with a 200 ms guard - one click on
   the applet emits both `Plasmoid.activated` and the orb's `TapHandler`, so two calls arrive in
   one gesture and an unguarded toggle would close what it just opened.
+- **A key that a KWin script registers is stored in kglobalshortcutsrc under `[kwin]` with the
+  script's own action name, and it comes back at the next login as a "ghost" of that action**
+  (T53). A script that registers the same name again then gets the **stored** key, not the one
+  it asks for - and since a previous session may have left the key empty (our `takeKey()` cleared
+  it), Win+M and Win+Up did nothing from the second login on while the very first session after
+  the fix worked. The cure: before loading the script, set the key of those action ids yourself
+  (`setForeignShortcut` with `{"kwin", "atp-minimize-all", "", ""}`), and never "take" a key from
+  an action whose name starts with `atp-`. A brand-new action name works at once, which is what
+  made it look like a KWin bug.
+- **A KWin script that fails does nothing at all, silently**: `workspace.clientList()` does not
+  exist in KWin 6 (only `windowList()`, and the old name answers "is not a function" in the
+  journal), a registered shortcut then still appears in System Settings and the key is dead.
+  Check a script by loading it from `/tmp` with `print()` lines and reading the journal.
+- **The panel does not take the keyboard**: `Window.requestActivate()` on a panel view is
+  refused by KWin, so `forceActiveFocus()` inside it leaves the keys going to the active window.
+  Plasma's own "cycle panels" shortcut is what gives a panel the keyboard:
+  `org.kde.kglobalaccel /component/plasmashell invokeShortcut cycle-panels`, and the focus inside
+  the panel can be set after it (a short delay is enough). That is how Win+T reaches the task
+  buttons (T53).
+- **QML's D-Bus (`org.kde.plasma.workspace.dbus`, `DBus.SignalWatcher`) names its handler after
+  the signal**: `function dbuscmd(name, index)` for a signal `cmd(QString, int)` - it is looked up
+  as `"dbus" + member` on the watcher object, and there is no `onReceivedSignal`. Assigning
+  `onReceivedSignal` makes the whole object fail to load ("Cannot assign to non-existent
+  property", and the root object silently does not appear). The watcher connects by **service
+  name**, so the sender must `registerService()` on the bus, not only `registerObject()`, or the
+  signal never arrives (T53).
+- **`KIO::ApplicationLauncherJob` takes URLs, not program arguments**: `setUrls({"kcm_about-distro"})`
+  for System Settings became `http://kcm_about-distro` and `kioexec` cancelled the job ("Protocol
+  Class of url … isn't ':local'"). A program that needs an argument goes through
+  `QProcess::startDetached(program, {argument})` (T53, Win+Pause).
+- The tray applet on the stand is ours (`io.gitgud.wackyideas.systemtray`), and what its chevron
+  toggles is its own state object, exposed as an alias of the applet's root:
+  `applet.systemTrayState.expanded = true` opens the notification area (T53, Win+B).
 
 ## Run and shutdown windows (T15)
 
@@ -1639,6 +1680,70 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   disk itself can be read without root: `qemu-img convert -O raw` (short qcow2 read) and
   `sfdisk`/`7z l` for the partitions; `qemu-storage-daemon`'s fuse export is refused here
   ("fusermount3: failed to open ... Permission denied").
+## Window animations (T50)
+
+- Window animations are one KWin **scripted effect of our own**,
+  `plasma/kwin/effects/aeroshell-windowanim` (KPackage "KWin/Effect",
+  `X-Plasma-API: javascript`), installed to `share/kwin/effects`. `styles/xp.json`, `10.json`
+  and `11.json` turn it on and name the style in `apply.effects.config` -> `kwinrc
+  [Effect-aeroshell-windowanim] Style=xp|10|11`; KWin's own `squash`, `squashaero`, `scale`,
+  `maximize`, `fade` and `aeroglide` are turned off, so exactly one thing animates a window.
+  The durations and curves per style are the table at the top of `contents/code/main.js`.
+- **Style 7 does not use it** (T50 round 2): its windows are animated by AeroThemePlasma's
+  own Aero effects, `squashaero` (minimize/restore, a scripted effect in `share/kwin/effects`)
+  and `aeroglide` (open/close, a C++ plugin of `aeroshell-kwin-components`), which `styles/7.json`
+  enables; the reviewer wanted the Aero perspective tilt kept for 7. `maximize` stays off
+  there, as it was before T50.
+- The minimize fade is **its own curve** (`fadeCurve` on the `Effect.Opacity` animation of
+  `main.js`; `animate()`'s `animations[]` entries take a `curve` that overrides the global
+  one): Windows keeps the window opaque until it is a sliver at the taskbar button, so 10 and
+  11 use `InExpo` going in and `OutExpo` coming back. Measured on the frames: opaque to
+  ~85-90 % of the animation.
+- **The "Animation effects" switch of the taskbar settings (`aeroshellrc [Effects]
+  Animations`, T49) carries to KWin**: `Aeroshell::Style::setAnimations()` writes `kwinrc
+  [KDE] AnimationDurationFactor=0` and keeps the person's own value in `aeroshellrc [Effects]
+  AnimationDurationFactor` (`-1` = kwinrc had no such key; switching on then deletes it).
+  KWin re-reads kwinrc on its own - the animation stops without a session restart.
+- A **new effect package needs no KWin restart**: `org.kde.kwin.Effects.listOfEffects`
+  rescans the folder and `loadEffect` loads it, so `aeroshell-style apply` makes a fresh
+  install work at once. Unload and load again after changing `main.js` (`unloadEffect` +
+  `loadEffect`); KWin keeps the first copy otherwise.
+- **`effect.readConfig()` returns nothing without `contents/config/main.xml`**: KWin builds
+  the config object only for a package with the KConfigXT schema. With the schema an unset
+  key reads the *schema's* default and not the JS one - that is why the duration entries
+  default to `-1` ("the style's own number") and `Style` to an empty string. `html`/JSON
+  typos there fail silently: the effect then animates with KWin's default style.
+- **`animationTime()` is read when an animation starts**, not when the effect loads, so
+  KWin's animation speed (`kwinrc [KDE] AnimationDurationFactor`, System Settings ->
+  General Behaviour -> Animation speed) scales the numbers and 0 makes them instant - that
+  is the stand-in for Windows' "Animation effects" switch. `0` also has to reach the effect:
+  a duration cached at load only changes after the effect is reloaded.
+- Frames on the stand: `tools/vm/winanim.py` (host) and `tools/vm/winanim_guest.py` (in the
+  guest). `--tag NAME` names a take (`<style>/<action>-NAME` in `~/VMs/<VM>-shots/t50` and
+  `<style>-<action>-NAME.png` in `research/`): that is how the same action is filmed with the
+  "Animation effects" switch off beside the one with it on. **ScreenShot2 is at
+  `/org/kde/KWin/ScreenShot2`, not `/KWin`** (the note above the VMs section names the
+  interface only); `CaptureActiveScreen({}, fd, signature="a{sv}h")` from python-dbus. One frame is one **process** - a loop of 50 requests from one process,
+  each on a fresh connection, returned 50 copies of one picture. The child processes are
+  deliberately plain (no PIL: raw RGBA out, the host makes the PNG): a dozen PIL-importing
+  children on 4 vCPUs start late and their frames land out of order.
+- KWin's scripting API reaches `w.minimized = true/false` and `w.setMaximize(v, h)` (how the
+  tool triggers an action) but **not a window's geometry**, so the frames use Dolphin's own
+  remembered size. A program needs 50-600 ms to put its window up and it differs from run to
+  run: `open` is filmed densely from moment 0 and the still frames are dropped afterwards.
+- The host's **amdgpu loses the GL context under the guest** ("The CS has cancelled because
+  the context is lost. This context is guilty of a hard recovery") and QEMU core-dumps
+  during `aeroshell-style apply` - twice in a row on 08.12, before the T50 effect existed
+  too. `VM_GL=0 tools/vm/run.sh NAME --headless` gets a pass through: KWin then composites
+  with llvmpipe (27 fps) and ScreenShot2 works the same - but **nothing animates there at
+  all**: `EffectsHandler::animationsSupported()` is the scene's, false on the software
+  renderer, and `ScriptedEffect::supported()` returns it, so neither our effect nor
+  `squashaero` loads - silently, no journal line, and `isEffectSupported` answers false for
+  every effect of an exclusive category (even KWin's own `fade`/`scale`). Use `VM_GL=0` for
+  `panelcheck.py` and the scenes, and the **GL** stand for frames of an animation. On either
+  renderer `panelcheck.py` reports the 7/10/11 strips as CHANGED (the glass over a wallpaper
+  drawn by llvmpipe) and XP at 0.00 %.
+
 - **A QEMU crash can leave recently written files on the guest disk as 0 bytes**, and
   `cmake --install` then reports them "Up-to-date" (it keeps source mtimes) and does not put
   them back: after the crash of 08.12 twelve installed QML files and four applier binaries

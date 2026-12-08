@@ -118,6 +118,13 @@ Item {
         session: sessionManagement
     }
 
+    // Win+X (T53): the same menu a right click on Start opens, at the button's
+    // own corner, as Windows puts it there.
+    function showQuickLinks() {
+        const pos = root.mapToGlobal(0, 0);
+        startMenu.showAt(pos.x, pos.y);
+    }
+
     function showMenu() {
         // The menu of the chosen layout (ST-016). XP's own button toggles its
         // menu itself (XpStart.qml, a protected file), so its presses only get

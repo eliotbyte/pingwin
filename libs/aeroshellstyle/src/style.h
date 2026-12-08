@@ -132,7 +132,10 @@ public:
 
     /// Whether animations are played at all (ANIM-006).
     bool animations() const;
-    /// Writes the switch back to aeroshellrc [Effects] Animations.
+    /// Writes the switch back to aeroshellrc [Effects] Animations, and carries
+    /// it to KWin: off writes kwinrc [KDE] AnimationDurationFactor=0 (KWin's own
+    /// windows stop animating too, as Windows' one switch stops everything),
+    /// on puts the person's previous factor back.
     Q_INVOKABLE void setAnimations(bool on);
 
     /// Re-reads the configuration; emits changed() if the style changed.

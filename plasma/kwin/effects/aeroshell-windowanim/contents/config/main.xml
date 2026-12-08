@@ -1,0 +1,37 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The effect's own settings: kwinrc [Effect-aeroshell-windowanim].
+     styles/*.json write `Style` through `apply.effects.config`; the durations
+     are there for a person who wants to tune one action by hand, and -1 means
+     "as the style has it" (see contents/code/main.js). -->
+<kcfg xmlns="http://www.kde.org/standards/kcfg/1.0"
+      xmlns:xsi="http://www.w3.org/2001/XMLSchema-instance"
+      xsi:schemaLocation="http://www.kde.org/standards/kcfg/1.0
+                          http://www.kde.org/standards/kcfg/1.0/kcfg.xsd" >
+    <kcfgfile name=""/>
+    <group name="">
+        <entry name="Style" type="String">
+            <default></default>
+        </entry>
+        <entry name="MinimizeDuration" type="Int">
+            <default>-1</default>
+        </entry>
+        <entry name="UnminimizeDuration" type="Int">
+            <default>-1</default>
+        </entry>
+        <entry name="OpenDuration" type="Int">
+            <default>-1</default>
+        </entry>
+        <entry name="CloseDuration" type="Int">
+            <default>-1</default>
+        </entry>
+        <entry name="MaximizeDuration" type="Int">
+            <default>-1</default>
+        </entry>
+        <entry name="OpenScale" type="Double">
+            <default>-1</default>
+        </entry>
+        <entry name="CloseScale" type="Double">
+            <default>-1</default>
+        </entry>
+    </group>
+</kcfg>

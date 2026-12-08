@@ -271,6 +271,34 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
             plan.actions << write(u"kwinrc"_s, u"Plugins"_s, effect.toString() + u"Enabled"_s, enabled ? u"true"_s : u"false"_s);
         }
     }
+    // An effect's own settings, kwinrc [Effect-<id>] key=value: a scripted
+    // effect reads them through effect.readConfig() (T50's window animation
+    // takes the style it belongs to this way). Numbers and switches are
+    // written the way KConfig reads them back.
+    const QJsonObject effectSettings = effects.value(u"config"_s).toObject();
+    for (auto effect = effectSettings.constBegin(); effect != effectSettings.constEnd(); ++effect) {
+        if (!effect.value().isObject()) {
+            plan.warnings << u"apply.effects.config.%1 must be an object of settings"_s.arg(effect.key());
+            continue;
+        }
+        const QJsonObject settings = effect.value().toObject();
+        for (auto setting = settings.constBegin(); setting != settings.constEnd(); ++setting) {
+            const QJsonValue &value = setting.value();
+            QString text;
+            if (value.isBool()) {
+                text = value.toBool() ? u"true"_s : u"false"_s;
+            } else if (value.isDouble()) {
+                text = QString::number(value.toDouble(), 'g', 10);
+            } else if (value.isString()) {
+                text = value.toString();
+            } else {
+                plan.warnings << u"apply.effects.config.%1.%2 must be a string, a number or true/false"_s
+                                         .arg(effect.key(), setting.key());
+                continue;
+            }
+            plan.actions << write(u"kwinrc"_s, u"Effect-"_s + effect.key(), setting.key(), text);
+        }
+    }
 
     // 5. Silence. Plasma shows several things of its own that Windows does
     // not: the welcome centre on the first login and after an update, the
