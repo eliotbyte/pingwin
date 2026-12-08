@@ -107,12 +107,12 @@ int main(int argc, char *argv[])
     engine.rootContext()->setContextProperty("KAUTH_ACTIONS_QML", QVariant(KAUTH_ACTIONS_QML));
 
     // The style choice is the wizard's first page (T26, STY-024): the same
-    // cards the window aeroshell-style-welcome shows (installed in
-    // /usr/share/aeroshell/chooser), and the object behind them, which runs
-    // "aeroshell-style apply" for the chosen style.
+    // cards the window pingwin-style-welcome shows (installed in
+    // /usr/share/pingwin/chooser), and the object behind them, which runs
+    // "pingwin-style apply" for the chosen style.
     engine.rootContext()->setContextProperty(QStringLiteral("Chooser"), &chooser);
     const QString styleCards = QStandardPaths::locate(QStandardPaths::GenericDataLocation,
-                                                     QStringLiteral("aeroshell/chooser/StyleCards.qml"));
+                                                     QStringLiteral("pingwin/chooser/StyleCards.qml"));
     engine.rootContext()->setContextProperty(QStringLiteral("StyleCardsQml"),
                                              styleCards.isEmpty() ? QUrl() : QUrl::fromLocalFile(styleCards));
 

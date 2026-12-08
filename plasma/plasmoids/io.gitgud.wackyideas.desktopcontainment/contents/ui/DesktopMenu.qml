@@ -244,7 +244,7 @@ DesktopSubmenu {
                // The colour window of T32 (COL-007): Windows' "Personalize"
                // leads to "Personalization > Colors", and the same window is
                // the one XP's "Properties" and 7's "Personalization" open.
-               trigger: () => executable.exec("aeroshell-colour")});
+               trigger: () => executable.exec("pingwin-colour")});
     }
 
     /// Windows' "New" lists the folder first and the file templates the system

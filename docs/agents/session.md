@@ -2,19 +2,19 @@
 
 ## Run and shutdown windows (T15)
 
-- `aeroshell-run` (Win+R) and `aeroshell-shutdown` (Alt+F4 on the desktop) are
-  Qt Widgets programs in `libs/aeroshellstyle/dialogs/`, so our QStyle draws
+- `pingwin-run` (Win+R) and `pingwin-shutdown` (Alt+F4 on the desktop) are
+  Qt Widgets programs in `libs/pingwinstyle/dialogs/`, so our QStyle draws
   their controls: the Run window always at the bottom left above the taskbar,
   the shutdown window in the middle, XP's "Выключить компьютер" with its three
-  large tiles. Text is in each program's own domain (`aeroshell-run.po`,
-  `aeroshell-shutdown.po`, `msgfmt` into `dialogs/locale/ru/...`, installed to
+  large tiles. Text is in each program's own domain (`pingwin-run.po`,
+  `pingwin-shutdown.po`, `msgfmt` into `dialogs/locale/ru/...`, installed to
   `/usr/share/locale`): an item that is passed to `i18n()` through a variable
   is not extracted, so each of them is a literal `i18n("...")`; and an `i18nc`
   msgid needs its `msgctxt` in the .po, or the title stays English.
 - Wayland gives a program no way to place its own window, and a KWin script
   cannot move one either (`x`, `pos`, `rect` and `frameGeometry` are
   read-only; `move` is the `moveable` flag, not a method). A **KWin window
-  rule** works: `Aeroshell::placeWindow()` writes one for the program's own
+  rule** works: `Pingwin::placeWindow()` writes one for the program's own
   wmclass into `kwinrulesrc` (`position`, `positionrule=4`) and calls
   `org.kde.KWin reconfigure`. Two traps: `reconfigure` is `Q_NOREPLY` and KWin
   re-reads the rules a moment later, so the window must not map sooner
@@ -23,11 +23,11 @@
   ~28 px above the taskbar as well as the content height.
 - `Alt+F4` is KWin's "Window Close" action, and KGlobalAccel gives a key to
   one action only, so a KWin script's `registerShortcut("…", "Alt+F4", …)`
-  silently does nothing while that action holds it. `aerothemeplasma-shortcuts`
+  silently does nothing while that action holds it. `pingwin-shortcuts`
   moves the action to Meta+Alt+F4 (`KGlobalAccel.setForeignShortcut` with an
   empty/int list - this cannot be done from the script: its `callDBus` turns a
   JS array into `av` and the `ai` call is refused) and then loads
-  `/usr/share/aeroshell/kwin/aeroshell-alt-f4.js` by path. On the empty
+  `/usr/share/pingwin/kwin/pingwin-alt-f4.js` by path. On the empty
   desktop `workspace.activeWindow` is **plasmashell's desktop window**
   (`desktopWindow=true`), not `null`: the script must skip it, or
   `closeWindow()` closes nothing and the shutdown window never comes up.
@@ -44,10 +44,10 @@
 - `QDesktopServices::openUrl(QUrl::fromLocalFile("/tmp"))` reported success and
   opened nothing in the VM; the Run window hands paths and addresses to
   `xdg-open` instead (the shell's own opener, like Windows' ShellExecute).
-- The shutdown window is a D-Bus service (`org.aeroshell.Shutdown.service` in
+- The shutdown window is a D-Bus service (`org.pingwin.Shutdown.service` in
   `/usr/share/dbus-1/services`), so the KWin script's `callDBus` starts it when
   it is not running; a second start raises the open window (same pattern as
-  `aeroshell-run`).
+  `pingwin-run`).
 
 ## Updates at shutdown (T23)
 

@@ -1,0 +1,43 @@
+# Russian translations for pingwin-confirm (T52 round 2).
+# Copyright (C) 2026 THE pingwin-confirm'S COPYRIGHT HOLDER
+# This file is distributed under the same license as the pingwin-confirm package.
+# Strings follow the Russian Windows wording (glossary.md); XP's message box and
+# 7's task dialog were named by the reviewer of T52 and are marked "сверить"
+# there, because the reference Windows VMs stayed shut this round.
+#
+msgid ""
+msgstr ""
+"Project-Id-Version: pingwin-confirm\n"
+"Report-Msgid-Bugs-To: \n"
+"POT-Creation-Date: 2026-12-08 10:00+0300\n"
+"PO-Revision-Date: 2026-12-08 10:00+0300\n"
+"Last-Translator: Automatically generated\n"
+"Language-Team: none\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "Window title of XP's confirmation of emptying the Recycle Bin"
+msgid "Confirm Multiple File Delete"
+msgstr "Подтверждение удаления нескольких файлов"
+
+msgctxt "Window title of the confirmation of emptying the Recycle Bin"
+msgid "Delete Multiple Items"
+msgstr "Удаление нескольких элементов"
+
+msgctxt "@info Question before the Recycle Bin is emptied"
+msgid "Are you sure you want to delete all the items in the Recycle Bin?"
+msgstr "Вы действительно хотите удалить все объекты из корзины?"
+
+msgctxt "@info Question before the Recycle Bin is emptied, with the number of items"
+msgid "Are you sure you want to permanently delete these items (%1)?"
+msgstr "Вы действительно хотите безвозвратно удалить эти элементы (%1)?"
+
+msgctxt "@action:button Agree to emptying the Recycle Bin"
+msgid "Yes"
+msgstr "Да"
+
+msgctxt "@action:button Refuse to empty the Recycle Bin"
+msgid "No"
+msgstr "Нет"

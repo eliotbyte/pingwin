@@ -17,7 +17,7 @@ Window {
     id: mainWindow
     objectName: "MainWindow";
     visible: true
-    property string __title: i18n("Set up AeroThemePlasma")
+    property string __title: i18n("Set up Pingwin")
     title: __title
 
     color: "transparent"
@@ -187,12 +187,12 @@ Window {
         BasicPage {
             id: stylePage
             // The first page is the style choice (T26, STY-024): the same four
-            // cards the window aeroshell-style-welcome shows, so that a new
+            // cards the window pingwin-style-welcome shows, so that a new
             // user's first login is one window and not two. Windows 10 is
             // proposed; Esc or closing the window keeps it.
-            pageTitle: i18nd("aeroshell-style-welcome", "Choose a style")
+            pageTitle: i18nd("pingwin-style-welcome", "Choose a style")
             advanceOnNext: false
-            buttonText: Chooser.busy ? i18nd("aeroshell-style-welcome", "Applying\u2026") : i18nd("aeroshell-style-welcome", "Next")
+            buttonText: Chooser.busy ? i18nd("pingwin-style-welcome", "Applying\u2026") : i18nd("pingwin-style-welcome", "Next")
             property string styleError: ""
 
             Loader {
@@ -206,7 +206,7 @@ Window {
                 }
             }
             QQC2.CheckBox {
-                text: i18nd("aeroshell-style-welcome", "Dark theme")
+                text: i18nd("pingwin-style-welcome", "Dark theme")
                 checked: Chooser.dark
                 enabled: Chooser.darkAvailable && !Chooser.busy
                 font.family: "Segoe UI"
@@ -230,9 +230,9 @@ Window {
             }
         }
         BasicPage {
-            pageTitle: i18n("AeroThemePlasma Setup Wizard")
+            pageTitle: i18n("Pingwin Setup Wizard")
             QQC2.Label {
-                text: i18n("Welcome to the AeroThemePlasma first time setup wizard.")
+                text: i18n("Welcome to the Pingwin first time setup wizard.")
                 font.family: "Segoe UI"
             }
             Item {
@@ -254,7 +254,7 @@ Window {
                 wrapMode: Text.WordWrap
                 textFormat: Text.MarkdownText
                 font.family: "Segoe UI"
-                text: i18n("AeroThemePlasma will change the look and feel of the following parts of your system:\n" +
+                text: i18n("Pingwin will change the look and feel of the following parts of your system:\n" +
                            "- Plasma Style\n- Application Style\n- Color Scheme\n- Icon and Sound Theme\n- Window Effects and Animations\n\n" +
                            "To review these changes in detail, see the [install guide](https://gitgud.io/wackyideas/aerothemeplasma/-/blob/master/INSTALL.md?ref_type=heads). These settings can be changed later at any time.")
             }
@@ -279,7 +279,7 @@ Window {
                 font.family: "Segoe UI"
                 wrapMode: Text.WordWrap
                 textFormat: Text.MarkdownText
-                text: i18n("AeroThemePlasma will change the look and feel of the login screen (SDDM), as well as synchronize settings between Plasma and SDDM.\n")
+                text: i18n("Pingwin will change the look and feel of the login screen (SDDM), as well as synchronize settings between Plasma and SDDM.\n")
             }
             Item {
                 Layout.fillHeight: true
@@ -310,7 +310,7 @@ Window {
                 font.family: "Segoe UI"
                 wrapMode: Text.WordWrap
                 textFormat: Text.MarkdownText
-                text: i18n("AeroThemePlasma will change the default cursor theme globally in order for SDDM to recognize it.\n")
+                text: i18n("Pingwin will change the default cursor theme globally in order for SDDM to recognize it.\n")
             }
             Item {
                 Layout.fillHeight: true
@@ -333,14 +333,14 @@ Window {
             }
         }
         BasicPage {
-            pageTitle: i18n("Completing the AeroThemePlasma Setup Wizard")
+            pageTitle: i18n("Completing the Pingwin Setup Wizard")
             buttonText: i18n("Finish")
             QQC2.Label {
-                text: i18n("Thank you for trying out AeroThemePlasma!")
+                text: i18n("Thank you for trying out Pingwin!")
                 font.family: "Segoe UI"
             }
             QQC2.Label {
-                text: i18n("Click Finish to exit the AeroThemePlasma wizard.")
+                text: i18n("Click Finish to exit the Pingwin wizard.")
                 font.family: "Segoe UI"
             }
             onNext: {

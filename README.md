@@ -1,3 +1,13 @@
+# Pingwin
+
+**Привычный Windows-интерфейс для Linux.** Панель задач, «Пуск», рабочий стол, окна и клавиши как в Windows XP, 7, 10 и 11, поверх KDE Plasma. В разработке.
+
+**The familiar Windows experience on Linux**: the taskbar, Start, desktop, windows and keys of Windows XP, 7, 10 and 11, on top of KDE Plasma. A work in progress.
+
+Pingwin is not affiliated with Microsoft. It is based on [AeroThemePlasma](https://gitgud.io/wackyideas/aerothemeplasma) by wackyideas and its contributors and, like it, is licensed under the [AGPL](./LICENSE); it is a separate project that its authors do not support. Their README follows.
+
+---
+
 # AeroThemePlasma
 
 ## Microsoft® Windows™ is a registered trademark of Microsoft® Corporation. This name is used for referential use only, and does not aim to usurp copyrights from Microsoft. Microsoft Ⓒ 2026 All rights reserved. All resources belong to Microsoft Corporation.

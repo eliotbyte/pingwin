@@ -54,13 +54,13 @@
   or `TaskbarSettingsPage.qml` (10, 11: heading, a row per setting, switches,
   written at once), chosen in a `Loader` by `Style.family`.
 - Its controls are `QtQuick.Controls`: inside plasmashell `qqc2-desktop-style`
-  draws them through the application's QStyle, i.e. our `aeroshell` plugin, so
+  draws them through the application's QStyle, i.e. our `pingwin` plugin, so
   buttons, check boxes, tabs and fields come out Luna in XP and Aero in 7, as in
   `kdialog`. Plasma Components (`PC3`) would be drawn by the Plasma theme instead.
 - A tab's label takes its colour from the application palette, which
   plasma-integration syncs to the Plasma theme; 7's panel theme (Seven-Black) is
   dark, so the label was white on the light tab face. `CE_TabBarTabLabel` in
-  `qstyle/aeroshellproxystyle.cpp` therefore paints it in the style's own text
+  `qstyle/pingwinproxystyle.cpp` therefore paints it in the style's own text
   colour.
 - Auto-hide is `PanelView::visibilityMode`, and the view keeps it in a config
   group of its own (`[PlasmaViews][Panel N] panelVisibility`) — which a panel of
@@ -165,7 +165,7 @@
   10 and the flyout of 11 without cutting either.
 - `plasma-apply-lookandfeel` run over ssh needs the session's `WAYLAND_DISPLAY`,
   `DBUS_SESSION_BUS_ADDRESS` and `XDG_RUNTIME_DIR` (`scenes.py`'s `SESSION_ENV`); without
-  them it aborts with "Could not load the Qt platform plugin xcb" and `aeroshell-style apply`
+  them it aborts with "Could not load the Qt platform plugin xcb" and `pingwin-style apply`
   reports `exit code -1`.
 - The `neon-6.8` VM was OOM-killed while a Windows VM was up beside it (host: 30 GB, three
   VMs); `loginctl activate <session>` of the login user's own session gives `/dev/kvm` its

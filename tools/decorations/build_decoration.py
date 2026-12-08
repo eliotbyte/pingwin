@@ -25,7 +25,7 @@ XP's numbers are the theme's own (`properties.json`):
   title Trebuchet MS 10 bold, white with a 1 px #0a1883 shadow
   (inactive #d8e4f8).
 
-The dark XP theme is the same art recoloured into the Aeroshell XP Blue Dark
+The dark XP theme is the same art recoloured into the Pingwin XP Blue Dark
 palette (slate blue frame, the glyphs stay white).
 
 10's numbers are measured on the reference Windows 10 (1024x768, Explorer,

@@ -3,10 +3,10 @@
 ## Window animations (T50)
 
 - Window animations are one KWin **scripted effect of our own**,
-  `plasma/kwin/effects/aeroshell-windowanim` (KPackage "KWin/Effect",
+  `plasma/kwin/effects/pingwin-windowanim` (KPackage "KWin/Effect",
   `X-Plasma-API: javascript`), installed to `share/kwin/effects`. `styles/xp.json`, `10.json`
   and `11.json` turn it on and name the style in `apply.effects.config` -> `kwinrc
-  [Effect-aeroshell-windowanim] Style=xp|10|11`; KWin's own `squash`, `squashaero`, `scale`,
+  [Effect-pingwin-windowanim] Style=xp|10|11`; KWin's own `squash`, `squashaero`, `scale`,
   `maximize`, `fade` and `aeroglide` are turned off, so exactly one thing animates a window.
   The durations and curves per style are the table at the top of `contents/code/main.js`.
 - **Style 7 does not use it** (T50 round 2): its windows are animated by AeroThemePlasma's
@@ -19,13 +19,13 @@
   one): Windows keeps the window opaque until it is a sliver at the taskbar button, so 10 and
   11 use `InExpo` going in and `OutExpo` coming back. Measured on the frames: opaque to
   ~85-90 % of the animation.
-- **The "Animation effects" switch of the taskbar settings (`aeroshellrc [Effects]
-  Animations`, T49) carries to KWin**: `Aeroshell::Style::setAnimations()` writes `kwinrc
-  [KDE] AnimationDurationFactor=0` and keeps the person's own value in `aeroshellrc [Effects]
+- **The "Animation effects" switch of the taskbar settings (`pingwinrc [Effects]
+  Animations`, T49) carries to KWin**: `Pingwin::Style::setAnimations()` writes `kwinrc
+  [KDE] AnimationDurationFactor=0` and keeps the person's own value in `pingwinrc [Effects]
   AnimationDurationFactor` (`-1` = kwinrc had no such key; switching on then deletes it).
   KWin re-reads kwinrc on its own - the animation stops without a session restart.
 - A **new effect package needs no KWin restart**: `org.kde.kwin.Effects.listOfEffects`
-  rescans the folder and `loadEffect` loads it, so `aeroshell-style apply` makes a fresh
+  rescans the folder and `loadEffect` loads it, so `pingwin-style apply` makes a fresh
   install work at once. Unload and load again after changing `main.js` (`unloadEffect` +
   `loadEffect`); KWin keeps the first copy otherwise.
 - **`effect.readConfig()` returns nothing without `contents/config/main.xml`**: KWin builds
@@ -53,7 +53,7 @@
   run: `open` is filmed densely from moment 0 and the still frames are dropped afterwards.
 - The host's **amdgpu loses the GL context under the guest** ("The CS has cancelled because
   the context is lost. This context is guilty of a hard recovery") and QEMU core-dumps
-  during `aeroshell-style apply` - twice in a row on 08.12, before the T50 effect existed
+  during `pingwin-style apply` - twice in a row on 08.12, before the T50 effect existed
   too. `VM_GL=0 tools/vm/run.sh NAME --headless` gets a pass through: KWin then composites
   with llvmpipe (27 fps) and ScreenShot2 works the same - but **nothing animates there at
   all**: `EffectsHandler::animationsSupported()` is the scene's, false on the software
@@ -78,7 +78,7 @@
   request. An absolute pointer needs `/dev/uinput` (`sudo chmod 666 /dev/uinput`) and
   `UI_ABS_SETUP` with `HB1xiiiiii` (a `uinput_abs_setup` is 4 + 24 bytes, not 6 + 24):
   libinput otherwise logs "kernel bug: device has min == max on ABS_X" and ignores the device.
-- **A panel whose background goes grey after `aeroshell-style apply`**: the panel takes the
+- **A panel whose background goes grey after `pingwin-style apply`**: the panel takes the
   theme's `panel-background` only at a plasmashell start, so a shot taken right after an apply
   (`tools/vm/panelcheck.py --shoot`, which is `scenes.py --style …`) can show a white or grey
   taskbar at the right size and report "CHANGED, 44 %" on an untouchable panel. Apply, restart
@@ -94,7 +94,7 @@
 - XP's minimize is **not** a shrinking window but its title bar drawn as an outline and collapsed
   into the taskbar button (`DrawAnimatedRects`). A scripted effect cannot draw it: the JS API
   has no painter and no timer. The effect is a small C++ plugin of ours,
-  `plasma/kwin/effects/aeroshell-xp-outline` (a KWin `Effect`, built with
+  `plasma/kwin/effects/pingwin-xp-outline` (a KWin `Effect`, built with
   `kcoreaddons_add_plugin(... INSTALL_NAMESPACE "kwin/effects/plugins")`); `styles/xp.json`
   enables it, the other styles disable it in their `disable` list.
 - **The effect paints the outline itself, in `paintScreen`** - four thin strips with
@@ -131,12 +131,12 @@
   sources of the plugin.
 - The window itself is not animated: on minimize it is gone at once, on restore the style's
   scripted effect keeps it invisible (`Effect.Opacity` with `InExpo`, the `outline: true` entry
-  of `aeroshell-windowanim`'s "xp" numbers) until the outline has reached its frame.
+  of `pingwin-windowanim`'s "xp" numbers) until the outline has reached its frame.
 - **Style 7's window animation is split**: `styles/7.json` enables the scripted
-  `aeroshell-windowanim` with `Style=7`, but only its `maximize` numbers are set; minimize,
+  `pingwin-windowanim` with `Style=7`, but only its `maximize` numbers are set; minimize,
   restore, open and close stay `null` so `squashaero` and `aeroglide` keep animating them (T50
   round 2's decision). A style's `config` block is what reaches KWin as
-  `[Effect-aeroshell-windowanim] Style`, and `aeroshell-style apply` writes it - a hand run over
+  `[Effect-pingwin-windowanim] Style`, and `pingwin-style apply` writes it - a hand run over
   ssh without the session env stops at `plasma-apply-lookandfeel` ("exit code -1") before the
   kwinrc writes, so use `scenes.apply()` when checking what a style really writes.
 - **The Windows 11 settings page (`TaskbarSettingsPage.qml`) puts each switch at the row's right
@@ -167,7 +167,7 @@
   changes, so `libkwin_effect_smodsnap` (enabled by 7) stayed on in 10 and drew *its* hint
   there. Every style must name both what it turns on and what it turns off; 10/11/XP list SMOD
   Snap in `disable`.
-- **Snap Assist is a C++ effect of ours** (`plasma/kwin/effects/aeroshell-snapassist`, 10/11
+- **Snap Assist is a C++ effect of ours** (`plasma/kwin/effects/pingwin-snapassist`, 10/11
   only): a scripted effect has no painter, and a scripted QML one (`SceneEffect`) replaces the
   whole scene - it would hide the window that was just snapped. The effect paints in
   `paintScreen` after `effects->paintScreen` (thumbnails with `effects->drawWindow` +

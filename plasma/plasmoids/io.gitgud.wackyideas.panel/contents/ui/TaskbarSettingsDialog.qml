@@ -105,7 +105,7 @@ Window {
         return Style.family === "11" ? "icon" : "box";
     }
     property bool taskView: true
-    // ANIM-006: Windows' "Animation effects" (aeroshellrc [Effects] Animations,
+    // ANIM-006: Windows' "Animation effects" (pingwinrc [Effects] Animations,
     // read through the Style singleton). Its own switch, not one of the panel's
     // keys: the task buttons and the menus are other applets.
     property bool animations: true

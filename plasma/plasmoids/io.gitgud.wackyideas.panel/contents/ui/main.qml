@@ -303,7 +303,7 @@ ContainmentItem {
     }
 
     // ---- Windows' shell keys (T53) ----
-    // The keys are held by aerothemeplasma-shortcuts, which sends the command
+    // The keys are held by pingwin-shortcuts, which sends the command
     // here as a D-Bus signal: the panel is the only thing that knows its Start
     // menu, its task buttons and the icons by the clock.
     function findApplet(pluginName) {
@@ -435,9 +435,9 @@ ContainmentItem {
 
     DBus.SignalWatcher {
         id: windowsKeys
-        service: "org.aeroshell.Shortcuts"
+        service: "org.pingwin.Shortcuts"
         path: "/Shortcuts"
-        iface: "org.aeroshell.Shortcuts"
+        iface: "org.pingwin.Shortcuts"
 
         function dbuscmd(command, index) {
             root.runWindowsKey(String(command), Number(index));

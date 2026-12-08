@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "Pingwin"
+            }
+        ],
+        "Description": "Windows 7 Alt+Tab: Aero glass with a row of window thumbnails, the title of the selected window above them and the desktop last",
+        "Description[ru]": "Alt+Tab Windows 7: стекло Aero, ряд миниатюр окон, заголовок выделенного окна над ними и рабочий стол последним",
+        "Icon": "preferences-system-windows-switcher",
+        "License": "GPL-2.0-or-later",
+        "Name": "Pingwin 7",
+        "Name[ru]": "Pingwin 7"
+    }
+}

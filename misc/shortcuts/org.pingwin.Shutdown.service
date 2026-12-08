@@ -1,0 +1,3 @@
+[D-BUS Service]
+Name=org.pingwin.Shutdown
+Exec=/usr/bin/pingwin-shutdown

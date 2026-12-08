@@ -10,9 +10,9 @@
   inside kwin_wayland there, it reads those entries once when kwin starts and cannot be asked to
   re-read them (nothing in its D-Bus API reloads; `kbuildsycoca6` does not help either). An entry
   written by an apply is invisible to the running session - and that is why Win+E stopped working
-  after `aeroshell-style apply` although the file named it. Entries present at a login do get
+  after `pingwin-style apply` although the file named it. Entries present at a login do get
   grabbed, so old profiles keep a working Dolphin/System Monitor row.
-- The two Windows application shortcuts are therefore held by **`aerothemeplasma-shortcuts`**
+- The two Windows application shortcuts are therefore held by **`pingwin-shortcuts`**
   (`misc/shortcuts/`, installed to `/usr/bin`, autostarted from `/etc/xdg/autostart/`): a client's
   shortcut is grabbed at once, at any time. It registers "open-file-manager" (Meta+E -> Проводник,
   Dolphin) and "open-task-manager" (Ctrl+Shift+Esc -> Диспетчер задач, plasma-systemmonitor);
@@ -109,7 +109,7 @@
   panel and F3 the split-view menu in Dolphin; both are left without a key (still in
   "Показать панели" and "Вид"), and the filter bar no longer opens on "/" so that typing a
   name, "/" included, jumps to a file (FKEY-017).
-- `aeroshell-style apply` over `tools/vm/ssh.sh` alone segfaults in
+- `pingwin-style apply` over `tools/vm/ssh.sh` alone segfaults in
   `plasma-apply-lookandfeel` (exit 134, "Аварийный останов") and the plan stops at its first
   required step. It needs the session's display: `WAYLAND_DISPLAY` (plus the
   `XDG_RUNTIME_DIR` and bus address that `scenes.py`'s `SESSION_ENV` exports). `scenes.py`

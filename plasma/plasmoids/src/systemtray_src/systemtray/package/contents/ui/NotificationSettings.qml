@@ -13,7 +13,7 @@
 // the window came out in the panel's colours — blue in 10, and in 7 white text
 // on the white page, the panel theme there being dark. The controls are Qt
 // Quick Controls, which qqc2-desktop-style draws through the application's
-// QStyle: our aeroshell one, so the radio buttons and the buttons are Luna's
+// QStyle: our pingwin one, so the radio buttons and the buttons are Luna's
 // in XP and Aero's in 7.
 import QtQuick
 import QtQuick.Controls as QQC2

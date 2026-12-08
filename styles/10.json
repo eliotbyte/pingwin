@@ -11,7 +11,7 @@
     "website": "https://gitgud.io/wackyideas/aerothemeplasma",
     "apply": {
         "tabbox": {
-            "layout": "aeroshell_10",
+            "layout": "pingwin_10",
             "showDesktop": false
         },
         "shortcuts": {
@@ -37,7 +37,7 @@
                 "services][org.kde.plasma-systemmonitor.desktop": {
                     "_launch": "none,none,System Monitor"
                 },
-                "services][aeroshell-run.desktop": {
+                "services][pingwin-run.desktop": {
                     "_launch": "none,none,Run"
                 },
                 "services][org.kde.spectacle.desktop": {
@@ -101,8 +101,8 @@
         },
         "effects": {
             "enable": [
-                "aeroshell-windowanim",
-                "aeroshell-snapassist"
+                "pingwin-windowanim",
+                "pingwin-snapassist"
             ],
             "disable": [
                 "squash",
@@ -113,14 +113,14 @@
                 "slide",
                 "windowaperture",
                 "aeroglide",
-                "aeroshell-xp-outline",
+                "pingwin-xp-outline",
                 "libkwin_effect_smodsnap"
             ],
             "config": {
-                "aeroshell-windowanim": {
+                "pingwin-windowanim": {
                     "Style": "10"
                 },
-                "aeroshell-snapassist": {
+                "pingwin-snapassist": {
                     "Style": "10"
                 }
             }
@@ -133,7 +133,7 @@
             }
         },
         "icons": "breeze",
-        "widgetStyle": "aeroshell",
+        "widgetStyle": "pingwin",
         "cursor": { "theme": "aero-drop", "size": 32 },
         "fonts": {
             "general": [
@@ -402,7 +402,7 @@
                     "previews": "plasma/look-and-feel/previews/xp-blue",
                     "lookandfeel": {
                         "kdeglobals/General": {
-                            "ColorScheme": "AeroshellWindows10"
+                            "ColorScheme": "PingwinWindows10"
                         },
                         "plasmarc/Theme": {
                             "name": "Win10"
@@ -428,7 +428,7 @@
                     "previews": "plasma/look-and-feel/previews/xp-blue",
                     "lookandfeel": {
                         "kdeglobals/General": {
-                            "ColorScheme": "AeroshellWindows10Dark"
+                            "ColorScheme": "PingwinWindows10Dark"
                         },
                         "plasmarc/Theme": {
                             "name": "Win10Dark"

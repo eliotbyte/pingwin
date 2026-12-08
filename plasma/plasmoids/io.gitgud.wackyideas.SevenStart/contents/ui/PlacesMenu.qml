@@ -84,7 +84,7 @@ PlasmaCore.Dialog {
     // this one is open instead (openChild), and the chain goes with the Start
     // menu.
     hideOnWindowDeactivate: false
-    title: "aeroshell-start-places"
+    title: "pingwin-start-places"
 
     readonly property real screenWidth: Screen.width
     readonly property real screenHeight: Screen.height

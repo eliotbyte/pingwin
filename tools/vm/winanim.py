@@ -188,7 +188,7 @@ def film(name, style, action, geo, times=None, tag=""):
         # A window that comes up on its own: the program is the trigger, and it
         # starts at moment 0, not before the frames are ready.
         launch = ("--run " + shlex.quote("kdialog --title 'Открытие окна' --msgbox "
-                                         "'AeroShell: анимация появления окна'"))
+                                         "'Pingwin: анимация появления окна'"))
     else:
         script = ("const ws = workspace.windowList ? workspace.windowList() : workspace.clientList();"
                   "const w = ws.find(w => String(w.resourceClass).toLowerCase().includes('dolphin'));"
