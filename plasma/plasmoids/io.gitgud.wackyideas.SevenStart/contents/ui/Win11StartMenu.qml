@@ -123,9 +123,27 @@ PlasmaCore.Dialog {
         }
     }
     function toggle() {
-        visible = !visible;
+        if (visible) {
+            closeAnimated();
+        } else {
+            visible = true;
+        }
     }
 
+    // ANIM-003: Windows 11's flyouts and Start slide up from below as they
+    // appear and slide down as they go (Microsoft, "Motion in Windows"):
+    // 24 px and a fade over 200 ms here. The switch stops both at once.
+    readonly property int slideDistance: 24
+    function closeAnimated() {
+        if (!visible) {
+            return;
+        }
+        if (!Style.animations) {
+            visible = false;
+            return;
+        }
+        closingAnimation.restart();
+    }
     onVisibleChanged: {
         if (visible) {
             // A place's cascade keeps this menu up while it is open
@@ -141,6 +159,9 @@ PlasmaCore.Dialog {
             place();
             requestActivate();
             searchField.forceActiveFocus();
+            if (Style.animations) {
+                openingAnimation.restart();
+            }
         } else {
             allAppsView = false;
             flyout = "";
@@ -157,7 +178,7 @@ PlasmaCore.Dialog {
         const results = runnerResults();
         if (results && index < results.count) {
             results.trigger(index, "", null);
-            menu.visible = false;
+            menu.closeAnimated();
         }
     }
     function runnerResults() {
@@ -218,7 +239,7 @@ PlasmaCore.Dialog {
             return;
         }
         Qt.openUrlExternally(place.target);
-        menu.visible = false;
+        menu.closeAnimated();
     }
 
     // Esc steps back one thing at a time, as in Windows: the search, the "all
@@ -231,7 +252,7 @@ PlasmaCore.Dialog {
         } else if (flyout !== "") {
             flyout = "";
         } else {
-            menu.visible = false;
+            menu.closeAnimated();
         }
     }
 
@@ -242,6 +263,61 @@ PlasmaCore.Dialog {
         radius: menu.cornerRadius
         color: menu.windowColor
         border { color: menu.borderColor; width: 1 }
+
+        // ANIM-003: Windows 11's flyouts and Start slide up from below as they
+        // appear and slide down as they go (Microsoft, "Motion in Windows"):
+        // 24 px and a fade over 200 ms here. The switch stops both at once.
+        // The animations live in the mainItem: a Dialog's own children are its
+        // items, not animations.
+        SequentialAnimation {
+            id: closingAnimation
+            ParallelAnimation {
+                NumberAnimation {
+                    target: body
+                    property: "y"
+                    to: menu.slideDistance
+                    duration: Style.animations ? 150 : 0
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: [0.35, 0, 0, 1, 1, 1]
+                }
+                NumberAnimation {
+                    target: body
+                    property: "opacity"
+                    to: 0
+                    duration: Style.animations ? 150 : 0
+                    easing.type: Easing.Linear
+                }
+            }
+            ScriptAction {
+                script: {
+                    menu.visible = false;
+                    body.opacity = 1;
+                    body.y = 0;
+                }
+            }
+        }
+        SequentialAnimation {
+            id: openingAnimation
+            ParallelAnimation {
+                NumberAnimation {
+                    target: body
+                    property: "y"
+                    from: menu.slideDistance
+                    to: 0
+                    duration: Style.animations ? 200 : 0
+                    easing.type: Easing.BezierSpline
+                    easing.bezierCurve: [0, 0, 0, 1, 1, 1]
+                }
+                NumberAnimation {
+                    target: body
+                    property: "opacity"
+                    from: 0
+                    to: 1
+                    duration: Style.animations ? 150 : 0
+                    easing.type: Easing.Linear
+                }
+            }
+        }
 
         // The models live inside the mainItem: a PlasmaCore.Dialog's default
         // property takes only items.
@@ -422,7 +498,7 @@ PlasmaCore.Dialog {
                             // QAbstractItemModel: the invokable `trigger` lives on
                             // the model the window holds (T10).
                             menu.favorites.trigger(index, "", null);
-                            menu.visible = false;
+                            menu.closeAnimated();
                         }
                     }
                 }
@@ -447,7 +523,7 @@ PlasmaCore.Dialog {
                 // KIO "recentlyused" place is the same list.
                 onClicked: {
                     Qt.openUrlExternally("recentlyused:/");
-                    menu.visible = false;
+                    menu.closeAnimated();
                 }
             }
 
@@ -508,7 +584,7 @@ PlasmaCore.Dialog {
                         hoverEnabled: true
                         onClicked: {
                             recentDocs.trigger(index, "", null);
-                            menu.visible = false;
+                            menu.closeAnimated();
                         }
                     }
                 }
@@ -593,7 +669,7 @@ PlasmaCore.Dialog {
                         hoverEnabled: true
                         onClicked: {
                             allApps.modelForRow(0).trigger(index, "", null);
-                            menu.visible = false;
+                            menu.closeAnimated();
                         }
                     }
                 }
@@ -776,7 +852,7 @@ PlasmaCore.Dialog {
                     id: powerMouse
                     anchors.fill: parent
                     hoverEnabled: true
-                    onClicked: { menu.visible = false; menu.plasmoidItem.runPowerAction(); }
+                    onClicked: { menu.closeAnimated(); menu.plasmoidItem.runPowerAction(); }
                 }
             }
 
@@ -872,19 +948,19 @@ PlasmaCore.Dialog {
                     width: parent.width
                     text: i18n("Sleep")
                     visible: session.canSuspend
-                    onClicked: { menu.visible = false; session.requestSuspend(); }
+                    onClicked: { menu.closeAnimated(); session.requestSuspend(); }
                 }
                 MenuRow {
                     width: parent.width
                     text: i18n("Shut down")
                     visible: session.canShutdown
-                    onClicked: { menu.visible = false; session.requestShutdown(); }
+                    onClicked: { menu.closeAnimated(); session.requestShutdown(); }
                 }
                 MenuRow {
                     width: parent.width
                     text: i18n("Restart")
                     visible: session.canReboot
-                    onClicked: { menu.visible = false; session.requestReboot(); }
+                    onClicked: { menu.closeAnimated(); session.requestReboot(); }
                 }
                 // T23: the two items that install the updates waiting for the
                 // next boot, then shut down or restart (UPD-002). Windows 11
@@ -894,13 +970,13 @@ PlasmaCore.Dialog {
                     width: parent.width
                     text: i18n("Update and shut down")
                     visible: menu.plasmoidItem.updatesReady && session.canShutdown
-                    onClicked: { menu.visible = false; menu.plasmoidItem.updateThenPower(false); }
+                    onClicked: { menu.closeAnimated(); menu.plasmoidItem.updateThenPower(false); }
                 }
                 MenuRow {
                     width: parent.width
                     text: i18n("Update and restart")
                     visible: menu.plasmoidItem.updatesReady && session.canReboot
-                    onClicked: { menu.visible = false; menu.plasmoidItem.updateThenPower(true); }
+                    onClicked: { menu.closeAnimated(); menu.plasmoidItem.updateThenPower(true); }
                 }
             }
         }
@@ -926,13 +1002,13 @@ PlasmaCore.Dialog {
                 MenuRow {
                     width: parent.width
                     text: i18n("Lock")
-                    onClicked: { menu.visible = false; session.requestLock(); }
+                    onClicked: { menu.closeAnimated(); session.requestLock(); }
                 }
                 MenuRow {
                     width: parent.width
                     text: i18n("Sign out")
                     visible: session.canLogout
-                    onClicked: { menu.visible = false; session.requestLogout(); }
+                    onClicked: { menu.closeAnimated(); session.requestLogout(); }
                 }
             }
         }

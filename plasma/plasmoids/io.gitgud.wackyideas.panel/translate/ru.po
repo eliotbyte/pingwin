@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 22:56+0300\n"
+"POT-Creation-Date: 2026-12-08 03:29+0300\n"
 "PO-Revision-Date: 2026-12-06 10:00+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -157,6 +157,12 @@ msgstr "Использовать Aero Peek для предварительног
 
 msgid "Show the Show Desktop button"
 msgstr "Отображать кнопку «Свернуть все окна»"
+
+msgid "Effects"
+msgstr "Эффекты"
+
+msgid "Animation effects"
+msgstr "Эффекты анимации"
 
 msgid "Start menu"
 msgstr "Меню «Пуск»"
@@ -325,6 +331,9 @@ msgstr "Представление задач"
 
 msgid "All windows and desktops at once, as Win+Tab shows them."
 msgstr "Все окна и рабочие столы сразу, как по Win+Tab."
+
+msgid "Windows' animated taskbar buttons, Start menu and tray flyouts."
+msgstr "Анимированные кнопки панели задач, меню «Пуск» и всплывающие панели области уведомлений, как в Windows."
 
 msgid "Prevents moving or resizing the taskbar."
 msgstr "Запрещает перемещение и изменение размеров панели задач."

@@ -105,6 +105,10 @@ Window {
         return Style.family === "11" ? "icon" : "box";
     }
     property bool taskView: true
+    // ANIM-006: Windows' "Animation effects" (aeroshellrc [Effects] Animations,
+    // read through the Style singleton). Its own switch, not one of the panel's
+    // keys: the task buttons and the menus are other applets.
+    property bool animations: true
     property int panelLocation: PlasmaCore.Types.BottomEdge
 
     // What the settings were when the window opened and after its last Apply:
@@ -308,6 +312,7 @@ Window {
         const searchKey = Plasmoid.configuration.taskbarSearch;
         taskbarSearch = ["hidden", "icon", "label", "box"].indexOf(searchKey) >= 0 ? searchKey : "auto";
         taskView = Plasmoid.configuration.taskViewButton !== false;
+        animations = Style.animations;
         panelLocation = panelRoot && panelRoot.panel ? panelRoot.panel.location : PlasmaCore.Types.BottomEdge;
         appliedSettings = snapshot();
         if (loader.item && loader.item.sync) {

@@ -1682,3 +1682,28 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   with llvmpipe (27 fps, animations still exact) and ScreenShot2 works the same. On that
   renderer `panelcheck.py` reports the 7/10/11 strips as CHANGED (the glass over a wallpaper
   drawn by llvmpipe) and XP at 0.00 %.
+
+- **A QEMU crash can leave recently written files on the guest disk as 0 bytes**, and
+  `cmake --install` then reports them "Up-to-date" (it keeps source mtimes) and does not put
+  them back: after the crash of 08.12 twelve installed QML files and four applier binaries
+  were empty, plasmashell failed with "Expected token `numeric literal'" at 1:1, and a clean
+  rebuild still installed 0 bytes until the *installed* copies were deleted. Check
+  `sudo find /usr/share/plasma/plasmoids -type f -size 0` (and the appliers in `/usr/bin`),
+  and copy from `~/atp-setup/ours-src/...` rather than trusting the install step.
+- **Frames of an animation from KWin on the GL stand**: one `python-dbus` helper per frame is
+  ~200 ms even when forked, which is too coarse for a 167 ms press; forking a child per frame
+  and starting them every 30 ms (each child makes its own D-Bus connection) gives a burst of
+  ~30 ms frames - the children run in parallel and answer late, but each frame is taken at its
+  request. An absolute pointer needs `/dev/uinput` (`sudo chmod 666 /dev/uinput`) and
+  `UI_ABS_SETUP` with `HB1xiiiiii` (a `uinput_abs_setup` is 4 + 24 bytes, not 6 + 24):
+  libinput otherwise logs "kernel bug: device has min == max on ABS_X" and ignores the device.
+- **A panel whose background goes grey after `aeroshell-style apply`**: the panel takes the
+  theme's `panel-background` only at a plasmashell start, so a shot taken right after an apply
+  (`tools/vm/panelcheck.py --shoot`, which is `scenes.py --style …`) can show a white or grey
+  taskbar at the right size and report "CHANGED, 44 %" on an untouchable panel. Apply, restart
+  plasmashell, then shoot without another apply (T49 round 2).
+- **A popup's own opening animation starts when the dialog is shown, not at
+  `Component.onCompleted`**: Plasma makes the system tray's expanded representation with the
+  applet, long before it maps the dialog, so a 150 ms slide begun on completion was over before
+  the first composited frame (no frame of the opening ever caught it). Use
+  `onShownDialogChanged` / `dialog.visible` (T49 round 2, `ExpandedRepresentation.qml`).

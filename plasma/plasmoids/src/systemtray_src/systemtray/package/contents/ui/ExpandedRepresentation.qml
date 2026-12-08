@@ -14,9 +14,37 @@ import org.kde.plasma.components 3.0 as PlasmaComponents
 import org.kde.plasma.extras 2.0 as PlasmaExtras
 import org.kde.plasma.plasmoid 2.0
 import org.kde.kirigami 2.20 as Kirigami
+import org.aeroshell.style
 
 Item {
     id: popup
+
+    // ANIM-003: Windows 11's tray flyouts rise from below as they appear
+    // (research/vm/win11/anim/tray-clock.png: 399→504, ~120 ms), the same
+    // slide Start uses. 10 and the other styles open in place, as before.
+    readonly property bool windows11: Style.family === "11"
+    transform: Translate { id: flyoutSlide; y: 0 }
+    SequentialAnimation {
+        id: openingSlide
+        ParallelAnimation {
+            NumberAnimation {
+                target: flyoutSlide
+                property: "y"
+                to: 0
+                duration: 150
+                easing.type: Easing.BezierSpline
+                easing.bezierCurve: [0, 0, 0, 1, 1, 1]
+            }
+            NumberAnimation {
+                target: popup
+                property: "opacity"
+                from: 0
+                to: 1
+                duration: 120
+                easing.type: Easing.Linear
+            }
+        }
+    }
 
     // Windows' "Customize notifications": its own window, not the KCM page.
     signal customizeRequested()
@@ -45,6 +73,21 @@ Item {
 
     onShownDialogChanged: {
         updateHeight();
+        // ANIM-003: the slide runs when Plasma actually shows the flyout, not
+        // at Component.onCompleted: the item is made before the dialog is
+        // mapped, so the 150 ms were over before the first frame appeared
+        // (T49 round 2, no frame caught the slide).
+        if (shownDialog) {
+            if (windows11 && Style.animations) {
+                flyoutSlide.y = 24;
+                popup.opacity = 1;
+                openingSlide.restart();
+            }
+        } else {
+            openingSlide.stop();
+            flyoutSlide.y = 0;
+            popup.opacity = 1;
+        }
     }
 
     property alias hiddenLayout: hiddenItemsView.layout

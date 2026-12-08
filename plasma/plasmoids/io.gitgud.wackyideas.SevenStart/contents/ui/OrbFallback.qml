@@ -7,6 +7,7 @@
 import QtQuick
 
 import org.kde.kirigami as Kirigami
+import org.aeroshell.style
 
 Item {
     id: root
@@ -32,6 +33,10 @@ Item {
     // its top and bottom, so the height is known and only the width is asked for.
     implicitWidth: frame
 
+    // 0 normal, 1 hovered, 2 pressed. T43: the frames cross-fade over 300 ms,
+    // the way the workspace's StartButton does (ANIM-005).
+    readonly property int row: (mouse.pressed || root.toggled) ? 2 : (mouse.containsMouse ? 1 : 0)
+
     // The orb texture holds three square frames one under another: normal,
     // hovered, pressed. One frame fills the button, centred on it like the
     // workspace's StartButton centres it: on a 40 px panel the 54 px frame
@@ -39,16 +44,37 @@ Item {
     Item {
         anchors.fill: parent
 
-        readonly property int row: (mouse.pressed || root.toggled) ? 2 : (mouse.containsMouse ? 1 : 0)
+        Repeater {
+            model: 3
 
-        Image {
-            x: (parent.width - width) / 2
-            y: (parent.height - root.frame) / 2 - parent.row * root.frame
-            width: root.frame
-            height: root.frame * 3
-            source: root.textureSource
-            fillMode: Image.Stretch
-            smooth: true
+            Image {
+                x: (parent.width - width) / 2
+                y: (parent.height - root.frame) / 2 - index * root.frame
+                width: root.frame
+                height: root.frame * 3
+                source: root.textureSource
+                fillMode: Image.Stretch
+                smooth: true
+                opacity: root.row === index ? 1 : 0
+                Behavior on opacity {
+                    NumberAnimation { duration: Style.animations ? 300 : 0; easing.type: Easing.Linear }
+                }
+            }
+        }
+    }
+
+    // T43 found this file referring to a `mouse` that did not exist: the orb
+    // never reacted to hover or a press on 6.6/6.7 (ReferenceError in the
+    // journal). The button's own mouse area is here.
+    MouseArea {
+        id: mouse
+        anchors.fill: parent
+        hoverEnabled: true
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: mouse => {
+            if (mouse.button === Qt.LeftButton) {
+                root.clicked();
+            }
         }
     }
 }

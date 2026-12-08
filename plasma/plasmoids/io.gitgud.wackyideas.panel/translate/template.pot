@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 22:56+0300\n"
+"POT-Creation-Date: 2026-12-08 03:29+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -153,6 +153,12 @@ msgid "Use Aero Peek to preview the desktop"
 msgstr ""
 
 msgid "Show the Show Desktop button"
+msgstr ""
+
+msgid "Effects"
+msgstr ""
+
+msgid "Animation effects"
 msgstr ""
 
 msgid "Start menu"
@@ -321,6 +327,9 @@ msgid "Task view"
 msgstr ""
 
 msgid "All windows and desktops at once, as Win+Tab shows them."
+msgstr ""
+
+msgid "Windows' animated taskbar buttons, Start menu and tray flyouts."
 msgstr ""
 
 msgid "Prevents moving or resizing the taskbar."
