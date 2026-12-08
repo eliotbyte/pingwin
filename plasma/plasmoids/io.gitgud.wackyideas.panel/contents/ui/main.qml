@@ -302,6 +302,115 @@ ContainmentItem {
         Plasmoid.configuration.writeConfig();
     }
 
+    // ---- Windows' shell keys (T53) ----
+    // The keys are held by aerothemeplasma-shortcuts, which sends the command
+    // here as a D-Bus signal: the panel is the only thing that knows its Start
+    // menu, its task buttons and the icons by the clock.
+    function findApplet(pluginName) {
+        for (let i = 0; i < appletsModel.count; ++i) {
+            const item = appletsModel.get(i);
+            const applet = item ? item.applet : null;
+            if (applet && applet.Plasmoid && applet.Plasmoid.pluginName === pluginName) {
+                return applet;
+            }
+        }
+        return null;
+    }
+
+    // Win+X: the menu of system tools, the same one a right click on Start
+    // opens (T05).
+    function showQuickLinks() {
+        const start = findApplet("io.gitgud.wackyideas.SevenStart");
+        if (start && typeof start.showQuickLinks === "function") {
+            start.showQuickLinks();
+        }
+    }
+
+    // Win+T: the keyboard goes to the first task button; the arrows walk the
+    // buttons, Enter opens the one under the focus. A panel does not take the
+    // keyboard by itself, so its window is activated first (what Plasma's own
+    // "cycle panels" shortcut does) and the task buttons get the focus a
+    // moment later, once the window has it.
+    function focusTaskButtons() {
+        const tasks = findApplet("io.gitgud.wackyideas.seventasks");
+        if (!tasks || typeof tasks.focusTaskButtons !== "function") {
+            return;
+        }
+        // A panel is not a window that takes the keyboard by itself: Plasma's
+        // own "cycle panels" shortcut is what gives it (KWin refuses to
+        // activate a panel for requestActivate), so it is called here and the
+        // task buttons get the focus a moment later.
+        DBus.SessionBus.asyncCall({
+            service: "org.kde.kglobalaccel",
+            path: "/component/plasmashell",
+            iface: "org.kde.kglobalaccel.Component",
+            member: "invokeShortcut",
+            arguments: [new DBus.string("cycle-panels")],
+            signature: "(s)"
+        });
+        taskFocusTimer.taskApplet = tasks;
+        taskFocusTimer.restart();
+    }
+
+    Timer {
+        id: taskFocusTimer
+        interval: 150
+        property var taskApplet: null
+        onTriggered: {
+            if (taskApplet) {
+                taskApplet.focusTaskButtons();
+            }
+        }
+    }
+
+    // Win+B: Windows puts the keyboard on the notification area. Plasma's tray
+    // has no keyboard focus of its own, so this opens it - the nearest thing.
+    function focusTray() {
+        let tray = findApplet("io.gitgud.wackyideas.systemtray");
+        if (!tray) {
+            tray = findApplet("org.kde.plasma.systemtray");
+        }
+        // The tray's own state object: setting `expanded` on it is what its
+        // chevron does (its root exposes the object as an alias).
+        if (tray && tray.systemTrayState) {
+            tray.systemTrayState.expanded = true;
+        }
+    }
+
+    // Win+1…9: the taskbar button of that number - the window behind it, or
+    // the pinned program to start.
+    function activateTask(number) {
+        const tasks = findApplet("io.gitgud.wackyideas.seventasks");
+        if (tasks && typeof tasks.activateTaskAtIndex === "function") {
+            tasks.activateTaskAtIndex(number - 1);
+        }
+    }
+
+    function runWindowsKey(command, index) {
+        if (command === "search") {
+            showTaskbarSearch();
+        } else if (command === "taskbar") {
+            focusTaskButtons();
+        } else if (command === "tray") {
+            focusTray();
+        } else if (command === "quicklinks") {
+            showQuickLinks();
+        } else if (command === "task") {
+            activateTask(index);
+        }
+    }
+
+    DBus.SignalWatcher {
+        id: windowsKeys
+        service: "org.aeroshell.Shortcuts"
+        path: "/Shortcuts"
+        iface: "org.aeroshell.Shortcuts"
+
+        function dbuscmd(command, index) {
+            root.runWindowsKey(String(command), Number(index));
+        }
+    }
+
     // How the strip is placed in the panel: Start and the task buttons either at
     // the left (XP, 7, 10) or in the middle (11), and in every style the tray,
     // the clock and the Show Desktop button at the right edge, as Windows has
