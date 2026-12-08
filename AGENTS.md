@@ -800,6 +800,39 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
 - Win toggles: `showMenu()` closes the dash when it is open, with a 200 ms guard - one click on
   the applet emits both `Plasmoid.activated` and the orb's `TapHandler`, so two calls arrive in
   one gesture and an unguarded toggle would close what it just opened.
+- **A key that a KWin script registers is stored in kglobalshortcutsrc under `[kwin]` with the
+  script's own action name, and it comes back at the next login as a "ghost" of that action**
+  (T53). A script that registers the same name again then gets the **stored** key, not the one
+  it asks for - and since a previous session may have left the key empty (our `takeKey()` cleared
+  it), Win+M and Win+Up did nothing from the second login on while the very first session after
+  the fix worked. The cure: before loading the script, set the key of those action ids yourself
+  (`setForeignShortcut` with `{"kwin", "atp-minimize-all", "", ""}`), and never "take" a key from
+  an action whose name starts with `atp-`. A brand-new action name works at once, which is what
+  made it look like a KWin bug.
+- **A KWin script that fails does nothing at all, silently**: `workspace.clientList()` does not
+  exist in KWin 6 (only `windowList()`, and the old name answers "is not a function" in the
+  journal), a registered shortcut then still appears in System Settings and the key is dead.
+  Check a script by loading it from `/tmp` with `print()` lines and reading the journal.
+- **The panel does not take the keyboard**: `Window.requestActivate()` on a panel view is
+  refused by KWin, so `forceActiveFocus()` inside it leaves the keys going to the active window.
+  Plasma's own "cycle panels" shortcut is what gives a panel the keyboard:
+  `org.kde.kglobalaccel /component/plasmashell invokeShortcut cycle-panels`, and the focus inside
+  the panel can be set after it (a short delay is enough). That is how Win+T reaches the task
+  buttons (T53).
+- **QML's D-Bus (`org.kde.plasma.workspace.dbus`, `DBus.SignalWatcher`) names its handler after
+  the signal**: `function dbuscmd(name, index)` for a signal `cmd(QString, int)` - it is looked up
+  as `"dbus" + member` on the watcher object, and there is no `onReceivedSignal`. Assigning
+  `onReceivedSignal` makes the whole object fail to load ("Cannot assign to non-existent
+  property", and the root object silently does not appear). The watcher connects by **service
+  name**, so the sender must `registerService()` on the bus, not only `registerObject()`, or the
+  signal never arrives (T53).
+- **`KIO::ApplicationLauncherJob` takes URLs, not program arguments**: `setUrls({"kcm_about-distro"})`
+  for System Settings became `http://kcm_about-distro` and `kioexec` cancelled the job ("Protocol
+  Class of url … isn't ':local'"). A program that needs an argument goes through
+  `QProcess::startDetached(program, {argument})` (T53, Win+Pause).
+- The tray applet on the stand is ours (`io.gitgud.wackyideas.systemtray`), and what its chevron
+  toggles is its own state object, exposed as an alias of the applet's root:
+  `applet.systemTrayState.expanded = true` opens the notification area (T53, Win+B).
 
 ## Run and shutdown windows (T15)
 
