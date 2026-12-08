@@ -105,3 +105,18 @@
   (alpha ~145 for a 255 line). For 11's soft ends the art is blown up 4x, blurred by a quarter
   pixel, shrunk with `LANCZOS` and its alpha stretched back; that keeps the line as dark as the
   crisp one and every pixel inside the square.
+
+## Program names and icons (T68)
+
+- The applier writes our `.desktop` files into `~/.local/share/applications`, keyed by a
+  `X-Pingwin-App=` marker: a file without the marker is the person's own and is never written.
+  Shared names live in `misc/apps.json` -> `/usr/share/pingwin/apps.json`; a style's
+  `apply.apps` adds its theme's icon names and its own wording. `pingwinrc [Apps] Names=false`
+  turns it all off. After writing, `kbuildsycoca6` must run or the menus keep the old names.
+- The **window title cannot be renamed** this way: KMainWindow appends
+  `QGuiApplication::applicationDisplayName()`, which KAboutData takes from the program's own
+  string, not from its .desktop. A renamed .desktop leaves "Домашняя папка — Dolphin" as it is.
+- `tools/icons/draw_win10_trash.py` draws the Recycle Bin over the B00merang pack's (a
+  see-through basket that reads as a mug at 48 px); `build_win10_theme.py --own
+  tools/icons/win10-own` puts those PNGs in first.
+
