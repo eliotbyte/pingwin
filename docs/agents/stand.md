@@ -172,6 +172,9 @@
   session: an edited `main.qml` reaches the screen only after a reboot, reconfigure or another
   `LayoutName` does not reload it. While working on one, `cp -r` it to a second name and set that
   in kwinrc - a name KWin has not seen yet loads from disk.
+- KWin draws its own icons (the tabbox's `model.icon` is a QIcon): a switched style keeps the
+  previous style's icons in the Alt+Tab until `plasma-changeicons <Theme>` tells KWin of the new
+  one. `scenes.py` sends it after the style's keys; a fresh login gets them anyway.
 - Shift+Tab inside the switcher is Alt+Shift to xkb: with `grp:alt_shift_toggle` in the VM's X11
   options (from `/etc/default/keyboard`) the session switches the keyboard layout and the tab box
   closes - KDE's own `thumbnail_grid` does the same. neon-6.8b has the option cleared
