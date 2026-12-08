@@ -1663,3 +1663,25 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   applet, long before it maps the dialog, so a 150 ms slide begun on completion was over before
   the first composited frame (no frame of the opening ever caught it). Use
   `onShownDialogChanged` / `dialog.visible` (T49 round 2, `ExpandedRepresentation.qml`).
+
+## The desktop's own icons (T52)
+
+- **A containment keeps its settings in its own group, an applet inside one under
+  `[Configuration]`**: `[Containments][1][General]` is where `Plasmoid.configuration` of the
+  desktop containment reads and writes, while the applet's `[Configuration][General]` gets
+  nothing from it. The applier's `WriteAppletConfig` wrote the latter, so `apply.desktop`'s
+  `arrangement`/`showTrashIcon` sat where nothing read them; it has `WriteContainmentConfig`
+  (`writeContainmentConfig()`, found by plugin name like the applet one) for a containment.
+- The two icons are an overlay above the file grid (`DesktopIcons.qml`, `DesktopIcon.qml`),
+  one per cell down the first column; the file grid is pushed down by
+  `folderViewLayer.anchors.topMargin = desktopIcons.reservedHeight`, so the files of the
+  desktop start under them. With the arrangement the styles now write (`apply.desktop`,
+  `arrangement: 1` - columns, DESK-001) the cells line up; the strip the margin leaves free
+  keeps its own `MouseArea`, which opens the desktop menu on a right click, as the area
+  below it does.
+- **`Text.lineHeight` is a multiplier, not pixels**: `height: lineHeight * 2` gave the label
+  area 3 px, and every long name came out elided to one line ("Этот…"). The label's height is
+  the room left in the cell under the picture.
+- A bin that is not empty is `user-trash-full`: the state comes from a `FolderListModel` over
+  `~/.local/share/Trash/files` (the home folder is read once through the `executable`
+  data source, `printf %s "$HOME"`), so the icon changes without a restart.
