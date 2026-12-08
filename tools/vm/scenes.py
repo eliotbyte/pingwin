@@ -398,6 +398,8 @@ def widget_xy(widget, scr):
 
 
 def desktop(q, scr):
+    # A clean desktop starts from an empty bin, as Windows' does (T52).
+    empty_trash(VM["name"])
     q.move(scr[0] // 2, scr[1] // 3, scr)
 
 
@@ -430,6 +432,17 @@ def fill_trash(name):
     time.sleep(1.5)
 
 
+def set_desktop_icon(name, key, on):
+    """One of the two icons on the desktop, as the settings window's switch
+    does it (T52): the containment's own key in the shell's appletsrc, which it
+    reads at a start - `aeroshell-style apply` writes the same key, so the next
+    style's apply puts the style's own default back."""
+    ssh(name, "kwriteconfig6 --file plasma-io.gitgud.wackyideas.desktop-appletsrc "
+              "--group Containments --group 1 --group General "
+              f"--key {key} {'true' if on else 'false'}")
+    restart_shell(name)
+
+
 def desk_icon_menu(q, scr, which):
     """The menu of one of the desktop's own icons (MENU-TRASH, T52): the right
     click opens it and the pointer goes off it, as with the desktop's menu."""
@@ -451,6 +464,13 @@ def desktop_trash_menu_full(q, scr):
 
 
 def desktop_computer_menu(q, scr):
+    # 10 and 11 have the computer switched off on a clean desktop (DESK-001,
+    # T52 round 2): the scene switches it on first, as the settings window's
+    # "This PC" box does. The next style's apply writes the style's own default
+    # back, and the desktop scene of 10/11 is shot before this one.
+    if PANEL["family"] in ("10", "11"):
+        set_desktop_icon(VM["name"], "showComputerIcon", True)
+        time.sleep(1.5)
     desk_icon_menu(q, scr, "computer")
 
 
@@ -1519,6 +1539,12 @@ def main():
                 # (and the next style) wants the panel as the style gives it.
                 if PANEL["edge"] != "bottom":
                     set_panel_edge(a.name, "bottom")
+                    time.sleep(1.0)
+                # The computer's menu is shot with the icon switched on in 10
+                # and 11 (DESK-001, T52 round 2): the style's own default goes
+                # back for the scenes after it.
+                if scene == "desktop-computer-menu" and PANEL["family"] in ("10", "11"):
+                    set_desktop_icon(a.name, "showComputerIcon", False)
                     time.sleep(1.0)
                 if PANEL.get("small"):
                     set_small_buttons(a.name, False)
