@@ -92,6 +92,9 @@ PlasmaCore.Dialog {
         raise();
         requestActivate();
         menu.popup(0, 0);
+        // Windows shows the menu with no row lit; the arrows start from the top
+        // and not from whatever row was current when the menu was last open.
+        menu.currentIndex = -1;
         menu.forceActiveFocus();
         Qt.callLater(window.fit);
     }
@@ -144,15 +147,9 @@ PlasmaCore.Dialog {
         id: host
 
         focus: true
-        // Esc closes the menu, even when the key is the window's and not the
-        // menu's (a popup inside the dialog does not always hold the focus).
-        // Esc: the menu's own popup should take it, and this is the window's
-        // way in when it does not (it does not: see the task's report).
-        Shortcut {
-            sequence: "Escape"
-            enabled: window.visible
-            onActivated: window.close()
-        }
+        // The menu holds the focus and answers Esc, the arrows and Enter itself
+        // (Qt Quick Controls' Menu walks its own rows); this is the window's way
+        // in for Esc should the focus ever sit on the host instead.
         Keys.onEscapePressed: window.close()
 
         implicitWidth: menu.implicitWidth
@@ -173,6 +170,10 @@ PlasmaCore.Dialog {
                 // A window of the dialog's: Qt asks the compositor for a place at
                 // the row that opens it, and the compositor turns it back at the
                 // screen's edge (the desktop window could not be placed at all).
+                // Qt puts a submenu's top at its row's top and the compositor cuts
+                // it at the screen's work area, so near the bottom edge the "New"
+                // menu loses its last rows: a popup window's place and size are
+                // the compositor's (T62 round 2, see the report).
                 popupType: Popup.Window
                 delegate: DesktopMenuItem {}
 
@@ -192,6 +193,15 @@ PlasmaCore.Dialog {
             // Esc, a click on another window and a row that was chosen close the
             // menu; the window it is drawn in goes with it.
             onClosed: window.visible = false
+
+            // The menu is drawn *in* this window, not in a window of its own: a
+            // menu popup that is a window takes the keys into that window, and
+            // on Wayland nothing there ever gets the keyboard - Esc, the arrows
+            // and Enter reached nothing (T62's rework). Drawn in the window, the
+            // menu itself holds the focus, and Qt Quick Controls' Menu walks its
+            // own rows: Up/Down, Enter, Right/Left and Esc.
+            popupType: Popup.Item
+            focus: true
 
             // A submenu is a Menu added inside its parent (Qt 6.8's MenuItem has
             // a read-only subMenu), and Qt builds the row for it from this
