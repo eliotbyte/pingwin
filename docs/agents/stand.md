@@ -168,3 +168,11 @@
   panel there themselves through `set_panel_edge()`, and `taskbar-small` writes the panel's
   `smallButtons`; the scene loop puts the panel back at the bottom and the small buttons off
   after the shot, so every other scene (and the next style) starts as the style gives it.
+- A tabbox package (`share/kwin/tabbox/NAME`, T58) is read once and kept for the whole KWin
+  session: an edited `main.qml` reaches the screen only after a reboot, reconfigure or another
+  `LayoutName` does not reload it. While working on one, `cp -r` it to a second name and set that
+  in kwinrc - a name KWin has not seen yet loads from disk.
+- Shift+Tab inside the switcher is Alt+Shift to xkb: with `grp:alt_shift_toggle` in the VM's X11
+  options (from `/etc/default/keyboard`) the session switches the keyboard layout and the tab box
+  closes - KDE's own `thumbnail_grid` does the same. neon-6.8b has the option cleared
+  (`localectl status`: no X11 Options), so Shift+Tab pages back there.
