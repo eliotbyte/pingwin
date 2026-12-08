@@ -134,7 +134,7 @@ Item {
             textShadow: Plasmoid.configuration.textShadows
 
             onActivated: desktopIcons.openTrash()
-            onContextMenuRequested: position => desktopIcons.showMenu("trash", position)
+            onContextMenuRequested: position => desktopIcons.showMenu("trash", trashIcon, position)
             onClicked: desktopIcons.select(trashIcon)
             onRenameAccepted: name => desktopIcons.rename("trash", name)
             onRenameCancelled: desktopIcons.cancelRename()
@@ -153,7 +153,7 @@ Item {
             textShadow: Plasmoid.configuration.textShadows
 
             onActivated: desktopIcons.openComputer()
-            onContextMenuRequested: position => desktopIcons.showMenu("computer", position)
+            onContextMenuRequested: position => desktopIcons.showMenu("computer", computerIcon, position)
             onClicked: desktopIcons.select(computerIcon)
             onRenameAccepted: name => desktopIcons.rename("computer", name)
             onRenameCancelled: desktopIcons.cancelRename()
@@ -348,11 +348,14 @@ Item {
         executable.exec("sh -c 'command -v kinfocenter >/dev/null 2>&1 && printf yes'");
     }
 
-    function showMenu(kind, position) {
+    /// The icon's menu at the click: the point is the icon's, the menu is a
+    /// window of its own and takes screen pixels (T62).
+    function showMenu(kind, anchorItem, position) {
         contextMenu.kind = kind;
         contextMenu.trashEmpty = desktopIcons.trashEmpty;
         contextMenu.build();
-        contextMenu.popup(Qt.point(position.x, position.y + 10));
+        const g = anchorItem.mapToGlobal(position.x, position.y);
+        contextMenu.openAt(Math.round(g.x), Math.round(g.y));
     }
 
     // ---------- "Properties"

@@ -25,15 +25,11 @@ DesktopSubmenu {
     signal renameRequested()
     signal propertiesRequested()
 
-    Component {
-        id: rowComponent
-
+    property Component rowComponent: Component {
         DesktopMenuItem {}
     }
 
-    Component {
-        id: separatorComponent
-
+    property Component separatorComponent: Component {
         DesktopMenuSeparator {}
     }
 

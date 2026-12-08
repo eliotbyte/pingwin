@@ -83,22 +83,12 @@ DesktopSubmenu {
 
     // ---------- the rows
 
-    Component {
-        id: rowComponent
-
+    property Component rowComponent: Component {
         DesktopMenuItem {}
     }
 
-    Component {
-        id: separatorComponent
-
+    property Component separatorComponent: Component {
         DesktopMenuSeparator {}
-    }
-
-    Component {
-        id: submenuComponent
-
-        DesktopSubmenu {}
     }
 
     property var submenus: []
@@ -134,9 +124,7 @@ DesktopSubmenu {
     }
 
     function submenuIn(parentMenu, title) {
-        const submenu = submenuComponent.createObject(null);
-        submenu.title = title;
-        parentMenu.addMenu(submenu);
+        const submenu = parentMenu.addSubmenu(title);
         menu.submenus.push(submenu);
         return submenu;
     }
@@ -304,15 +292,10 @@ DesktopSubmenu {
             menu.rebuild();
         }
         menu.prepared = false;
-        // Qt opens a menu a few pixels above the point it is given, which puts
-        // the pointer on the first row - and a row under the pointer lights up
-        // and opens its submenu by itself, where Windows shows the menu with
-        // nothing lit until the pointer moves. So the corner is set here.
-        // Qt's menu opens a few pixels above the point it is given, which is
-        // what puts the pointer on the first row - and a row under the pointer
-        // lights up and opens its submenu by itself, where Windows shows the
-        // menu with nothing lit until the pointer moves. Ten pixels lower, the
-        // pointer is above the menu's top edge, as it is in Windows.
-        menu.popup(Qt.point(point.x, point.y + 10));
+        // The menu is a window of its own (DesktopSubmenu.qml, T62) and takes
+        // screen pixels: the corner sits at the click, so the pointer is on the
+        // menu's edge and no row lights up until it moves - as in Windows.
+        const g = menu.view.mapToGlobal(point.x, point.y);
+        menu.openAt(Math.round(g.x), Math.round(g.y));
     }
 }

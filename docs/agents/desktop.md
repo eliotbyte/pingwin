@@ -39,6 +39,15 @@
   sent to `y + 12` sits on the border, lights nothing and opens no submenu (T06 round 3). Enter
   from above the edge (`y + 6`) and come down to `y + 24`.
 
+- **The menu is a window of its own (T62)**: a `Menu` popup drawn in the desktop's window is
+  part of that window, and KWin keeps the desktop under every other window - the menu went
+  under the window beside it. `DesktopSubmenu.qml` is a `PlasmaCore.Dialog` holding the `Menu`;
+  a popup is never wider than the window that holds it, so the window takes
+  `menu.implicitWidth/implicitHeight` (correct only after the popup is open), and `fit()`
+  resizes and re-places it - a plasma dialog moves by `x`/`y` after mapping, a plain Wayland
+  window does not. Keys are the open end: Esc and shortcuts in that window reached nothing
+  (report of T62).
+
 ## The desktop's own icons (T52)
 
 - **A containment keeps its settings in its own group, an applet inside one under
