@@ -19,9 +19,10 @@
     report of T48:
 
       action      XP       7        10       11
-      minimize    200 In   250 In   200 In   250 In     contract to the
-                                                       taskbar button, fade out
-      restore     200 Out  250 Out  400 Out  300 Out    grow back out of it
+      minimize    200 In   --       200 In   250 In     contract to the
+                                                       taskbar button, opaque
+                                                       until the very end
+      restore     200 Out  --       400 Out  300 Out    grow back out of it
       open        --       220 Out  150 Out  370 Out    scale up from 95 %
                                                        (ANIM-001) and fade in
       close       --       220 In   150 In   250 In     scale down and fade out
@@ -31,13 +32,15 @@
                                                        in T48's frames)
 
     XP has no animation when a window opens, closes or is maximized - the
-    window is simply there (ANIM-001/ANIM-003 of the spec).
+    window is simply there (ANIM-001/ANIM-003 of the spec). Style 7 has no
+    numbers here at all: AeroThemePlasma's own Aero effects animate its windows
+    (aeroglide, squashaero) and this effect is turned off for 7 (T50 round 2).
 
     A duration of 0 in `[Effect-aeroshell-windowanim]` turns one action off;
     KWin's own animation speed (System Settings -> General Behaviour ->
-    Animation speed, `[Compositing] AnimationSpeed`) scales all of them and
-    zeroes them, which is the stand-in for Windows' "Animation effects"
-    switch.
+    Animation speed, `[KDE] AnimationDurationFactor`) scales all of them and
+    zeroes them - that is what the "Animation effects" switch of the taskbar
+    settings now writes (T49's `aeroshellrc [Effects] Animations`).
 */
 
 "use strict";
@@ -58,15 +61,15 @@ const STYLES = {
         maximize: {duration: 250, curve: QEasingCurve.OutCubic},
     },
     "10": {
-        minimize: {duration: 200, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0},
-        unminimize: {duration: 400, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0},
+        minimize: {duration: 200, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0, fadeCurve: QEasingCurve.InExpo},
+        unminimize: {duration: 400, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0, fadeCurve: QEasingCurve.OutExpo},
         open: {duration: 150, curve: QEasingCurve.OutCubic, scaleFrom: 0.95},
         close: {duration: 150, curve: QEasingCurve.InCubic, scaleTo: 0.95},
         maximize: {duration: 250, curve: QEasingCurve.OutCubic},
     },
     "11": {
-        minimize: {duration: 250, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0},
-        unminimize: {duration: 300, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0},
+        minimize: {duration: 250, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0, fadeCurve: QEasingCurve.InExpo},
+        unminimize: {duration: 300, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0, fadeCurve: QEasingCurve.OutExpo},
         open: {duration: 370, curve: QEasingCurve.OutCubic, scaleFrom: 0.95},
         close: {duration: 250, curve: QEasingCurve.InCubic, scaleTo: 0.95},
         maximize: {duration: 265, curve: QEasingCurve.OutCubic},
@@ -362,6 +365,12 @@ class WindowAnimations {
                     type: Effect.Opacity,
                     from: params.opacityFrom,
                     to: params.opacityTo,
+                    // Windows keeps the window opaque while it is sucked into
+                    // the taskbar button and only lets it go in the last
+                    // moment (T48's frames: fully opaque down to ~670 ms of a
+                    // 721 ms animation), so the fade rides on a curve that
+                    // holds it at 1 until near the end.
+                    curve: params.fadeCurve,
                 },
             ],
         });
@@ -424,6 +433,9 @@ class WindowAnimations {
                     type: Effect.Opacity,
                     from: params.opacityFrom,
                     to: params.opacityTo,
+                    // The way back: the window is solid again as soon as it
+                    // leaves the button and grows opaque from there.
+                    curve: params.fadeCurve,
                 },
             ],
         });
