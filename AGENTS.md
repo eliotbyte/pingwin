@@ -1602,6 +1602,12 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   `/proc/$(pgrep -x plasmashell)/environ` and the panel's `plugin=` before blaming the
   panel's QML. A reboot does not bring the old panel back; recreate it with the layout
   (`new Panel("io.gitgud.wackyideas.panel")` and `addWidget`) or from a fresh session.
+  A QML-only change needs the shell restarted to be seen at all: the running plasmashell
+  is not a child of `plasma-plasmashell.service` (`systemctl --user restart` starts a second
+  instance that exits at once, PID unchanged, old QML still on screen). The way that works
+  is `killall plasmashell`, then `systemctl --user set-environment
+  PLASMA_DEFAULT_SHELL=io.gitgud.wackyideas.desktop` and `systemctl --user restart
+  plasma-plasmashell.service` (T51).
 - `panelcheck.py` compares the bottom 50 px of the `explorer` scene, which includes 20 px
   above the panel. On 07.12 the stand's screendumps returned stale frames there: the
   explorer shot kept a Dolphin window at full height (and the panel from an older style),
