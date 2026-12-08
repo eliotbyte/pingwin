@@ -107,7 +107,8 @@
                 "fade",
                 "slide",
                 "windowaperture",
-                "aeroglide"
+                "aeroglide",
+                "aeroshell-xp-outline"
             ],
             "config": {
                 "aeroshell-windowanim": {

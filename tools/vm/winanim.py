@@ -361,6 +361,10 @@ def main():
     ap.add_argument("--tag", default="",
                     help="a name the frames and the sheet carry, e.g. anims-off: the stand with "
                          "the \"Animation effects\" switch off, beside the same action with it on")
+    ap.add_argument("--times", default="",
+                    help="the moments of the frames in ms, comma separated, instead of the "
+                         "action's own grid - a lighter grid leaves the compositor enough time "
+                         "to paint a short animation (T55)")
     a = ap.parse_args()
 
     styles = a.style or ["xp", "7", "10", "11"]
@@ -389,7 +393,7 @@ def main():
                 time.sleep(0.8)
             elif FROM[action]:
                 window_state(a.vm, FROM[action])
-            frames = film(a.vm, family, action, geo, tag=a.tag)
+            frames = film(a.vm, family, action, geo, times=a.times or None, tag=a.tag)
             if action in ("close", "open"):
                 open_window(a.vm)
             elif FROM[action]:

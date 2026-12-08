@@ -19,22 +19,27 @@
     report of T48:
 
       action      XP       7        10       11
-      minimize    200 In   --       200 In   250 In     contract to the
+      minimize    outline   --       200 In   250 In     contract to the
                                                        taskbar button, opaque
                                                        until the very end
-      restore     200 Out  --       400 Out  300 Out    grow back out of it
-      open        --       220 Out  150 Out  370 Out    scale up from 95 %
+      restore     outline   --       400 Out  300 Out    grow back out of it
+      open        --        --       150 Out  370 Out    scale up from 95 %
                                                        (ANIM-001) and fade in
-      close       --       220 In   150 In   250 In     scale down and fade out
-      maximize    --       250 Out  250 Out  265 Out    stretch with an ease-out
+      close       --        --       150 In   250 In     scale down and fade out
+      maximize    --       200 Out  250 Out  265 Out    stretch with an ease-out
                                                        (27 % -> 69 % -> 87 % ->
                                                        94 % -> 99 % of the area
                                                        in T48's frames)
 
     XP has no animation when a window opens, closes or is maximized - the
-    window is simply there (ANIM-001/ANIM-003 of the spec). Style 7 has no
-    numbers here at all: AeroThemePlasma's own Aero effects animate its windows
-    (aeroglide, squashaero) and this effect is turned off for 7 (T50 round 2).
+    window is simply there (ANIM-001/ANIM-003 of the spec). Its minimize and
+    restore are an outline instead of a shrinking window (DrawAnimatedRects),
+    which a scripted effect cannot paint: the C++ effect aeroshell-xp-outline
+    draws it, and the "xp" numbers here only keep the restored window invisible
+    until that outline has arrived (T55). Style 7 has only the maximize numbers
+    here: AeroThemePlasma's own Aero effects animate the rest of its windows
+    (aeroglide, squashaero), and this effect is turned on for 7 for that one
+    action (T55).
 
     A duration of 0 in `[Effect-aeroshell-windowanim]` turns one action off;
     KWin's own animation speed (System Settings -> General Behaviour ->
@@ -46,19 +51,36 @@
 "use strict";
 
 const STYLES = {
+    // XP's minimize is the window's frame drawn as an outline and shrunk into
+    // its taskbar button - DrawAnimatedRects, "the title bar flies to the
+    // button". A scripted effect cannot paint an outline (no painter, no
+    // timer), so the C++ effect aeroshell-xp-outline does that (T55) and the
+    // window here is gone the moment it is minimized, as in XP. Restoring
+    // grows the same outline out of the button, and the window stays invisible
+    // until the outline has reached its frame: an opacity curve that holds it
+    // at zero and only shows it at the end (`outline` drops the size and
+    // translation animations that would make the window itself fly).
     xp: {
-        minimize: {duration: 200, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0},
-        unminimize: {duration: 200, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0},
+        minimize: null,
+        unminimize: {duration: 200, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0,
+                     fadeCurve: QEasingCurve.InExpo, outline: true},
         open: null,
         close: null,
         maximize: null,
     },
+    // Style 7 gives this effect only the one action AeroThemePlasma's own
+    // effects do not do: maximize and restore. Its windows are opened and
+    // closed by aeroglide (the Aero perspective tilt) and minimized and
+    // restored by squashaero, so every other action is null here and the two
+    // effects share the style without fighting over a window (T55).
     "7": {
-        minimize: {duration: 250, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0},
-        unminimize: {duration: 250, curve: QEasingCurve.OutCubic, opacityFrom: 0.0, opacityTo: 1.0},
-        open: {duration: 220, curve: QEasingCurve.OutCubic, scaleFrom: 0.95},
-        close: {duration: 220, curve: QEasingCurve.InCubic, scaleTo: 0.95},
-        maximize: {duration: 250, curve: QEasingCurve.OutCubic},
+        minimize: null,
+        unminimize: null,
+        open: null,
+        close: null,
+        // Windows 7 stretches the frame to the screen's edges in about
+        // 200 ms with an ease-out and lets the content settle inside it.
+        maximize: {duration: 200, curve: QEasingCurve.OutCubic},
     },
     "10": {
         minimize: {duration: 200, curve: QEasingCurve.InCubic, opacityFrom: 1.0, opacityTo: 0.0, fadeCurve: QEasingCurve.InExpo},
@@ -402,11 +424,21 @@ class WindowAnimations {
         const windowRect = window.geometry;
         this.setupForcedRoles(window);
 
-        window.unminimizeAnimation = animate({
-            window: window,
-            curve: params.curve,
-            duration: duration,
-            animations: [
+        // XP's restore is the frame outline's job (aeroshell-xp-outline): the
+        // window itself only becomes visible when the outline arrives, so it
+        // is faded in without growing out of the button.
+        const animations = [
+            {
+                type: Effect.Opacity,
+                from: params.opacityFrom,
+                to: params.opacityTo,
+                // The way back: the window is solid again as soon as it
+                // leaves the button and grows opaque from there.
+                curve: params.fadeCurve,
+            },
+        ];
+        if (!params.outline) {
+            animations.unshift(
                 {
                     type: Effect.Size,
                     from: {
@@ -428,16 +460,14 @@ class WindowAnimations {
                         value1: 0.0,
                         value2: 0.0,
                     },
-                },
-                {
-                    type: Effect.Opacity,
-                    from: params.opacityFrom,
-                    to: params.opacityTo,
-                    // The way back: the window is solid again as soon as it
-                    // leaves the button and grows opaque from there.
-                    curve: params.fadeCurve,
-                },
-            ],
+                });
+        }
+
+        window.unminimizeAnimation = animate({
+            window: window,
+            curve: params.curve,
+            duration: duration,
+            animations: animations,
         });
     }
 
