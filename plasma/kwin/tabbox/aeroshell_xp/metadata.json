@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "AeroShell"
+            }
+        ],
+        "Description": "Windows XP Alt+Tab: a grey window with a row of 32 px icons and the title of the selected window below",
+        "Description[ru]": "Alt+Tab Windows XP: серое окно с рядом значков 32 px и заголовком выделенного окна под ними",
+        "Icon": "preferences-system-windows-switcher",
+        "License": "GPL-2.0-or-later",
+        "Name": "AeroShell XP",
+        "Name[ru]": "AeroShell XP"
+    }
+}

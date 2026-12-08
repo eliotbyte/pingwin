@@ -1,0 +1,16 @@
+{
+    "KPackageStructure": "KWin/WindowSwitcher",
+    "KPlugin": {
+        "Authors": [
+            {
+                "Name": "AeroShell"
+            }
+        ],
+        "Description": "Windows 11 Alt+Tab: a rounded panel in the middle of the screen with large window thumbnails, each with its icon and title, the selected one in a rounded frame of the accent colour",
+        "Description[ru]": "Alt+Tab Windows 11: скруглённая панель по центру экрана с крупными миниатюрами окон, со значком и заголовком, выделенная — в скруглённой рамке акцентного цвета",
+        "Icon": "preferences-system-windows-switcher",
+        "License": "GPL-2.0-or-later",
+        "Name": "AeroShell 11",
+        "Name[ru]": "AeroShell 11"
+    }
+}

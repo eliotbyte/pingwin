@@ -19,9 +19,6 @@
         "kcminputrc/Mouse": {
             "cursorTheme": "aero-drop"
         },
-        "kwinrc/WindowSwitcher": {
-            "LayoutName": "thumbnail_aero"
-        },
         "kwinrc/org.kde.kdecoration2": {
             "library": "org.smod.smod",
             "theme": "SMOD",
@@ -33,6 +30,10 @@
         }
     },
     "apply": {
+        "tabbox": {
+            "layout": "aeroshell_7",
+            "showDesktop": false
+        },
         "shortcuts": {
             "kglobalshortcutsrc": {
                 "kwin": {

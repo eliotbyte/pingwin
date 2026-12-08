@@ -98,6 +98,7 @@ const QStringList knownApplyKeys = {
     u"fonts"_s,
     u"windowRules"_s,
     u"effects"_s,
+    u"tabbox"_s,
     u"panel"_s,
     u"tray"_s,
     u"quiet"_s,
@@ -297,6 +298,30 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
                 continue;
             }
             plan.actions << write(u"kwinrc"_s, u"Effect-"_s + effect.key(), setting.key(), text);
+        }
+    }
+
+    // 4b. The Alt+Tab switcher (T58). Each style has its own KWin QML package
+    // (share/kwin/tabbox/aeroshell_<family>), and KWin picks one by kwinrc
+    // [TabBox] LayoutName - not the [WindowSwitcher] group an older style
+    // declared, which KWin never read. Windows 7's list ends with the desktop,
+    // so its model is asked for the desktop entry; Windows XP, 10 and 11 have
+    // no such entry.
+    const QJsonObject tabbox = apply.value(u"tabbox").toObject();
+    if (!tabbox.isEmpty()) {
+        const QString layout = tabbox.value(u"layout").toString();
+        if (!layout.isEmpty()) {
+            plan.actions << write(u"kwinrc"_s, u"TabBox"_s, u"LayoutName"_s, layout);
+        } else {
+            plan.warnings << u"apply.tabbox.layout must be the name of a switcher package"_s;
+        }
+        if (tabbox.contains(u"showDesktop")) {
+            const QJsonValue desktop = tabbox.value(u"showDesktop"_s);
+            if (desktop.isBool()) {
+                plan.actions << write(u"kwinrc"_s, u"TabBox"_s, u"ShowDesktopMode"_s, desktop.toBool() ? u"1"_s : u"0"_s);
+            } else {
+                plan.warnings << u"apply.tabbox.showDesktop must be true or false"_s;
+            }
         }
     }
 

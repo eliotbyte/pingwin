@@ -8,6 +8,10 @@
     "website": "https://gitgud.io/wackyideas/aerothemeplasma",
 
     "apply": {
+        "tabbox": {
+            "layout": "aeroshell_xp",
+            "showDesktop": false
+        },
         "shortcuts": {
             "kglobalshortcutsrc": {
                 "kwin": {

@@ -10,6 +10,10 @@
     "license": "AGPLv3",
     "website": "https://gitgud.io/wackyideas/aerothemeplasma",
     "apply": {
+        "tabbox": {
+            "layout": "aeroshell_11",
+            "showDesktop": false
+        },
         "shortcuts": {
             "kglobalshortcutsrc": {
                 "kwin": {

@@ -225,6 +225,14 @@ private Q_SLOTS:
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroshell-xp-outlineEnabled"_s)->value, u"false"_s);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"squashEnabled"_s)->value, u"false"_s);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Effect-aeroshell-windowanim"_s, u"Style"_s)->value, u"7"_s);
+        // Alt+Tab is 7's own switcher. KWin reads the layout from [TabBox],
+        // not from the [WindowSwitcher] group the style used to name; its own
+        // desktop entry stays off, because 7's switcher draws the desktop tile
+        // itself (KWin's list only sometimes has a desktop client on Wayland).
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"TabBox"_s, u"LayoutName"_s)->value, u"aeroshell_7"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"TabBox"_s, u"ShowDesktopMode"_s)->value, u"0"_s);
+        QVERIFY(m_repoCatalog.lookandfeelSettings(u"7"_s, u"aero"_s, u"light"_s)
+                    .value(u"kwinrc/WindowSwitcher"_s).toObject().isEmpty());
 
         // programs atpootb ran
         QStringList programs;
@@ -323,6 +331,10 @@ private Q_SLOTS:
                     .value(u"kdeglobals/KDE"_s).toObject().isEmpty());
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"XPLuna"_s);
 
+        // Alt+Tab: XP's own switcher, with no desktop entry in the list (T58)
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"TabBox"_s, u"LayoutName"_s)->value, u"aeroshell_xp"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"TabBox"_s, u"ShowDesktopMode"_s)->value, u"0"_s);
+
         // The Windows keyboard set: the [services] entries are emptied (kglobalaccel
         // reads them only at its start; aerothemeplasma-shortcuts holds the keys)
         QCOMPARE(findWrite(plan, u"kglobalshortcutsrc"_s, u"services][org.kde.dolphin.desktop"_s, u"_launch"_s)->value,
@@ -388,6 +400,9 @@ private Q_SLOTS:
         QCOMPARE(findWrite(tenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"library"_s)->value, u"org.kde.kwin.aurorae.v2"_s);
         QCOMPARE(findWrite(tenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"ButtonsOnLeft"_s)->value, u"M"_s);
         QCOMPARE(findWrite(tenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"ButtonsOnRight"_s)->value, u"IAX"_s);
+        // 10's Alt+Tab is its own switcher, the desktop not in the list (T58)
+        QCOMPARE(findWrite(tenPlan, u"kwinrc"_s, u"TabBox"_s, u"LayoutName"_s)->value, u"aeroshell_10"_s);
+        QCOMPARE(findWrite(tenPlan, u"kwinrc"_s, u"TabBox"_s, u"ShowDesktopMode"_s)->value, u"0"_s);
 
         const ApplyPlan elevenPlan = buildApplyPlan(u"11"_s, u"default"_s, u"light"_s, m_repoCatalog.applySettings(u"11"_s, u"default"_s, u"light"_s),
                                                     m_repoCatalog.lookandfeelSettings(u"11"_s, u"default"_s, u"light"_s));
@@ -396,6 +411,9 @@ private Q_SLOTS:
         QVERIFY(elevenTheme);
         QCOMPARE(elevenTheme->value, u"__aurorae__svg__Win11"_s);
         QCOMPARE(findWrite(elevenPlan, u"kwinrc"_s, u"org.kde.kdecoration2"_s, u"ButtonsOnLeft"_s)->value, u"M"_s);
+        // 11's Alt+Tab is its own switcher, the desktop not in the list (T58)
+        QCOMPARE(findWrite(elevenPlan, u"kwinrc"_s, u"TabBox"_s, u"LayoutName"_s)->value, u"aeroshell_11"_s);
+        QCOMPARE(findWrite(elevenPlan, u"kwinrc"_s, u"TabBox"_s, u"ShowDesktopMode"_s)->value, u"0"_s);
 
         // As in 7 and XP: the look-and-feel package carries no [kdeglobals][KDE]
         // group. Plasma's manager rewrites that group from contents/defaults and

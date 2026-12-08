@@ -260,8 +260,8 @@ def plasma_version(name, cache={}):
     return cache[name]
 
 
-def style_lookandfeel(family, variant, mode):
-    """The lookandfeel block of styles/<family>.json for one style and mode."""
+def style_block(family, variant, mode, section):
+    """One merged top-level section of styles/<family>.json for a style and mode."""
     path = os.path.join(REPO, "styles", f"{family}.json")
     try:
         with open(path) as f:
@@ -277,10 +277,15 @@ def style_lookandfeel(family, variant, mode):
         for key, value in (d or {}).items():
             out[key] = value
 
-    merge(style.get("lookandfeel"))
-    merge(v.get("lookandfeel"))
-    merge(m.get("lookandfeel"))
+    merge(style.get(section))
+    merge(v.get(section))
+    merge(m.get(section))
     return out
+
+
+def style_lookandfeel(family, variant, mode):
+    """The lookandfeel block of styles/<family>.json for one style and mode."""
+    return style_block(family, variant, mode, "lookandfeel")
 
 
 def apply_visuals(name, s):
@@ -319,6 +324,17 @@ def apply_visuals(name, s):
         script.append(f'pic=$(ls -S {pictures}/* 2>/dev/null | head -n1); '
                       f'[ -n "$pic" ] && plasma-apply-wallpaperimage "$pic"')
     decoration = lookandfeel.get("kwinrc/org.kde.kdecoration2", {})
+    # The Alt+Tab switcher (T58) is KWin's kwinrc [TabBox] LayoutName. The style
+    # applier writes it, but over ssh its first step (plasma-apply-lookandfeel)
+    # fails and stops the plan, so this tool writes the style's apply.tabbox
+    # itself - as it does for the decoration's theme name below.
+    tabbox = style_block(s["family"], s["variant"], s["mode"], "apply").get("tabbox", {})
+    if tabbox.get("layout"):
+        script.append(f"kwriteconfig6 --file kwinrc --group TabBox --key LayoutName "
+                      f"{shlex.quote(tabbox['layout'])}")
+    if "showDesktop" in tabbox:
+        script.append(f"kwriteconfig6 --file kwinrc --group TabBox --key ShowDesktopMode "
+                      f"{'1' if tabbox['showDesktop'] else '0'}")
     if "theme" in decoration:
         script.append(f"kwriteconfig6 --file kwinrc --group org.kde.kdecoration2 --key theme "
                       f"{shlex.quote(decoration['theme'])}")
@@ -1433,15 +1449,21 @@ def grid_view(q, scr):
     time.sleep(1.5)
 
 
-def window_switcher(q, scr):
-    """Alt+Tab: the switcher with window thumbnails, while Alt is held."""
+def alt_tab(q, scr):
+    """Alt+Tab: the style's own switcher, with window thumbnails while Alt is
+    held (T58). Two windows, so the list has something to choose between
+    (a second Dolphin window opens at once, where Konsole can still be
+    starting when the keys are sent), and the Alt is let go after the shot
+    (`AFTER["keys"]`)."""
     close_shutdown_dialog(q)
     open_dolphin()
+    ssh(VM["name"], "(setsid dolphin --new-window /usr/share >/dev/null 2>&1 &)", check=False)
+    time.sleep(5)
     q.hold("alt", down=True)
     time.sleep(0.2)
     q.key("tab")
     AFTER["keys"] = ["alt"]
-    time.sleep(1.2)
+    time.sleep(1.5)
 
 
 def style_welcome(q, scr):
@@ -1508,7 +1530,8 @@ SCENES = {
     "clock": clock,
     "task-view": task_view,
     "grid-view": grid_view,
-    "window-switcher": window_switcher,
+    "window-switcher": alt_tab,
+    "alt-tab": alt_tab,
     "explorer": explorer,
     "explorer-max": explorer_max,
     "explorer-menu": explorer_menu,
