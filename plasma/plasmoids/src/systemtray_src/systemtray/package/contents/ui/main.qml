@@ -33,6 +33,8 @@ ContainmentItem {
     readonly property alias tasksGrid: tasksGrid
     readonly property alias activeModel: activeModel
     readonly property alias systemTrayState: systemTrayState
+    // XP's light strip starts under the middle of the arrow (the panel's XpTray.qml)
+    readonly property alias expanderArrow: expander
     readonly property alias itemSize: tasksGrid.itemSize
     readonly property alias visibleLayout: tasksGrid
     readonly property alias hiddenLayout: expandedRepresentation.hiddenLayout
