@@ -313,7 +313,12 @@ ContainmentItem {
                 iconSize: tasksGrid.itemSize
                 visible: root.inlineHiddenArea ? hiddenCheckModel.count > 0 : root.hiddenLayout.itemCount > 0 || root.inlineExpanded
                 inlineMode: root.inlineHiddenArea
-                expanded: root.inlineHiddenArea ? root.inlineExpanded : systemTrayState.expanded
+                // T63: the tray's one popup also hosts a clicked applet's own
+                // flyout (the volume's, the network's). Windows' arrow turns
+                // only for the hidden icons' flyout, so it follows the hidden
+                // layout, not every expansion of the tray's popup.
+                expanded: root.inlineHiddenArea ? root.inlineExpanded
+                         : (systemTrayState.expanded && expandedRepresentation.hiddenLayout.visible)
                 onActivated: root.toggleHiddenArea()
             }
             GridView {
