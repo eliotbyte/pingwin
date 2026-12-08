@@ -45,8 +45,20 @@
   a popup is never wider than the window that holds it, so the window takes
   `menu.implicitWidth/implicitHeight` (correct only after the popup is open), and `fit()`
   resizes and re-places it - a plasma dialog moves by `x`/`y` after mapping, a plain Wayland
-  window does not. Keys are the open end: Esc and shortcuts in that window reached nothing
-  (report of T62).
+  window does not.
+- **The menu inside that window must be `popupType: Popup.Item` (T62 round 2)**: with the
+  default `Popup.Window` the menu is a window of its own, Wayland gives a popup window no
+  keyboard, and Esc, the arrows and Enter reached nothing (`Keys`, `Shortcut` and
+  `forceActiveFocus` on the dialog's mainItem all failed). As an item it holds the window's
+  focus and Qt Quick Controls walks its rows: Up/Down, Enter, Right/Left, Esc (the submenu
+  first, the menu after). Set `menu.currentIndex = -1` after opening, or the menu comes up
+  with the last opening's row lit.
+- **A submenu is still a popup window, and the compositor cuts it**: Qt puts a cascading
+  submenu's top at its row's top and KWin slides it up only to the work area, so near the
+  bottom edge the rows below the edge are lost (the "New" menu of T62 round 2). `margins` and
+  a `y` set in `onAboutToShow` change nothing - `QQuickMenuPositioner::reposition()` sets the
+  position and the size is the compositor's.
+
 
 ## The desktop's own icons (T52)
 
