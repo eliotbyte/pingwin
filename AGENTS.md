@@ -1641,3 +1641,44 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   disk itself can be read without root: `qemu-img convert -O raw` (short qcow2 read) and
   `sfdisk`/`7z l` for the partitions; `qemu-storage-daemon`'s fuse export is refused here
   ("fusermount3: failed to open ... Permission denied").
+## Window animations (T50)
+
+- Window animations are one KWin **scripted effect of our own**,
+  `plasma/kwin/effects/aeroshell-windowanim` (KPackage "KWin/Effect",
+  `X-Plasma-API: javascript`), installed to `share/kwin/effects`. `styles/*.json` turn it on
+  and name the style in `apply.effects.config` -> `kwinrc [Effect-aeroshell-windowanim]
+  Style=xp|7|10|11`; KWin's own `squash`, `squashaero`, `scale`, `maximize`, `fade` and
+  `aeroglide` are turned off, so exactly one thing animates a window. The durations and
+  curves per style are the table at the top of `contents/code/main.js`.
+- A **new effect package needs no KWin restart**: `org.kde.kwin.Effects.listOfEffects`
+  rescans the folder and `loadEffect` loads it, so `aeroshell-style apply` makes a fresh
+  install work at once. Unload and load again after changing `main.js` (`unloadEffect` +
+  `loadEffect`); KWin keeps the first copy otherwise.
+- **`effect.readConfig()` returns nothing without `contents/config/main.xml`**: KWin builds
+  the config object only for a package with the KConfigXT schema. With the schema an unset
+  key reads the *schema's* default and not the JS one - that is why the duration entries
+  default to `-1` ("the style's own number") and `Style` to an empty string. `html`/JSON
+  typos there fail silently: the effect then animates with KWin's default style.
+- **`animationTime()` is read when an animation starts**, not when the effect loads, so
+  KWin's animation speed (`kwinrc [KDE] AnimationDurationFactor`, System Settings ->
+  General Behaviour -> Animation speed) scales the numbers and 0 makes them instant - that
+  is the stand-in for Windows' "Animation effects" switch. `0` also has to reach the effect:
+  a duration cached at load only changes after the effect is reloaded.
+- Frames on the stand: `tools/vm/winanim.py` (host) and `tools/vm/winanim_guest.py` (in the
+  guest). **ScreenShot2 is at `/org/kde/KWin/ScreenShot2`, not `/KWin`** (the note above the
+  VMs section names the interface only); `CaptureActiveScreen({}, fd, signature="a{sv}h")`
+  from python-dbus. One frame is one **process** - a loop of 50 requests from one process,
+  each on a fresh connection, returned 50 copies of one picture. The child processes are
+  deliberately plain (no PIL: raw RGBA out, the host makes the PNG): a dozen PIL-importing
+  children on 4 vCPUs start late and their frames land out of order.
+- KWin's scripting API reaches `w.minimized = true/false` and `w.setMaximize(v, h)` (how the
+  tool triggers an action) but **not a window's geometry**, so the frames use Dolphin's own
+  remembered size. A program needs 50-600 ms to put its window up and it differs from run to
+  run: `open` is filmed densely from moment 0 and the still frames are dropped afterwards.
+- The host's **amdgpu loses the GL context under the guest** ("The CS has cancelled because
+  the context is lost. This context is guilty of a hard recovery") and QEMU core-dumps
+  during `aeroshell-style apply` - twice in a row on 08.12, before the T50 effect existed
+  too. `VM_GL=0 tools/vm/run.sh NAME --headless` gets a pass through: KWin then composites
+  with llvmpipe (27 fps, animations still exact) and ScreenShot2 works the same. On that
+  renderer `panelcheck.py` reports the 7/10/11 strips as CHANGED (the glass over a wallpaper
+  drawn by llvmpipe) and XP at 0.00 %.
