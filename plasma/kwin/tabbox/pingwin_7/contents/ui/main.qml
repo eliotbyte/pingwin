@@ -170,9 +170,9 @@ KWin.TabBoxSwitcher {
                             anchors.fill: parent
                             anchors.margins: 4
                             radius: 4
-                            color: tabBox.currentIndex === cell.rowIndex ? "#66cfe2f7" : "transparent"
+                            color: tabBox.currentIndex === cell.rowIndex ? "#905aa5e8" : "transparent"
                             border.width: tabBox.currentIndex === cell.rowIndex ? 2 : 0
-                            border.color: "#ffffffff"
+                            border.color: "#3c7fb1"
                         }
 
                         Item {
@@ -226,7 +226,7 @@ KWin.TabBoxSwitcher {
                         radius: 4
                         color: tabBox.current === dialog.itemCount - 1 ? "#66ffffff" : "transparent"
                         border.width: tabBox.current === dialog.itemCount - 1 ? 2 : 0
-                        border.color: "#ffffffff"
+                        border.color: "#3c7fb1"
                     }
 
                     Item {
