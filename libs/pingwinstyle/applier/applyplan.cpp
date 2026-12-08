@@ -241,8 +241,19 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     // it does so through Plasma's look-and-feel manager, which silently skips
     // files it does not know; writing them here keeps a style change working
     // even when that step does nothing (no session, an older Plasma).
-    const QString icons = apply.value(u"icons").toString();
+    QString icons = apply.value(u"icons").toString();
     if (!icons.isEmpty()) {
+        // A style's icon theme may be a package that is not installed: Windows
+        // 10's pictures are Microsoft's, so they are built on the machine and
+        // installed only when someone has built them. Then the style says
+        // Win10 and there is no such theme, and writing the name leaves the
+        // desktop without icons at all - so fall back to Breeze, the theme
+        // Plasma itself names, rather than to nothing.
+        if (QStandardPaths::locate(QStandardPaths::GenericDataLocation, u"icons/%1"_s.arg(icons),
+                                   QStandardPaths::LocateDirectory).isEmpty()) {
+            plan.warnings << u"the icon theme '%1' is not installed; Breeze icons are used"_s.arg(icons);
+            icons = u"breeze"_s;
+        }
         plan.actions << write(u"kdeglobals"_s, u"Icons"_s, u"Theme"_s, icons);
     }
     const QString widgetStyle = apply.value(u"widgetStyle").toString();

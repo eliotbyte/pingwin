@@ -132,7 +132,7 @@
                 "ElectricBorderCornerRatio": 0.25
             }
         },
-        "icons": "breeze",
+        "icons": "Win10",
         "widgetStyle": "pingwin",
         "cursor": { "theme": "aero-drop", "size": 32 },
         "fonts": {
@@ -408,7 +408,7 @@
                             "name": "Win10"
                         },
                         "kdeglobals/Icons": {
-                            "Theme": "breeze"
+                            "Theme": "Win10"
                         },
                         "kcminputrc/Mouse": {
                             "cursorTheme": "aero-drop"
@@ -434,7 +434,7 @@
                             "name": "Win10Dark"
                         },
                         "kdeglobals/Icons": {
-                            "Theme": "breeze"
+                            "Theme": "Win10"
                         },
                         "kcminputrc/Mouse": {
                             "cursorTheme": "aero-drop"

@@ -98,6 +98,11 @@ private Q_SLOTS:
         for (const auto &name : {u"XPLuna"_s, u"Seven"_s, u"Ten"_s, u"Eleven"_s}) {
             QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/wallpapers/" + name);
         }
+        // The icon themes the styles name, as far as the applier looks for them
+        // (T73): a style whose icon theme is not installed falls back to Breeze.
+        for (const auto &name : {u"XPLuna"_s, u"Win10"_s}) {
+            QDir().mkpath(QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/icons/" + name);
+        }
         QFile appletsrc(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/plasma-test-appletsrc"_s);
         QVERIFY(appletsrc.open(QIODevice::WriteOnly));
         appletsrc.write("[Containments][1]\nplugin=io.gitgud.wackyideas.desktopcontainment\n\n"
@@ -540,6 +545,29 @@ private Q_SLOTS:
                 QVERIFY2(quiet == first, qPrintable(family));
             }
         }
+    }
+
+    void iconThemeFallback()
+    {
+        // T73: Windows 10's pictures are Microsoft's and are built on the
+        // machine, so a style may name an icon theme that is not installed.
+        // Writing that name would leave the desktop with no icons at all;
+        // the applier falls back to Breeze and says so.
+        const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
+        const QString theme = data + u"/icons/Win10"_s;
+        const QString hidden = data + u"/icons/Win10-absent"_s;
+        QVERIFY(QDir(theme).exists());
+        QVERIFY(QDir().rename(theme, hidden));
+
+        const ApplyPlan missing = buildApplyPlan(u"10"_s, u"default"_s, u"light"_s,
+                                                 m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s));
+        QCOMPARE(findWrite(missing, u"kdeglobals"_s, u"Icons"_s, u"Theme"_s)->value, u"breeze"_s);
+        QVERIFY2(!missing.warnings.filter(u"Win10"_s).isEmpty(), qPrintable(missing.warnings.join(u", "_s)));
+
+        QVERIFY(QDir().rename(hidden, theme));
+        const ApplyPlan installed = buildApplyPlan(u"10"_s, u"default"_s, u"light"_s,
+                                                   m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s));
+        QCOMPARE(findWrite(installed, u"kdeglobals"_s, u"Icons"_s, u"Theme"_s)->value, u"Win10"_s);
     }
 
     void planDesktopIcons()

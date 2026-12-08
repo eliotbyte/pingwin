@@ -133,6 +133,22 @@ base() {
     fi
 }
 
+# Windows 10's icons (T73) are Microsoft's artwork: they are built from the
+# pack on the host by tools/icons/build_win10_theme.py into a folder the
+# repository ignores, so the tree carries the generator and the name table,
+# never the pictures. Install that folder when it is there; without it the 10
+# style names an icon theme that is not installed, and the applier writes
+# Breeze instead (with a warning) - no picture and no error either way.
+win10_icons() {
+    if [[ -d $WORK/ours-src/icons-build/Win10 ]]; then
+        sudo mkdir -p /usr/share/icons/Win10
+        sudo rsync -a --delete "$WORK/ours-src/icons-build/Win10/" /usr/share/icons/Win10/
+        sudo gtk-update-icon-cache -f -t /usr/share/icons/Win10 >/dev/null 2>&1 || true
+    else
+        sudo rm -rf /usr/share/icons/Win10
+    fi
+}
+
 # Plasma 6.8: this repository is the whole AeroThemePlasma tree, so build and
 # install all of it, tests included. Incremental: a second run rebuilds only
 # what changed.
@@ -146,6 +162,7 @@ full_tree() {
         sudo cmake --install "$build" >> "$WORK/full.log" 2>&1 ||
         { tail -40 "$WORK/full.log"; exit 1; }
     grep -E "tests passed|Failed" "$WORK/full.log" || true
+    win10_icons
     rm -rf "$HOME/.local/share/aurorae/themes/XPLuna" "$HOME/.local/share/aurorae/themes/XPLuna-Dark"
     rm -rf "$HOME/.local/share/aurorae/themes/Win10" "$HOME/.local/share/aurorae/themes/Win11"
     sudo fc-cache -f >/dev/null 2>&1 || true
@@ -195,6 +212,7 @@ EOF
         sudo cmake --install "$WORK/ours/build" >> "$WORK/ours.log" 2>&1 ||
         { tail -30 "$WORK/ours.log"; exit 1; }
     grep -E "tests passed|Failed" "$WORK/ours.log" || true
+    win10_icons
 
     # The clock widget is only QML and data: copy ours over upstream's. A copy
     # in the home folder would shadow it.

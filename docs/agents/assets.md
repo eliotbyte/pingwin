@@ -1,5 +1,16 @@
 # Icons, cursors, window frames
 
+## Windows 10 icons (T73)
+
+- `plasma/icons/XPLuna`'s XP packs are not the only icon set: `styles/10.json` names `Win10`,
+  built by `tools/icons/build_win10_theme.py` from the B00merang pack in `research/icon-packs/`
+  into the git-ignored `icons-build/Win10` (`--check`: real files, no symlinks). Microsoft's
+  artwork, so only the generator and `tools/icons/win10-mapping.json` are committed;
+  `setup-atp.sh ours` installs the folder to `/usr/share/icons/Win10` when it is there.
+- A style's icon theme that is not installed falls back to `breeze` in `applyplan.cpp` step 2b
+  (with a warning), because writing the name alone leaves the desktop without icons. The
+  test creates `icons/XPLuna` and `icons/Win10` under `XDG_DATA_HOME` (test mode) for that.
+
 ## XP style assets (icons, cursors, window frame)
 
 - `plasma/icons/XPLuna` (261 names, 16-256 px) is generated from the two community HD icon
