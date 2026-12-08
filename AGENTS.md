@@ -1771,24 +1771,31 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
 
 ## XP's frame outline (T55)
 
-- XP's minimize is **not** a shrinking window but its frame drawn as an outline and collapsed
+- XP's minimize is **not** a shrinking window but its title bar drawn as an outline and collapsed
   into the taskbar button (`DrawAnimatedRects`). A scripted effect cannot draw it: the JS API
   has no painter and no timer. The effect is a small C++ plugin of ours,
   `plasma/kwin/effects/aeroshell-xp-outline` (a KWin `Effect`, built with
-  `kcoreaddons_add_plugin(... INSTALL_NAMESPACE "kwin/effects/plugins")`), and it paints with
-  KWin's own `Outline`, `Workspace::self()->outline()` - the rounded frame of the window
-  switcher. `styles/xp.json` enables it; the other styles disable it in their `disable` list.
-- **`Outline::hide()` is one-way.** `OutlineVisual::hide()` hides the QML window and calls
-  `destroy()` on it, while `OutlineVisual::show()` builds the QML object only once
-  (`if (!m_qmlComponent)`): after the first `hide()` the outline never appears again for the
-  rest of the session, and `isActive()` still answers true. So show it **once** (at effect load)
-  and never hide it: the effect animates `Outline::setGeometry()` itself (a `QVariantAnimation`
-  of 60 steps a second) and empties the geometry at the end, which takes the frame off screen.
-  `show()`/`hide()` in one script execution happens to look fine (the destroy is deferred), which
-  is why a hand test with `workspace.showOutline()` twice "works".
-- **The first `show()` builds a GL context and a QML scene**, and on this stand's virgl that
-  takes ~400 ms: a first outline started by a minimize missed most of its 200 ms animation.
-  Show it 2 s into the session at a 1x1 rectangle and empty the geometry again.
+  `kcoreaddons_add_plugin(... INSTALL_NAMESPACE "kwin/effects/plugins")`); `styles/xp.json`
+  enables it, the other styles disable it in their `disable` list.
+- **The effect paints the outline itself, in `paintScreen`** - four thin strips with
+  `GLVertexBuffer` + `ShaderBinder`, exactly as KWin's own "show paint" effect does: call
+  `effects->paintScreen(...)` first, then map the rectangle with
+  `viewport.mapToDeviceCoordinatesAligned(rect)` and subtract `viewport.renderOffset()`.
+  `addRepaint(rect)` of the old and the new outline (not `addRepaintFull()`) keeps the
+  compositor at the animation's own rate. `Rect()` as the outline means "draw nothing".
+- **KWin's own `Workspace::outline()` is not usable for this** (T55 round 1 did and was sent
+  back): it is a QML window of KWin's (`kwin/outline/plasma/outline.qml`, a `QuickWindow` whose
+  content follows `Outline::setGeometry`). Driven at 60 geometry changes a second it does not
+  follow them on this stand: the contour lagged, drifted to the screen's top-left corner and
+  never reached the taskbar button, and its `Outline::hide()` is one-way anyway (it `destroy()`s
+  the QML window while `show()` builds it only once, so a hidden outline is gone for the
+  session). Its frame is the Plasma theme's `widgets/translucentbackground` too - a soft white
+  rounded frame, not XP's 3 px dark line. Paint it yourself.
+- **Frames of a 200 ms outline**: a dozen `ScreenShot2` children at once (winanim.py's own grid)
+  starve the stand's compositor, and a whole take then holds only the first third of the
+  animation - the end of the flight is never in the frames, which reads as "the contour does not
+  reach the button". `winanim.py --times` takes a lighter grid, and the sheets of T55 were made
+  from **one capture per take** (each moment its own run, the frame keeps its own ms).
 - **A C++ effect's metadata must live in the plugin only.** Installing a copy of `metadata.json`
   to `share/kwin/effects/<id>/` makes KWin read it as a KPackage of type "KWin/Effect", warns
   "KPackageStructure … does not match requested format" and **never runs the effect** (it still
@@ -1802,10 +1809,9 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   user bus without `org.kde.KWin`** for a while; `sudo reboot` in the guest is the quick,
   reliable way). `cmake --install` will not relink a plugin from a JSON-only change: `touch` the
   sources of the plugin.
-- The outline is drawn from the Plasma theme's `widgets/translucentbackground`, so on the stand
-  it is a soft rounded white frame, not XP's thin plain border. Restore reuses it: the window
-  stays invisible (`Effect.Opacity` with `InExpo`, the `outline: true` entry of
-  `aeroshell-windowanim`'s "xp" numbers) until the frame has reached it.
+- The window itself is not animated: on minimize it is gone at once, on restore the style's
+  scripted effect keeps it invisible (`Effect.Opacity` with `InExpo`, the `outline: true` entry
+  of `aeroshell-windowanim`'s "xp" numbers) until the outline has reached its frame.
 - **Style 7's window animation is split**: `styles/7.json` enables the scripted
   `aeroshell-windowanim` with `Style=7`, but only its `maximize` numbers are set; minimize,
   restore, open and close stay `null` so `squashaero` and `aeroglide` keep animating them (T50
