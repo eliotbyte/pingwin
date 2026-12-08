@@ -178,10 +178,18 @@
                 "dialogparent",
                 "fadingpopups",
                 "windowaperture",
-                "aeroshell-xp-outline"
+                "aeroshell-xp-outline",
+                "aeroshell-snapassist"
             ],
             "config": {
                 "aeroshell-windowanim": { "Style": "7" }
+            }
+        },
+        "kwinrc": {
+            "Windows": {
+                "ElectricBorderTiling": true,
+                "ElectricBorderMaximize": true,
+                "ElectricBorderCornerRatio": 0.25
             }
         }
     },

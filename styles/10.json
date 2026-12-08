@@ -97,7 +97,8 @@
         },
         "effects": {
             "enable": [
-                "aeroshell-windowanim"
+                "aeroshell-windowanim",
+                "aeroshell-snapassist"
             ],
             "disable": [
                 "squash",
@@ -108,12 +109,23 @@
                 "slide",
                 "windowaperture",
                 "aeroglide",
-                "aeroshell-xp-outline"
+                "aeroshell-xp-outline",
+                "libkwin_effect_smodsnap"
             ],
             "config": {
                 "aeroshell-windowanim": {
                     "Style": "10"
+                },
+                "aeroshell-snapassist": {
+                    "Style": "10"
                 }
+            }
+        },
+        "kwinrc": {
+            "Windows": {
+                "ElectricBorderTiling": true,
+                "ElectricBorderMaximize": true,
+                "ElectricBorderCornerRatio": 0.25
             }
         },
         "icons": "breeze",
