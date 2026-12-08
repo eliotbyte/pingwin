@@ -3,6 +3,12 @@
     screen, large live window thumbnails with their icon and title above each,
     and the selected one framed in a rounded frame of the accent colour.
 
+    The panel's size is computed from the number of windows KWin hands over,
+    and the cells are laid out by a Flow of one fixed size each, so a row holds
+    exactly the cells the panel was sized for (a GridView sized by a formula of
+    its own once wrapped one window too early and left the last thumbnail
+    outside the panel).
+
     SPDX-License-Identifier: GPL-2.0-or-later
 */
 import QtQuick
@@ -14,7 +20,9 @@ import org.aeroshell.style
 KWin.TabBoxSwitcher {
     id: tabBox
 
-    currentIndex: dialog.currentIndex
+    // The number of windows: KWin fills the model before it shows the box.
+    readonly property int windowCount: tabBox.model ? tabBox.model.rowCount() : 0
+    readonly property color accent: Style.accent.valid ? Style.accent : "#4cc2ff"
 
     PlasmaCore.Dialog {
         id: dialog
@@ -23,103 +31,91 @@ KWin.TabBoxSwitcher {
         backgroundHints: PlasmaCore.Types.NoBackground
         flags: Qt.BypassWindowManagerHint | Qt.WindowStaysOnTopHint | Qt.Popup
 
-        readonly property int padding: 24
-        readonly property int gap: 24
-        readonly property int thumbnailWidth: 220
-        readonly property int thumbnailHeight: 124
-        // The number of windows comes from the model, not from the GridView:
-        // when the box opens the view has not made its delegates yet, and a
-        // layout built on that count stays one cell wide.
-        readonly property int windowCount: Math.max(thumbnails.count,
-            tabBox.model ? tabBox.model.rowCount() : 0)
-        readonly property int columns: Math.max(1, Math.min(windowCount,
-            Math.floor((tabBox.screenGeometry.width * 0.86 - padding * 2 + gap) / (thumbnailWidth + gap))))
-        readonly property int rows: Math.ceil(Math.max(1, windowCount) / columns)
-        readonly property color accent: Style.accent.valid ? Style.accent : "#4cc2ff"
-        readonly property alias currentIndex: thumbnails.currentIndex
+        readonly property int padding: 20
+        readonly property int gap: 20
+        readonly property int titleHeight: 24
+        readonly property int thumbnailWidth: 236
+        readonly property int thumbnailHeight: 132
+        readonly property int cellWidth: thumbnailWidth
+        readonly property int cellHeight: titleHeight + thumbnailHeight
+        readonly property int columns: Math.max(1, Math.min(Math.max(1, tabBox.windowCount),
+            Math.floor((tabBox.screenGeometry.width * 0.86 - padding * 2 + gap) / (cellWidth + gap))))
+        readonly property int rows: Math.ceil(Math.max(1, tabBox.windowCount) / columns)
 
         x: tabBox.screenGeometry.x + Math.round((tabBox.screenGeometry.width - width) / 2)
         y: tabBox.screenGeometry.y + Math.round((tabBox.screenGeometry.height - height) / 2)
 
-        // A PlasmaCore.Dialog takes its size when it is shown and does not
-        // follow a mainItem whose size changes after that (the number of
-        // windows is known a moment later); the size is therefore given here.
-        width: padding * 2 + columns * thumbnailWidth + (columns - 1) * gap
-        height: padding * 2 + rows * (titleHeight + thumbnailHeight + 8)
-        readonly property int titleHeight: 22
+        width: padding * 2 + columns * cellWidth + (columns - 1) * gap
+        height: padding * 2 + rows * cellHeight + (rows - 1) * gap
 
         mainItem: FocusScope {
             id: dialogMainItem
             focus: true
 
-            readonly property int titleHeight: 22
+            width: dialog.width
+            height: dialog.height
 
-            width: dialog.padding * 2 + gridArea.width
-            height: dialog.padding * 2 + gridArea.height
+            // A soft shadow under the sheet, so it stands off a bright window
+            // behind it.
+            Rectangle {
+                anchors.fill: parent
+                anchors.margins: -6
+                anchors.topMargin: -2
+                radius: 16
+                color: "#4d000000"
+            }
 
-            // Windows 11 gathers the switcher on a rounded sheet instead of
+            // Windows 11 gathers the switcher on one rounded sheet instead of
             // dimming the whole screen.
             Rectangle {
                 anchors.fill: parent
-                radius: 8
-                color: "#fa202020"
+                radius: 12
+                color: "#f21f1f1f"
                 border.width: 1
                 border.color: "#1affffff"
             }
 
-            Item {
-                id: gridArea
+            Flow {
+                id: grid
                 x: dialog.padding
                 y: dialog.padding
-                width: dialog.columns * dialog.thumbnailWidth + (dialog.columns - 1) * dialog.gap
-                height: dialog.rows * (dialogMainItem.titleHeight + dialog.thumbnailHeight + 8)
+                width: dialog.columns * dialog.cellWidth + (dialog.columns - 1) * dialog.gap
+                height: dialog.rows * dialog.cellHeight + (dialog.rows - 1) * dialog.gap
+                spacing: dialog.gap
 
-                GridView {
-                    id: thumbnails
-                    anchors.fill: parent
-                    cellWidth: (gridArea.width + dialog.gap) / dialog.columns
-                    cellHeight: dialogMainItem.titleHeight + dialog.thumbnailHeight + 8
-                    flow: GridView.LeftToRight
-                    interactive: false
-                    keyNavigationWraps: true
-                    currentIndex: tabBox.currentIndex
+                Repeater {
                     model: tabBox.model
 
                     delegate: Item {
                         id: cell
-                        width: thumbnails.cellWidth
-                        height: thumbnails.cellHeight
+                        width: dialog.cellWidth
+                        height: dialog.cellHeight
 
-                        property string captionText: model.caption
-                        property var iconRole: model.icon
-                        property var windowIdRole: model.windowId
-                        property int rowIndex: index
+                        readonly property bool selected: index === tabBox.currentIndex
 
-                        Item {
+                        Row {
                             id: titleRow
                             x: 0
                             y: 0
-                            width: dialog.thumbnailWidth
-                            height: dialogMainItem.titleHeight
+                            width: cell.width
+                            height: dialog.titleHeight
+                            spacing: 8
 
                             Kirigami.Icon {
-                                id: titleIcon
-                                x: 0
                                 y: Math.round((titleRow.height - height) / 2)
-                                width: 16
-                                height: 16
-                                source: cell.iconRole
+                                width: 18
+                                height: 18
+                                source: model.icon
                             }
 
                             Text {
-                                x: titleIcon.width + 8
-                                width: titleRow.width - x
+                                width: titleRow.width - titleRow.spacing - 18
                                 height: titleRow.height
-                                text: cell.captionText
+                                text: model.caption
                                 verticalAlignment: Text.AlignVCenter
                                 elide: Text.ElideRight
-                                color: "white"
-                                font.pixelSize: 13
+                                color: cell.selected ? "#ffffff" : "#e0ffffff"
+                                font.pixelSize: 14
                             }
                         }
 
@@ -128,18 +124,18 @@ KWin.TabBoxSwitcher {
                         Rectangle {
                             id: frame
                             x: 0
-                            y: titleRow.height
+                            y: dialog.titleHeight
                             width: dialog.thumbnailWidth
                             height: dialog.thumbnailHeight
-                            radius: 6
+                            radius: 8
                             color: "transparent"
-                            border.width: thumbnails.currentIndex === cell.rowIndex ? 2 : 1
-                            border.color: thumbnails.currentIndex === cell.rowIndex ? dialog.accent : "#26ffffff"
+                            border.width: cell.selected ? 2 : 1
+                            border.color: cell.selected ? tabBox.accent : "#26ffffff"
 
                             KWin.WindowThumbnail {
                                 anchors.fill: parent
-                                anchors.margins: 2
-                                wId: cell.windowIdRole
+                                anchors.margins: cell.selected ? 4 : 2
+                                wId: model.windowId
                             }
                         }
 
@@ -147,44 +143,29 @@ KWin.TabBoxSwitcher {
                             anchors.fill: parent
                             hoverEnabled: true
                             onClicked: {
-                                if (thumbnails.currentIndex === cell.rowIndex) {
-                                    tabBox.model.activate(cell.rowIndex);
+                                if (cell.selected) {
+                                    tabBox.model.activate(index);
                                 } else {
-                                    thumbnails.currentIndex = cell.rowIndex;
+                                    tabBox.currentIndex = index;
                                 }
                             }
-                        }
-                    }
-
-                    onCurrentIndexChanged: {
-                        if (tabBox.currentIndex !== currentIndex) {
-                            tabBox.currentIndex = currentIndex;
                         }
                     }
                 }
             }
 
             Keys.onPressed: event => {
-                if (event.key === Qt.Key_Left) {
-                    thumbnails.moveCurrentIndexLeft();
-                } else if (event.key === Qt.Key_Right) {
-                    thumbnails.moveCurrentIndexRight();
-                } else if (event.key === Qt.Key_Up) {
-                    thumbnails.moveCurrentIndexUp();
-                } else if (event.key === Qt.Key_Down) {
-                    thumbnails.moveCurrentIndexDown();
+                const last = Math.max(0, tabBox.windowCount - 1);
+                let next = tabBox.currentIndex;
+                if (event.key === Qt.Key_Left || event.key === Qt.Key_Up) {
+                    next = next > 0 ? next - 1 : last;
+                } else if (event.key === Qt.Key_Right || event.key === Qt.Key_Down) {
+                    next = next < last ? next + 1 : 0;
                 } else {
                     return;
                 }
+                tabBox.currentIndex = next;
                 event.accepted = true;
-            }
-        }
-
-        onVisibleChanged: {
-            if (visible) {
-                console.info("T58 11 count", windowCount, "grid", thumbnails.count,
-                             "rowCount", tabBox.model ? tabBox.model.rowCount() : -1,
-                             "columns", columns, "width", width);
             }
         }
 

@@ -39,8 +39,8 @@ KWin.TabBoxSwitcher {
 
         readonly property int padding: 12
         readonly property int gap: 6
-        readonly property int thumbnailWidth: 144
-        readonly property int thumbnailHeight: 81
+        readonly property int thumbnailWidth: 176
+        readonly property int thumbnailHeight: 99
         readonly property int cellWidth: thumbnailWidth + 8
         readonly property int cellHeight: thumbnailHeight + 8
         readonly property int windowCount: windows.count > 0 ? windows.count
@@ -93,10 +93,10 @@ KWin.TabBoxSwitcher {
                 border.width: 1
                 border.color: "#c8ffffff"
                 gradient: Gradient {
-                    GradientStop { position: 0.0; color: "#eef6fdff" }
-                    GradientStop { position: 0.45; color: "#e3eaf5fa" }
-                    GradientStop { position: 0.55; color: "#ddd6e6f5" }
-                    GradientStop { position: 1.0; color: "#e3bfd4ec" }
+                    GradientStop { position: 0.0; color: "#fafcfeff" }
+                    GradientStop { position: 0.45; color: "#f4f0f7fe" }
+                    GradientStop { position: 0.55; color: "#f2e6eef9" }
+                    GradientStop { position: 1.0; color: "#f4d8e7f6" }
                 }
 
                 Rectangle {
@@ -117,7 +117,7 @@ KWin.TabBoxSwitcher {
                 horizontalAlignment: Text.AlignHCenter
                 elide: Text.ElideRight
                 color: "#0b1a2b"
-                font.pixelSize: 15
+                font.pixelSize: 16
                 text: tabBox.current === dialog.itemCount - 1
                         ? i18nd("aeroshell-tabbox", "Desktop")
                         : (dialogMainItem.windowCaptions[tabBox.currentIndex] || "")
@@ -149,9 +149,9 @@ KWin.TabBoxSwitcher {
                             anchors.fill: parent
                             anchors.margins: 4
                             radius: 4
-                            color: tabBox.currentIndex === cell.rowIndex ? "#4dffffff" : "transparent"
-                            border.width: tabBox.currentIndex === cell.rowIndex ? 1 : 0
-                            border.color: "#f8ffffff"
+                            color: tabBox.currentIndex === cell.rowIndex ? "#66ffffff" : "transparent"
+                            border.width: tabBox.currentIndex === cell.rowIndex ? 2 : 0
+                            border.color: "#ffffffff"
                         }
 
                         Item {
@@ -207,9 +207,9 @@ KWin.TabBoxSwitcher {
                         anchors.fill: parent
                         anchors.margins: 4
                         radius: 4
-                        color: tabBox.current === dialog.itemCount - 1 ? "#4dffffff" : "transparent"
-                        border.width: tabBox.current === dialog.itemCount - 1 ? 1 : 0
-                        border.color: "#f8ffffff"
+                        color: tabBox.current === dialog.itemCount - 1 ? "#66ffffff" : "transparent"
+                        border.width: tabBox.current === dialog.itemCount - 1 ? 2 : 0
+                        border.color: "#ffffffff"
                     }
 
                     Item {
