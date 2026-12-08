@@ -15,4 +15,8 @@ install(FILES autostart/aerothemeplasma-shortcuts.desktop DESTINATION ${KDE_INST
 # D-Bus service file that starts the shutdown window when it is not running.
 install(FILES ${CMAKE_SOURCE_DIR}/misc/kwin/aeroshell-alt-f4.js
         DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/kwin)
+# Windows' window keys (T53): Win+M / Win+Shift+M, Win+Home, Win+Up / Win+Down,
+# Win+Ctrl+D / Win+Ctrl+F4. The client loads this one at every start as well.
+install(FILES ${CMAKE_SOURCE_DIR}/misc/kwin/aeroshell-windows-keys.js
+        DESTINATION ${KDE_INSTALL_DATADIR}/aeroshell/kwin)
 install(FILES org.aeroshell.Shutdown.service DESTINATION ${KDE_INSTALL_DATADIR}/dbus-1/services)
