@@ -428,6 +428,30 @@ PlasmoidItem {
     Item {
         anchors.fill: parent
 
+        // Win+T (T53) leaves the keyboard on the task buttons. The delegate
+        // that has the focus opens its window itself (Task.qml, on Enter and
+        // Space) and lets the arrows through, so they are moved here: the
+        // arrows walk the buttons, Escape gives the keyboard back.
+        Keys.onLeftPressed: (event) => {
+            tasks.moveTaskButtonFocus(-1);
+            event.accepted = true;
+        }
+        Keys.onRightPressed: (event) => {
+            tasks.moveTaskButtonFocus(1);
+            event.accepted = true;
+        }
+        Keys.onEscapePressed: (event) => {
+            tasks.leaveTaskButtons();
+            event.accepted = true;
+        }
+        // The button's own delegate opens its window on Enter and Space (Task.qml);
+        // this is the same for a press the delegate did not take.
+        Keys.onReturnPressed: (event) => {
+            tasks.activateTaskAtIndex(taskList.currentIndex);
+            event.accepted = true;
+        }
+        Keys.onEnterPressed: (event) => Keys.returnPressed(event)
+
         TaskManager.VirtualDesktopInfo {
             id: virtualDesktopInfo
         }
@@ -594,6 +618,42 @@ PlasmoidItem {
         if (task) {
             task.leftTapHandler.leftClick();
         }
+    }
+
+    // Win+T (T53): the keyboard goes to the first task button. The arrows walk
+    // the buttons (the list's own key navigation), Enter opens the one that has
+    // the focus, Escape gives the keyboard back to the window.
+    function focusTaskButtons() {
+        if (taskList.count === 0) {
+            return;
+        }
+        focusTaskButton(0);
+    }
+
+    // The keyboard goes to a button, not to the list: a delegate of our task
+    // list is what knows its window (Task.qml opens it on Enter and on Space).
+    function focusTaskButton(index) {
+        if (taskList.count === 0) {
+            return;
+        }
+        const clamped = Math.max(0, Math.min(taskList.count - 1, index));
+        taskList.currentIndex = clamped;
+        const item = taskList.itemAtIndex(clamped);
+        if (item) {
+            item.forceActiveFocus();
+        }
+    }
+
+    function moveTaskButtonFocus(delta) {
+        focusTaskButton(taskList.currentIndex < 0 ? 0 : taskList.currentIndex + delta);
+    }
+
+    // Win+T (T53): the arrows walk the buttons of the taskbar and Escape gives
+    // the keyboard back, as in Windows. The delegate of the button that has the
+    // focus opens its window on Enter and Space (Task.qml).
+    function leaveTaskButtons() {
+        taskList.currentIndex = -1;
+        taskList.focus = false;
     }
 
     function createJumpList(rootTask, modelIndex, args = {}) {

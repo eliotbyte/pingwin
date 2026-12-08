@@ -514,6 +514,12 @@ PlasmoidItem {
         compactRepresentation.showSearch();
     }
 
+    // Win+X (T53): the menu of system tools, the one a right click on Start
+    // opens (T05); the panel calls this for the key.
+    function showQuickLinks() {
+        compactRepresentation.showQuickLinks();
+    }
+
     // "Desktop": the same as a click on the Show Desktop button at the right end
     // of the panel, as in the panel's own menu (T03). The widgets are the
     // containment's - this applet has none of its own.
