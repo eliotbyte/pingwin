@@ -1098,10 +1098,12 @@ def window_geometry(name, caption_part):
               "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start")
     time.sleep(1.0)
     out = ssh(name, 'journalctl --user -o cat --since "-20s" 2>/dev/null | grep "ATP-GEO " | tail -1')
-    m = re.search(r"ATP-GEO (\d+) (\d+) (\d+) (\d+)", out)
+    # Wayland answers frame geometry in fractions (0, 368.453125, ...): take
+    # the whole pixels.
+    m = re.search(r"ATP-GEO (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)", out)
     if not m:
         sys.exit(f"window_geometry: no window \"{caption_part}\" on {name}")
-    return tuple(int(v) for v in m.groups())
+    return tuple(int(float(v)) for v in m.groups())
 
 
 # Where "Customize…" (XP, 7) / the "Select which icons…" link (10, 11) sits
