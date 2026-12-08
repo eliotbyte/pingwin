@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.panel\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-08 03:29+0300\n"
+"POT-Creation-Date: 2026-12-08 10:18+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -57,6 +57,72 @@ msgid "Show desktop"
 msgstr ""
 
 msgid "Lock the taskbar"
+msgstr ""
+
+msgid "Ответить"
+msgstr ""
+
+msgid "Отправить"
+msgstr ""
+
+msgid "Уведомления"
+msgstr ""
+
+msgid "Очистить все"
+msgstr ""
+
+msgid "Нет новых уведомлений"
+msgstr ""
+
+msgid "Свернуть"
+msgstr ""
+
+msgid "Развернуть"
+msgstr ""
+
+msgid "Wi-Fi"
+msgstr ""
+
+msgid "Bluetooth"
+msgstr ""
+
+msgid "Режим «В самолёте»"
+msgstr ""
+
+msgid "Ночной свет"
+msgstr ""
+
+msgid "Энергосбережение"
+msgstr ""
+
+msgid "Фокусировка"
+msgstr ""
+
+msgid "Не беспокоить"
+msgstr ""
+
+msgid "Проецирование"
+msgstr ""
+
+msgid "Все параметры"
+msgstr ""
+
+msgid "Недоступно"
+msgstr ""
+
+msgid "Подключено"
+msgstr ""
+
+msgid "Отключено"
+msgstr ""
+
+msgid "Включён"
+msgstr ""
+
+msgid "Включено"
+msgstr ""
+
+msgid "Изменить быстрые настройки"
 msgstr ""
 
 msgid "Customize Start Menu"
@@ -405,4 +471,16 @@ msgid "Don't display"
 msgstr ""
 
 msgid "Icon size"
+msgstr ""
+
+msgid "%1 — подключено"
+msgstr ""
+
+msgid "Нажмите, чтобы отключиться"
+msgstr ""
+
+msgid "Wi-Fi выключен"
+msgstr ""
+
+msgid "Нет доступных сетей"
 msgstr ""
