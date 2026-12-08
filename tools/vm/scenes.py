@@ -463,6 +463,21 @@ def desktop_trash_menu_full(q, scr):
     desk_icon_menu(q, scr, "trash")
 
 
+def desktop_trash_question(q, scr):
+    """The question Windows asks before the bin is emptied (T52 round 2): the
+    right click, then the menu's second row ("Empty Recycle Bin") - the rows of
+    the menu are not the same height in every style. Escape answers "No", so
+    the bin keeps its file and the next scene starts as this one did."""
+    fill_trash(VM["name"])
+    x, y = desk_icon_point(scr, "trash")
+    q.click(x, y, scr, button="right")
+    time.sleep(0.9)
+    row = {"xp": 26, "7": 26, "10": 32, "11": 32}.get(PANEL["family"], 28)
+    q.click(x + 60, y + 10 + row + row // 2, scr)
+    time.sleep(2.0)
+    AFTER["esc"] = True
+
+
 def desktop_computer_menu(q, scr):
     # 10 and 11 have the computer switched off on a clean desktop (DESK-001,
     # T52 round 2): the scene switches it on first, as the settings window's
@@ -1357,6 +1372,7 @@ SCENES = {
     "desktop-trash-menu": desktop_trash_menu,
     "desktop-trash-menu-full": desktop_trash_menu_full,
     "desktop-computer-menu": desktop_computer_menu,
+    "desktop-trash-question": desktop_trash_question,
     "desktop-top": desktop_top,
     "desktop-left": desktop_left,
     "desktop-right": desktop_right,
