@@ -765,6 +765,98 @@ def start_properties(q, scr):
     time.sleep(1.5)
 
 
+# ---------- the right click on a program of Start (ST-008, T54) ----------
+# The scenes of T54 right click a program of the menu's own list. XP's and 11's
+# menus list what the person pinned to Start, and this stand has nothing pinned
+# (the favourites live in KActivities, not in the applet's key: a config write
+# does not reach them), so those two open the whole list first - Windows' "Все
+# программы" - and the click is on its first row.
+ALL_APPS = {"xp": [(60, 668)], "11": [(893, 110)]}
+
+# Where a program's row of each style's own Start menu is (1366x768): XP and the
+# classic column list their programs at the top of their list, 7's dash in its
+# frequently used list, 10's list under the strip, and 11's pinned programs in
+# the first cell of its grid.
+PROGRAM_ROW = {
+    "xp": [(84, 371)],
+    "7": [(80, 628)],
+    "10": [(84, 165)],
+    "11": [(630, 195)],
+    "classic": [(70, 300)],
+}
+
+# 7's dash is a window of its own that is made once and comes back empty after a
+# style change at run time ("trying to show an empty dialog", and no menu shows);
+# a restarted shell draws it. One restart per 7 style is enough.
+DASH = {"restarted": False}
+
+
+def ensure_start_menu_window(name, family):
+    if family != "7":
+        DASH["restarted"] = False
+        return
+    if not DASH["restarted"]:
+        restart_shell(name)
+        DASH["restarted"] = True
+        # The panel's applets come back a while after plasmashell answers; a
+        # click on the orb before that lands on nothing.
+        time.sleep(10.0)
+
+
+def open_program_menu(q, scr):
+    """Start, then Windows' right click on a program of the menu (ST-008, T54):
+    the menu of that program opens at the pointer."""
+    ensure_start_menu_window(VM["name"], PANEL.get("family"))
+    # An Esc first: the dash of 7 is a window of its own and a click on the
+    # Start button toggles it, so a menu left "open" by the scene before this
+    # one would make this click close it instead of opening it.
+    q.key("esc")
+    time.sleep(0.4)
+    start(q, scr)
+    time.sleep(2.0)
+    for x, y in ALL_APPS.get(PANEL.get("family"), []):
+        q.click(x, y, scr)
+        time.sleep(1.0)
+    # A menu of a style whose Start menu is a window of its own (7's dash) needs
+    # a moment before it is on screen; a right click earlier lands on the
+    # desktop and opens its menu instead.
+    time.sleep(3.0)
+    for x, y in PROGRAM_ROW.get(PANEL.get("family"), []):
+        q.click(x, y, scr, button="right")
+    time.sleep(1.5)
+
+
+def start_app_menu(q, scr):
+    """The right click menu of a program in the Start menu, as the style has it:
+    XP and 7 "Открыть"/pins/"Свойства", 10 and 11 "Закрепить на начальном
+    экране"/"Дополнительно"/"Удалить" (T54)."""
+    open_program_menu(q, scr)
+
+
+def start_app_menu_more(q, scr):
+    """The "Дополнительно" cascade of that menu (T54).
+
+    Only 10's and 11's menus have that row; in XP, 7 and the classic column the
+    shot is the menu itself, as the sheet says.
+
+    The menu's top is the click's own y; its rows are 30 px high, so the second
+    one - "Дополнительно" - is half a row further down.
+    """
+    open_program_menu(q, scr)
+    if PANEL.get("family") in ("10", "11"):
+        # The keys reach the menu (it takes the focus): Down to the second row,
+        # "Дополнительно", and Right for its cascade. A click cannot: the menu
+        # is a window of its own and its rows sit where the style puts them.
+        q.key("down")
+        time.sleep(0.3)
+        q.key("down")
+        time.sleep(0.3)
+        q.key("right")
+        time.sleep(1.2)
+    else:
+        q.move(scr[0] * 3 // 4, scr[1] // 4, scr)
+
+
 # ---------- the places of the Start menu (ST-018, T30) ----------
 # Where the first place of each style's own menu is, once the menu is open: XP's
 # two-column menu and 7's dash have their columns there, 10's strip is opened
@@ -1398,6 +1490,8 @@ SCENES = {
     "start-search-eleven": start_search_eleven,
     "start-search-classic": start_search_classic,
     "start-menu-rclick": start_menu_rclick,
+    "start-app-menu": start_app_menu,
+    "start-app-menu-more": start_app_menu_more,
     "start-properties": start_properties,
     "start-places-link": start_places_link,
     "start-places-menu": start_places_menu,
