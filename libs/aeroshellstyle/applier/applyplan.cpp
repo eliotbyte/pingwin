@@ -77,6 +77,17 @@ ApplyAction actionProperties(const QString &component, const QStringList &entrie
     return a;
 }
 
+ApplyAction containment(const QString &plugin, const QString &group, const QString &key, const QString &value)
+{
+    ApplyAction a;
+    a.kind = ApplyAction::Kind::WriteContainmentConfig;
+    a.plugin = plugin;
+    a.group = group;
+    a.key = key;
+    a.value = value;
+    return a;
+}
+
 const QStringList knownApplyKeys = {
     u"icons"_s,
     u"shortcuts"_s,
@@ -92,6 +103,7 @@ const QStringList knownApplyKeys = {
     u"quiet"_s,
     u"tasks"_s,
     u"display"_s,
+    u"desktop"_s,
 };
 
 // "fonts" key -> kdeglobals group/key
@@ -130,6 +142,8 @@ QString ApplyAction::describe() const
         return u"shortcuts %1: %2"_s.arg(file, entries.join(u", "));
     case Kind::WriteAppletConfig:
         return u"write applet %1 [%2] %3=%4"_s.arg(plugin, group, key, value);
+    case Kind::WriteContainmentConfig:
+        return u"write containment %1 [%2] %3=%4"_s.arg(plugin, group, key, value);
     case Kind::DBusCall:
         return u"dbus %1 %2 %3.%4"_s.arg(service, path, interface, method)
             + (dbusArguments.isEmpty() ? QString() : u" "_s + dbusArguments.join(u' '));
@@ -309,6 +323,39 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     writeConfigTree(quiet.value(u"applets"_s).toObject(), [](const QString &plugin, const QString &group, const QString &key, const QString &value) {
         return applet(plugin, group, key, value);
     });
+
+    // 5b. The desktop's own icons (T52): "Recycle Bin" and "This PC", on the
+    // wallpaper in each style. They are the desktop containment's settings, in
+    // the appletsrc under its own [Configuration][General], and its switch
+    // "arrangement" is the grid's flow: DESK-001 wants the icons in columns,
+    // Windows' own way, not the row-first flow Plasma defaults to.
+    const QJsonObject desktop = apply.value(u"desktop").toObject();
+    if (!desktop.isEmpty()) {
+        // A containment keeps its settings in its own group, not in the
+        // [Configuration] group an applet inside one gets.
+        const auto desktopKey = [&plan](const QString &key, const QString &value) {
+            return containment(u"io.gitgud.wackyideas.desktopcontainment"_s, u"General"_s, key, value);
+        };
+        if (desktop.contains(u"arrangement")) {
+            const int arrangement = desktop.value(u"arrangement").toInt(-1);
+            if (arrangement == 0 || arrangement == 1) {
+                plan.actions << desktopKey(u"arrangement"_s, QString::number(arrangement));
+            } else {
+                plan.warnings << u"apply.desktop.arrangement must be 0 (rows) or 1 (columns)"_s;
+            }
+        }
+        for (const QString &key : {u"showTrashIcon"_s, u"showComputerIcon"_s}) {
+            if (!desktop.contains(key)) {
+                continue;
+            }
+            const QJsonValue value = desktop.value(key);
+            if (value.isBool()) {
+                plan.actions << desktopKey(key, value.toBool() ? u"true"_s : u"false"_s);
+            } else {
+                plan.warnings << u"apply.desktop.%1 must be true or false"_s.arg(key);
+            }
+        }
+    }
 
     // 6. Programs for the rest
     const QJsonObject cursor = apply.value(u"cursor").toObject();
@@ -613,6 +660,39 @@ bool writeAppletConfig(const QString &plugin, const QString &groupName, const QS
     }
     return found;
 }
+/// The same for a containment: Plasma keeps a containment's own settings in
+/// the containment's group itself ("[Containments][1][General]"), while an
+/// applet inside one is under "[Configuration][...]". Writing the applet's
+/// shape for a containment leaves the style's settings where nothing reads
+/// them (T52).
+bool writeContainmentConfig(const QString &plugin, const QString &groupName, const QString &key, const QString &value)
+{
+    bool found = false;
+    const QStringList files = QDir(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation))
+                                  .entryList({u"plasma-*-appletsrc"_s}, QDir::Files);
+    for (const QString &name : files) {
+        auto config = KSharedConfig::openConfig(name, KConfig::NoGlobals);
+        bool changed = false;
+        const std::function<void(const KConfigGroup &)> walk = [&](const KConfigGroup &group) {
+            if (group.readEntry(u"plugin"_s, QString()) == plugin) {
+                KConfigGroup target = group.group(groupName);
+                target.writeEntry(key, value, KConfig::Notify);
+                found = changed = true;
+            }
+            const QStringList children = group.groupList();
+            for (const QString &child : children) {
+                walk(group.group(child));
+            }
+        };
+        for (const QString &name : config->groupList()) {
+            walk(config->group(name));
+        }
+        if (changed) {
+            config->sync();
+        }
+    }
+    return found;
+}
 /// Writes action shortcuts into an app's local KXMLGUI file, keeping whatever
 /// is already there: Dolphin's own shortcuts window saves the whole merged
 /// document there, so the file is edited, not replaced. A shortcut list is
@@ -746,6 +826,12 @@ ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
         case ApplyAction::Kind::WriteActionProperties: {
             if (!writeActionProperties(action.file, action.entries)) {
                 result.messages << u"%1: could not write the shortcuts into its ui.rc"_s.arg(action.file);
+            }
+            break;
+        }
+        case ApplyAction::Kind::WriteContainmentConfig: {
+            if (!writeContainmentConfig(action.plugin, action.group, action.key, action.value)) {
+                result.messages << u"%1: no such containment, %2 not written"_s.arg(action.plugin, action.key);
             }
             break;
         }

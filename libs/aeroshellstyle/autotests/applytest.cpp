@@ -50,6 +50,16 @@ const ApplyAction *findApplet(const ApplyPlan &plan, const QString &plugin, cons
     return nullptr;
 }
 
+const ApplyAction *findContainment(const ApplyPlan &plan, const QString &plugin, const QString &group, const QString &key)
+{
+    for (const auto &a : plan.actions) {
+        if (a.kind == ApplyAction::Kind::WriteContainmentConfig && a.plugin == plugin && a.group == group && a.key == key) {
+            return &a;
+        }
+    }
+    return nullptr;
+}
+
 // Without D-Bus calls, so tests never reconfigure the running KWin, and
 // without starting programs, so they never leave a process behind.
 ApplyPlan withoutDBus(ApplyPlan plan)
@@ -90,7 +100,8 @@ private Q_SLOTS:
         }
         QFile appletsrc(QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation) + u"/plasma-test-appletsrc"_s);
         QVERIFY(appletsrc.open(QIODevice::WriteOnly));
-        appletsrc.write("[Containments][2][Applets][5]\nplugin=io.gitgud.wackyideas.systemtray\n\n"
+        appletsrc.write("[Containments][1]\nplugin=io.gitgud.wackyideas.desktopcontainment\n\n"
+                        "[Containments][2][Applets][5]\nplugin=io.gitgud.wackyideas.systemtray\n\n"
                         "[Containments][2][Applets][5][Applets][9]\nplugin=org.kde.plasma.devicenotifier\n");
         appletsrc.close();
     }
@@ -482,6 +493,35 @@ private Q_SLOTS:
                 QVERIFY2(quiet == first, qPrintable(family));
             }
         }
+    }
+
+    void planDesktopIcons()
+    {
+        // Windows' two desktop icons and the column-first grid (T52): the
+        // containment's own settings, found by its plugin name.
+        const ApplyPlan plan = buildApplyPlan(u"10"_s, u"default"_s, u"light"_s,
+                                              m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s));
+        const ApplyAction *arrangement = findContainment(plan, u"io.gitgud.wackyideas.desktopcontainment"_s, u"General"_s, u"arrangement"_s);
+        QVERIFY(arrangement);
+        QCOMPARE(arrangement->value, u"1"_s);
+        const ApplyAction *bin = findContainment(plan, u"io.gitgud.wackyideas.desktopcontainment"_s, u"General"_s, u"showTrashIcon"_s);
+        QVERIFY(bin);
+        QCOMPARE(bin->value, u"true"_s);
+
+        // Every style shows both, as the task asks: Windows 10's and 11's own
+        // default is the bin alone, see the report of T52.
+        for (const QString &family : m_repoCatalog.families()) {
+            const QString variant = m_repoCatalog.variants(family).value(0);
+            const QString mode = m_repoCatalog.modes(family, variant).value(0);
+            const QJsonObject desktop = m_repoCatalog.applySettings(family, variant, mode).value(u"desktop"_s).toObject();
+            QCOMPARE(desktop.value(u"arrangement"_s).toInt(), 1);
+            QCOMPARE(desktop.value(u"showTrashIcon"_s).toBool(), true);
+            QCOMPARE(desktop.value(u"showComputerIcon"_s).toBool(), true);
+        }
+
+        const QJsonObject bad{{u"desktop"_s, QJsonObject{{u"arrangement"_s, 7}, {u"showTrashIcon"_s, u"yes"_s}}}};
+        const ApplyPlan badPlan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, bad);
+        QCOMPARE(badPlan.warnings.size(), 2);
     }
 
     void planPanelStartNotABool()
