@@ -94,6 +94,11 @@
             "showDesktopButton": true,
             "locked": true
         },
+        "desktop": {
+            "arrangement": 1,
+            "showTrashIcon": true,
+            "showComputerIcon": true
+        },
         "tasks": { "labels": false, "groupOnlyWhenFull": false, "glow": true },
         "tray": { "hiddenArea": "popup", "hideInactive": true },
         "quiet": {

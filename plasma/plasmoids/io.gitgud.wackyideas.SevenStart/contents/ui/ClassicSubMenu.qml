@@ -407,6 +407,7 @@ PlasmaCore.Dialog {
             // A folder row opens its own cascade from here; the pointer opens
             // it after a moment and a click at once.
             delegate: ClassicMenuRow {
+                id: programRow
                 required property var model
                 required property int index
 
@@ -423,6 +424,22 @@ PlasmaCore.Dialog {
                 onActivated: sub.activate(sub.leadingCount + index, this, true)
                 onHovered: sub.hoverRow(sub.leadingCount + index)
                 onHoverOpened: if (model.hasChildren === true) sub.activate(sub.leadingCount + index, this, false)
+                // T54: Windows' right click on a program of the cascade.
+                onRightClicked: mouse => {
+                    const pos = programRow.mapToGlobal(mouse.x, mouse.y);
+                    sub.host.plasmoidItem.openProgramMenu(programRow, pos.x, pos.y, {
+                        favoriteId: model.favoriteId,
+                        url: model.url,
+                        name: model.display,
+                        icon: model.decoration,
+                        launch: function() {
+                            if (sub.triggerModel && sub.triggerModel.trigger) {
+                                sub.triggerModel.trigger(index, "", null);
+                            }
+                        },
+                        frequent: false
+                    });
+                }
             }
         }
     }

@@ -364,10 +364,24 @@ ContainmentItem {
 
             placeHolder: ContainmentLayoutManager.PlaceHolder {}
 
+            // The desktop's own two icons (T52): drawn over the file icons,
+            // and the file icons start under them.
+            DesktopIcons {
+                id: desktopIcons
+
+                anchors.fill: parent
+                z: 1
+
+                view: folderViewLayer.view
+                folderLayer: folderViewLayer
+                allowed: root.isContainment && root.isFolder
+            }
+
             Loader {
                 id: folderViewLayer
 
                 anchors.fill: parent
+                anchors.topMargin: desktopIcons.reservedHeight
 
                 property bool ready: status === Loader.Ready
                 property Item view: item?.view ?? null

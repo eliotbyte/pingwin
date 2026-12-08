@@ -17,6 +17,9 @@ Rectangle {
     property string arrow: ""
 
     signal clicked()
+    // Windows' right click on a program of the menu (T54): the row does not
+    // know what it is, so the menu that holds it gets the click and the place.
+    signal rightClicked(var mouse)
 
     implicitWidth: row.implicitWidth + 12
     color: mouse.containsMouse ? Style.colours["start.xp.hover"] : "transparent"
@@ -56,6 +59,13 @@ Rectangle {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: item.clicked()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: (event) => {
+            if (event.button === Qt.RightButton) {
+                item.rightClicked(event);
+            } else {
+                item.clicked();
+            }
+        }
     }
 }

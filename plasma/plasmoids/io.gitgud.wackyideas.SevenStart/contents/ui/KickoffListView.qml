@@ -78,10 +78,10 @@ FocusScope {
     function openCurrentContextMenu() {
         if(listView.currentItem) {
             if(listView.currentItem.expanded && listView.currentItem.childIndex !== -1) {
-                listView.currentItem.childItem.openActionMenu();
+                listView.currentItem.childItem.openProgramMenu();
                 return;
             }
-            listView.currentItem.delegateItem.openActionMenu();
+            listView.currentItem.delegateItem.openProgramMenu();
         }
 
     }

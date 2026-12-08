@@ -27,6 +27,9 @@ Item {
 
     signal activated()
     signal hovered()
+    // Windows' right click on a program of the menu (T54): the row does not
+    // know what it is, so the menu that holds it gets the click and the place.
+    signal rightClicked(var mouse)
     // The pointer rested on the row for a while: open its menu, as Windows'
     // Start menu does after about 400 ms.
     signal hoverOpened()
@@ -75,7 +78,14 @@ Item {
         id: mouse
         anchors.fill: parent
         hoverEnabled: true
-        onClicked: row.activated()
+        acceptedButtons: Qt.LeftButton | Qt.RightButton
+        onClicked: (event) => {
+            if (event.button === Qt.RightButton) {
+                row.rightClicked(event);
+            } else {
+                row.activated();
+            }
+        }
         onEntered: {
             row.hovered();
             hoverTimer.restart();

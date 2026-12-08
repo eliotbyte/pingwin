@@ -111,6 +111,15 @@ install(TARGETS aeroshell-run ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 install(FILES dialogs/locale/ru/LC_MESSAGES/aeroshell-run.mo
         DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
 
+# aeroshell-confirm: the question before the Recycle Bin is emptied (T52
+# round 2, MENU-TRASH), a Widgets program like the two above so our QStyle
+# draws its Yes and No; one run asks once and its exit status is the answer.
+add_executable(aeroshell-confirm dialogs/confirmmain.cpp dialogs/confirmdialog.cpp dialogs/confirmdialog.h)
+target_link_libraries(aeroshell-confirm PRIVATE aeroshelldialogs Qt6::Widgets KF6::I18n)
+install(TARGETS aeroshell-confirm ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES dialogs/locale/ru/LC_MESSAGES/aeroshell-confirm.mo
+        DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
+
 add_executable(aeroshell-shutdown dialogs/shutdownmain.cpp dialogs/shutdowndialog.cpp dialogs/shutdowndialog.h)
 target_link_libraries(aeroshell-shutdown PRIVATE aeroshelldialogs Qt6::Widgets KF6::I18n)
 install(TARGETS aeroshell-shutdown ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})

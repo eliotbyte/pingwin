@@ -20,6 +20,7 @@ struct ApplyAction {
         WriteConfig, ///< write one config entry (with change notification)
         WriteActionProperties, ///< write action shortcuts into an app's local KXMLGUI ui.rc
         WriteAppletConfig, ///< write one setting of an applet, by its plugin name
+        WriteContainmentConfig, ///< write one setting of a containment, by its plugin name
         DBusCall, ///< call a D-Bus method on the session bus
         SaveLastApplied, ///< remember the style in aeroshellrc
     };
@@ -39,8 +40,8 @@ struct ApplyAction {
     // WriteActionProperties: the component whose <component>ui.rc is written
     // (file), and "action=shortcut" entries; an empty shortcut clears the key.
     QStringList entries;
-    // WriteAppletConfig
-    QString plugin; ///< the applet's plugin name, e.g. org.kde.plasma.devicenotifier
+    // WriteAppletConfig, WriteContainmentConfig
+    QString plugin; ///< the applet's or containment's plugin name, e.g. org.kde.plasma.devicenotifier
     // DBusCall
     QString service;
     QString path;

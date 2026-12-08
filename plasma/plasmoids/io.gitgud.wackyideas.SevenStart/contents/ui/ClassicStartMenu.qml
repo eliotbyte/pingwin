@@ -194,6 +194,17 @@ PlasmaCore.Dialog {
     }
     onVisibleChanged: {
         if (visible) {
+            // The program menu of a right click (T54) is drawn in this menu's
+            // colours and closes with it.
+            plasmoidItem.startMenuWindow = menu;
+            plasmoidItem.startMenuColors = ({
+                background: menu.theme.face,
+                text: menu.theme.text,
+                separator: menu.theme.separator,
+                highlight: menu.theme.highlight,
+                highlightText: menu.theme.highlightText,
+                border: menu.theme.separator
+            });
             query = "";
             searchMode = false;
             currentIndex = -1;
@@ -605,6 +616,7 @@ PlasmaCore.Dialog {
                 id: pinnedRepeater
                 model: menu.favorites
                 delegate: ClassicMenuRow {
+                    id: pinnedRow
                     required property var model
                     required property int index
 
@@ -619,6 +631,18 @@ PlasmaCore.Dialog {
                     highlighted: menu.currentIndex === index
                     onActivated: menu.activate(index, null, true)
                     onHovered: menu.currentIndex = index
+                    // T54: Windows' right click on a program of the column.
+                    onRightClicked: mouse => {
+                        const pos = pinnedRow.mapToGlobal(mouse.x, mouse.y);
+                        menu.plasmoidItem.openProgramMenu(pinnedRow, pos.x, pos.y, {
+                            favoriteId: model.favoriteId,
+                            url: model.url,
+                            name: model.display,
+                            icon: model.decoration,
+                            launch: function() { menu.favorites.trigger(index, "", null); },
+                            frequent: false
+                        });
+                    }
                 }
             }
 

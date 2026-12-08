@@ -149,6 +149,17 @@ PlasmaCore.Dialog {
             // A place's cascade keeps this menu up while it is open
             // (PlacesMenu.qml sets this to false and puts it back).
             hideOnWindowDeactivate = true;
+            // The program menu of a right click (T54) is drawn in this menu's
+            // flyout colours and closes with it.
+            plasmoidItem.startMenuWindow = menu;
+            plasmoidItem.startMenuColors = ({
+                background: menu.flyoutColor,
+                text: menu.textColor,
+                separator: menu.borderColor,
+                highlight: menu.hoverColor,
+                highlightText: menu.textColor,
+                border: menu.borderColor
+            });
             allAppsView = false;
             flyout = "";
             resultIndex = 0;
@@ -462,6 +473,7 @@ PlasmaCore.Dialog {
                 model: menu.favorites
 
                 delegate: Item {
+                    id: pinnedCell
                     required property int index
                     required property var model
 
@@ -493,7 +505,21 @@ PlasmaCore.Dialog {
                         id: pinnedMouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: {
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: mouseEv => {
+                            // T54: Windows' right click on a pinned program.
+                            if (mouseEv.button === Qt.RightButton) {
+                                const pos = pinnedCell.mapToGlobal(mouseEv.x, mouseEv.y);
+                                menu.plasmoidItem.openProgramMenu(pinnedCell, pos.x, pos.y, {
+                                    favoriteId: model.favoriteId,
+                                    url: model.url,
+                                    name: model.display,
+                                    icon: model.decoration,
+                                    launch: function() { menu.favorites.trigger(index, "", null); },
+                                    frequent: false
+                                });
+                                return;
+                            }
                             // The delegate's `model` is the row's roles, not the
                             // QAbstractItemModel: the invokable `trigger` lives on
                             // the model the window holds (T10).
@@ -540,6 +566,7 @@ PlasmaCore.Dialog {
                 model: recentDocs
 
                 delegate: Item {
+                    id: recentCell
                     required property int index
                     required property var model
 
@@ -582,7 +609,20 @@ PlasmaCore.Dialog {
                         id: recentMouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: {
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: mouseEv => {
+                            if (mouseEv.button === Qt.RightButton) {
+                                const pos = recentCell.mapToGlobal(mouseEv.x, mouseEv.y);
+                                menu.plasmoidItem.openProgramMenu(recentCell, pos.x, pos.y, {
+                                    favoriteId: model.favoriteId,
+                                    url: model.url,
+                                    name: model.display,
+                                    icon: model.decoration,
+                                    launch: function() { recentDocs.trigger(index, "", null); },
+                                    frequent: false
+                                });
+                                return;
+                            }
                             recentDocs.trigger(index, "", null);
                             menu.closeAnimated();
                         }
@@ -637,6 +677,7 @@ PlasmaCore.Dialog {
                     }
                 }
                 delegate: Item {
+                    id: allAppsRow
                     required property int index
                     required property var model
 
@@ -667,7 +708,20 @@ PlasmaCore.Dialog {
                         id: appMouse
                         anchors.fill: parent
                         hoverEnabled: true
-                        onClicked: {
+                        acceptedButtons: Qt.LeftButton | Qt.RightButton
+                        onClicked: mouseEv => {
+                            if (mouseEv.button === Qt.RightButton) {
+                                const pos = allAppsRow.mapToGlobal(mouseEv.x, mouseEv.y);
+                                menu.plasmoidItem.openProgramMenu(allAppsRow, pos.x, pos.y, {
+                                    favoriteId: model.favoriteId,
+                                    url: model.url,
+                                    name: model.display,
+                                    icon: model.decoration,
+                                    launch: function() { allApps.modelForRow(0).trigger(index, "", null); },
+                                    frequent: false
+                                });
+                                return;
+                            }
                             allApps.modelForRow(0).trigger(index, "", null);
                             menu.closeAnimated();
                         }

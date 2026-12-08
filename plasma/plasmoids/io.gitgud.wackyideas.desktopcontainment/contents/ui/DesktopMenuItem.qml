@@ -27,6 +27,8 @@ MenuItem {
     /// The row's icon, or "" for none: the "Display settings" and
     /// "Personalize" rows alone have one, and only in 7, 10 and 11.
     property string iconName: ""
+    /// Windows' bold row: the action a double click performs (MENU-002).
+    property bool boldText: false
 
     implicitHeight: Math.round(Kirigami.Units.gridUnit * 1.2)
 
@@ -80,6 +82,7 @@ MenuItem {
 
                 anchors.verticalCenter: parent.verticalCenter
                 text: item.text
+                font.bold: item.boldText
                 color: !item.enabled ? MenuStyle.disabled(Style.family, Style.dark)
                      : item.highlighted ? MenuStyle.selectedText(Style.family, Style.dark)
                      : MenuStyle.text(Style.family, Style.dark)

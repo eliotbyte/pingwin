@@ -398,7 +398,95 @@ def widget_xy(widget, scr):
 
 
 def desktop(q, scr):
+    # A clean desktop starts from an empty bin, as Windows' does (T52).
+    empty_trash(VM["name"])
     q.move(scr[0] // 2, scr[1] // 3, scr)
+
+
+# ---------- the two system icons of the desktop (T52) ----------
+
+# The cells the desktop's icons sit in, at the stand's 100 % and 48 px icons:
+# "Recycle Bin" in the first, the computer in the second below it. The row is
+# the icon's middle, in device pixels.
+DESK_ICON = {"cell": (74, 91), "trash": 0, "computer": 1}
+
+
+def desk_icon_point(scr, which):
+    cell_w, cell_h = DESK_ICON["cell"]
+    row = DESK_ICON[which]
+    return cell_w // 2, cell_h // 2 + row * cell_h
+
+
+def empty_trash(name):
+    """An empty Recycle Bin, the state its icon and its menu start from."""
+    ssh(name, 'mkdir -p "$HOME/.local/share/Trash/files" "$HOME/.local/share/Trash/info"; '
+              'find "$HOME/.local/share/Trash/files" -mindepth 1 -maxdepth 1 -exec rm -rf {} +; '
+              'find "$HOME/.local/share/Trash/info" -mindepth 1 -maxdepth 1 -delete')
+    time.sleep(1.5)
+
+
+def fill_trash(name):
+    """One file in the bin: the full icon and "Empty Recycle Bin" enabled."""
+    ssh(name, 'mkdir -p "$HOME/.local/share/Trash/files"; '
+              'echo T52 > "$HOME/.local/share/Trash/files/desktop-icons-t52.txt"')
+    time.sleep(1.5)
+
+
+def set_desktop_icon(name, key, on):
+    """One of the two icons on the desktop, as the settings window's switch
+    does it (T52): the containment's own key in the shell's appletsrc, which it
+    reads at a start - `aeroshell-style apply` writes the same key, so the next
+    style's apply puts the style's own default back."""
+    ssh(name, "kwriteconfig6 --file plasma-io.gitgud.wackyideas.desktop-appletsrc "
+              "--group Containments --group 1 --group General "
+              f"--key {key} {'true' if on else 'false'}")
+    restart_shell(name)
+
+
+def desk_icon_menu(q, scr, which):
+    """The menu of one of the desktop's own icons (MENU-TRASH, T52): the right
+    click opens it and the pointer goes off it, as with the desktop's menu."""
+    x, y = desk_icon_point(scr, which)
+    q.click(x, y, scr, button="right")
+    time.sleep(0.8)
+    q.move(scr[0] * 2 // 3, scr[1] // 2, scr)
+    time.sleep(0.4)
+
+
+def desktop_trash_menu(q, scr):
+    empty_trash(VM["name"])
+    desk_icon_menu(q, scr, "trash")
+
+
+def desktop_trash_menu_full(q, scr):
+    fill_trash(VM["name"])
+    desk_icon_menu(q, scr, "trash")
+
+
+def desktop_trash_question(q, scr):
+    """The question Windows asks before the bin is emptied (T52 round 2): the
+    right click, then the menu's second row ("Empty Recycle Bin") - the rows of
+    the menu are not the same height in every style. Escape answers "No", so
+    the bin keeps its file and the next scene starts as this one did."""
+    fill_trash(VM["name"])
+    x, y = desk_icon_point(scr, "trash")
+    q.click(x, y, scr, button="right")
+    time.sleep(0.9)
+    row = {"xp": 26, "7": 26, "10": 32, "11": 32}.get(PANEL["family"], 28)
+    q.click(x + 60, y + 10 + row + row // 2, scr)
+    time.sleep(2.0)
+    AFTER["esc"] = True
+
+
+def desktop_computer_menu(q, scr):
+    # 10 and 11 have the computer switched off on a clean desktop (DESK-001,
+    # T52 round 2): the scene switches it on first, as the settings window's
+    # "This PC" box does. The next style's apply writes the style's own default
+    # back, and the desktop scene of 10/11 is shot before this one.
+    if PANEL["family"] in ("10", "11"):
+        set_desktop_icon(VM["name"], "showComputerIcon", True)
+        time.sleep(1.5)
+    desk_icon_menu(q, scr, "computer")
 
 
 def start_layout(q, scr, layout):
@@ -675,6 +763,98 @@ def start_properties(q, scr):
     y = scr[1] - PANEL["height"] - 16
     q.click(x, y, scr)
     time.sleep(1.5)
+
+
+# ---------- the right click on a program of Start (ST-008, T54) ----------
+# The scenes of T54 right click a program of the menu's own list. XP's and 11's
+# menus list what the person pinned to Start, and this stand has nothing pinned
+# (the favourites live in KActivities, not in the applet's key: a config write
+# does not reach them), so those two open the whole list first - Windows' "Все
+# программы" - and the click is on its first row.
+ALL_APPS = {"xp": [(60, 668)], "11": [(893, 110)]}
+
+# Where a program's row of each style's own Start menu is (1366x768): XP and the
+# classic column list their programs at the top of their list, 7's dash in its
+# frequently used list, 10's list under the strip, and 11's pinned programs in
+# the first cell of its grid.
+PROGRAM_ROW = {
+    "xp": [(84, 371)],
+    "7": [(80, 628)],
+    "10": [(84, 165)],
+    "11": [(630, 195)],
+    "classic": [(70, 300)],
+}
+
+# 7's dash is a window of its own that is made once and comes back empty after a
+# style change at run time ("trying to show an empty dialog", and no menu shows);
+# a restarted shell draws it. One restart per 7 style is enough.
+DASH = {"restarted": False}
+
+
+def ensure_start_menu_window(name, family):
+    if family != "7":
+        DASH["restarted"] = False
+        return
+    if not DASH["restarted"]:
+        restart_shell(name)
+        DASH["restarted"] = True
+        # The panel's applets come back a while after plasmashell answers; a
+        # click on the orb before that lands on nothing.
+        time.sleep(10.0)
+
+
+def open_program_menu(q, scr):
+    """Start, then Windows' right click on a program of the menu (ST-008, T54):
+    the menu of that program opens at the pointer."""
+    ensure_start_menu_window(VM["name"], PANEL.get("family"))
+    # An Esc first: the dash of 7 is a window of its own and a click on the
+    # Start button toggles it, so a menu left "open" by the scene before this
+    # one would make this click close it instead of opening it.
+    q.key("esc")
+    time.sleep(0.4)
+    start(q, scr)
+    time.sleep(2.0)
+    for x, y in ALL_APPS.get(PANEL.get("family"), []):
+        q.click(x, y, scr)
+        time.sleep(1.0)
+    # A menu of a style whose Start menu is a window of its own (7's dash) needs
+    # a moment before it is on screen; a right click earlier lands on the
+    # desktop and opens its menu instead.
+    time.sleep(3.0)
+    for x, y in PROGRAM_ROW.get(PANEL.get("family"), []):
+        q.click(x, y, scr, button="right")
+    time.sleep(1.5)
+
+
+def start_app_menu(q, scr):
+    """The right click menu of a program in the Start menu, as the style has it:
+    XP and 7 "Открыть"/pins/"Свойства", 10 and 11 "Закрепить на начальном
+    экране"/"Дополнительно"/"Удалить" (T54)."""
+    open_program_menu(q, scr)
+
+
+def start_app_menu_more(q, scr):
+    """The "Дополнительно" cascade of that menu (T54).
+
+    Only 10's and 11's menus have that row; in XP, 7 and the classic column the
+    shot is the menu itself, as the sheet says.
+
+    The menu's top is the click's own y; its rows are 30 px high, so the second
+    one - "Дополнительно" - is half a row further down.
+    """
+    open_program_menu(q, scr)
+    if PANEL.get("family") in ("10", "11"):
+        # The keys reach the menu (it takes the focus): Down to the second row,
+        # "Дополнительно", and Right for its cascade. A click cannot: the menu
+        # is a window of its own and its rows sit where the style puts them.
+        q.key("down")
+        time.sleep(0.3)
+        q.key("down")
+        time.sleep(0.3)
+        q.key("right")
+        time.sleep(1.2)
+    else:
+        q.move(scr[0] * 3 // 4, scr[1] // 4, scr)
 
 
 # ---------- the places of the Start menu (ST-018, T30) ----------
@@ -1281,6 +1461,10 @@ def style_welcome(q, scr):
 
 SCENES = {
     "desktop": desktop,
+    "desktop-trash-menu": desktop_trash_menu,
+    "desktop-trash-menu-full": desktop_trash_menu_full,
+    "desktop-computer-menu": desktop_computer_menu,
+    "desktop-trash-question": desktop_trash_question,
     "desktop-top": desktop_top,
     "desktop-left": desktop_left,
     "desktop-right": desktop_right,
@@ -1306,6 +1490,8 @@ SCENES = {
     "start-search-eleven": start_search_eleven,
     "start-search-classic": start_search_classic,
     "start-menu-rclick": start_menu_rclick,
+    "start-app-menu": start_app_menu,
+    "start-app-menu-more": start_app_menu_more,
     "start-properties": start_properties,
     "start-places-link": start_places_link,
     "start-places-menu": start_places_menu,
@@ -1463,6 +1649,12 @@ def main():
                 # (and the next style) wants the panel as the style gives it.
                 if PANEL["edge"] != "bottom":
                     set_panel_edge(a.name, "bottom")
+                    time.sleep(1.0)
+                # The computer's menu is shot with the icon switched on in 10
+                # and 11 (DESK-001, T52 round 2): the style's own default goes
+                # back for the scenes after it.
+                if scene == "desktop-computer-menu" and PANEL["family"] in ("10", "11"):
+                    set_desktop_icon(a.name, "showComputerIcon", False)
                     time.sleep(1.0)
                 if PANEL.get("small"):
                     set_small_buttons(a.name, False)

@@ -67,7 +67,7 @@ Item {
         }
     }
     function openContextMenu() {
-        runnerModel.currentItem.openActionMenu();
+        runnerModel.currentItem.openProgramMenu();
     }
 
     objectName: "SearchView"

@@ -64,6 +64,11 @@
             }
         },
         "panel": { "height": 30, "startCentred": false, "showDesktopButton": false, "locked": true },
+        "desktop": {
+            "arrangement": 1,
+            "showTrashIcon": true,
+            "showComputerIcon": true
+        },
         "display": { "scale": 1.25, "whenLogicalWidthOver": 1600 },
         "tasks": { "labels": true, "groupOnlyWhenFull": true, "glow": false },
         "tray": { "hiddenArea": "panel", "hideInactive": true },

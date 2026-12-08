@@ -1356,6 +1356,42 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   with the keyboard at 0.25 s per key: at 0.15 s Qt dropped one and the menu stopped on
   "Настройка" instead of "Документы".
 
+## The program menu of Start (T54)
+
+- The menu of a right click on a program is one window for the whole applet
+  (`StartProgramMenu.qml`, made in `main.qml`), told `owner` (the Start menu it
+  came out of), `theme` (that menu's colours), `host` (the applet, which does
+  the pinning and the rest) and `info` (what the row is). The items per style
+  are `code/programmenu.js`; the rows are drawn here, not by Plasma's menu.
+- **7's dash keeps itself above its own menu**: both windows ask for
+  "on top", KWin keeps the one that raised itself last, and `raise()` on the
+  menu does not help - the menu stays behind the dash and the click that opened
+  it is lost. The cure is `visualParent: <the row>` (set in `openFor` when the
+  Start menu says `forceMenuAbove`), which makes PlasmaQuick give the menu the
+  dash's window as its parent. PlasmaQuick then places the menu **itself** (above
+  the row): the menu's own `x`/`y` are ignored, so every other layout keeps
+  `visualParent` null and its place at the pointer.
+- `PlasmaCore.Dialog` has **no `font`** property ("Cannot assign to non-existent
+  property "font""): the font goes in a property of the menu (`menuFont`) that
+  every row's `Text` uses. And on Qt 6.8 one object cannot take `font: ...` and
+  `font.bold:` ("Property has already been assigned a value"); a file that fails
+  to load takes the whole applet down with it ("Type ProgramProperties
+  unavailable", no Start menu at all).
+- "Дополнительно" opens its rows in a **second column of the same window**, sized
+  when the window appears: a Wayland window keeps the size it appeared with, so a
+  window that grew on the click would stay as it was.
+- The scene of the stand clicks a program of the list, and **the list's rows
+  move with what the person pinned**: XP's and 11's menus list only pinned
+  programs, and the favourites live in KActivities **not** in the applet's
+  `favoriteApps` key - a config write does not reach them, so the scene cannot
+  pin anything by itself. Both scenes therefore open "Все программы" first and
+  click its first row; 7's dash and 10's list have their frequently used rows
+  anyway. For the same reason 7's dash needs a shell restart in the scene (a
+  style changed at run time leaves it "empty", AGENTS' "Test VMs").
+- The menu takes the keyboard (Down/Up walk the rows, Enter runs one, Right opens
+  "Дополнительно", Esc closes): the stand has no hover, so this is also how the
+  second column is photographed.
+
 ## Updates at shutdown (T23)
 
 - Plasma itself has **no** "install updates and shut down": `SessionManagement`
@@ -1825,3 +1861,48 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   page's right edge (which read as "the switch is not drawn on 11"); and the page's
   `QQC2.ScrollBar` is drawn *over* the page's right edge, so a right-aligned row must keep a
   `Layout.rightMargin` of about `gridUnit`. Slack belongs in a filler `Item`, not in alignment.
+
+## The desktop's own icons (T52)
+
+- **A containment keeps its settings in its own group, an applet inside one under
+  `[Configuration]`**: `[Containments][1][General]` is where `Plasmoid.configuration` of the
+  desktop containment reads and writes, while the applet's `[Configuration][General]` gets
+  nothing from it. The applier's `WriteAppletConfig` wrote the latter, so `apply.desktop`'s
+  `arrangement`/`showTrashIcon` sat where nothing read them; it has `WriteContainmentConfig`
+  (`writeContainmentConfig()`, found by plugin name like the applet one) for a containment.
+- The two icons are an overlay above the file grid (`DesktopIcons.qml`, `DesktopIcon.qml`),
+  one per cell down the first column; the file grid is pushed down by
+  `folderViewLayer.anchors.topMargin = desktopIcons.reservedHeight`, so the files of the
+  desktop start under them. With the arrangement the styles now write (`apply.desktop`,
+  `arrangement: 1` - columns, DESK-001) the cells line up; the strip the margin leaves free
+  keeps its own `MouseArea`, which opens the desktop menu on a right click, as the area
+  below it does.
+- **`Text.lineHeight` is a multiplier, not pixels**: `height: lineHeight * 2` gave the label
+  area 3 px, and every long name came out elided to one line ("Этот…"). The label's height is
+  the room left in the cell under the picture.
+- A bin that is not empty is `user-trash-full`: the state comes from a `FolderListModel` over
+  `~/.local/share/Trash/files` (the home folder is read once through the `executable`
+  data source, `printf %s "$HOME"`), so the icon changes without a restart.
+- **A question is a Widgets program, not a QML dialog**: `aeroshell-confirm`
+  (`libs/aeroshellstyle/dialogs/`) draws Windows' "Empty Recycle Bin" question with our QStyle
+  and answers with its **exit status** (0 = Да, 1 = Нет) - the desktop runs it and empties the
+  bin only in the `&&` part of the same `sh -c`. Like `aeroshell-run`, a change to its text is
+  a `.po` in `dialogs/translate/` and `msgfmt` into `dialogs/locale/ru/...`, with all the
+  traps of AGENTS' "Run and shutdown windows" (each `i18n()` a literal, an `i18nc` needs its
+  `msgctxt`); T52 round 2's XP and 7 strings are marked "сверить" in the glossary, because
+  the reference Windows VMs were not to be touched that round.
+- **The desktop folder is not `view.url`**: the containment's own `url` is empty on a desktop
+  and the grid's model answers `desktop:/` in `resolvedUrl`, a KIO URL, not a path. "Create
+  shortcut" therefore lets the shell ask the session (`$(xdg-user-dir DESKTOP)`) and writes a
+  `.desktop` file of `Type=Link` there; Plasma's file icons draw it **without the shortcut
+  arrow** Windows puts on it (the report of T52 names this).
+- **The two icons' names are settings, not files**: "Rename" writes `trashIconName` /
+  `computerIconName` into the containment's own `[General]` group (`DesktopIcons.qml`), the
+  same way `apply.desktop` writes its switches; an empty name means the style's own. Windows
+  keeps them in its registry for the same reason.
+- **10 and 11 have the bin alone by default** (`styles/10.json`, `11.json`,
+  `showComputerIcon: false`, DESK-001); the `desktop-computer-menu` scene switches the icon on
+  first (`set_desktop_icon()`, a `kwriteconfig6` and a shell restart - the containment reads
+  the key at a start) and puts the style's default back after its shot, or every later scene of
+  that style would show the icon. A style's apply writes both switches, so a hand-started scene
+  run gets the style's own state back at the next style.

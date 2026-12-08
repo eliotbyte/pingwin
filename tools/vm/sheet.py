@@ -44,7 +44,19 @@ def main():
     ap.add_argument("--scene", action="append", help="repeatable; default: every scene shot")
     ap.add_argument("--style", action="append", help="style folder, e.g. xp-blue-light; repeatable")
     ap.add_argument("--scale", type=float, default=0.5)
+    ap.add_argument("--crop", metavar="X,Y,W,H",
+                    help="cut every shot to this part of it before it goes on the sheet "
+                         "(screenshot pixels); put the part that changed under the eye")
+    ap.add_argument("--zoom", type=float, default=1.0, help="enlarge what the sheet shows")
     a = ap.parse_args()
+
+    crop = None
+    if a.crop:
+        try:
+            x, y, w, h = (int(v) for v in a.crop.split(","))
+        except ValueError:
+            sys.exit("--crop wants X,Y,W,H in pixels, e.g. 0,0,420,400")
+        crop = (x, y, x + w, y + h)
 
     root = os.path.join(REPO, "research", "vm", a.name, "scenes")
     styles = sorted(d for d in os.listdir(root) if os.path.isdir(os.path.join(root, d)))
@@ -70,7 +82,10 @@ def main():
                         for prefix, vm in REFERENCE.items() if s.startswith(prefix)), None)
             cells = [prev if os.path.exists(prev) else None, now, ref if ref and os.path.exists(ref) else None]
             cells = [Image.open(p).convert("RGB") if p else None for p in cells]
-            cells = [im.resize((round(im.width * a.scale), round(im.height * a.scale))) if im else None for im in cells]
+            if crop:
+                cells = [im.crop(crop) if im else None for im in cells]
+            factor = a.scale * a.zoom
+            cells = [im.resize((round(im.width * factor), round(im.height * factor))) if im else None for im in cells]
             rows.append((s, cells))
         if not rows:
             print(f"{scene}: no shots", file=sys.stderr)
@@ -81,7 +96,8 @@ def main():
         height = LABEL + sum(LABEL + cell_h + GAP for _ in rows)
         sheet = Image.new("RGB", (width, height), (40, 40, 44))
         draw = ImageDraw.Draw(sheet)
-        draw.text((GAP, 4), f"{scene}: before | after | real Windows", font=big, fill=(255, 255, 255))
+        draw.text((GAP, 4), f"{scene}: before | after | real Windows"
+                            + (f"  ({a.zoom:g}x, {a.crop})" if crop else ""), font=big, fill=(255, 255, 255))
         y = LABEL
         for s, cells in rows:
             draw.text((GAP, y + 4), s, font=small, fill=(220, 220, 220))
@@ -93,7 +109,10 @@ def main():
                 else:
                     draw.text((x + 8, y + 8), ("no previous shot", "", "no reference")[i], font=small, fill=(140, 140, 140))
             y += cell_h + GAP
-        path = os.path.join(out_dir, scene + ".png")
+        # A cropped sheet is the corner of the screen at a larger size: it
+        # keeps its own name, so the full-screen sheet of the scene stays (T52
+        # round 2).
+        path = os.path.join(out_dir, scene + ("-corner" if crop else "") + ".png")
         sheet.save(path)
         print(path)
 

@@ -46,6 +46,7 @@ FocusScope {
     property alias layoutDirection: gridView.layoutDirection
     property alias cellWidth: gridView.cellWidth
     property alias cellHeight: gridView.cellHeight
+    property alias iconSize: gridView.iconSize
     property alias overflowing: gridView.overflowing
     property alias scrollLeft: gridView.scrollLeft
     property alias scrollRight: gridView.scrollRight

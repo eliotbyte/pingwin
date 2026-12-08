@@ -161,6 +161,17 @@ PlasmaCore.Dialog {
             // A place's cascade keeps this menu up while it is open
             // (PlacesMenu.qml sets this to false and puts it back).
             hideOnWindowDeactivate = true;
+            // The program menu of a right click (T54) is drawn in this menu's
+            // own flyout colours and closes with it.
+            plasmoidItem.startMenuWindow = menu;
+            plasmoidItem.startMenuColors = ({
+                background: menu.flyoutColor,
+                text: menu.textColor,
+                separator: menu.flyoutBorderColor,
+                highlight: menu.hoverColor,
+                highlightText: menu.textColor,
+                border: menu.flyoutBorderColor
+            });
             query = "";
             flyout = "";
             expanded = false;
@@ -413,6 +424,29 @@ PlasmaCore.Dialog {
             shownItems: Kicker.RecentUsageModel.OnlyApps
             ordering: Kicker.RecentUsageModel.Popular
         }
+        // The same list without the programs the person took out of it with
+        // "Удалить из этого списка" (T54): the usage statistics cannot forget a
+        // program, so the shell remembers the choice and leaves the row out.
+        KItemModels.KSortFilterProxyModel {
+            id: oftenUsedVisible
+            sourceModel: oftenUsed
+
+            function isHidden(sourceRow, sourceParent) {
+                const role = sourceModel.KItemModels.KRoleNames.role("favoriteId");
+                const id = sourceModel.data(sourceModel.index(sourceRow, 0, sourceParent), role);
+                return !!id && menu.plasmoidItem.isProgramHidden(id);
+            }
+            filterRowCallback: (sourceRow, sourceParent) => !isHidden(sourceRow, sourceParent)
+
+            // A proxy row is not a source row (the same as newApps above).
+            function trigger(index, actionId, argument) {
+                oftenUsed.trigger(mapToSource(this.index(index, 0)).row, actionId, argument);
+            }
+        }
+        Connections {
+            target: menu.plasmoidItem
+            function onHiddenApplicationsListChanged() { oftenUsedVisible.invalidateFilter(); }
+        }
         // The groups, one RunnerModel per group, each asking for the runners of
         // that group by their ids: a runner's name is an English string
         // ("System Settings", "RecentDocuments") and cannot be matched against,
@@ -475,7 +509,7 @@ PlasmaCore.Dialog {
                     x: 12
                     width: parent.width - 24
                     visible: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0
-                             && oftenUsed.count > 0
+                             && oftenUsedVisible.count > 0
                     text: i18n("Часто используемые")
                     color: menu.mutedColor
                     font.pixelSize: menu.headerFontSize
@@ -483,16 +517,21 @@ PlasmaCore.Dialog {
                 }
                 ListView {
                     width: parent.width
-                    height: visible ? Math.min(menu.recentLimit, oftenUsed.count) * menu.rowHeight : 0
+                    height: visible ? Math.min(menu.recentLimit, oftenUsedVisible.count) * menu.rowHeight : 0
                     visible: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0
-                             && oftenUsed.count > 0
+                             && oftenUsedVisible.count > 0
                     interactive: false
                     clip: true
-                    model: oftenUsed
-                    delegate: AppRow { width: appList.width - 8; x: 4; triggerModel: oftenUsed }
+                    model: oftenUsedVisible
+                    delegate: AppRow {
+                        width: appList.width - 8
+                        x: 4
+                        triggerModel: oftenUsedVisible
+                        frequent: true
+                    }
                 }
 
-                Item { width: 1; height: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0 && oftenUsed.count > 0 ? 10 : 0 }
+                Item { width: 1; height: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0 && oftenUsedVisible.count > 0 ? 10 : 0 }
 
                 // All programs, alphabetically, with a heading for each letter
                 // (Windows 10 keeps them in one flat alphabetical list).
@@ -557,6 +596,7 @@ PlasmaCore.Dialog {
                 model: menu.favorites
 
                 delegate: Item {
+                    id: tile
                     required property int index
                     required property var model
 
@@ -588,9 +628,17 @@ PlasmaCore.Dialog {
                         onClicked: mouseEv => {
                             if (mouseEv.button === Qt.RightButton) {
                                 menu.flyout = "";
-                                tileMenu.favoriteId = model.favoriteId;
-                                tileMenu.favoriteName = model.display;
-                                tileMenu.openAt(index);
+                                const pos = tile.mapToGlobal(mouseEv.x, mouseEv.y);
+                                menu.plasmoidItem.openProgramMenu(tile, pos.x, pos.y, {
+                                    favoriteId: model.favoriteId,
+                                    url: model.url,
+                                    name: model.display,
+                                    icon: model.decoration,
+                                    launch: function() {
+                                        menu.favorites.trigger(index, "", null);
+                                    },
+                                    frequent: false
+                                });
                             } else {
                                 // The delegate's `model` is the tile's roles, not
                                 // the model: `trigger` lives on the favourites
@@ -790,52 +838,12 @@ PlasmaCore.Dialog {
                 }
             }
         }
-        Item {
-            id: tileMenu
-            visible: false
-            z: 3
-            width: 240
-            height: tileColumn.implicitHeight + 8
-            property string favoriteId: ""
-            property string favoriteName: ""
-
-            function openAt(index) {
-                // Above the tile, inside the window, like Windows' own menu.
-                visible = true;
-                x = Math.min(body.width - width - 4, tilesGrid.x + (index % menu.tileColumns) * (menu.tileSize + menu.tileGap) + tiles.x);
-                y = Math.max(4, tilesHeader.height + 8 + Math.floor(index / menu.tileColumns) * (menu.tileSize + menu.tileGap) - height);
-            }
-
-            Rectangle {
-                anchors.fill: parent
-                color: menu.flyoutColor
-                border { color: menu.flyoutBorderColor; width: 1 }
-            }
-            Column {
-                id: tileColumn
-                x: 4
-                y: 4
-                width: parent.width - 8
-
-                StartMenuRow {
-                    width: parent.width
-                    text: i18n("Открепить от начального экрана")
-                    onClicked: {
-                        tileMenu.visible = false;
-                        if (tileMenu.favoriteId) {
-                            menu.favorites.removeFavorite(tileMenu.favoriteId);
-                        }
-                    }
-                }
-            }
-        }
-
         // A click outside any flyout closes it, as in Windows.
         MouseArea {
             anchors.fill: parent
             z: 1
-            visible: menu.flyout !== "" || tileMenu.visible
-            onClicked: { menu.flyout = ""; tileMenu.visible = false; }
+            visible: menu.flyout !== ""
+            onClicked: menu.flyout = ""
         }
 
         // ---- the search: results in place of the menu, first row selected ----
@@ -940,6 +948,9 @@ PlasmaCore.Dialog {
             // row's roles and has no `trigger` (AGENTS.md, "Windows 11 Start
             // menu"), so every list passes its own model here.
             property var triggerModel
+            // The row comes from the "frequently used" list (T54): its menu
+            // can take it out of that list.
+            property bool frequent: false
 
             height: menu.rowHeight
 
@@ -965,7 +976,25 @@ PlasmaCore.Dialog {
                 id: appMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onClicked: {
+                acceptedButtons: Qt.LeftButton | Qt.RightButton
+                onClicked: mouseEv => {
+                    // T54: Windows' right click on a program of the list.
+                    if (mouseEv.button === Qt.RightButton) {
+                        const pos = appRow.mapToGlobal(mouseEv.x, mouseEv.y);
+                        menu.plasmoidItem.openProgramMenu(appRow, pos.x, pos.y, {
+                            favoriteId: appRow.model.favoriteId,
+                            url: appRow.model.url,
+                            name: appRow.model.display,
+                            icon: appRow.model.decoration,
+                            launch: function() {
+                                if (appRow.triggerModel && appRow.triggerModel.trigger) {
+                                    appRow.triggerModel.trigger(appRow.index, "", null);
+                                }
+                            },
+                            frequent: appRow.frequent
+                        });
+                        return;
+                    }
                     if (appRow.triggerModel && appRow.triggerModel.trigger) {
                         appRow.triggerModel.trigger(appRow.index, "", null);
                     }

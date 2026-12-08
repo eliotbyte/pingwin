@@ -71,6 +71,11 @@
             "showDesktopButton": true,
             "locked": true
         },
+        "desktop": {
+            "arrangement": 1,
+            "showTrashIcon": true,
+            "showComputerIcon": false
+        },
         "tasks": { "labels": false, "groupOnlyWhenFull": false, "glow": false },
         "tray": { "hiddenArea": "popup", "hideInactive": true },
         "quiet": {

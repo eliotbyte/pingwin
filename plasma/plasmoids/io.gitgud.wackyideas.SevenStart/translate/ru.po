@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.SevenStart\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-07 19:18+0300\n"
+"POT-Creation-Date: 2026-12-08 06:32+0300\n"
 "PO-Revision-Date: 2026-12-03 16:25+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -94,11 +94,47 @@ msgstr "Мои документы"
 msgid "Type here to search"
 msgstr "Введите здесь текст для поиска"
 
+msgid "Unpin from Start"
+msgstr "Открепить от начального экрана"
+
+msgid "Pin to Start"
+msgstr "Закрепить на начальном экране"
+
+msgid "Unpin from taskbar"
+msgstr "Открепить от панели задач"
+
+msgid "Pin to taskbar"
+msgstr "Закрепить на панели задач"
+
+msgid "Open file location"
+msgstr "Открыть расположение файла"
+
+msgid "More"
+msgstr "Дополнительно"
+
+msgid "Uninstall"
+msgstr "Удалить"
+
+msgid "Open"
+msgstr "Открыть"
+
 msgid "Unpin from Start Menu"
 msgstr "Изъять из меню «Пуск»"
 
 msgid "Pin to Start Menu"
 msgstr "Закрепить в меню «Пуск»"
+
+msgid "Unpin this program from taskbar"
+msgstr "Изъять программу из панели задач"
+
+msgid "Pin this program to taskbar"
+msgstr "Закрепить программу в панели задач"
+
+msgid "Remove from This List"
+msgstr "Удалить из этого списка"
+
+msgid "Properties"
+msgstr "Свойства"
 
 msgid "On the Current Activity"
 msgstr "На текущем рабочем столе"
@@ -184,12 +220,6 @@ msgstr "Execbin"
 msgid "Customize how links, icons, and menus look and behave."
 msgstr "Настройка внешнего вида и поведения ссылок, значков и меню."
 
-msgid "Unpin from taskbar"
-msgstr "Открепить от панели задач"
-
-msgid "Pin to taskbar"
-msgstr "Закрепить на панели задач"
-
 msgctxt "@item:inmenu Open icon chooser dialog"
 msgid "Choose..."
 msgstr "Выбрать..."
@@ -245,6 +275,19 @@ msgstr ""
 
 msgid "This folder is empty."
 msgstr "Эта папка пуста."
+
+msgid "Application"
+msgstr "Приложение"
+
+msgid "Location:"
+msgstr "Расположение:"
+
+msgid "Unknown"
+msgstr "Неизвестно"
+
+msgctxt "@action:button Close the properties window"
+msgid "OK"
+msgstr "OK"
 
 msgid "Home directory"
 msgstr "Домашняя папка"
@@ -352,9 +395,6 @@ msgstr "Завершение работы или выход из системы"
 msgid "Desktop"
 msgstr "Рабочий стол"
 
-msgid "Properties"
-msgstr "Свойства"
-
 msgid "Start menu settings"
 msgstr "Параметры меню «Пуск»"
 
@@ -409,9 +449,6 @@ msgstr "Заблокировать"
 msgid "Выход"
 msgstr "Выход"
 
-msgid "Открепить от начального экрана"
-msgstr "Открепить от начального экрана"
-
 msgid "Search for apps, settings, and documents"
 msgstr "Поиск приложений, параметров и документов"
 
@@ -423,9 +460,6 @@ msgstr "Все приложения"
 
 msgid "Recommended"
 msgstr "Рекомендуем"
-
-msgid "More"
-msgstr "Больше"
 
 msgid "Recently"
 msgstr "Недавно"
@@ -467,6 +501,9 @@ msgstr "Установка обновлений и выключение"
 
 msgid "Cancel"
 msgstr "Отмена"
+
+#~ msgid "Открепить от начального экрана"
+#~ msgstr "Открепить от начального экрана"
 
 #~ msgid "Изображения"
 #~ msgstr "Изображения"
