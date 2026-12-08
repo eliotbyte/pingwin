@@ -401,6 +401,59 @@ def desktop(q, scr):
     q.move(scr[0] // 2, scr[1] // 3, scr)
 
 
+# ---------- the two system icons of the desktop (T52) ----------
+
+# The cells the desktop's icons sit in, at the stand's 100 % and 48 px icons:
+# "Recycle Bin" in the first, the computer in the second below it. The row is
+# the icon's middle, in device pixels.
+DESK_ICON = {"cell": (74, 91), "trash": 0, "computer": 1}
+
+
+def desk_icon_point(scr, which):
+    cell_w, cell_h = DESK_ICON["cell"]
+    row = DESK_ICON[which]
+    return cell_w // 2, cell_h // 2 + row * cell_h
+
+
+def empty_trash(name):
+    """An empty Recycle Bin, the state its icon and its menu start from."""
+    ssh(name, 'mkdir -p "$HOME/.local/share/Trash/files" "$HOME/.local/share/Trash/info"; '
+              'find "$HOME/.local/share/Trash/files" -mindepth 1 -maxdepth 1 -exec rm -rf {} +; '
+              'find "$HOME/.local/share/Trash/info" -mindepth 1 -maxdepth 1 -delete')
+    time.sleep(1.5)
+
+
+def fill_trash(name):
+    """One file in the bin: the full icon and "Empty Recycle Bin" enabled."""
+    ssh(name, 'mkdir -p "$HOME/.local/share/Trash/files"; '
+              'echo T52 > "$HOME/.local/share/Trash/files/desktop-icons-t52.txt"')
+    time.sleep(1.5)
+
+
+def desk_icon_menu(q, scr, which):
+    """The menu of one of the desktop's own icons (MENU-TRASH, T52): the right
+    click opens it and the pointer goes off it, as with the desktop's menu."""
+    x, y = desk_icon_point(scr, which)
+    q.click(x, y, scr, button="right")
+    time.sleep(0.8)
+    q.move(scr[0] * 2 // 3, scr[1] // 2, scr)
+    time.sleep(0.4)
+
+
+def desktop_trash_menu(q, scr):
+    empty_trash(VM["name"])
+    desk_icon_menu(q, scr, "trash")
+
+
+def desktop_trash_menu_full(q, scr):
+    fill_trash(VM["name"])
+    desk_icon_menu(q, scr, "trash")
+
+
+def desktop_computer_menu(q, scr):
+    desk_icon_menu(q, scr, "computer")
+
+
 def start_layout(q, scr, layout):
     set_start_layout(VM["name"], layout)
     start(q, scr)
@@ -1281,6 +1334,9 @@ def style_welcome(q, scr):
 
 SCENES = {
     "desktop": desktop,
+    "desktop-trash-menu": desktop_trash_menu,
+    "desktop-trash-menu-full": desktop_trash_menu_full,
+    "desktop-computer-menu": desktop_computer_menu,
     "desktop-top": desktop_top,
     "desktop-left": desktop_left,
     "desktop-right": desktop_right,
