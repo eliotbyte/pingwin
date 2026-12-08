@@ -144,6 +144,29 @@ ContainmentItem {
                 Plasmoid.configuration.autoHide = autoHide;
                 Plasmoid.configuration.writeConfig();
             }
+            if (autoHide) {
+                autoHideRetry.tries = 0;
+                autoHideRetry.restart();
+            }
+        }
+    }
+    // T63: PanelView makes its auto-hide screen edge when the panel window is
+    // exposed. At a shell start the containment asks for AutoHide before that,
+    // the edge is never made and the panel then stays out for the whole session
+    // ("включено, но панель не скрывается"). restoreAutoHide() makes the edge
+    // as soon as the window is up, so ask again for a moment after the switch.
+    Timer {
+        id: autoHideRetry
+        interval: 700
+        repeat: true
+        property int tries: 0
+        onTriggered: {
+            if (++tries > 4 || !root.panel
+                    || root.panel.visibilityMode !== PanelShell.Panel.AutoHide) {
+                running = false;
+                return;
+            }
+            root.panel.restoreAutoHide();
         }
     }
 
