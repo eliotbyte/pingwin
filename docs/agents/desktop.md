@@ -60,10 +60,10 @@
 - A bin that is not empty is `user-trash-full`: the state comes from a `FolderListModel` over
   `~/.local/share/Trash/files` (the home folder is read once through the `executable`
   data source, `printf %s "$HOME"`), so the icon changes without a restart.
-- **A question is a Widgets program, not a QML dialog**: `aeroshell-confirm`
-  (`libs/aeroshellstyle/dialogs/`) draws Windows' "Empty Recycle Bin" question with our QStyle
+- **A question is a Widgets program, not a QML dialog**: `pingwin-confirm`
+  (`libs/pingwinstyle/dialogs/`) draws Windows' "Empty Recycle Bin" question with our QStyle
   and answers with its **exit status** (0 = Да, 1 = Нет) - the desktop runs it and empties the
-  bin only in the `&&` part of the same `sh -c`. Like `aeroshell-run`, a change to its text is
+  bin only in the `&&` part of the same `sh -c`. Like `pingwin-run`, a change to its text is
   a `.po` in `dialogs/translate/` and `msgfmt` into `dialogs/locale/ru/...`, with all the
   traps of AGENTS' "Run and shutdown windows" (each `i18n()` a literal, an `i18nc` needs its
   `msgctxt`); T52 round 2's XP and 7 strings are marked "сверить" in the glossary, because
@@ -86,7 +86,7 @@
 
 ## The desktop's wallpaper
 
-- `aeroshell-style apply` sets the wallpaper itself (`buildApplyPlan`, step 7b), through
+- `pingwin-style apply` sets the wallpaper itself (`buildApplyPlan`, step 7b), through
   `org.kde.PlasmaShell.evaluateScript` as the panel is: `wallpaperPlugin = "org.kde.image"`,
   `writeConfig("Image", ...)`. Plasma's look-and-feel manager does paint `[Wallpaper] Image`
   from the package, but over ssh and right after a style change the desktops keep the previous

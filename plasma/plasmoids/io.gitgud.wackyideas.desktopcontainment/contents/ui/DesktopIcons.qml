@@ -219,7 +219,7 @@ Item {
         executable.exec("dolphin remote:/");
     }
 
-    /// Windows' "Empty Recycle Bin" asks first (T52 round 2): aeroshell-confirm
+    /// Windows' "Empty Recycle Bin" asks first (T52 round 2): pingwin-confirm
     /// draws the question of the style and answers with its exit status, so
     /// the bin is emptied only after a "Да" - the bin's files and the
     /// .trashinfo that names them.
@@ -228,7 +228,7 @@ Item {
         if (count === 0) {
             return;
         }
-        executable.exec("sh -c 'aeroshell-confirm --empty-trash " + count + " && { "
+        executable.exec("sh -c 'pingwin-confirm --empty-trash " + count + " && { "
                         + "find \"$HOME/.local/share/Trash/files\" -mindepth 1 -maxdepth 1 -exec rm -rf {} + ; "
                         + "find \"$HOME/.local/share/Trash/info\" -mindepth 1 -maxdepth 1 -delete ; }'");
     }

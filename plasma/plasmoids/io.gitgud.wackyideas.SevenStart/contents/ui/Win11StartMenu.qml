@@ -88,7 +88,7 @@ PlasmaCore.Dialog {
     hideOnWindowDeactivate: true
     appletInterface: plasmoidItem
     backgroundHints: PlasmaCore.Types.NoBackground
-    title: "aeroshell-win11-start"
+    title: "pingwin-win11-start"
     width: windowWidth
     height: windowMaximumHeight
 

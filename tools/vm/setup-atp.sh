@@ -1,6 +1,6 @@
 #!/bin/bash
 # Run INSIDE a test VM: install AeroThemePlasma for the VM's Plasma
-# version, then build our new parts (libs/aeroshellstyle, look-and-feel
+# version, then build our new parts (libs/pingwinstyle, look-and-feel
 # packages from styles/) from this repository on top.
 #
 #   tools/vm/ssh.sh NAME bash /mnt/repo/tools/vm/setup-atp.sh [base|ours|all|session]
@@ -142,7 +142,7 @@ full_tree() {
     cmake -S "$WORK/ours-src" -B "$build" -G Ninja -DCMAKE_INSTALL_PREFIX=/usr \
         -DCMAKE_INSTALL_LIBEXECDIR=lib -DBUILD_TESTING=ON > "$WORK/full.log" 2>&1 &&
         cmake --build "$build" >> "$WORK/full.log" 2>&1 &&
-        (cd "$build" && QT_QPA_PLATFORM=offscreen ctest --output-on-failure -R aeroshell) >> "$WORK/full.log" 2>&1 &&
+        (cd "$build" && QT_QPA_PLATFORM=offscreen ctest --output-on-failure -R pingwin) >> "$WORK/full.log" 2>&1 &&
         sudo cmake --install "$build" >> "$WORK/full.log" 2>&1 ||
         { tail -40 "$WORK/full.log"; exit 1; }
     grep -E "tests passed|Failed" "$WORK/full.log" || true
@@ -167,7 +167,7 @@ ours() {
     mkdir -p "$WORK/ours"
     cat > "$WORK/ours/CMakeLists.txt" <<'EOF'
 cmake_minimum_required(VERSION 3.16)
-project(aeroshell-ours CXX)
+project(pingwin-ours CXX)
 set(CMAKE_CXX_STANDARD 20)
 find_package(ECM 6.0.0 REQUIRED NO_MODULE)
 set(CMAKE_MODULE_PATH ${ECM_MODULE_PATH})
@@ -289,7 +289,7 @@ session() {
     kwriteconfig6 --file powerdevilrc --group AC --group Display --key TurnOffDisplayWhenIdle false
     kwriteconfig6 --file powerdevilrc --group AC --group SuspendAndShutdown --key AutoSuspendAction 0
     qdbus6 org.kde.screensaver /ScreenSaver configure >/dev/null 2>&1 || true
-    # The wizard waits for clicks; apply styles with aeroshell-style instead.
+    # The wizard waits for clicks; apply styles with pingwin-style instead.
     mkdir -p "$HOME/.config/autostart"
     printf '[Desktop Entry]\nType=Application\nName=atpootb\nHidden=true\n' > "$HOME/.config/autostart/x-atpootb.desktop"
 }

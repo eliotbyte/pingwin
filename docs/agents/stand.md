@@ -128,12 +128,12 @@
   come **before** `include(ECMQmlModule)`. ECM picks its Qt5 or Qt6 QML implementation from
   `QT_MAJOR_VERSION` at include time; otherwise it silently takes the Qt5 path, no
   `qmltyperegistrar` runs, no plugin metadata is generated, and
-  `aeroshellstyle-test::qmlSingleton` fails with "module org.aeroshell.style is not installed".
+  `pingwinstyle-test::qmlSingleton` fails with "module org.aeroshell.style is not installed".
   `QT_QML_OUTPUT_DIRECTORY` then defaults to `${CMAKE_BINARY_DIR}/bin`, which is what
   `QML_IMPORT_DIR` in `autotests/CMakeLists.txt` expects. Tests: 15 (StyleTest) + 10 (apply). `StyleTest::stylePalette` loads the clock plasmoid's
   `StylePalette.qml` from `plasma/plasmoids/`, so the harness needs `plasma/` next to `libs/` and `styles/`.
 - The clock plasmoid (`io.gitgud.wackyideas.digitalclocklite`) now imports `org.aeroshell.style`:
-  without `libs/aeroshellstyle` installed it fails to load. Install that first.
+  without `libs/pingwinstyle` installed it fails to load. Install that first.
 
 ## Stand screenshots
 

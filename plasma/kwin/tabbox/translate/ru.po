@@ -1,8 +1,8 @@
 # Translations of the Alt+Tab switchers (plasma/kwin/tabbox).
-# Domain: aeroshell-tabbox. Compile with tools/i18n/tabbox-po.sh.
+# Domain: pingwin-tabbox. Compile with tools/i18n/tabbox-po.sh.
 msgid ""
 msgstr ""
-"Project-Id-Version: aeroshell-tabbox\n"
+"Project-Id-Version: pingwin-tabbox\n"
 "Report-Msgid-Bugs-To: \n"
 "POT-Creation-Date: 2026-12-08 11:37+0300\n"
 "Language: ru\n"

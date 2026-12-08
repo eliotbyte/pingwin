@@ -1,0 +1,20 @@
+{
+    "KPlugin": {
+        "Name": "Pingwin Windows XP frame outline",
+        "Name[ru]": "Контур рамки Windows XP Pingwin",
+        "Description": "Windows XP's minimize animation: the window's frame shrinks into its taskbar button as an outline and grows back out of it",
+        "Description[ru]": "Анимация свёртывания Windows XP: рамка окна сжимается контуром к своей кнопке на панели задач и вырастает из неё обратно",
+        "Category": "Pingwin",
+        "Icon": "preferences-system-windows-effect-squash",
+        "License": "GPL",
+        "Version": "1.0",
+        "EnabledByDefault": false,
+        "Authors": [
+            {
+                "Name": "Pingwin",
+                "Email": "aerothemeplasma@example.invalid"
+            }
+        ]
+    },
+    "X-KDE-Ordering": 60
+}

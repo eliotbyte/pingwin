@@ -64,7 +64,7 @@ PlasmaCore.Dialog {
     hideOnWindowDeactivate: true
     appletInterface: plasmoidItem
     backgroundHints: PlasmaCore.Types.NoBackground
-    title: "aeroshell-notification-center"
+    title: "pingwin-notification-center"
     width: windowWidth
 
     // The panel's one QuickSettingsBackends (main.qml).

@@ -31,7 +31,7 @@
     },
     "apply": {
         "tabbox": {
-            "layout": "aeroshell_7",
+            "layout": "pingwin_7",
             "showDesktop": false
         },
         "shortcuts": {
@@ -57,7 +57,7 @@
                 "services][org.kde.plasma-systemmonitor.desktop": {
                     "_launch": "none,none,System Monitor"
                 },
-                "services][aeroshell-run.desktop": {
+                "services][pingwin-run.desktop": {
                     "_launch": "none,none,Run"
                 },
                 "services][org.kde.spectacle.desktop": {
@@ -119,7 +119,7 @@
                 }
             }
         },
-        "widgetStyle": "aeroshell",
+        "widgetStyle": "pingwin",
         "cursor": {
             "theme": "aero-drop",
             "size": 32
@@ -162,7 +162,7 @@
                 "squashaero",
                 "dimscreenaero",
                 "aeroshell-thumbnails",
-                "aeroshell-windowanim"
+                "pingwin-windowanim"
             ],
             "disable": [
                 "blur",
@@ -179,11 +179,11 @@
                 "dialogparent",
                 "fadingpopups",
                 "windowaperture",
-                "aeroshell-xp-outline",
-                "aeroshell-snapassist"
+                "pingwin-xp-outline",
+                "pingwin-snapassist"
             ],
             "config": {
-                "aeroshell-windowanim": { "Style": "7" }
+                "pingwin-windowanim": { "Style": "7" }
             }
         },
         "kwinrc": {

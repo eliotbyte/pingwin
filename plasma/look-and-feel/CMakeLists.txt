@@ -20,6 +20,6 @@ add_custom_command(
     COMMENT "Generating look-and-feel packages from styles/"
     VERBATIM
 )
-add_custom_target(aeroshell-styles ALL DEPENDS ${STYLE_STAMP})
+add_custom_target(pingwin-styles ALL DEPENDS ${STYLE_STAMP})
 
 install(DIRECTORY ${STYLE_OUT}/ DESTINATION ${KDE_INSTALL_DATADIR}/plasma/look-and-feel)

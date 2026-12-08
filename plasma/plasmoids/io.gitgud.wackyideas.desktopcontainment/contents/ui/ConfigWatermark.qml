@@ -56,7 +56,7 @@ Item {
         ListElement { text: "Windows 8" }
         ListElement { text: "Windows 7" }
         ListElement { text: "Windows Vista" }
-        ListElement { text: "AeroThemePlasma" }
+        ListElement { text: "Pingwin" }
     }
 
     Item {
@@ -186,7 +186,7 @@ Item {
                     break;
                 }
                 case 5: {
-                    addWatermark(0, "AeroThemePlasma", false, "FFFFFF", 2);
+                    addWatermark(0, "Pingwin", false, "FFFFFF", 2);
                     addWatermark(0, "Build 6.8.0", false, "FFFFFF", 2);
                     break;
                 }

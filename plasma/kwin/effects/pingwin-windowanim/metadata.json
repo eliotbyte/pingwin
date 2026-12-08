@@ -1,0 +1,23 @@
+{
+    "KPackageStructure": "KWin/Effect",
+    "X-KDE-Ordering": 60,
+    "X-Plasma-API": "javascript",
+    "X-Plasma-MainScript": "code/main.js",
+    "KPlugin": {
+        "Id": "pingwin-windowanim",
+        "Name": "Pingwin window animations",
+        "Name[ru]": "Анимации окон Pingwin",
+        "Description": "Windows' own window animation for each Pingwin style: minimize, restore, open, close, maximize",
+        "Description[ru]": "Анимации окон как в Windows для каждого стиля Pingwin: свернуть, восстановить, открыть, закрыть, развернуть",
+        "Category": "Pingwin",
+        "Icon": "preferences-system-windows-effect-squash",
+        "License": "GPL",
+        "Version": "1.0",
+        "Authors": [
+            {
+                "Name": "Pingwin",
+                "Email": "aerothemeplasma@example.invalid"
+            }
+        ]
+    }
+}

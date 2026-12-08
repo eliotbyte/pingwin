@@ -23,7 +23,7 @@ Search them before debugging: `grep -rn 'word' docs/agents/`.
 | panel, tray, taskbar search, Task View | `taskbar.md` |
 | task button menus, taskbar and notification icon windows | `taskbar-windows.md` |
 | desktop menu, desktop icons, wallpaper | `desktop.md` |
-| `styles/*.json`, `aeroshell-style`, QStyle, colours, dark modes, wizard | `styles.md` |
+| `styles/*.json`, `pingwin-style`, QStyle, colours, dark modes, wizard | `styles.md` |
 | icons, cursors, Aurorae window frames | `assets.md` |
 | KWin effects | `window-effects.md` |
 | shortcuts, KWin scripts, D-Bus from QML | `keyboard.md` |
@@ -41,7 +41,7 @@ tools/vm/sheet.py neon-6.8 --scene panel-menu                  # previous | curr
 
 - Main VM: `neon-6.8` (Plasma 6.8). The host cannot configure the project: build in the VM.
 - `VM_GL=0` before `run.sh` when QEMU crashes; KWin effects and animations need GL.
-- Over ssh `aeroshell-style apply` and GUI tools need the session environment: use `scenes.py`.
+- Over ssh `pingwin-style apply` and GUI tools need the session environment: use `scenes.py`.
 - Never `apt upgrade` the VM or restart `plasma-kwin_wayland.service`.
 - Locked screen: `tools/vm/ssh.sh neon-6.8 'sudo loginctl unlock-sessions'`.
 
@@ -63,6 +63,8 @@ Each step sends the whole conversation again, so a long output costs on every la
 
 ## Repository
 
+- The project is **Pingwin** (T76): ours are `pingwin*` (commands, `pingwinrc`). Older task files say
+  `aeroshell*`. Upstream names stay: `io.gitgud.wackyideas.*`, `org.aeroshell.style`, `aeroshell.*` modules.
 - `VISION.md`, `docs/experience/` and `research/` are deliberately gitignored; keep them out of
   commits. Nothing taken from Windows goes into git, only measurements and descriptions.
 - A new note goes into its file in `docs/agents/`, **not here**: only a trap the next agent would

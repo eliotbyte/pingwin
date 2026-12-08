@@ -1,22 +1,22 @@
-# KWin effects of the AeroShell styles.
+# KWin effects of the Pingwin styles.
 #
 # T50's window animations are a KWin script package (KPackage structure
 # "KWin/Effect"), so it goes where KWin looks for its effects; styles/*.json
 # turn it on and tell it which style it is. T55's XP frame outline is painted
 # by KWin's own outline, which a script cannot drive, so it is a small C++
 # plugin of ours.
-install(DIRECTORY effects/aeroshell-windowanim
+install(DIRECTORY effects/pingwin-windowanim
         DESTINATION ${KDE_INSTALL_DATADIR}/kwin/effects)
 
-add_subdirectory(effects/aeroshell-xp-outline)
+add_subdirectory(effects/pingwin-xp-outline)
 
 # T58's Alt+Tab switchers: one KWin QML package per style (KPackage structure
 # "KWin/WindowSwitcher"), where KWin looks for them. A style's apply.tabbox
 # writes kwinrc [TabBox] LayoutName, the key KWin reads it from.
-install(DIRECTORY tabbox/aeroshell_xp
-                 tabbox/aeroshell_7
-                 tabbox/aeroshell_10
-                 tabbox/aeroshell_11
+install(DIRECTORY tabbox/pingwin_xp
+                 tabbox/pingwin_7
+                 tabbox/pingwin_10
+                 tabbox/pingwin_11
         DESTINATION ${KDE_INSTALL_DATADIR}/kwin/tabbox)
 
 # Their strings share one domain (tools/i18n/tabbox-po.sh); KI18n looks a
@@ -29,4 +29,4 @@ foreach(tabbox_mo IN LISTS tabbox_mo_files)
             DESTINATION ${KDE_INSTALL_LOCALEDIR}/${tabbox_locale})
 endforeach()
 
-add_subdirectory(effects/aeroshell-snapassist)
+add_subdirectory(effects/pingwin-snapassist)

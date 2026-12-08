@@ -180,7 +180,7 @@ PlasmaCore.Dialog {
     hideOnWindowDeactivate: true
     appletInterface: plasmoidItem
     backgroundHints: PlasmaCore.Types.NoBackground
-    title: "aeroshell-classic-start"
+    title: "pingwin-classic-start"
 
     // Above the button, as XP's menu: the panel is at the bottom, so the menu
     // grows upwards from the Start button's top edge.

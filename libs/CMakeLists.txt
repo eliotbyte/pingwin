@@ -1,1 +1,1 @@
-add_subdirectory(aeroshellstyle)
+add_subdirectory(pingwinstyle)

@@ -3,7 +3,7 @@
 
     tools/vm/scenes.py NAME [--style FAMILY/VARIANT/MODE ...] [--scene ID ...]
 
-For every style (default: every installed one, from `aeroshell-style list`)
+For every style (default: every installed one, from `pingwin-style list`)
 it applies the style in the VM, plays each scene with the mouse and keyboard
 over QMP and saves the screen to
 
@@ -68,7 +68,7 @@ def screen_scale(name):
 
 
 def read_panel(name):
-    """Where the widgets are now; aeroshell-style has set the panel height."""
+    """Where the widgets are now; pingwin-style has set the panel height."""
     height = int(plasma(name, "print(panels()[0].height)").strip())
     edge = plasma(name, "print(panels()[0].location)").strip()
     out = plasma(name, 'panels()[0].widgets().forEach(function (w) { var g = w.geometry; '
@@ -148,19 +148,19 @@ def wait_plasma(name, tries=150):
 
 
 
-# T32: the person's colour choice, aeroshellrc [Colour]. Scenes that change it
+# T32: the person's colour choice, pingwinrc [Colour]. Scenes that change it
 # put the style's own inputs back after the shot, as with the panel's edge.
 COLOUR = {"written": False}
 RED = "#e81123"
 
 
 def set_accent(name, colour):
-    ssh(name, "aeroshell-style colour --accent %s" % shlex.quote(colour))
+    ssh(name, "pingwin-style colour --accent %s" % shlex.quote(colour))
     COLOUR["written"] = True
 
 
 def clear_accent(name):
-    ssh(name, "aeroshell-style colour --reset")
+    ssh(name, "pingwin-style colour --reset")
     COLOUR["written"] = False
 
 
@@ -360,9 +360,9 @@ def apply_visuals(name, s):
 
 
 def styles_installed(name):
-    """Parse `aeroshell-style list`: family lines, then indented variant lines."""
+    """Parse `pingwin-style list`: family lines, then indented variant lines."""
     out, family, active = [], None, None
-    for line in ssh(name, "aeroshell-style list").splitlines():
+    for line in ssh(name, "pingwin-style list").splitlines():
         if not line.strip():
             continue
         if not line.startswith(" "):
@@ -381,7 +381,7 @@ def apply(name, s):
     print(f"== {s['family']}/{s['variant']}/{s['mode']}", flush=True)
     # An idle VM may have locked its screen: every shot would be the lock screen.
     ssh(name, "sudo -n loginctl unlock-sessions", check=False)
-    ssh(name, f"aeroshell-style apply --family {shlex.quote(s['family'])} "
+    ssh(name, f"pingwin-style apply --family {shlex.quote(s['family'])} "
               f"--variant {shlex.quote(s['variant'])} --mode {shlex.quote(s['mode'])}")
     PANEL["family"] = s["family"]
     apply_visuals(name, s)
@@ -451,7 +451,7 @@ def fill_trash(name):
 def set_desktop_icon(name, key, on):
     """One of the two icons on the desktop, as the settings window's switch
     does it (T52): the containment's own key in the shell's appletsrc, which it
-    reads at a start - `aeroshell-style apply` writes the same key, so the next
+    reads at a start - `pingwin-style apply` writes the same key, so the next
     style's apply puts the style's own default back."""
     ssh(name, "kwriteconfig6 --file plasma-io.gitgud.wackyideas.desktop-appletsrc "
               "--group Containments --group 1 --group General "
@@ -1659,11 +1659,11 @@ def style_welcome(q, scr):
 
     The choice is the first page of the first-login wizard, so the first login
     is one window (atpootb); the cards are the ones of
-    /usr/share/aeroshell/chooser/StyleCards.qml. Forgetting both keys is what a
+    /usr/share/pingwin/chooser/StyleCards.qml. Forgetting both keys is what a
     fresh account looks like. The wizard writes them when it is closed, so the
     next scene (and the next login) does not show it again.
     """
-    ssh(VM["name"], "kwriteconfig6 --file aeroshellrc --group Welcome --key StyleChosen --delete; "
+    ssh(VM["name"], "kwriteconfig6 --file pingwinrc --group Welcome --key StyleChosen --delete; "
                     "kwriteconfig6 --file aerothemeplasmarc --group OOTB --key wizardRun --delete", check=False)
     ssh(VM["name"], "pkill -x atpootb; (PLASMA_DEFAULT_SHELL=io.gitgud.wackyideas.desktop "
                     "setsid atpootb >/dev/null 2>&1 &)", check=False)

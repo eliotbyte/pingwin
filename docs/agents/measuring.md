@@ -18,7 +18,7 @@
   under `[services][org.kde.dolphin.desktop]`, which is what `apply.shortcuts` writes. T02
   had verified Win+E, so this regressed with Plasma 6.8.4, where kglobalacceld is a library
   inside kwin_wayland and no longer a process of its own. T37 fixed it with the
-  `aerothemeplasma-shortcuts` client (see "Keyboard shortcuts"); the press now works in
+  `pingwin-shortcuts` client (see "Keyboard shortcuts"); the press now works in
   all five styles and after a reboot. `timing.py` therefore calls the
   action itself and says so in its report; the product bug is not T25's to fix.
 - Restarting `plasma-kwin_wayland.service` by hand kills the session: kwin comes back on a

@@ -3,7 +3,7 @@ import org.aeroshell.style
 
 // What the calendar popup draws differently per style family and mode.
 // Only org.aeroshell.style is imported, so it can be tested without Plasma
-// (see libs/aeroshellstyle/autotests).
+// (see libs/pingwinstyle/autotests).
 //
 // The colours are the style's own (styles/*.json "colour", COL-002/003): they
 // are worked out in C++ from the style's colour inputs, so a change of an

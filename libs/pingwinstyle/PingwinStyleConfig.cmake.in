@@ -1,0 +1,7 @@
+@PACKAGE_INIT@
+
+include(CMakeFindDependencyMacro)
+find_dependency(Qt6Core)
+find_dependency(KF6Config)
+
+include("${CMAKE_CURRENT_LIST_DIR}/PingwinStyleTargets.cmake")

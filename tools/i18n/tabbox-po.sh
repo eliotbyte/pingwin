@@ -4,15 +4,15 @@
 #   tools/i18n/tabbox-po.sh [LANG...]          (default LANG: ru)
 #
 # The switchers are KWin QML packages, not plasmoids, so their strings do not
-# live in a package's contents/locale: they share one domain, aeroshell-tabbox,
+# live in a package's contents/locale: they share one domain, pingwin-tabbox,
 # whose .mo is installed to /usr/share/locale/<lang>/LC_MESSAGES/ (KI18n looks
-# a domain up there). `i18nd("aeroshell-tabbox", ...)` is how the QML asks.
+# a domain up there). `i18nd("pingwin-tabbox", ...)` is how the QML asks.
 #
 # 1. collects every i18n()/i18nd() string of the packages' QML into
 #    plasma/kwin/tabbox/translate/template.pot;
 # 2. creates or updates translate/<lang>.po (new strings come in empty, strings
 #    that are gone are commented out by msgmerge);
-# 3. compiles it to plasma/kwin/tabbox/locale/<lang>/LC_MESSAGES/aeroshell-tabbox.mo,
+# 3. compiles it to plasma/kwin/tabbox/locale/<lang>/LC_MESSAGES/pingwin-tabbox.mo,
 #    which CMake installs.
 #
 # Translate the empty msgstr "" in the .po, then run it again. Commit the .po
@@ -21,7 +21,7 @@ set -euo pipefail
 
 cd "$(dirname "$0")/../.."
 DIR=plasma/kwin/tabbox
-DOMAIN=aeroshell-tabbox
+DOMAIN=pingwin-tabbox
 LANGS=("${@:-ru}")
 mkdir -p "$DIR/translate"
 

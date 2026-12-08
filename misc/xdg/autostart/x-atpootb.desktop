@@ -1,6 +1,6 @@
 [Desktop Entry]
 Exec=/usr/bin/atpootb
-Name=AeroThemePlasma OOTB Experience
+Name=Pingwin OOTB Experience
 Terminal=false
 Type=Application
 X-KDE-autostart-after=panel

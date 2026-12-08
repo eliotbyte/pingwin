@@ -7,7 +7,7 @@
 // TaskbarSettingsDialog.qml; this file only shows and changes them.
 //
 // The controls are Qt Quick Controls drawn by qqc2-desktop-style, which draws
-// through the application's QStyle — our aeroshell QStyle in the shell — so
+// through the application's QStyle — our pingwin QStyle in the shell — so
 // tabs, check boxes, fields and buttons come out as Luna / Aero ones, as in
 // Dolphin and kdialog.
 //

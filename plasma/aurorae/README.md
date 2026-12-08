@@ -1,7 +1,7 @@
 # XPLuna window frame (Aurorae)
 
 Windows XP Luna window decoration, in two themes: `XPLuna` (light, Luna Blue)
-and `XPLuna-Dark` (the same shape in the colours of Aeroshell XP Blue Dark).
+and `XPLuna-Dark` (the same shape in the colours of Pingwin XP Blue Dark).
 
 ## What it is made of
 
@@ -11,7 +11,7 @@ x64), parsed into `research/xp/luna-blue` by
 `tools/decorations/build_decoration.py` into the pieces Aurorae stretches and
 embedded in the SVGs as PNGs - the same way the XP Start button's
 `start-*.png` are the `Window::StartButton` frames. The light theme uses
-them as they are, the dark one recoloured into the Aeroshell XP Blue Dark
+them as they are, the dark one recoloured into the Pingwin XP Blue Dark
 palette (glyphs stay white).
 
 | What | Value (`properties.json`) |

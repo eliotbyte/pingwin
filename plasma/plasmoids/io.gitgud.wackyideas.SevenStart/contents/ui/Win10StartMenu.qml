@@ -119,7 +119,7 @@ PlasmaCore.Dialog {
     // showed up as a light frame around the dark menu. The menu paints its own
     // acrylic edge to edge (T09 rework).
     backgroundHints: PlasmaCore.Types.NoBackground
-    title: "aeroshell-win10-start"
+    title: "pingwin-win10-start"
 
     width: 648
     height: 600

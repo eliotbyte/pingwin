@@ -44,7 +44,7 @@ PlasmaCore.Dialog {
     hideOnWindowDeactivate: true
     appletInterface: plasmoidItem
     backgroundHints: PlasmaCore.Types.NoBackground
-    title: "aeroshell-quick-settings"
+    title: "pingwin-quick-settings"
     width: windowWidth
 
     // The page the window shows: "" is the tiles, "wifi" its network list.

@@ -21,7 +21,7 @@
   drawn by hand (an `Item` with a `Row` and a `MouseArea` filling it); keep it
   that way for a new radio in that window.
 - `Plasmoid.configuration` does return main.xml's defaults for a new key, but
-  only after plasmashell is restarted - `aeroshell-style apply` reloads the
+  only after plasmashell is restarted - `pingwin-style apply` reloads the
   theme without recreating the applets. The menus still read the keys through
   applet properties (`startLargeIcons: ... !== false`, a numeric fallback for
   `startRecentCount`), so an old configuration can never turn a switch into

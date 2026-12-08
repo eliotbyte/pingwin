@@ -4,7 +4,7 @@
 Each file in styles/ describes one family (xp, 7, 10, 11). For every
 variant and mode in it, one look-and-feel package is generated:
 
-    org.aeroshell.<family>.<variant>.<mode>/
+    org.pingwin.<family>.<variant>.<mode>/
         metadata.json
         contents/defaults
         contents/previews/...
@@ -26,7 +26,7 @@ Plasma only applies the groups it knows from contents/defaults and
 silently ignores the rest, so unknown groups are an error here.
 
 The family, variant and mode are stored in metadata.json under
-"X-Aeroshell-Style". Plasma records the applied package id in
+"X-Pingwin-Style". Plasma records the applied package id in
 kdeglobals [KDE] LookAndFeelPackage, which is how our components find the
 current style.
 
@@ -39,7 +39,7 @@ import shutil
 import sys
 from pathlib import Path
 
-ID_PREFIX = "org.aeroshell"
+ID_PREFIX = "org.pingwin"
 MODES = ("light", "dark")
 MODE_NAMES = {"light": "Light", "dark": "Dark"}
 
@@ -118,7 +118,7 @@ def metadata(style, family, variant, variant_name, mode, modes):
             "Version": "1.0",
             "Website": style.get("website", ""),
         },
-        "X-Aeroshell-Style": style_info,
+        "X-Pingwin-Style": style_info,
         "X-KDE-ParentApp": "org.kde.plasmashell",
         "X-Plasma-APIVersion": "2",
     }

@@ -61,7 +61,7 @@ PlasmaCore.Dialog {
     flags: Qt.WindowStaysOnTopHint
     hideOnWindowDeactivate: true
     backgroundHints: PlasmaCore.Types.NoBackground
-    title: "aeroshell-classic-cascade"
+    title: "pingwin-classic-cascade"
 
     // The narrowest a cascade gets and how much room an icon, the arrow and
     // the two margins take from its text. The widest label is measured once

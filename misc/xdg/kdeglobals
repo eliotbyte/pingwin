@@ -10,9 +10,9 @@ ColorScheme=Aero
 Theme=Windows 7 Aero
 
 [KDE]
-widgetStyle=aeroshell
-# The look-and-feel of a new user is Windows 10 (T26, STY-024); "aeroshell-style
+widgetStyle=pingwin
+# The look-and-feel of a new user is Windows 10 (T26, STY-024); "pingwin-style
 # apply" overwrites this with what the person chose.
-LookAndFeelPackage=org.aeroshell.10.default.light
+LookAndFeelPackage=org.pingwin.10.default.light
 
 

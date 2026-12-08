@@ -79,7 +79,7 @@ PlasmaCore.Dialog {
     // The menu must not take the row's click: a click outside it closes the
     // Start menu, as Windows' menus do, and the owner is told below.
     hideOnWindowDeactivate: false
-    title: "aeroshell-start-program-menu"
+    title: "pingwin-start-program-menu"
 
     readonly property real screenWidth: Screen.width
     readonly property real screenHeight: Screen.height
