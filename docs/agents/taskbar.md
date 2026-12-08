@@ -187,6 +187,9 @@
   `PanelView` makes its screen edge then and never again, and the panel then stays out for the
   whole session (and can even stop hiding after a hover). Ask `root.panel.restoreAutoHide()`
   again for a few seconds after the switch - T63, `f806673`.
+- `PanelView` moves a press inside the shell's `Panel.qml` `left/rightPadding` further into the
+  panel; hover is not moved, so a thing at the panel's end lights up but cannot be clicked. The
+  paddings along the panel are 0 for that reason (T63, Show Desktop).
 - A `Loader` makes its item even while `visible: false`: the Windows 7 orb in SevenStart was
   created in 10 too and drew over the four squares as a floating 30 px button. Use `active:`,
   not only `visible:`, for a Loader whose item draws a window of its own (T63, `27468817`).
