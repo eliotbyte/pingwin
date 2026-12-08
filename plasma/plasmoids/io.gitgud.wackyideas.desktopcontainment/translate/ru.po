@@ -7,7 +7,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.desktopcontainment\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:37+0300\n"
+"POT-Creation-Date: 2026-12-08 05:20+0300\n"
 "PO-Revision-Date: 2026-12-05 01:33+0300\n"
 "Last-Translator: Automatically generated\n"
 "Language-Team: none\n"
@@ -199,6 +199,21 @@ msgstr ""
 msgid "Rename inline by clicking selected item's text"
 msgstr ""
 
+msgid "Desktop icons:"
+msgstr "Значки рабочего стола:"
+
+msgid "Recycle Bin"
+msgstr "Корзина"
+
+msgid "My Computer"
+msgstr "Мой компьютер"
+
+msgid "Computer"
+msgstr "Компьютер"
+
+msgid "This PC"
+msgstr "Этот компьютер"
+
 msgid "Use drop shadows for icon labels on the desktop"
 msgstr ""
 
@@ -303,8 +318,92 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
+msgid "Open"
+msgstr "Открыть"
+
+msgid "Empty Recycle Bin"
+msgstr "Очистить корзину"
+
+msgid "Manage"
+msgstr "Управление"
+
+msgid "Properties"
+msgstr "Свойства"
+
+msgid "Recycle Bin Properties"
+msgstr "Свойства: Корзина"
+
+msgid "System Properties"
+msgstr "Свойства: Система"
+
+msgctxt "@title Name of the Recycle Bin"
+msgid "Recycle Bin"
+msgstr "Корзина"
+
+msgctxt "@title XP's name for the computer"
+msgid "My Computer"
+msgstr "Мой компьютер"
+
+msgctxt "@title 7's name for the computer"
+msgid "Computer"
+msgstr "Компьютер"
+
+msgctxt "@title 10's and 11's name for the computer"
+msgid "This PC"
+msgstr "Этот компьютер"
+
+msgctxt "@info Kind of the Recycle Bin"
+msgid "System folder"
+msgstr "Системная папка"
+
+msgctxt "@info Kind of the computer"
+msgid "System"
+msgstr "Система"
+
+msgctxt "@action:button Close the properties window"
+msgid "OK"
+msgstr "ОК"
+
+msgctxt "@title Name of the Recycle Bin icon on the desktop"
+msgid "Recycle Bin"
+msgstr "Корзина"
+
+msgctxt "@title XP's name for the computer icon on the desktop"
+msgid "My Computer"
+msgstr "Мой компьютер"
+
+msgctxt "@title 7's name for the computer icon on the desktop"
+msgid "Computer"
+msgstr "Компьютер"
+
+msgctxt "@title 10's and 11's name for the computer icon on the desktop"
+msgid "This PC"
+msgstr "Этот компьютер"
+
+msgctxt "@info Size of the Recycle Bin's contents"
+msgid "Size: %1"
+msgstr "Размер: %1"
+
+msgctxt "@info System of the computer"
+msgid "System: %1"
+msgstr "Система: %1"
+
+msgctxt "@info Processor of the computer"
+msgid "Processor: %1"
+msgstr "Процессор: %1"
+
+msgctxt "@info Memory of the computer"
+msgid "Memory: %1"
+msgstr "Оперативная память: %1"
+
 msgid "Show desktop icons"
 msgstr "Отображать значки рабочего стола"
+
+msgid "Desktop Items…"
+msgstr "Элементы рабочего стола…"
+
+msgid "Desktop icon settings…"
+msgstr "Параметры значков рабочего стола…"
 
 msgid "View"
 msgstr "Вид"
@@ -363,9 +462,6 @@ msgstr "Разрешение экрана"
 msgid "Display settings"
 msgstr "Параметры экрана"
 
-msgid "Properties"
-msgstr "Свойства"
-
 msgid "Personalize"
 msgstr "Персонализация"
 
@@ -409,154 +505,114 @@ msgid "Horizontal alignment:"
 msgstr ""
 
 msgid "OK"
-msgstr ""
+msgstr "ОК"
 
 msgid "Cancel"
 msgstr ""
 
-msgid "Select Folder"
-msgstr ""
+#~ msgid "&Refresh"
+#~ msgstr "Обновить"
 
-msgid "&Refresh"
-msgstr "Обновить"
+#~ msgid "&Paste"
+#~ msgstr "Вставить"
 
-msgctxt ""
-"@title:notifications Here 'link' refers to a symbolic link to another file "
-"or folder"
-msgid "Link Target Not Found"
-msgstr ""
+#~ msgid "Paste &Shortcut"
+#~ msgstr "Вставить ярлык"
 
-msgid "&Paste"
-msgstr "Вставить"
+#~ msgid "&Empty Trash"
+#~ msgstr "Очистить корзину"
 
-msgid "Paste &Shortcut"
-msgstr "Вставить ярлык"
+#~ msgctxt "Restore from trash"
+#~ msgid "Restore to Former Location"
+#~ msgstr "Восстановить прежнее расположение"
 
-msgid "&Empty Trash"
-msgstr "Очистить корзину"
+#~ msgid "&Open"
+#~ msgstr "Открыть"
 
-msgctxt "Restore from trash"
-msgid "Restore to Former Location"
-msgstr "Восстановить прежнее расположение"
+#~ msgctxt ""
+#~ "@action:inmenu open file manager showing the target file or folder that "
+#~ "this link points to"
+#~ msgid "Show Target"
+#~ msgstr "Показать объект"
 
-msgid "&Open"
-msgstr "Открыть"
+#~ msgctxt "@action:inmenu Removes the trash icon on the desktop"
+#~ msgid "Remove Trash Icon"
+#~ msgstr "Удалить значок корзины"
 
-msgctxt ""
-"@action:inmenu open file manager showing the target file or folder that this "
-"link points to"
-msgid "Show Target"
-msgstr "Показать объект"
+#~ msgid "&Move to Trash"
+#~ msgstr "Переместить в корзину"
 
-msgctxt "@action:inmenu Removes the trash icon on the desktop"
-msgid "Remove Trash Icon"
-msgstr "Удалить значок корзины"
+#~ msgid "&Undo"
+#~ msgstr "Отменить"
 
-msgid "&Move to Trash"
-msgstr "Переместить в корзину"
+#~ msgctxt "@item:file name suffix of a shortcut to a file"
+#~ msgid "%1 - Shortcut"
+#~ msgstr "%1 - ярлык"
 
-msgid "&Undo"
-msgstr "Отменить"
+#~ msgctxt "@item:inmenu Sort icons by name"
+#~ msgid "Name"
+#~ msgstr "Имя"
 
-msgctxt "@item:file name suffix of a shortcut to a file"
-msgid "%1 - Shortcut"
-msgstr "%1 - ярлык"
+#~ msgctxt "@item:inmenu Sort icons by size"
+#~ msgid "Size"
+#~ msgstr "Размер"
 
-msgid "Sort By"
-msgstr ""
+#~ msgctxt "@item:inmenu Sort icons by file type"
+#~ msgid "Type"
+#~ msgstr "Тип"
 
-msgctxt "@item:inmenu Sort icons manually"
-msgid "Unsorted"
-msgstr ""
+#~ msgctxt "@item:inmenu Sort icons by date"
+#~ msgid "Date"
+#~ msgstr "Дата"
 
-msgctxt "@item:inmenu Sort icons by name"
-msgid "Name"
-msgstr "Имя"
+#~ msgctxt "@item:inmenu Sort icons in descending order"
+#~ msgid "Descending"
+#~ msgstr "По убыванию"
 
-msgctxt "@item:inmenu Sort icons by size"
-msgid "Size"
-msgstr "Размер"
+#~ msgid "Icon Size"
+#~ msgstr "Размер значков"
 
-msgctxt "@item:inmenu Sort icons by file type"
-msgid "Type"
-msgstr "Тип"
+#~ msgctxt "@item:inmenu size of the icons"
+#~ msgid "Small"
+#~ msgstr "Мелкие"
 
-msgctxt "@item:inmenu Sort icons by date"
-msgid "Date"
-msgstr "Дата"
+#~ msgctxt "@item:inmenu size of the icons"
+#~ msgid "Medium"
+#~ msgstr "Обычные"
 
-msgctxt "@item:inmenu Sort icons in descending order"
-msgid "Descending"
-msgstr "По убыванию"
+#~ msgctxt "@item:inmenu size of the icons"
+#~ msgid "Large"
+#~ msgstr "Крупные"
 
-msgctxt "@item:inmenu Sort icons with folders first"
-msgid "Folders First"
-msgstr ""
+#~ msgctxt "@item:inmenu size of the icons"
+#~ msgid "Huge"
+#~ msgstr "Огромные"
 
-msgid "Icon Size"
-msgstr "Размер значков"
+#~ msgctxt "@item:inmenu arrangement of icons"
+#~ msgid "Arrange"
+#~ msgstr "Упорядочить"
 
-msgctxt "@item:inmenu size of the icons"
-msgid "Tiny"
-msgstr ""
+#~ msgctxt "@item:inmenu arrangement of icons"
+#~ msgid "Left to Right"
+#~ msgstr "Слева направо"
 
-msgctxt "@item:inmenu size of the icons"
-msgid "Very Small"
-msgstr ""
+#~ msgctxt "@item:inmenu arrangement of icons"
+#~ msgid "Right to Left"
+#~ msgstr "Справа налево"
 
-msgctxt "@item:inmenu size of the icons"
-msgid "Small"
-msgstr "Мелкие"
+#~ msgctxt "@item:inmenu arrangement of icons"
+#~ msgid "Top to Bottom"
+#~ msgstr "Сверху вниз"
 
-msgctxt "@item:inmenu size of the icons"
-msgid "Small-Medium"
-msgstr ""
+#~ msgid "Align"
+#~ msgstr "Выровнять"
 
-msgctxt "@item:inmenu size of the icons"
-msgid "Medium"
-msgstr "Обычные"
+#~ msgid "Show Previews"
+#~ msgstr "Показывать эскизы"
 
-msgctxt "@item:inmenu size of the icons"
-msgid "Large"
-msgstr "Крупные"
-
-msgctxt "@item:inmenu size of the icons"
-msgid "Huge"
-msgstr "Огромные"
-
-msgctxt "@item:inmenu arrangement of icons"
-msgid "Arrange"
-msgstr "Упорядочить"
-
-msgctxt "@item:inmenu arrangement of icons"
-msgid "Left to Right"
-msgstr "Слева направо"
-
-msgctxt "@item:inmenu arrangement of icons"
-msgid "Right to Left"
-msgstr "Справа налево"
-
-msgctxt "@item:inmenu arrangement of icons"
-msgid "Top to Bottom"
-msgstr "Сверху вниз"
-
-msgid "Align"
-msgstr "Выровнять"
-
-msgctxt "@item:inmenu alignment of icons"
-msgid "Left"
-msgstr ""
-
-msgctxt "@item:inmenu alignment of icons"
-msgid "Right"
-msgstr ""
-
-msgid "Show Previews"
-msgstr "Показывать эскизы"
-
-msgctxt "@item:inmenu lock icon positions in place"
-msgid "Locked"
-msgstr "Закреплено"
+#~ msgctxt "@item:inmenu lock icon positions in place"
+#~ msgid "Locked"
+#~ msgstr "Закреплено"
 
 #~ msgid "&Undo %1"
 #~ msgstr "Отменить %1"

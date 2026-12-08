@@ -8,7 +8,7 @@ msgid ""
 msgstr ""
 "Project-Id-Version: io.gitgud.wackyideas.desktopcontainment\n"
 "Report-Msgid-Bugs-To: \n"
-"POT-Creation-Date: 2026-12-05 19:52+0300\n"
+"POT-Creation-Date: 2026-12-08 05:20+0300\n"
 "PO-Revision-Date: YEAR-MO-DA HO:MI+ZONE\n"
 "Last-Translator: FULL NAME <EMAIL@ADDRESS>\n"
 "Language-Team: LANGUAGE <LL@li.org>\n"
@@ -198,6 +198,21 @@ msgstr ""
 msgid "Rename inline by clicking selected item's text"
 msgstr ""
 
+msgid "Desktop icons:"
+msgstr ""
+
+msgid "Recycle Bin"
+msgstr ""
+
+msgid "My Computer"
+msgstr ""
+
+msgid "Computer"
+msgstr ""
+
+msgid "This PC"
+msgstr ""
+
 msgid "Use drop shadows for icon labels on the desktop"
 msgstr ""
 
@@ -302,7 +317,91 @@ msgstr ""
 msgid "Down"
 msgstr ""
 
+msgid "Open"
+msgstr ""
+
+msgid "Empty Recycle Bin"
+msgstr ""
+
+msgid "Manage"
+msgstr ""
+
+msgid "Properties"
+msgstr ""
+
+msgid "Recycle Bin Properties"
+msgstr ""
+
+msgid "System Properties"
+msgstr ""
+
+msgctxt "@title Name of the Recycle Bin"
+msgid "Recycle Bin"
+msgstr ""
+
+msgctxt "@title XP's name for the computer"
+msgid "My Computer"
+msgstr ""
+
+msgctxt "@title 7's name for the computer"
+msgid "Computer"
+msgstr ""
+
+msgctxt "@title 10's and 11's name for the computer"
+msgid "This PC"
+msgstr ""
+
+msgctxt "@info Kind of the Recycle Bin"
+msgid "System folder"
+msgstr ""
+
+msgctxt "@info Kind of the computer"
+msgid "System"
+msgstr ""
+
+msgctxt "@action:button Close the properties window"
+msgid "OK"
+msgstr ""
+
+msgctxt "@title Name of the Recycle Bin icon on the desktop"
+msgid "Recycle Bin"
+msgstr ""
+
+msgctxt "@title XP's name for the computer icon on the desktop"
+msgid "My Computer"
+msgstr ""
+
+msgctxt "@title 7's name for the computer icon on the desktop"
+msgid "Computer"
+msgstr ""
+
+msgctxt "@title 10's and 11's name for the computer icon on the desktop"
+msgid "This PC"
+msgstr ""
+
+msgctxt "@info Size of the Recycle Bin's contents"
+msgid "Size: %1"
+msgstr ""
+
+msgctxt "@info System of the computer"
+msgid "System: %1"
+msgstr ""
+
+msgctxt "@info Processor of the computer"
+msgid "Processor: %1"
+msgstr ""
+
+msgctxt "@info Memory of the computer"
+msgid "Memory: %1"
+msgstr ""
+
 msgid "Show desktop icons"
+msgstr ""
+
+msgid "Desktop Items…"
+msgstr ""
+
+msgid "Desktop icon settings…"
 msgstr ""
 
 msgid "View"
@@ -362,9 +461,6 @@ msgstr ""
 msgid "Display settings"
 msgstr ""
 
-msgid "Properties"
-msgstr ""
-
 msgid "Personalize"
 msgstr ""
 
@@ -411,148 +507,4 @@ msgid "OK"
 msgstr ""
 
 msgid "Cancel"
-msgstr ""
-
-msgid "Select Folder"
-msgstr ""
-
-msgid "&Refresh"
-msgstr ""
-
-msgctxt ""
-"@title:notifications Here 'link' refers to a symbolic link to another file "
-"or folder"
-msgid "Link Target Not Found"
-msgstr ""
-
-msgid "&Paste"
-msgstr ""
-
-msgid "Paste &Shortcut"
-msgstr ""
-
-msgid "&Empty Trash"
-msgstr ""
-
-msgctxt "Restore from trash"
-msgid "Restore to Former Location"
-msgstr ""
-
-msgid "&Open"
-msgstr ""
-
-msgctxt ""
-"@action:inmenu open file manager showing the target file or folder that this "
-"link points to"
-msgid "Show Target"
-msgstr ""
-
-msgctxt "@action:inmenu Removes the trash icon on the desktop"
-msgid "Remove Trash Icon"
-msgstr ""
-
-msgid "&Move to Trash"
-msgstr ""
-
-msgid "&Undo"
-msgstr ""
-
-msgctxt "@item:file name suffix of a shortcut to a file"
-msgid "%1 - Shortcut"
-msgstr ""
-
-msgid "Sort By"
-msgstr ""
-
-msgctxt "@item:inmenu Sort icons manually"
-msgid "Unsorted"
-msgstr ""
-
-msgctxt "@item:inmenu Sort icons by name"
-msgid "Name"
-msgstr ""
-
-msgctxt "@item:inmenu Sort icons by size"
-msgid "Size"
-msgstr ""
-
-msgctxt "@item:inmenu Sort icons by file type"
-msgid "Type"
-msgstr ""
-
-msgctxt "@item:inmenu Sort icons by date"
-msgid "Date"
-msgstr ""
-
-msgctxt "@item:inmenu Sort icons in descending order"
-msgid "Descending"
-msgstr ""
-
-msgctxt "@item:inmenu Sort icons with folders first"
-msgid "Folders First"
-msgstr ""
-
-msgid "Icon Size"
-msgstr ""
-
-msgctxt "@item:inmenu size of the icons"
-msgid "Tiny"
-msgstr ""
-
-msgctxt "@item:inmenu size of the icons"
-msgid "Very Small"
-msgstr ""
-
-msgctxt "@item:inmenu size of the icons"
-msgid "Small"
-msgstr ""
-
-msgctxt "@item:inmenu size of the icons"
-msgid "Small-Medium"
-msgstr ""
-
-msgctxt "@item:inmenu size of the icons"
-msgid "Medium"
-msgstr ""
-
-msgctxt "@item:inmenu size of the icons"
-msgid "Large"
-msgstr ""
-
-msgctxt "@item:inmenu size of the icons"
-msgid "Huge"
-msgstr ""
-
-msgctxt "@item:inmenu arrangement of icons"
-msgid "Arrange"
-msgstr ""
-
-msgctxt "@item:inmenu arrangement of icons"
-msgid "Left to Right"
-msgstr ""
-
-msgctxt "@item:inmenu arrangement of icons"
-msgid "Right to Left"
-msgstr ""
-
-msgctxt "@item:inmenu arrangement of icons"
-msgid "Top to Bottom"
-msgstr ""
-
-msgid "Align"
-msgstr ""
-
-msgctxt "@item:inmenu alignment of icons"
-msgid "Left"
-msgstr ""
-
-msgctxt "@item:inmenu alignment of icons"
-msgid "Right"
-msgstr ""
-
-msgid "Show Previews"
-msgstr ""
-
-msgctxt "@item:inmenu lock icon positions in place"
-msgid "Locked"
 msgstr ""

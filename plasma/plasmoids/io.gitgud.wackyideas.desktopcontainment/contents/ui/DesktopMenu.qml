@@ -157,6 +157,14 @@ DesktopSubmenu {
                trigger: () => menu.view.iconsVisible = !menu.view.iconsVisible});
     }
 
+    /// Windows' "Desktop icon settings": the switches of the two system icons
+    /// live on the Icons page of the desktop's own settings window (T52).
+    function rowDesktopIconSettings(parentMenu) {
+        rowIn(parentMenu, Style.family === "xp" ? i18n("Desktop Items…")
+                                                : i18n("Desktop icon settings…"),
+              {trigger: () => Plasmoid.containment.configureRequested(Plasmoid)});
+    }
+
     function build() {
         // The last opening's rows, submenus and all: what the menu offers moves
         // on with the clipboard, the undo stack and the file templates.
@@ -187,6 +195,10 @@ DesktopSubmenu {
                                                          trigger: () => menu.setSortMode(menu.view.sortMode !== -1 ? 0 : -1)});
             separatorIn(viewMenu);
             menu.rowShowIcons(viewMenu);
+            // Windows keeps the switches of "Recycle Bin" and "This PC" in
+            // Personalization > Themes > Desktop icon settings; here they are
+            // on the Icons page of the desktop's own settings window (T52).
+            menu.rowDesktopIconSettings(viewMenu);
         }
 
         // XP calls the same list "Arrange icons" and puts it first, which is
@@ -203,6 +215,7 @@ DesktopSubmenu {
                                                                trigger: () => menu.setSortMode(menu.view.sortMode !== -1 ? 0 : -1)});
             separatorIn(arrangeMenu);
             menu.rowShowIcons(arrangeMenu);
+            menu.rowDesktopIconSettings(arrangeMenu);
         } else {
             const sortMenu = submenuIn(menu, i18n("Sort by"));
             rowIn(sortMenu, i18n("Name"), {marked: menu.view.sortMode === 0, trigger: () => menu.setSortMode(0)});

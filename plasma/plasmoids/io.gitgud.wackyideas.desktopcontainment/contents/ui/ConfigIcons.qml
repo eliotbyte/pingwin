@@ -16,6 +16,8 @@ import org.kde.iconthemes as KIconThemes
 import org.kde.config // for KAuthorized
 import org.kde.kirigami 2.20 as Kirigami
 
+import org.aeroshell.style
+
 import io.gitgud.wackyideas.desktopcontainment.folder as Folder
 
 Item {
@@ -47,6 +49,9 @@ Item {
 
     property alias cfg_selectionStyle: selectionStyle.currentIndex
     property alias cfg_useTypeAhead: typeAhead.checked
+    // T52: the two icons Windows puts on the desktop ("Desktop icon settings").
+    property alias cfg_showTrashIcon: showTrashIcon.checked
+    property alias cfg_showComputerIcon: showComputerIcon.checked
 
 
     readonly property bool lockedByKiosk: !KAuthorized.authorize("editable_desktop_icons")
@@ -340,6 +345,30 @@ Item {
         Item {
             Kirigami.FormData.isSection: true
             visible: renameInline.visible
+        }
+
+        // Desktop icons (T52): Windows' "Desktop icon settings" switches.
+        Item {
+            Kirigami.FormData.isSection: true
+            visible: !isPopup
+        }
+
+        CheckBox {
+            id: showTrashIcon
+            visible: !isPopup
+
+            Kirigami.FormData.label: i18n("Desktop icons:")
+
+            text: i18n("Recycle Bin")
+        }
+
+        CheckBox {
+            id: showComputerIcon
+            visible: !isPopup
+
+            text: Style.family === "xp" ? i18n("My Computer")
+                : Style.family === "7" ? i18n("Computer")
+                                       : i18n("This PC")
         }
 
         CheckBox {
