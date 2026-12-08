@@ -405,6 +405,16 @@ msgstr "Элементы рабочего стола…"
 msgid "Desktop icon settings…"
 msgstr "Параметры значков рабочего стола…"
 
+msgid "Create shortcut"
+msgstr "Создать ярлык"
+
+msgid "Rename"
+msgstr "Переименовать"
+
+msgctxt "@item:intext Name of the shortcut of a desktop icon, as Windows writes it: '<Name> - Shortcut'"
+msgid "%1 - Shortcut"
+msgstr "%1 — ярлык"
+
 msgid "View"
 msgstr "Вид"
 

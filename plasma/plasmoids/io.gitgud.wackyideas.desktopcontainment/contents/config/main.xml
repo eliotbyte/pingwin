@@ -151,6 +151,14 @@
       <label>Show the computer ("This PC") on the desktop.</label>
       <default>true</default>
     </entry>
+    <entry name="trashIconName" type="String">
+      <label>The Recycle Bin's own name on the desktop, as "Rename" gives it; empty for the style's name.</label>
+      <default></default>
+    </entry>
+    <entry name="computerIconName" type="String">
+      <label>The computer icon's own name on the desktop, as "Rename" gives it; empty for the style's name.</label>
+      <default></default>
+    </entry>
     <entry name="textShadows" type="Bool">
       <label>Use drop shadows for icon labels on the desktop.</label>
       <default>true</default>

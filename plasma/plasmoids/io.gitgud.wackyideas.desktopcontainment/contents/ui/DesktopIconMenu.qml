@@ -21,6 +21,8 @@ DesktopSubmenu {
 
     signal openRequested()
     signal emptyTrashRequested()
+    signal createShortcutRequested()
+    signal renameRequested()
     signal propertiesRequested()
 
     Component {
@@ -78,6 +80,13 @@ DesktopSubmenu {
             // "Map network drive…" is not here: nothing on this system makes
             // one (the task allows leaving it out).
         }
+
+        // MENU-TRASH's own group, and Windows' of the computer: a shortcut to
+        // the icon and its name, which the desktop keeps in its settings
+        // (DesktopIcons.qml) - Windows renames the two icons the same way.
+        separatorIn(menu);
+        rowIn(menu, i18n("Create shortcut"), {trigger: () => menu.createShortcutRequested()});
+        rowIn(menu, i18n("Rename"), {trigger: () => menu.renameRequested()});
 
         separatorIn(menu);
         rowIn(menu, i18n("Properties"), {trigger: () => menu.propertiesRequested()});

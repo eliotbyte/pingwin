@@ -25,6 +25,9 @@ Window {
 
     /// "trash" or "computer".
     property string kind: "trash"
+    /// The name the icon has on the desktop - the style's own, or the one a
+    /// "Rename" gave it.
+    property string name: ""
     /// The lines under the name, filled in by DesktopIcons.qml once the system
     /// has answered.
     property string details: ""
@@ -66,10 +69,11 @@ Window {
                 spacing: 2
 
                 Text {
-                    text: window.kind === "trash" ? i18nc("@title Name of the Recycle Bin", "Recycle Bin")
-                                                  : (Style.family === "xp" ? i18nc("@title XP's name for the computer", "My Computer")
-                                                                           : Style.family === "7" ? i18nc("@title 7's name for the computer", "Computer")
-                                                                                                  : i18nc("@title 10's and 11's name for the computer", "This PC"))
+                    text: window.name !== "" ? window.name
+                                             : (window.kind === "trash" ? i18nc("@title Name of the Recycle Bin", "Recycle Bin")
+                                                                        : (Style.family === "xp" ? i18nc("@title XP's name for the computer", "My Computer")
+                                                                                                 : Style.family === "7" ? i18nc("@title 7's name for the computer", "Computer")
+                                                                                                                        : i18nc("@title 10's and 11's name for the computer", "This PC")))
                     font.family: Kirigami.Theme.defaultFont.family
                     font.pixelSize: Kirigami.Theme.defaultFont.pixelSize
                     font.bold: true

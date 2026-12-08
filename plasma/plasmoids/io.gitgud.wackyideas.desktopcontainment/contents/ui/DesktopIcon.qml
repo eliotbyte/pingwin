@@ -25,8 +25,16 @@ Item {
     /// Windows' "Use drop shadows for icon labels": the containment's setting,
     /// which the file icons read too.
     property bool textShadow: true
+    /// Windows' "Rename" of the icon: the label turns into a field of its own
+    /// (Windows keeps the two system icons' names in its own settings, not in
+    /// a file, and so does this one).
+    property bool renaming: false
 
     signal activated()
+    /// The name typed in the rename field, when it is accepted.
+    signal renameAccepted(string name)
+    /// Escape in the rename field, or a click somewhere else: the old name.
+    signal renameCancelled()
     /// The right button came up on the icon; the point is in this item's
     /// coordinates, where the menu opens.
     signal contextMenuRequested(point position)
@@ -98,6 +106,7 @@ Item {
 
             anchors.fill: parent
 
+            visible: !icon.renaming
             text: icon.text
             color: "white"
             font.family: Kirigami.Theme.defaultFont.family
@@ -108,6 +117,47 @@ Item {
             maximumLineCount: 2
             elide: Text.ElideRight
         }
+        // Windows' rename: the label becomes a field with the name in it,
+        // Enter keeps it and Escape leaves it as it was.
+        Rectangle {
+            id: renameBox
+
+            anchors.fill: parent
+
+            visible: icon.renaming
+            color: "#ffffff"
+            border.color: "#0055ea"
+            border.width: 1
+
+            TextInput {
+                id: renameInput
+
+                anchors.fill: parent
+                anchors.margins: 2
+
+                horizontalAlignment: TextInput.AlignHCenter
+                verticalAlignment: TextInput.AlignTop
+                font: labelText.font
+                color: "#000000"
+                clip: true
+                selectByMouse: true
+
+                onAccepted: icon.renameAccepted(text)
+                Keys.onEscapePressed: icon.renameCancelled()
+            }
+        }
+
+        Connections {
+            target: icon
+
+            function onRenamingChanged() {
+                if (icon.renaming) {
+                    renameInput.text = icon.text;
+                    renameInput.forceActiveFocus();
+                    renameInput.select(0, renameInput.text.length);
+                }
+            }
+        }
     }
 
     MouseArea {
@@ -115,6 +165,7 @@ Item {
 
         anchors.fill: parent
         acceptedButtons: Qt.LeftButton | Qt.RightButton
+        enabled: !icon.renaming
 
         property point pressPoint: Qt.point(0, 0)
 
