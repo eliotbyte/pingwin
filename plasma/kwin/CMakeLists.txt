@@ -9,3 +9,4 @@ install(DIRECTORY effects/aeroshell-windowanim
         DESTINATION ${KDE_INSTALL_DATADIR}/kwin/effects)
 
 add_subdirectory(effects/aeroshell-xp-outline)
+add_subdirectory(effects/aeroshell-snapassist)
