@@ -137,7 +137,11 @@ SnapAssistEffect::SnapAssistEffect()
     reconfigure(ReconfigureAll);
 }
 
-SnapAssistEffect::~SnapAssistEffect() = default;
+SnapAssistEffect::~SnapAssistEffect()
+{
+    // unloaded (a style change) while open: the windows it hid must come back
+    close();
+}
 
 bool SnapAssistEffect::supported()
 {
