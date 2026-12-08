@@ -108,3 +108,65 @@
   it with a KWin script (`print()` lands in the user journal; `journalctl
   --user -o cat`). A KWin 6 script can *read* `frameGeometry` but not set it —
   its engine has no `Qt.rect`, so moving a window from a scene does not work.
+
+## Quick settings and the notification centre (T56)
+
+- **Both windows are the panel's**, not applets: `QuickSettings.qml` and
+  `NotificationCenter.qml` in the panel package, declared in `main.qml` next to the taskbar
+  settings window, opened by the D-Bus command the shortcut daemon sends (`quicksettings`,
+  `notifications`). They open beside the clock, above the panel, and grow out of the style's
+  own colours (`start.*` for 10's acrylic, `start.eleven.*` for 11's flyout). Style 10 has
+  one window for both keys - its action centre, which Windows 10 opens with Win+A as well.
+- **`model.role` in a binding does not follow a row that fills in later**: a notification's
+  `actionNames`/`actionLabels`/`hasReplyAction` arrive after `Notifications` has already made
+  the row, and the first read stayed empty for ever. In Qt 6 a `delegate: Loader` with
+  `required property` roles did **not** help (the properties came back undefined); what works
+  is a counter the delegate increments on a timer and every field read through a
+  `field(name)` that reads the counter first, so the card, its buttons and its reply field
+  are built again once the row is complete.
+- The centre is `NotificationManager.Notifications` with `GroupApplicationsFlat` - the same
+  model Plasma's notification applet uses; `groupLimit` and `expandUnread` decide where a
+  program's group folds. `clear(ClearExpired)` did **nothing** here (the rows stayed), so
+  "Очистить все" and the cross go through the server's own
+  `org.freedesktop.Notifications.CloseNotification(u)`, collected per id first because a
+  close shifts the rows under it. `expire()` keeps the row in the history.
+- **A plain `Notify` over D-Bus reaches the history without its actions** on the stand:
+  `actionNames`/`actionLabels` stayed empty and the card showed no buttons until the
+  notification was sent with the `resident` hint - then the same roles arrive. Do not read
+  "no buttons on the screenshot" as a broken delegate.
+- **`PlasmaCore.Dialog` takes items only**: a `NotificationManager.Notifications` or a
+  `Shortcut` put next to its `mainItem` fails with "Cannot assign object of type ... to
+  property of type QQuickItem*" - both belong inside `mainItem`.
+- **`DBus.Properties` (org.kde.plasma.workspace.dbus) stays empty when the object is made at
+  panel start** - its map had `MaxBrightness`/`available` keys with undefined values and no
+  later filling (`updateAll()` did not bring them either). The backends read the same
+  services with `org.freedesktop.DBus.Properties.GetAll` instead: the reply is kept, its
+  `value` is the property map, and `refresh()` re-reads it whenever a flyout opens (brightness
+  and night light answered within a second that way; `MaxBrightness` was 10000, `Brightness`
+  10000, KWin's Night Light `available=true`).
+- Tile colours: a tile that is **checked but unavailable** (NetworkManager says
+  `wirelessEnabled` while the machine has no Wi-Fi device) must not take the accent
+  colour - its text and icon would be white on white. `lit = checked && available` decides
+  the face, the text and the arrow.
+- `Kirigami.Icon` for every icon by name: an `Image { source: "audio-volume-high-symbolic" }`
+  resolves as a file next to the QML and logs "Cannot open".
+- **Both windows follow their own card, not the session's colour scheme**: `mainItem` sets
+  `Kirigami.Theme.inherit: false` with `textColor`/`backgroundColor`/`highlightColor`. Without
+  it a light session drew its dark symbolic icons on 10's centre, which is dark acrylic in
+  **both** modes (T56 rework, "значки тёмные на тёмном"); coloured program icons stay as they are.
+- A tile is 108 px wide: its name wraps onto two lines at 10 px (`lineHeight: 0.85`), a single
+  long word (`Энергосбережение`) drops to 9 px rather than an ellipsis, and the icon sits at
+  6 px with 18 px, so the label never covers it. Breeze has no `bluetooth-symbolic`:
+  `preferences-system-bluetooth-symbolic`.
+- The scenes are `quick-settings` and `notification-center` (scenes.py sends four
+  notifications of three programs before them and takes them out again afterwards with the
+  ids the server answered with - the next style must not inherit them). The sheets are made
+  with `sheet.py --crop 985,0,381,768`, the column that holds both the full-height centre of
+  10 and the flyout of 11 without cutting either.
+- `plasma-apply-lookandfeel` run over ssh needs the session's `WAYLAND_DISPLAY`,
+  `DBUS_SESSION_BUS_ADDRESS` and `XDG_RUNTIME_DIR` (`scenes.py`'s `SESSION_ENV`); without
+  them it aborts with "Could not load the Qt platform plugin xcb" and `aeroshell-style apply`
+  reports `exit code -1`.
+- The `neon-6.8` VM was OOM-killed while a Windows VM was up beside it (host: 30 GB, three
+  VMs); `loginctl activate <session>` of the login user's own session gives `/dev/kvm` its
+  ACL back (the uaccess ACL sits with the greeter's session after such a crash).

@@ -111,12 +111,20 @@
                 "fade",
                 "slide",
                 "windowaperture",
-                "aeroglide"
+                "aeroglide",
+                "libkwin_effect_smodsnap",
+                "aeroshell-snapassist"
             ],
             "config": {
                 "aeroshell-windowanim": {
                     "Style": "xp"
                 }
+            }
+        },
+        "kwinrc": {
+            "Windows": {
+                "ElectricBorderTiling": false,
+                "ElectricBorderMaximize": false
             }
         },
         "icons": "XPLuna",

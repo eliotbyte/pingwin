@@ -145,3 +145,55 @@
   page's right edge (which read as "the switch is not drawn on 11"); and the page's
   `QQC2.ScrollBar` is drawn *over* the page's right edge, so a right-aligned row must keep a
   `Layout.rightMargin` of about `gridUnit`. Slack belongs in a filler `Item`, not in alignment.
+
+## Snapping and Snap Assist (T57)
+
+- **KWin 6.8 already snaps**: left/right within 20 px of the edge is the half, the same within
+  the top or bottom quarter (`ElectricBorderCornerRatio`, 0.25) is that quarter, the top 5 px a
+  maximize - checked in `Window::checkQuickTilingMaximizationZones`. It shows the preview
+  before the button is let go (`Window::setElectricBorderMaximizing` -> `Workspace::outline()`).
+  What a style sets is `kwinrc [Windows] ElectricBorderTiling/ElectricBorderMaximize/ElectricBorderCornerRatio`, through
+  the applier's new **`apply.kwinrc`** block (group -> key -> value); XP turns both off (Windows
+  XP has no snapping). Tiling needs no effect of ours; dragging the shared border of two tiled
+  windows resizes both (`Tile::resizeFromGravity`), so SNAP-003 needs nothing either.
+- **The preview's look is the Plasma theme's `widgets/translucentbackground`**, drawn by KWin's
+  own `outline.qml` (KSvg FrameSvg). Breeze's is a drop shadow, invisible under our styles, so
+  `tools/decorations/build_snap_hint.py` writes the 9-slice asset of Win10/Win11 (light / dark):
+  a translucent veil and a 1 px line, rounded in 11. A *per-style QML hint* is not an option:
+  `[Outline] QmlPath` is read once, when the outline window is first created, so a style change
+  would need a KWin restart. 7 keeps AeroThemePlasma's SMOD Snap (`libkwin_effect_smodsnap`),
+  which paints its own glass hint.
+- **An effect's enabled state is sticky across styles**: `apply.effects` only names what it
+  changes, so `libkwin_effect_smodsnap` (enabled by 7) stayed on in 10 and drew *its* hint
+  there. Every style must name both what it turns on and what it turns off; 10/11/XP list SMOD
+  Snap in `disable`.
+- **Snap Assist is a C++ effect of ours** (`plasma/kwin/effects/aeroshell-snapassist`, 10/11
+  only): a scripted effect has no painter, and a scripted QML one (`SceneEffect`) replaces the
+  whole scene - it would hide the window that was just snapped. The effect paints in
+  `paintScreen` after `effects->paintScreen` (thumbnails with `effects->drawWindow` +
+  `setPositionTransformations`, as KWin's thumbnailaside does) and takes the mouse and keyboard
+  with `startMouseInterception()` + `grabKeyboard()`; `EffectFrame` is **not** in the installed
+  KWin headers, so the captions are a QImage from QPainter uploaded as a `GLTexture` - and that
+  draw needs `glBlendFunc(GL_ONE, GL_ONE_MINUS_SRC_ALPHA)`, or the transparent pixels come out
+  as black bars.
+- **The moment a snap is known is `Window::tileChanged`, not the geometry change**: the tile is
+  committed after the window's new geometry, so `windowFrameGeometryChanged` still answers
+  `quickTileMode() == None`. The selected window is tiled with the public
+  `Window::handleQuickTileShortcut()` (the same path as Meta+Left), and the effect must not
+  offer again for that window (a time guard).
+- **KDE apps remember their window size in `~/.local/state/<app>staterc`** ("1366x768 screen:
+  Width=..."), not in their rc: KWin's placement tracker is per-session only. A scene that
+  leaves Dolphin snapped poisons every later `explorer` shot *and* `panelcheck` (the half-size
+  window's bottom edge lands in the taskbar strip: XP then reported 10 % instead of 0.00 %).
+  The T57 scenes use KCalc/Kate/Konsole, which no other scene uses, and `open_dolphin()` now
+  untiles too (`setMaximize(false, false)` alone does not leave a quick tile).
+- QMP: one `send-key` with Meta+Left does **not** reach KWin's Quick Tile (the modifier is not
+  held); hold `meta_l`, send the arrow, release it - that is how the scenes snap.
+- **A window the offer hides is hidden with `Window::setHidden(true)`**, not by returning
+  `false` from the effect's `paintWindow`: in 6.8 skipping a window there left every later
+  frame with all windows and the panel black (only the wallpaper painted), and
+  `multiplyOpacity(0)` did not take either; `setHidden` hides it and `drawWindow` still draws
+  its thumbnail. Unhide in `close()`.
+- The offer's grid grows with the number of windows (1x1, 2x1, 2x2, 2x3), each cell as tall
+  as the widest window's picture, and the grid sits in the middle of the half: a fixed 2x3
+  grid left one thumbnail small in a corner.

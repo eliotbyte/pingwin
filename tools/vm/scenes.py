@@ -1114,10 +1114,12 @@ def window_geometry(name, caption_part):
               "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start")
     time.sleep(1.0)
     out = ssh(name, 'journalctl --user -o cat --since "-20s" 2>/dev/null | grep "ATP-GEO " | tail -1')
-    m = re.search(r"ATP-GEO (\d+) (\d+) (\d+) (\d+)", out)
+    # Wayland answers frame geometry in fractions (0, 368.453125, ...): take
+    # the whole pixels.
+    m = re.search(r"ATP-GEO (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?) (-?\d+(?:\.\d+)?)", out)
     if not m:
         sys.exit(f"window_geometry: no window \"{caption_part}\" on {name}")
-    return tuple(int(v) for v in m.groups())
+    return tuple(int(float(v)) for v in m.groups())
 
 
 # Where "Customize…" (XP, 7) / the "Select which icons…" link (10, 11) sits
@@ -1157,6 +1159,9 @@ def open_dolphin():
     # explorer scene with a maximized window - and panelcheck then compares the
     # window's bottom edge above the taskbar instead of the desktop.
     set_dolphin_maximized(VM["name"], False)
+    # ... and a window that an earlier snap scene left in a half, so the shots
+    # that expect the usual window above the taskbar get it (T57).
+    untile(VM["name"], "Dolphin")
     time.sleep(1.0)
 
 
@@ -1264,6 +1269,105 @@ def window_menu(q, scr):
     time.sleep(1.2)
 
 
+def untile(name, caption_part):
+    """Put a window back to its restored size if an earlier run left it tiled.
+
+    KWin remembers a window's geometry from one run to the next - a snapped
+    half among them - and setMaximize(false, false) is the way back to the
+    geometry it had before the tile (the same call open_dolphin() makes for a
+    window that was left maximized).
+    """
+    script = ("const ws = workspace.windowList();"
+              "for (let i = 0; i < ws.length; i++) { const w = ws[i];"
+              f" if (String(w.caption).indexOf({json.dumps(caption_part, ensure_ascii=False)}) >= 0) {{"
+              " w.setMaximize(false, false); } }")
+    ssh(name, "printf '%s\n' " + shlex.quote(script) + " > /tmp/atp-untile.js; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.loadScript /tmp/atp-untile.js >/dev/null; "
+              "qdbus6 org.kde.KWin /Scripting org.kde.kwin.Scripting.start")
+    time.sleep(0.8)
+
+
+def drag_to_edge(q, scr, x, y, w, h, edge_x, edge_y):
+    """Drag the window by its caption to the edge and keep the button down."""
+    # Just right of the icon: pressing the icon itself opens the window menu
+    # instead of moving the window. The pointer stops 20 px from the edge -
+    # the border KWin takes the window as wanting the half - and the window's
+    # left edge then lands on the screen's.
+    q.move(x + 26, y + 16, scr)
+    time.sleep(0.4)
+    q.button(True)
+    time.sleep(0.4)
+    steps = 10
+    for i in range(steps):
+        q.move(round(x + 26 - (x + 26 - edge_x) * (i + 1) / steps),
+               round(y + 16 + (edge_y - y - 16) * (i + 1) / steps), scr)
+        time.sleep(0.1)
+    q.move(edge_x, edge_y, scr)
+    time.sleep(1.2)
+
+
+def snap_hint(q, scr):
+    """A window dragged to the left edge, the button still down (SNAP-001).
+
+    Windows shows the half it will take as a translucent veil with a thin line
+    (KWin's outline window, drawn from the Plasma theme's
+    widgets/translucentbackground); in XP nothing appears at all, because
+    Windows XP has no snapping and styles/xp.json turns KWin's off.
+
+    KWin remembers KCalc's geometry from one run to the next (a snapped half
+    among them), and a window's geometry cannot be set from its scripting API:
+    the scene drags the window's right edge in to a third of a half first, so
+    the veil is not hidden behind the window whatever size it opened with.
+    """
+    ssh(VM["name"], "pkill -x kcalc; sleep 1; (setsid kcalc >/dev/null 2>&1 &); sleep 3")
+    x, y, w, h = window_geometry(VM["name"], "KCalc")
+    if w > 500:
+        # The right edge in, at mid-height: the window keeps its own height,
+        # and a tile it may have opened in is left at once.
+        q.move(x + w - 3, y + h // 2, scr)
+        time.sleep(0.3)
+        q.button(True)
+        time.sleep(0.2)
+        for i in range(8):
+            q.move(round(x + w - 3 + (x + 360 - (x + w - 3)) * (i + 1) / 8), y + h // 2, scr)
+            time.sleep(0.1)
+        time.sleep(0.4)
+        q.button(False)
+        time.sleep(0.8)
+        x, y, w, h = window_geometry(VM["name"], "KCalc")
+    drag_to_edge(q, scr, x, y, w, h, 20, scr[1] // 2)
+    # The shot is taken here, with the button still down; AFTER["button"] lets
+    # it go once the picture is saved, as the press scenes do.
+    AFTER["button"] = True
+
+
+def snap_assist(q, scr):
+    """A window snapped to the left half; the other half offers the rest (SNAP-002).
+
+    Konsole and KCalc are opened first as the windows the offer lists and Kate
+    last, so Kate is the active one: Meta+Left snaps it and the style's Snap
+    Assist (10 and 11 only) fills the right half with the other two windows'
+    thumbnails - the reviewer asked for at least two in the picture. None of
+    them is used by another scene, so a half left in their own remembered size
+    cannot reach the explorer shots - Dolphin is for that scene. Escape closes
+    the offer so the next scene starts with the keyboard free again.
+    """
+    ssh(VM["name"], "pkill -x kate; pkill -x konsole; pkill -x kcalc; sleep 1; "
+                   "(setsid konsole >/dev/null 2>&1 &); sleep 4; "
+                   "(setsid kcalc >/dev/null 2>&1 &); sleep 3; "
+                   "(setsid kate -n >/dev/null 2>&1 &); sleep 4")
+    untile(VM["name"], "Kate")
+    q.hold("meta_l", down=True)
+    time.sleep(0.2)
+    q.key("left")
+    time.sleep(0.2)
+    q.hold("meta_l", down=False)
+    time.sleep(1.4)
+    q.move(scr[0] // 3, scr[1] // 2, scr)
+    time.sleep(0.6)
+    AFTER["esc"] = True  # the offer takes the keyboard: Escape closes it
+
+
 # notify-send is not installed on the stand, so the call goes through dbus
 # directly: the same org.freedesktop.Notifications.Notify a program makes.
 NOTIFY_SCRIPT = """import dbus, sys
@@ -1273,6 +1377,89 @@ i = dbus.Interface(bus.get_object("org.freedesktop.Notifications",
                    "org.freedesktop.Notifications")
 i.Notify(sys.argv[1], 0, "", sys.argv[2], "", [], {}, -1, timeout=10)
 """
+
+
+# T56: the notification centre's own list needs notifications of more than one
+# program - Windows groups them by it, and Plasma's model does the same. The
+# ids the server hands back are kept, so the scene can take its notifications
+# out again and the next style's scene starts with an empty centre.
+NOTIFY_MANY = """import dbus, json, sys
+bus = dbus.SessionBus()
+server = dbus.Interface(bus.get_object("org.freedesktop.Notifications",
+                                       "/org/freedesktop/Notifications"),
+                        "org.freedesktop.Notifications")
+ids = []
+with open("/tmp/atp-notify-ids", "w") as out:
+    for app, icon, summary, body in json.loads(sys.stdin.read()):
+        ids.append(int(server.Notify(app, 0, icon, summary, body,
+                                     ["default", "Открыть"], {"urgency": dbus.Byte(1)},
+                                     -1, timeout=60000)))
+    out.write(" ".join(str(i) for i in ids))
+"""
+
+
+def send_notifications(messages):
+    """A few notifications of different programs, as Windows' centre lists them."""
+    import json
+    ssh(VM["name"], "cat > /tmp/atp-notify-many.py <<'ATPPY'\n" + NOTIFY_MANY
+        + "ATPPY\npython3 /tmp/atp-notify-many.py <<'ATPJSON'\n"
+        + json.dumps(messages, ensure_ascii=False) + "\nATPJSON")
+    time.sleep(0.6)
+
+
+NOTIFY_CLOSE = """import dbus
+bus = dbus.SessionBus()
+server = dbus.Interface(bus.get_object("org.freedesktop.Notifications",
+                                       "/org/freedesktop/Notifications"),
+                        "org.freedesktop.Notifications")
+try:
+    ids = open("/tmp/atp-notify-ids").read().split()
+except OSError:
+    ids = []
+for i in ids:
+    server.CloseNotification(int(i))
+"""
+
+
+def close_notifications():
+    """Take the scene's notifications out of the centre again (the ids are the
+    ones the server answered the Notify calls with)."""
+    ssh(VM["name"], "cat > /tmp/atp-notify-close.py <<'ATPPY'\n" + NOTIFY_CLOSE
+        + "ATPPY\npython3 /tmp/atp-notify-close.py", check=False)
+    time.sleep(0.4)
+
+
+# The notifications of the two T56 scenes: three programs, one of them with two
+# notifications, so a group has something to fold.
+CENTRE_NOTIFICATIONS = [
+    ["Проводник", "system-file-manager", "Копирование завершено",
+     "12 файлов скопированы в папку «Документы»."],
+    ["Проводник", "system-file-manager", "USB-накопитель подключён",
+     "«KINGSTON» готов к работе: 14,5 ГБ свободно."],
+    ["Почта", "mail-message-new", "Новое письмо",
+     "Отчёт за декабрь готов к проверке."],
+    ["Браузер", "applications-internet", "Загрузка завершена",
+     "atp-1.2.iso — 1,4 ГБ, в папке «Загрузки»."],
+]
+
+
+def quick_settings(q, scr):
+    """Win+A (QS-001, KEY-011): 11's quick settings, and 10's action centre -
+    Windows 10 opens the same centre with this key. The tiles read the
+    session's own services, so the shot waits until they have answered."""
+    send_notifications(CENTRE_NOTIFICATIONS)
+    q.key("meta_l", "a")
+    time.sleep(3.5)
+    q.move(scr[0] // 2, scr[1] // 3, scr)
+
+
+def notification_center(q, scr):
+    """Win+N (NOTIF-003, KEY-012): 11's calendar with the notifications under
+    it; in 10 the same action centre Win+A opens, as in Windows 10."""
+    send_notifications(CENTRE_NOTIFICATIONS)
+    q.key("meta_l", "n")
+    time.sleep(3.5)
+    q.move(scr[0] // 2, scr[1] // 3, scr)
 
 
 def notification_popup(q, scr):
@@ -1542,7 +1729,11 @@ SCENES = {
     "task-menu": task_menu,
     "task-window-menu": task_window_menu,
     "window-menu": window_menu,
+    "snap-hint": snap_hint,
+    "snap-assist": snap_assist,
     "notification-popup": notification_popup,
+    "quick-settings": quick_settings,
+    "notification-center": notification_center,
     "save-dialog": save_dialog,
     "login": login,
     "shell-restart": shell_restart,
@@ -1684,6 +1875,10 @@ def main():
                     time.sleep(0.8)
                 # The places belong to the scenes that set them: the next style
                 # (and every other scene) starts from the style's own set.
+                # The notifications of the T56 scenes belong to them: the
+                # next style's centre starts empty.
+                if scene in ("quick-settings", "notification-center"):
+                    close_notifications()
                 if PLACES["written"]:
                     set_start_places(a.name, [])
                 if FACE["written"]:

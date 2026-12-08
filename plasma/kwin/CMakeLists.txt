@@ -29,3 +29,4 @@ foreach(tabbox_mo IN LISTS tabbox_mo_files)
             DESTINATION ${KDE_INSTALL_LOCALEDIR}/${tabbox_locale})
 endforeach()
 
+add_subdirectory(effects/aeroshell-snapassist)

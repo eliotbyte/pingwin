@@ -204,7 +204,7 @@ private Q_SLOTS:
         QVERIFY(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s));
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Sounds"_s, u"Theme"_s)->value, u"Windows 7"_s);
 
-        // effects: 13 on / 15 off. Style 7 animates its windows with
+        // effects: 13 on / 16 off. Style 7 animates its windows with
         // AeroThemePlasma's own Aero effects (aeroglide for opening and closing
         // - the slight perspective tilt of Vista/7 - and squashaero for
         // minimize/restore); T50's own effect is on for the one action those do
@@ -216,7 +216,7 @@ private Q_SLOTS:
             }
         }
         QCOMPARE(on, 13);
-        QCOMPARE(off, 15);
+        QCOMPARE(off, 16);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroglassblurEnabled"_s)->value, u"true"_s);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"blurEnabled"_s)->value, u"false"_s);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroglideEnabled"_s)->value, u"true"_s);
@@ -224,6 +224,8 @@ private Q_SLOTS:
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroshell-windowanimEnabled"_s)->value, u"true"_s);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroshell-xp-outlineEnabled"_s)->value, u"false"_s);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"squashEnabled"_s)->value, u"false"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"libkwin_effect_smodsnapEnabled"_s)->value, u"true"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Plugins"_s, u"aeroshell-snapassistEnabled"_s)->value, u"false"_s);
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Effect-aeroshell-windowanim"_s, u"Style"_s)->value, u"7"_s);
         // Alt+Tab is 7's own switcher. KWin reads the layout from [TabBox],
         // not from the [WindowSwitcher] group the style used to name; its own
@@ -233,6 +235,10 @@ private Q_SLOTS:
         QCOMPARE(findWrite(plan, u"kwinrc"_s, u"TabBox"_s, u"ShowDesktopMode"_s)->value, u"0"_s);
         QVERIFY(m_repoCatalog.lookandfeelSettings(u"7"_s, u"aero"_s, u"light"_s)
                     .value(u"kwinrc/WindowSwitcher"_s).toObject().isEmpty());
+        // T57: 7 snaps (SMOD Snap draws its glass hint), so KWin's own quick
+        // tiling stays as Windows has it
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Windows"_s, u"ElectricBorderTiling"_s)->value, u"true"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Windows"_s, u"ElectricBorderMaximize"_s)->value, u"true"_s);
 
         // programs atpootb ran
         QStringList programs;
@@ -323,6 +329,11 @@ private Q_SLOTS:
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"General"_s, u"smallestReadableFont"_s)->value, u"Tahoma,8,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"WM"_s, u"activeFont"_s)->value, u"Trebuchet MS,10,-1,5,700,0,0,0,0,0,0,0,0,0,0,1"_s);
+
+        // T57: Windows XP has no snapping at all - no half beside the edge, no
+        // maximize from a drag to the top edge
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Windows"_s, u"ElectricBorderTiling"_s)->value, u"false"_s);
+        QCOMPARE(findWrite(plan, u"kwinrc"_s, u"Windows"_s, u"ElectricBorderMaximize"_s)->value, u"false"_s);
 
         // XP has icons, a Qt style, cursors and a sound scheme
         QCOMPARE(findWrite(plan, u"kdeglobals"_s, u"Icons"_s, u"Theme"_s)->value, u"XPLuna"_s);
@@ -425,6 +436,14 @@ private Q_SLOTS:
             QVERIFY(m_repoCatalog.lookandfeelSettings(family, u"default"_s, u"light"_s)
                         .value(u"kdeglobals/KDE"_s).toObject().isEmpty());
             // ... and each style's own wallpaper, not the previous one's
+            // T57: the edge is a half, the screen's corner a quarter, the top
+            // edge a maximize - and Snap Assist (only 10 and 11) offers the
+            // other windows beside a snapped one
+            QCOMPARE(findWrite(*plan, u"kwinrc"_s, u"Windows"_s, u"ElectricBorderTiling"_s)->value, u"true"_s);
+            QCOMPARE(findWrite(*plan, u"kwinrc"_s, u"Windows"_s, u"ElectricBorderCornerRatio"_s)->value, u"0.25"_s);
+            QCOMPARE(findWrite(*plan, u"kwinrc"_s, u"Plugins"_s, u"aeroshell-snapassistEnabled"_s)->value, u"true"_s);
+            QCOMPARE(findWrite(*plan, u"kwinrc"_s, u"Effect-aeroshell-snapassist"_s, u"Style"_s)->value, family);
+            QCOMPARE(findWrite(*plan, u"kwinrc"_s, u"Plugins"_s, u"libkwin_effect_smodsnapEnabled"_s)->value, u"false"_s);
             const QString wallpaper = family == u"10"_s ? u"Ten"_s : u"Eleven"_s;
             bool found = false;
             for (const auto &call : ofKind(*plan, ApplyAction::Kind::DBusCall)) {

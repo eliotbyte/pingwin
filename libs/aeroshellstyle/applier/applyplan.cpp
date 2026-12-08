@@ -99,6 +99,7 @@ const QStringList knownApplyKeys = {
     u"windowRules"_s,
     u"effects"_s,
     u"tabbox"_s,
+    u"kwinrc"_s,
     u"panel"_s,
     u"tray"_s,
     u"quiet"_s,
@@ -322,6 +323,36 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
             } else {
                 plan.warnings << u"apply.tabbox.showDesktop must be true or false"_s;
             }
+        }
+    }
+
+    // 4c. KWin's own settings, kwinrc [Group] key=value: what a style needs
+    // KWin to do the same way in every style and to undo what another style
+    // set (T57 turns snapping off in XP, where Windows XP has none, and back
+    // on in the others). An empty value removes the key, as `write` does
+    // everywhere else.
+    const QJsonObject kwinSettings = apply.value(u"kwinrc").toObject();
+    for (auto group = kwinSettings.constBegin(); group != kwinSettings.constEnd(); ++group) {
+        if (!group.value().isObject()) {
+            plan.warnings << u"apply.kwinrc.%1 must be an object of settings"_s.arg(group.key());
+            continue;
+        }
+        const QJsonObject settings = group.value().toObject();
+        for (auto setting = settings.constBegin(); setting != settings.constEnd(); ++setting) {
+            const QJsonValue &value = setting.value();
+            QString text;
+            if (value.isBool()) {
+                text = value.toBool() ? u"true"_s : u"false"_s;
+            } else if (value.isDouble()) {
+                text = QString::number(value.toDouble(), 'g', 10);
+            } else if (value.isString()) {
+                text = value.toString();
+            } else {
+                plan.warnings << u"apply.kwinrc.%1.%2 must be a string, a number or true/false"_s
+                                         .arg(group.key(), setting.key());
+                continue;
+            }
+            plan.actions << write(u"kwinrc"_s, group.key(), setting.key(), text);
         }
     }
 

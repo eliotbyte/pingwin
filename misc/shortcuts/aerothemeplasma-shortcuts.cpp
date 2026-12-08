@@ -280,6 +280,8 @@ void installWindowKeys()
         QKeySequence(Qt::META | Qt::Key_B),
         QKeySequence(Qt::META | Qt::Key_S),
         QKeySequence(Qt::META | Qt::Key_X),
+        QKeySequence(Qt::META | Qt::Key_A),
+        QKeySequence(Qt::META | Qt::Key_N),
         QKeySequence(Qt::META | Qt::Key_Pause),
     };
     for (const QKeySequence &key : windowsIsOurs) {
@@ -461,6 +463,15 @@ int main(int argc, char **argv)
                      QKeySequence(Qt::META | Qt::Key_B), &commands, u"tray"_s);
     addPanelShortcut(&app, u"start-quick-links"_s, u"Меню быстрых ссылок"_s,
                      QKeySequence(Qt::META | Qt::Key_X), &commands, u"quicklinks"_s);
+
+    // Win+A: the quick settings - in 10 the action centre, which Windows 10
+    // opens with this key too. Win+N: the notification centre, the calendar
+    // and the notifications in 11 (KEY-011, KEY-012). Both windows are the
+    // panel's: it is the only thing that knows where its tray is.
+    addPanelShortcut(&app, u"quick-settings"_s, u"Быстрые настройки"_s,
+                     QKeySequence(Qt::META | Qt::Key_A), &commands, u"quicksettings"_s);
+    addPanelShortcut(&app, u"notification-center"_s, u"Центр уведомлений"_s,
+                     QKeySequence(Qt::META | Qt::Key_N), &commands, u"notifications"_s);
 
     // Win+1…9: the taskbar button of that number - the program behind it, or
     // the pinned program to start (Windows).
