@@ -1356,6 +1356,42 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
   with the keyboard at 0.25 s per key: at 0.15 s Qt dropped one and the menu stopped on
   "Настройка" instead of "Документы".
 
+## The program menu of Start (T54)
+
+- The menu of a right click on a program is one window for the whole applet
+  (`StartProgramMenu.qml`, made in `main.qml`), told `owner` (the Start menu it
+  came out of), `theme` (that menu's colours), `host` (the applet, which does
+  the pinning and the rest) and `info` (what the row is). The items per style
+  are `code/programmenu.js`; the rows are drawn here, not by Plasma's menu.
+- **7's dash keeps itself above its own menu**: both windows ask for
+  "on top", KWin keeps the one that raised itself last, and `raise()` on the
+  menu does not help - the menu stays behind the dash and the click that opened
+  it is lost. The cure is `visualParent: <the row>` (set in `openFor` when the
+  Start menu says `forceMenuAbove`), which makes PlasmaQuick give the menu the
+  dash's window as its parent. PlasmaQuick then places the menu **itself** (above
+  the row): the menu's own `x`/`y` are ignored, so every other layout keeps
+  `visualParent` null and its place at the pointer.
+- `PlasmaCore.Dialog` has **no `font`** property ("Cannot assign to non-existent
+  property "font""): the font goes in a property of the menu (`menuFont`) that
+  every row's `Text` uses. And on Qt 6.8 one object cannot take `font: ...` and
+  `font.bold:` ("Property has already been assigned a value"); a file that fails
+  to load takes the whole applet down with it ("Type ProgramProperties
+  unavailable", no Start menu at all).
+- "Дополнительно" opens its rows in a **second column of the same window**, sized
+  when the window appears: a Wayland window keeps the size it appeared with, so a
+  window that grew on the click would stay as it was.
+- The scene of the stand clicks a program of the list, and **the list's rows
+  move with what the person pinned**: XP's and 11's menus list only pinned
+  programs, and the favourites live in KActivities **not** in the applet's
+  `favoriteApps` key - a config write does not reach them, so the scene cannot
+  pin anything by itself. Both scenes therefore open "Все программы" first and
+  click its first row; 7's dash and 10's list have their frequently used rows
+  anyway. For the same reason 7's dash needs a shell restart in the scene (a
+  style changed at run time leaves it "empty", AGENTS' "Test VMs").
+- The menu takes the keyboard (Down/Up walk the rows, Enter runs one, Right opens
+  "Дополнительно", Esc closes): the stand has no hover, so this is also how the
+  second column is photographed.
+
 ## Updates at shutdown (T23)
 
 - Plasma itself has **no** "install updates and shut down": `SessionManagement`
