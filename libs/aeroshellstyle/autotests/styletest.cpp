@@ -210,6 +210,55 @@ private Q_SLOTS:
         QVERIFY(!spy.wait(1500));
     }
 
+    void animationSwitchReachesKwin()
+    {
+        // T50 round 2: the one "Animation effects" switch of T49 silences KWin's
+        // window animations too - kwinrc [KDE] AnimationDurationFactor=0 - and
+        // switching it back on puts the person's own speed back.
+        const QString kwinPath = QStandardPaths::writableLocation(QStandardPaths::GenericConfigLocation)
+                                 + u"/kwinrc"_s;
+        QFile::remove(kwinPath);
+
+        auto globals = config();
+        setPackage(globals, u"authui7"_s);
+        globals->sync();
+        auto rc = config();
+        Style style(globals, rc, fakeLookup());
+        QVERIFY(style.animations());
+
+        const auto kwinValue = [&kwinPath](bool *present) {
+            KConfig kwin(kwinPath, KConfig::SimpleConfig);
+            const KConfigGroup kde(&kwin, u"KDE"_s);
+            *present = kde.hasKey("AnimationDurationFactor");
+            return kde.readEntry("AnimationDurationFactor", 1.0);
+        };
+        bool present = false;
+
+        style.setAnimations(false);
+        QVERIFY(!style.animations());
+        QCOMPARE(kwinValue(&present), 0.0);
+        QVERIFY(present);
+        // kwinrc had no key of its own: that is what switching on gives back.
+        QCOMPARE(KConfigGroup(rc.data(), u"Effects"_s).readEntry("AnimationDurationFactor", 1.0), -1.0);
+
+        style.setAnimations(true);
+        QVERIFY(style.animations());
+        kwinValue(&present);
+        QVERIFY(!present);
+        QVERIFY(!KConfigGroup(rc.data(), u"Effects"_s).hasKey("AnimationDurationFactor"));
+
+        // A speed the person had chosen comes back as it was.
+        KConfig kwinWrite(kwinPath, KConfig::SimpleConfig);
+        KConfigGroup(&kwinWrite, u"KDE"_s).writeEntry("AnimationDurationFactor", 0.5);
+        kwinWrite.sync();
+        style.setAnimations(false);
+        QCOMPARE(kwinValue(&present), 0.0);
+        style.setAnimations(true);
+        QCOMPARE(kwinValue(&present), 0.5);
+        QVERIFY(present);
+        QFile::remove(kwinPath);
+    }
+
     void qmlSingleton()
     {
         // Style::self() reads the test-mode kdeglobals.

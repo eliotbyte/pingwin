@@ -143,6 +143,46 @@ public:
     KDirWatch dirWatch;
 };
 
+namespace {
+// Windows' one switch of ANIM-006 stops *all* animations, the windows' too: the
+// panel's own animations ask Style.animations, KWin's ask its animation speed.
+// Off writes kwinrc [KDE] AnimationDurationFactor=0, which KWin applies to
+// every animation it starts (and to our scripted effect, whose durations go
+// through animationTime()); on puts the person's own factor back. That value
+// waits in aeroshellrc [Effects] AnimationDurationFactor while the switch is
+// off; -1 there means kwinrc had no such key, and switching on takes it away
+// again instead of writing KWin's default of 1.
+void setKwinAnimationFactor(const KSharedConfigPtr &aeroshellrc, bool animations)
+{
+    const KSharedConfigPtr kwinrc = KSharedConfig::openConfig(u"kwinrc"_s, KConfig::NoGlobals);
+    // Somebody else (System Settings, kwriteconfig6) may have written it since.
+    kwinrc->reparseConfiguration();
+    KConfigGroup kwin(kwinrc, u"KDE"_s);
+    KConfigGroup effects(aeroshellrc, u"Effects"_s);
+    if (!animations) {
+        if (!effects.hasKey(u"AnimationDurationFactor"_s)) {
+            effects.writeEntry(u"AnimationDurationFactor"_s,
+                               kwin.hasKey(u"AnimationDurationFactor"_s)
+                                   ? kwin.readEntry(u"AnimationDurationFactor"_s, 1.0)
+                                   : -1.0);
+        }
+        if (kwin.readEntry(u"AnimationDurationFactor"_s, 1.0) != 0.0) {
+            kwin.writeEntry(u"AnimationDurationFactor"_s, 0.0);
+            kwinrc->sync();
+        }
+    } else if (effects.hasKey(u"AnimationDurationFactor"_s)) {
+        const double before = effects.readEntry(u"AnimationDurationFactor"_s, 1.0);
+        if (before < 0.0) {
+            kwin.deleteEntry(u"AnimationDurationFactor"_s);
+        } else {
+            kwin.writeEntry(u"AnimationDurationFactor"_s, before);
+        }
+        effects.deleteEntry(u"AnimationDurationFactor"_s);
+        kwinrc->sync();
+    }
+}
+} // namespace
+
 Style *Style::self()
 {
     static Style *instance = new Style(KSharedConfig::openConfig(u"kdeglobals"_s, KConfig::NoGlobals),
@@ -161,6 +201,12 @@ Style::Style(KSharedConfigPtr kdeglobals, KSharedConfigPtr aeroshellrc, PackageL
     d->info = resolveStyle(d->kdeglobals, d->aeroshellrc, d->lookup);
     d->colour = ColourSet::load(d->info, readColourChoice(d->aeroshellrc.data()));
     d->animations = KConfigGroup(d->aeroshellrc, u"Effects"_s).readEntry("Animations", true);
+    if (!d->animations) {
+        // The switch was left off: KWin's windows stay still too, even if
+        // something has put its animation speed back meanwhile.
+        setKwinAnimationFactor(d->aeroshellrc, false);
+        d->aeroshellrc->sync();
+    }
 
     // KConfigWatcher reports writes made with KConfig::Notify instantly;
     // KDirWatch catches everything else (tools writing the files directly).
@@ -303,6 +349,7 @@ void Style::setAnimations(bool on)
     }
     KConfigGroup group(d->aeroshellrc, u"Effects"_s);
     group.writeEntry("Animations", on, KConfig::Notify);
+    setKwinAnimationFactor(d->aeroshellrc, on);
     d->aeroshellrc->sync();
     // KConfigWatcher normally reloads us at once; do it here too so a direct
     // call from QML reads back the new value even when the watcher is late.
