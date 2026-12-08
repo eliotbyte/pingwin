@@ -351,8 +351,16 @@ def apply_visuals(name, s):
     ssh(name, "; ".join(script) if script else "true", check=False)
     # Plasma caches every theme's SVGs per theme name, and KIconLoader caches
     # icons per theme: without clearing both a switched style keeps drawing the
-    # previous panel background and the previous style's icons.
+    # previous panel background and the previous style's icons. KWin holds
+    # QIcons of its own (the Alt+Tab switcher and other KWin windows draw
+    # them): it rereads the theme only when told, so plasma-changeicons does
+    # that after the keys are written - otherwise a new style's switcher keeps
+    # showing the previous style's icons.
     ssh(name, "rm -rf ~/.cache/plasma-svgelements* ~/.cache/icon-cache.kcache", check=False)
+    icons_theme = lookandfeel.get("kdeglobals/Icons", {}).get("Theme")
+    if icons_theme:
+        ssh(name, f"command -v plasma-changeicons >/dev/null && "
+                  f"plasma-changeicons {shlex.quote(icons_theme)}", check=False)
     # A restart counts against systemd's start limit: a shell restarted many
     # times in a row (a shot of every Start layout is one) would fail to come
     # back at all. Reset that first, then wait until it answers again.

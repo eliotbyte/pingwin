@@ -68,9 +68,19 @@ KWin.TabBoxSwitcher {
             id: dialogMainItem
             focus: true
 
-            // The delegates put their captions here; the title above the
-            // thumbnails shows the current one.
-            property var windowCaptions: ({})
+            // The title above the thumbnails shows the caption of the cell
+            // that is selected. It is read from that delegate itself, so the
+            // title and the frame can never disagree.
+            property string titleText: ""
+
+            function refreshTitle() {
+                if (tabBox.current === dialog.itemCount - 1) {
+                    titleText = i18nd("pingwin-tabbox", "Desktop");
+                } else {
+                    const item = windows.itemAt(tabBox.currentIndex);
+                    titleText = item ? item.captionText : "";
+                }
+            }
 
             width: dialog.columns * dialog.cellWidth + (dialog.columns - 1) * dialog.gap + dialog.padding * 2
             height: title.implicitHeight + 8 + dialog.rows * dialog.cellHeight + dialog.padding * 2
@@ -118,9 +128,7 @@ KWin.TabBoxSwitcher {
                 elide: Text.ElideRight
                 color: "#0b1a2b"
                 font.pixelSize: 16
-                text: tabBox.current === dialog.itemCount - 1
-                        ? i18nd("pingwin-tabbox", "Desktop")
-                        : (dialogMainItem.windowCaptions[tabBox.currentIndex] || "")
+                text: dialogMainItem.titleText
                 style: Text.Outline
                 styleColor: "#66ffffff"
             }
@@ -145,11 +153,24 @@ KWin.TabBoxSwitcher {
                         property int rowIndex: index
                         property string captionText: model.caption
 
+                        // The selected thumbnail stands in a bright glass
+                        // frame with a glow around it, as Windows 7 draws it;
+                        // the others in a faint hairline at most.
+                        Rectangle {
+                            anchors.fill: parent
+                            anchors.margins: -3
+                            radius: 7
+                            visible: tabBox.currentIndex === cell.rowIndex
+                            color: "transparent"
+                            border.width: 2
+                            border.color: "#d8ffffff"
+                        }
+
                         Rectangle {
                             anchors.fill: parent
                             anchors.margins: 4
                             radius: 4
-                            color: tabBox.currentIndex === cell.rowIndex ? "#66ffffff" : "transparent"
+                            color: tabBox.currentIndex === cell.rowIndex ? "#66cfe2f7" : "transparent"
                             border.width: tabBox.currentIndex === cell.rowIndex ? 2 : 0
                             border.color: "#ffffffff"
                         }
@@ -189,11 +210,7 @@ KWin.TabBoxSwitcher {
                             }
                         }
 
-                        Component.onCompleted: {
-                            const captions = dialogMainItem.windowCaptions;
-                            captions[cell.rowIndex] = cell.captionText;
-                            dialogMainItem.windowCaptions = captions;
-                        }
+                        Component.onCompleted: dialogMainItem.refreshTitle()
                     }
                 }
 
@@ -287,6 +304,17 @@ KWin.TabBoxSwitcher {
                     if (tabBox.currentIndex >= 0 && tabBox.currentIndex < dialog.windowCount) {
                         tabBox.current = tabBox.currentIndex;
                     }
+                    dialogMainItem.refreshTitle();
+                }
+                function onCurrentChanged() {
+                    dialogMainItem.refreshTitle();
+                }
+            }
+
+            Connections {
+                target: windows
+                function onCountChanged() {
+                    Qt.callLater(dialogMainItem.refreshTitle);
                 }
             }
         }
@@ -295,7 +323,9 @@ KWin.TabBoxSwitcher {
         // the desktop, as Windows 7 does (Esc while it is selected does the
         // same - KWin reports no difference).
         onVisibleChanged: {
-            if (!visible && dialog.windowCount > 0 && tabBox.current === dialog.itemCount - 1) {
+            if (visible) {
+                Qt.callLater(dialogMainItem.refreshTitle);
+            } else if (dialog.windowCount > 0 && tabBox.current === dialog.itemCount - 1) {
                 DBus.SessionBus.asyncCall({
                     service: "org.kde.kglobalaccel",
                     path: "/component/kwin",

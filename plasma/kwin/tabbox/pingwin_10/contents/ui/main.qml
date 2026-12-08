@@ -52,11 +52,12 @@ KWin.TabBoxSwitcher {
             width: dialog.width
             height: dialog.height
 
-            // Windows 10 keeps the desktop visible under a dark veil.
+            // Windows 10 keeps the desktop visible under a dark veil, dense
+            // enough that the windows behind do not show through the labels.
             Rectangle {
                 anchors.fill: parent
                 color: "#000000"
-                opacity: 0.68
+                opacity: 0.9
             }
 
             Flow {

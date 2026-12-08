@@ -1,7 +1,8 @@
 /*
-    Windows 11's Alt+Tab (T58): a rounded dark panel in the middle of the
+    Windows 11's Alt+Tab (T58): a rounded panel in the middle of the
     screen, large live window thumbnails with their icon and title above each,
-    and the selected one framed in a rounded frame of the accent colour.
+    and the selected one framed in a rounded frame of the accent colour. The
+    panel is dark grey in the dark styles and near white in the light ones.
 
     The panel's size is computed from the number of windows KWin hands over,
     and the cells are laid out by a Flow of one fixed size each, so a row holds
@@ -66,13 +67,14 @@ KWin.TabBoxSwitcher {
             }
 
             // Windows 11 gathers the switcher on one rounded sheet instead of
-            // dimming the whole screen.
+            // dimming the whole screen: dark grey in the dark styles, near
+            // white in the light ones.
             Rectangle {
                 anchors.fill: parent
                 radius: 12
-                color: "#f21f1f1f"
+                color: Style.dark ? "#f21f1f1f" : "#f2f9f9f9"
                 border.width: 1
-                border.color: "#1affffff"
+                border.color: Style.dark ? "#1affffff" : "#1a000000"
             }
 
             Flow {
@@ -114,7 +116,9 @@ KWin.TabBoxSwitcher {
                                 text: model.caption
                                 verticalAlignment: Text.AlignVCenter
                                 elide: Text.ElideRight
-                                color: cell.selected ? "#ffffff" : "#e0ffffff"
+                                color: cell.selected
+                                        ? (Style.dark ? "#ffffff" : "#1a1a1a")
+                                        : (Style.dark ? "#e0ffffff" : "#e0000000")
                                 font.pixelSize: 14
                             }
                         }
@@ -130,7 +134,8 @@ KWin.TabBoxSwitcher {
                             radius: 8
                             color: "transparent"
                             border.width: cell.selected ? 2 : 1
-                            border.color: cell.selected ? tabBox.accent : "#26ffffff"
+                            border.color: cell.selected ? tabBox.accent
+                                    : (Style.dark ? "#26ffffff" : "#26000000")
 
                             KWin.WindowThumbnail {
                                 anchors.fill: parent
