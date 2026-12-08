@@ -1685,3 +1685,26 @@ tools/vm/timing.py neon-6.8                                    # ms to a window,
 - A bin that is not empty is `user-trash-full`: the state comes from a `FolderListModel` over
   `~/.local/share/Trash/files` (the home folder is read once through the `executable`
   data source, `printf %s "$HOME"`), so the icon changes without a restart.
+- **A question is a Widgets program, not a QML dialog**: `aeroshell-confirm`
+  (`libs/aeroshellstyle/dialogs/`) draws Windows' "Empty Recycle Bin" question with our QStyle
+  and answers with its **exit status** (0 = Да, 1 = Нет) - the desktop runs it and empties the
+  bin only in the `&&` part of the same `sh -c`. Like `aeroshell-run`, a change to its text is
+  a `.po` in `dialogs/translate/` and `msgfmt` into `dialogs/locale/ru/...`, with all the
+  traps of AGENTS' "Run and shutdown windows" (each `i18n()` a literal, an `i18nc` needs its
+  `msgctxt`); T52 round 2's XP and 7 strings are marked "сверить" in the glossary, because
+  the reference Windows VMs were not to be touched that round.
+- **The desktop folder is not `view.url`**: the containment's own `url` is empty on a desktop
+  and the grid's model answers `desktop:/` in `resolvedUrl`, a KIO URL, not a path. "Create
+  shortcut" therefore lets the shell ask the session (`$(xdg-user-dir DESKTOP)`) and writes a
+  `.desktop` file of `Type=Link` there; Plasma's file icons draw it **without the shortcut
+  arrow** Windows puts on it (the report of T52 names this).
+- **The two icons' names are settings, not files**: "Rename" writes `trashIconName` /
+  `computerIconName` into the containment's own `[General]` group (`DesktopIcons.qml`), the
+  same way `apply.desktop` writes its switches; an empty name means the style's own. Windows
+  keeps them in its registry for the same reason.
+- **10 and 11 have the bin alone by default** (`styles/10.json`, `11.json`,
+  `showComputerIcon: false`, DESK-001); the `desktop-computer-menu` scene switches the icon on
+  first (`set_desktop_icon()`, a `kwriteconfig6` and a shell restart - the containment reads
+  the key at a start) and puts the style's default back after its shot, or every later scene of
+  that style would show the icon. A style's apply writes both switches, so a hand-started scene
+  run gets the style's own state back at the next style.
