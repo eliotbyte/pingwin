@@ -173,8 +173,8 @@ FROM = {
 
 # ---------- the frames ----------
 
-def film(name, style, action, geo, times=None):
-    outdir = os.path.join(VM_ROOT, f"{name}-shots", "t50", style, action)
+def film(name, style, action, geo, times=None, tag=""):
+    outdir = os.path.join(VM_ROOT, f"{name}-shots", "t50", style, action + (f"-{tag}" if tag else ""))
     os.makedirs(outdir, exist_ok=True)
     for old in glob.glob(os.path.join(outdir, "*.png")):
         os.remove(old)
@@ -358,6 +358,9 @@ def main():
                     help="style family (xp, 7, 10, 11) or family/variant/mode")
     ap.add_argument("--action", action="append", default=[])
     ap.add_argument("--sheet", action="store_true")
+    ap.add_argument("--tag", default="",
+                    help="a name the frames and the sheet carry, e.g. anims-off: the stand with "
+                         "the \"Animation effects\" switch off, beside the same action with it on")
     a = ap.parse_args()
 
     styles = a.style or ["xp", "7", "10", "11"]
@@ -386,14 +389,15 @@ def main():
                 time.sleep(0.8)
             elif FROM[action]:
                 window_state(a.vm, FROM[action])
-            frames = film(a.vm, family, action, geo)
+            frames = film(a.vm, family, action, geo, tag=a.tag)
             if action in ("close", "open"):
                 open_window(a.vm)
             elif FROM[action]:
                 window_state(a.vm, "visible")
             if a.sheet:
                 our = [(f["ms"], "", os.path.join(VM_ROOT, f"{a.vm}-shots", "t50", family,
-                                                 action, f["file"])) for f in frames]
+                                                 action + (f"-{a.tag}" if a.tag else ""),
+                                                 f["file"])) for f in frames]
                 rows = []
                 if our:
                     box = (stand_crop(our[0][2], geo) if action in ("minimize", "restore")
@@ -402,8 +406,9 @@ def main():
                 ref = load_reference(action, family)
                 if ref:
                     rows.append((f"Windows {action}", ref, reference_crop(ref[0][2])))
-                sheet(rows, os.path.join(research, f"{family}-{action}.png"),
-                      f"T50  {a.vm}  {style}  {action}")
+                name = f"{family}-{action}" + (f"-{a.tag}" if a.tag else "")
+                sheet(rows, os.path.join(research, name + ".png"),
+                      f"T50  {a.vm}  {style}  {action}" + (f"  ({a.tag})" if a.tag else ""))
 
 
 if __name__ == "__main__":
