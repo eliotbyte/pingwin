@@ -386,6 +386,35 @@ ContainmentItem {
         }
     }
 
+    // Win+A and Win+N (KEY-011, KEY-012, T56). Windows 10 has one flyout for
+    // both - the action centre, with the notifications over the quick actions;
+    // Windows 11 has the quick settings (Win+A) and the calendar with the
+    // notifications (Win+N). XP and 7 have neither, and the keys do nothing
+    // there, as in Windows.
+    function showQuickSettings() {
+        if (Style.family === "11") {
+            notificationCenter.visible = false;
+            quickSettings.toggle();
+        } else if (Style.family === "10") {
+            quickSettings.visible = false;
+            notificationCenter.toggle();
+        }
+    }
+    function showNotifications() {
+        if (Style.family === "10" || Style.family === "11") {
+            quickSettings.visible = false;
+            notificationCenter.toggle();
+        }
+    }
+    // The pencil of 11's quick settings: Windows' own "Изменить быстрые
+    // настройки" leads to the page where the tiles are chosen - here the
+    // taskbar settings, which carry the panel's and the Start menu's switches
+    // (CONS-009: every change has a visible path).
+    function openTaskbarSettings() {
+        settingsDialog.reload();
+        settingsDialog.visible = true;
+    }
+
     function runWindowsKey(command, index) {
         if (command === "search") {
             showTaskbarSearch();
@@ -395,6 +424,10 @@ ContainmentItem {
             focusTray();
         } else if (command === "quicklinks") {
             showQuickLinks();
+        } else if (command === "quicksettings") {
+            showQuickSettings();
+        } else if (command === "notifications") {
+            showNotifications();
         } else if (command === "task") {
             activateTask(index);
         }
@@ -1189,5 +1222,25 @@ ContainmentItem {
     TaskbarSettingsDialog {
         id: settingsDialog
         panelRoot: root
+    }
+
+    // ---- Windows' quick settings and notification centre (T56) ----
+    // Two flyouts of the shell, drawn in the style's own colours: 10's action
+    // centre (Win+A: notifications above the quick actions) and 11's quick
+    // settings (Win+A) and notification centre (Win+N: calendar and
+    // notifications). XP and 7 have neither window - Windows has none there -
+    // and the keys do nothing in those styles.
+    QuickSettingsBackends {
+        id: quickBackends
+    }
+    QuickSettings {
+        id: quickSettings
+        plasmoidItem: root
+        shell: quickBackends
+    }
+    NotificationCenter {
+        id: notificationCenter
+        plasmoidItem: root
+        shell: quickBackends
     }
 }
