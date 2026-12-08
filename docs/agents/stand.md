@@ -176,3 +176,6 @@
   options (from `/etc/default/keyboard`) the session switches the keyboard layout and the tab box
   closes - KDE's own `thumbnail_grid` does the same. neon-6.8b has the option cleared
   (`localectl status`: no X11 Options), so Shift+Tab pages back there.
+- A GUI program started over ssh without `XDG_CURRENT_DESKTOP=KDE` has no KDE platform theme: its
+  icons keep the colour in the SVG (black in dark modes). Not a bug of ours; start it through
+  `scenes.py` (which sets it) or `systemd-run --user` (T79).

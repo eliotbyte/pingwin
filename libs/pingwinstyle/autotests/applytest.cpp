@@ -553,18 +553,12 @@ private Q_SLOTS:
         // machine, so a style may name an icon theme that is not installed.
         // Writing that name would leave the desktop with no icons at all;
         // the applier falls back to Breeze and says so.
-        const QString data = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation);
-        const QString theme = data + u"/icons/Win10"_s;
-        const QString hidden = data + u"/icons/Win10-absent"_s;
-        QVERIFY(QDir(theme).exists());
-        QVERIFY(QDir().rename(theme, hidden));
-
-        const ApplyPlan missing = buildApplyPlan(u"10"_s, u"default"_s, u"light"_s,
-                                                 m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s));
+        QJsonObject apply;
+        apply[u"icons"_s] = u"NoSuchTheme"_s;
+        const ApplyPlan missing = buildApplyPlan(u"10"_s, u"default"_s, u"light"_s, apply);
         QCOMPARE(findWrite(missing, u"kdeglobals"_s, u"Icons"_s, u"Theme"_s)->value, u"breeze"_s);
-        QVERIFY2(!missing.warnings.filter(u"Win10"_s).isEmpty(), qPrintable(missing.warnings.join(u", "_s)));
+        QVERIFY2(!missing.warnings.filter(u"NoSuchTheme"_s).isEmpty(), qPrintable(missing.warnings.join(u", "_s)));
 
-        QVERIFY(QDir().rename(hidden, theme));
         const ApplyPlan installed = buildApplyPlan(u"10"_s, u"default"_s, u"light"_s,
                                                    m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s));
         QCOMPARE(findWrite(installed, u"kdeglobals"_s, u"Icons"_s, u"Theme"_s)->value, u"Win10"_s);

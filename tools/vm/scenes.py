@@ -36,7 +36,10 @@ REPO = os.path.realpath(os.path.join(HERE, "..", ".."))
 # login screen, plasmalogin, holds wayland-0).
 SESSION_ENV = ("export DBUS_SESSION_BUS_ADDRESS=unix:path=/run/user/$(id -u)/bus "
                "XDG_RUNTIME_DIR=/run/user/$(id -u) "
-               "WAYLAND_DISPLAY=$(ls /run/user/$(id -u) | grep -E '^wayland-[0-9]+$' | tail -1);")
+               "WAYLAND_DISPLAY=$(ls /run/user/$(id -u) | grep -E '^wayland-[0-9]+$' | tail -1) "
+               # Without these a program has no KDE platform theme: its icons are
+               # not recoloured and come out black in the dark modes (T79).
+               "XDG_CURRENT_DESKTOP=KDE KDE_FULL_SESSION=true KDE_SESSION_VERSION=6;")
 
 # Widgets of the VM's bottom panel the scenes click on: Start and our clock.
 # ATP's Start orb in the AeroThemePlasma session, Kickoff in a plain Plasma one.

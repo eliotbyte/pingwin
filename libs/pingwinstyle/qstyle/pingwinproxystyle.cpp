@@ -6,6 +6,7 @@
 #include "mnemonics.h"
 
 #include <QFontMetrics>
+#include <QIcon>
 #include <QLinearGradient>
 #include <QPainter>
 #include <QPainterPath>
@@ -1280,8 +1281,31 @@ void ProxyStyle::polish(QApplication *app)
 {
     QProxyStyle::polish(app);
     if (needsOwnPalette(m_info)) {
-        app->setPalette(standardPalette());
+        QPalette palette = standardPalette();
+        // Fusion leaves Accent black; Breeze's folder icons are painted in it (T79).
+        palette.setColor(QPalette::Accent, palette.color(QPalette::Highlight));
+        app->setPalette(palette);
     }
+}
+
+// Fusion's "more" arrows at the end of a tool bar are a black picture: in a
+// dark mode they take the text's colour.
+QIcon ProxyStyle::standardIcon(StandardPixmap pixmap, const QStyleOption *option, const QWidget *widget) const
+{
+    const QIcon icon = QProxyStyle::standardIcon(pixmap, option, widget);
+    if (!m_info.isDark() || (pixmap != SP_ToolBarHorizontalExtensionButton && pixmap != SP_ToolBarVerticalExtensionButton)) {
+        return icon;
+    }
+    const qreal dpr = widget ? widget->devicePixelRatioF() : qApp->devicePixelRatio();
+    QPixmap tinted = icon.pixmap(QSize(16, 16), dpr);
+    if (tinted.isNull()) {
+        return icon;
+    }
+    QPainter painter(&tinted);
+    painter.setCompositionMode(QPainter::CompositionMode_SourceIn);
+    painter.fillRect(tinted.rect(), standardPalette().color(QPalette::WindowText));
+    painter.end();
+    return QIcon(tinted);
 }
 
 void ProxyStyle::polish(QWidget *widget)
