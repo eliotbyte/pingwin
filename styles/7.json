@@ -37,7 +37,12 @@
             "kglobalshortcutsrc": {
                 "kwin": {
                     "Show Desktop": "Meta+D,Meta+D,Show the desktop",
-                    "Window Operations Menu": "Alt+Space,Alt+Space,Меню окна"
+                    "Window Operations Menu": "Alt+Space,Alt+Space,Меню окна",
+                    "Window Quick Tile Top": "none,none,Распахнуть окно на верхнюю половину экрана",
+                    "Window Quick Tile Bottom": "none,none,Распахнуть окно на нижнюю половину экрана",
+                    "Edit Tiles": "none,none,Включить или выключить редактор мозаики",
+                    "Walk Through Windows": "Alt+Tab,Alt+Tab,На одно окно вперёд",
+                    "Walk Through Windows (Reverse)": "Alt+Shift+Tab,Alt+Shift+Tab,На одно окно назад"
                 },
                 "ksmserver": {
                     "Lock Session": "Meta+L,Meta+L,Lock the session"
