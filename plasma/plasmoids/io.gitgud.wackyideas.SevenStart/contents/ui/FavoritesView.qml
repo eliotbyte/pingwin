@@ -78,7 +78,7 @@ Item {
         return isChildOf(item, item.parent);
     }
     function openContextMenu() {
-        favoritesView.currentItem.delegateItem.openActionMenu();
+        favoritesView.currentItem.delegateItem.openProgramMenu();
     }
     function resetCurrentIndex() {
         favoritesView.currentIndex = -1;

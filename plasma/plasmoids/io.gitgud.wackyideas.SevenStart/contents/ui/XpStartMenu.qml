@@ -74,6 +74,17 @@ PlasmaCore.Dialog {
 
     onVisibleChanged: {
         if (visible) {
+            // The program menu of a right click (T54) is drawn in this menu's
+            // colours and closes with it.
+            plasmoidItem.startMenuWindow = menu;
+            plasmoidItem.startMenuColors = ({
+                background: menu.theme.panelBg,
+                text: menu.theme.itemText,
+                separator: menu.theme.placesDivider,
+                highlight: menu.theme.hover,
+                highlightText: menu.theme.hoverText,
+                border: menu.theme.placesLine
+            });
             // A cascade of a place keeps this menu up while it is open
             // (PlacesMenu.qml sets this to false and puts it back when the
             // cascade goes).
@@ -367,6 +378,7 @@ PlasmaCore.Dialog {
                 PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
 
                 delegate: XpStartItem {
+                    id: programRow
                     required property int index
                     required property var model
                     width: ListView.view.width
@@ -375,16 +387,29 @@ PlasmaCore.Dialog {
                     icon: model.decoration
                     text: model.display
                     textColor: menu.theme.itemText
-                    onClicked: {
-                        if (menu.searching) {
-                            const results = runnerModel.modelForRow(0);
-                            if (results && results.trigger) {
-                                results.trigger(index, "", null);
-                            }
-                        } else {
-                            ListView.view.model.trigger(index, "", null);
+                    // The list the row launches from: a search result comes out
+                    // of the runner, a program out of the list's own model.
+                    readonly property var launchModel: menu.searching
+                        ? (runnerModel.count > 0 ? runnerModel.modelForRow(0) : null)
+                        : ListView.view.model
+                    function launch() {
+                        if (launchModel && launchModel.trigger) {
+                            launchModel.trigger(index, "", null);
                         }
                         menu.visible = false;
+                    }
+                    onClicked: launch()
+                    // T54: Windows' right click on a program of this menu.
+                    onRightClicked: mouse => {
+                        const pos = programRow.mapToGlobal(mouse.x, mouse.y);
+                        kicker.openProgramMenu(programRow, pos.x, pos.y, {
+                            favoriteId: model.favoriteId,
+                            url: model.url,
+                            name: model.display,
+                            icon: model.decoration,
+                            launch: launch,
+                            frequent: false
+                        });
                     }
                 }
             }

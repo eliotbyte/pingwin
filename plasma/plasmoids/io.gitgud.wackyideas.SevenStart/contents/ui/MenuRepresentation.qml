@@ -164,12 +164,27 @@ PlasmaCore.Dialog {
 		firstTimePopup = true;
 	}
 
+    // The dash is a window of its own that raises itself over others; the menu
+    // of a right click on a program is put inside its window for that (T54).
+    readonly property bool forceMenuAbove: true
+
     onVisibleChanged: {
 		popupPosition();
         if (!visible) {
             reset();
 			firstTimePopup = false;
         } else {
+            // The program menu of a right click (T54) is drawn in this menu's
+            // colours and closes with it.
+            kicker.startMenuWindow = root;
+            kicker.startMenuColors = ({
+                background: Style.colours["start.menu.background"],
+                text: Style.colours["start.menu.text"],
+                separator: Style.colours["start.menu.separator"],
+                highlight: Style.colours["start.menu.highlight"],
+                highlightText: Style.colours["start.menu.highlightText"],
+                border: Style.colours["start.seven.borderLine0"]
+            });
             requestActivate();
 			searchField.forceActiveFocus();
 			rootModel.refresh();

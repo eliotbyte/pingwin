@@ -44,8 +44,6 @@ Item {
     property int pressX: -1
     property int pressY: -1
     signal reset
-    signal actionTriggered(string actionId, variant actionArgument)
-    signal aboutToShowActionMenu(variant actionMenu)
     signal addBreadcrumb(var model, string title)
 
     property alias toolTip: toolTip
@@ -63,47 +61,23 @@ Item {
 
     property bool hasActionList: ((model.favoriteId !== null)
         || (("hasActionList" in model) && (model.hasActionList === true)))
-    property Item menu: actionMenu
-
     property bool expanded: listItem.parentLayout.delegateItem.expanded
     property var childModel
     property var listView
     property var parentLayout
 
-    onAboutToShowActionMenu: (actionMenu) => { // Loads context menu items here
-        var actionList = hasActionList ? model.actionList : [];
-        if(model.favoriteId) { // If we have a launchable application, try allowing the user to pin it
-            // Find seventasks instance, if available
-            const entry = "applications:" + model.favoriteId; //kicker.convertUrl(model.url);
-            var panel = kicker.parent;
-            while(panel !== null && typeof panel.sevenTasksReference === "undefined") { // Find seventasks loader reference from the panel
-                panel = panel.parent;
-            }
-            if(panel.sevenTasksReference) { // If found, add the pin/unpin menu item
-                const unpin = (panel.sevenTasksReference.applet.findTask(entry) !== -1);
-                var pinAction = {   // Add custom action
-                                    icon: "pin",
-                                    actionId: "pinToTasks",
-                                    text: unpin ? i18n("Unpin from taskbar") : i18n("Pin to taskbar"),
-                                    action: () => {
-                                        if(unpin) {
-                                            panel.sevenTasksReference.applet.unpinTask(entry);
-                                        } else {
-                                            panel.sevenTasksReference.applet.pinTask(entry);
-                                        }
-                                }};
-                actionList = [...actionList, pinAction]; // Use spread operator and pass that to the fillActionMenu function
-            }
-        }
-        Tools.fillActionMenu(i18n, actionMenu, actionList, listItem.listView.model.favoritesModel, model.favoriteId);
-    }
-
-    onActionTriggered: (actionId, actionArgument) => {
-        kicker.expanded = false;
-
-        if (Tools.triggerAction(listItem.childModel, model.index, actionId, actionArgument) === true) {
-            kicker.expanded = false;
-        }
+    // Windows' right click on a program (ST-008, T54): the same menu of the
+    // style every other row of the menus opens (StartProgramMenu.qml).
+    function openProgramMenu(x, y) {
+        const pos = listItem.mapToGlobal(x === undefined ? 0 : x, y === undefined ? 0 : y);
+        kicker.openProgramMenu(listItem, pos.x, pos.y, {
+            favoriteId: model.favoriteId,
+            url: listItem.url,
+            name: model.display,
+            icon: model.decoration,
+            launch: function() { listItem.activate(); },
+            frequent: false
+        });
     }
 
     function activate() {
@@ -116,21 +90,6 @@ Item {
             childModel.trigger(model.index, "", null);
             listItem.reset();
             Plasmoid.expanded = false;
-        }
-    }
-
-    function openActionMenu(x, y) {
-        aboutToShowActionMenu(actionMenu);
-        if(actionMenu.actionList.length === 0) return;
-        actionMenu.visualParent = listItem;
-        actionMenu.open(x, y);
-    }
-
-    ActionMenu {
-        id: actionMenu
-
-        onActionClicked: (actionId, actionArgument) => {
-            actionTriggered(actionId, actionArgument);
         }
     }
 
@@ -231,9 +190,9 @@ Item {
     }
 
     Keys.onPressed: event => {
-        if (event.key === Qt.Key_Menu && hasActionList) {
+        if (event.key === Qt.Key_Menu) {
             event.accepted = true;
-            openActionMenu();
+            openProgramMenu();
         } else if ((event.key === Qt.Key_Enter || event.key === Qt.Key_Return)) {
             event.accepted = true;
             listItem.activate();
@@ -319,9 +278,7 @@ Item {
                 listItem.activate();
                 root.visible = false;
             } else if(mouse.button === Qt.RightButton) {
-                if(listItem.hasActionList) {
-                    listItem.openActionMenu(mouse.x, mouse.y);
-                }
+                listItem.openProgramMenu(mouse.x, mouse.y);
             }
         }
 

@@ -67,7 +67,7 @@ Item {
     }
 
     function openContextMenu() {
-        baseView.currentItem.delegateItem.openActionMenu();
+        baseView.currentItem.delegateItem.openProgramMenu();
     }
 
     function setCurrentIndex() {
@@ -139,6 +139,11 @@ Item {
                 }
 				const FavoriteIdRole = sourceModel.KItemModels.KRoleNames.role("favoriteId");
 				const favoriteId = sourceModel.data(sourceModel.index(source_row, 0, source_parent), FavoriteIdRole);
+                // "Удалить из этого списка" of the program's own menu (T54): a
+                // program the person took out of this list is not shown in it.
+                if (favoriteId && kicker.isProgramHidden(favoriteId)) {
+                    return false;
+                }
                 var hasFavorite = favoritesIds.idList.indexOf(favoriteId) === -1
                 if(!hasFavorite) favoritesFound++;
                 var shouldAccept = hasFavorite && source_row < (Plasmoid.configuration.numberRows+favoritesFound);

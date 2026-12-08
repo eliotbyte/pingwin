@@ -244,6 +244,152 @@ PlasmoidItem {
         }
     }
 
+    // ---- The menu of a right click on a program (ST-008, T54) ----
+    //
+    // StartProgramMenu.qml draws the menu and code/programmenu.js says which
+    // items each style has; what they do is here, because it belongs to the
+    // applet: the taskbar's own pins, the frequent list's "Удалить из этого
+    // списка", "Удалить" through Discover and "Свойства".
+
+    // The task manager of the panel this applet sits in (seventasks), found the
+    // way the menus of the 7 dash find it: the panel hands it out as
+    // `sevenTasksReference` (the panel's own main.qml).
+    function taskbarApplet() {
+        let panel = kicker.parent;
+        while (panel !== null && typeof panel.sevenTasksReference === "undefined") {
+            panel = panel.parent;
+        }
+        return (panel && panel.sevenTasksReference) ? panel.sevenTasksReference.applet : null;
+    }
+
+    // `entry` is the launcher's id as the task manager knows it,
+    // "applications:org.kde.dolphin.desktop".
+    function isPinnedToTaskbar(entry) {
+        const applet = taskbarApplet();
+        return applet ? applet.findTask(entry) !== -1 : false;
+    }
+
+    function setPinnedToTaskbar(entry, pinned) {
+        const applet = taskbarApplet();
+        if (!applet) {
+            return false;
+        }
+        if (pinned) {
+            applet.pinTask(entry);
+        } else {
+            applet.unpinTask(entry);
+        }
+        return true;
+    }
+
+    // "Удалить из этого списка" of XP and 7: the program is not shown in the
+    // frequently used list any more. A list the shell builds from the usage
+    // statistics cannot forget a program, so the shell remembers the choice
+    // (`hiddenApplications`, the key Kicker means for exactly this) and the
+    // list leaves the entry out.
+    readonly property var hiddenApplicationsList: {
+        const entries = Plasmoid.configuration.hiddenApplications;
+        return entries ? Array.from(entries) : [];
+    }
+
+    function hideFromFrequentList(entry) {
+        const id = String(entry).replace(/^applications:/, "");
+        const list = Array.from(hiddenApplicationsList);
+        if (list.indexOf(id) === -1) {
+            list.push(id);
+            Plasmoid.configuration.hiddenApplications = list;
+        }
+    }
+
+    function isProgramHidden(id) {
+        return hiddenApplicationsList.indexOf(String(id)) !== -1;
+    }
+
+    // "Открыть расположение файла" of 10 and 11: the folder of the program's
+    // launcher, in the explorer, the file selected - as Windows shows it.
+    function showFileLocation(url) {
+        const location = String(url);
+        if (location.length === 0) {
+            return;
+        }
+        // Dolphin takes the URL as it stands (its spaces are %20 already), so no
+        // quoting is needed and none can break.
+        menu_executable.exec("dolphin --select " + location);
+    }
+
+    // "Удалить" of 10 and 11: Discover's page of the program, as Windows'
+    // "Uninstall" opens the installed program's page in Settings. The page's id
+    // is the launcher's own name without ".desktop", which is what AppStream
+    // uses for a program's package. A system without Discover has no page to
+    // open, and the program is then only taken out of the Start menu's lists
+    // (recorded, so it stays out).
+    function uninstallProgram(favoriteId, name, url) {
+        const id = String(favoriteId).replace(/\.desktop$/, "");
+        if (availablePrograms["plasma-discover"] && id.length > 0) {
+            menu_executable.exec("plasma-discover --application appstream://" + id);
+            return;
+        }
+        hideFromFrequentList(favoriteId);
+        Plasmoid.configuration.hiddenApplications = Array.from(hiddenApplicationsList);
+    }
+
+    // "Свойства" of XP and 7: the program's own properties window.
+    property var propertiesWindow: null
+    Component {
+        id: programPropertiesComponent
+        ProgramProperties {}
+    }
+
+    function showProgramProperties(favoriteId, name, url, icon, startMenu) {
+        if (!propertiesWindow) {
+            propertiesWindow = programPropertiesComponent.createObject(kicker);
+        }
+        propertiesWindow.programName = name;
+        propertiesWindow.launcherUrl = url;
+        propertiesWindow.programIcon = icon;
+        propertiesWindow.visible = true;
+    }
+
+    // The menu of a right click on a program: one window for the whole applet
+    // (only one menu can be open at a time), made by main.qml and told which
+    // row was clicked and in which menu.
+    StartProgramMenu {
+        id: programMenuWindow
+        host: kicker
+        favoritesModel: rootModel.favoritesModel
+    }
+
+    // The Start menu window that is up, and the colours of its menu: every
+    // layout sets both when it shows (or before it opens the program menu), so
+    // the program menu is drawn in the colours of the menu it came out of and
+    // closes with it.
+    property var startMenuWindow: null
+    property var startMenuColors: null
+
+    // `info` is what the row itself knows: {favoriteId, url, name, icon,
+    // launch, frequent}. What else the menu may offer is read here, from the
+    // applet and the panel: whether the program is in the Start menu's own
+    // list, whether it sits on the taskbar, whether it can be pinned at all.
+    function openProgramMenu(rowItem, gx, gy, info) {
+        const app = info;
+        app.favoriteId = app.favoriteId ? String(app.favoriteId) : "";
+        app.url = app.url ? String(app.url) : "";
+        app.name = app.name ? String(app.name) : "";
+        app.icon = app.icon ? String(app.icon) : "";
+        app.pinStart = app.favoriteId !== "";
+        app.properties = app.favoriteId !== "";
+        app.pinTask = taskbarApplet() !== null;
+        app.location = app.url !== "";
+        app.uninstall = app.favoriteId !== "";
+        app.favorite = app.favoriteId !== "" && rootModel.favoritesModel.isFavorite(app.favoriteId);
+        app.pinnedToTaskbar = app.favoriteId !== ""
+                              && isPinnedToTaskbar("applications:" + app.favoriteId);
+
+        programMenuWindow.owner = startMenuWindow;
+        programMenuWindow.theme = startMenuColors;
+        programMenuWindow.openFor(app, rowItem, gx, gy);
+    }
+
     toolTipMainText: i18n("Start")
     toolTipSubText: ""
 
