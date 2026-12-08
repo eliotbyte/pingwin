@@ -95,7 +95,7 @@ def pick(available: dict[str, Path], size: int) -> Path | None:
     return order[-1][1]
 
 
-def write_theme(pack: Path, out: Path, mapping: dict, verbose: bool, own: Path | None = None) -> int:
+def write_theme(pack: Path, out: Path, mapping: dict, verbose: bool) -> int:
     sources = source_map(pack)
     sizes = [int(s) for s in mapping["sizes"]]
     icons: dict[str, dict[str, str]] = mapping["icons"]
@@ -126,15 +126,6 @@ def write_theme(pack: Path, out: Path, mapping: dict, verbose: bool, own: Path |
                 scalable_dirs.add(ctx)
                 written += 1
             for size in sizes:
-                # Our own picture wins over the pack's (T68: the pack's Recycle
-                # Bin reads as a mug; tools/icons/draw_win10_trash.py draws one).
-                own_file = own / ctx / str(size) / f"{name}.png" if own is not None else None
-                if own_file is not None and own_file.is_file():
-                    target = out / ctx / str(size) / f"{name}.png"
-                    target.parent.mkdir(parents=True, exist_ok=True)
-                    target.write_bytes(own_file.read_bytes())
-                    written += 1
-                    continue
                 src = pick(available, size)
                 if src is None:
                     continue
@@ -267,8 +258,6 @@ def main() -> int:
     p.add_argument("--out", type=Path, default=repo / "icons-build" / THEME_NAME,
                    help="theme folder (git-ignored by default)")
     p.add_argument("--mapping", type=Path, default=repo / "tools/icons/win10-mapping.json")
-    p.add_argument("--own", type=Path, default=repo / "tools/icons/win10-own",
-                   help="pictures of our own that stand over the pack's, <context>/<size>/<name>.png")
     p.add_argument("--clean", action="store_true", help="remove the old output first")
     p.add_argument("--check", type=Path, nargs="?", const=Path("__default__"),
                    help="check a built theme instead of building one")
@@ -287,7 +276,7 @@ def main() -> int:
         import shutil
         shutil.rmtree(args.out, ignore_errors=True)
     args.out.mkdir(parents=True, exist_ok=True)
-    rc = write_theme(args.pack, args.out, mapping, not args.quiet, args.own)
+    rc = write_theme(args.pack, args.out, mapping, not args.quiet)
     if rc != 0:
         return rc
     return check_theme(args.out) if not args.quiet else 0

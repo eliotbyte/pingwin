@@ -124,7 +124,7 @@ QString rewrite(const QString &original, const AppEntry &entry)
             // are worth keeping, not every translation of the system file.
             if ((key == u"Name"_s || key == u"Name[en]"_s || key == u"Name[ru]"_s) && eq >= 0) {
                 keywords << line.mid(eq + 1).trimmed();
-            } else if (key == u"Keywords"_s && eq >= 0) {
+            } else if ((key == u"Keywords"_s || key == u"Keywords[ru]"_s) && eq >= 0) {
                 // The program's own keywords stay: they are how the search
                 // found it under words nobody would think of.
                 for (const QString &word : line.mid(eq + 1).split(u';', Qt::SkipEmptyParts)) {

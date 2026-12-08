@@ -116,7 +116,4 @@
 - The **window title cannot be renamed** this way: KMainWindow appends
   `QGuiApplication::applicationDisplayName()`, which KAboutData takes from the program's own
   string, not from its .desktop. A renamed .desktop leaves "Домашняя папка — Dolphin" as it is.
-- `tools/icons/draw_win10_trash.py` draws the Recycle Bin over the B00merang pack's (a
-  see-through basket that reads as a mug at 48 px); `build_win10_theme.py --own
-  tools/icons/win10-own` puts those PNGs in first.
 
