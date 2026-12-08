@@ -247,7 +247,6 @@
             "dialog-question": "status/dialog-question",
             "dialog-ok": "actions/dialog-ok",
             "dialog-ok-apply": "actions/dialog-ok",
-            "dialog-cancel": "actions/dialog-ok",
             "dialog-password": "status/dialog-password",
             "audio-volume-high": "status/audio-volume-high",
             "audio-volume-medium": "status/audio-volume-medium",

@@ -180,7 +180,7 @@ def index_theme(raster_dirs: list[tuple[str, int]], scalable_dirs: list[str], si
         "DisplayDepth=32",
         # Breeze is what a name the pack does not have falls back to; hicolor
         # behind it, as every freedesktop theme expects.
-        "Inherits=hicolor,oxygen,breeze",
+        "Inherits=breeze,hicolor",
         "Example=folder",
         "FollowsColorScheme=true",
         "",
