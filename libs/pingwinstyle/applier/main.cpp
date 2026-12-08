@@ -129,8 +129,12 @@ int cmdApply(const StyleCatalog &catalog, QString family, QString variant, QStri
         return 2;
     }
 
+    // The one setting that turns program names and icons off (T68).
+    const bool appNames = KConfigGroup(KSharedConfig::openConfig(u"pingwinrc"_s, KConfig::NoGlobals), u"Apps"_s)
+                              .readEntry(u"Names"_s, true);
     const ApplyPlan plan = buildApplyPlan(family, variant, mode, catalog.applySettings(family, variant, mode),
-                                          catalog.lookandfeelSettings(family, variant, mode), currentDisplay());
+                                          catalog.lookandfeelSettings(family, variant, mode), currentDisplay(),
+                                          appNames);
     for (const QString &warning : plan.warnings) {
         err() << "warning: " << warning << Qt::endl;
     }

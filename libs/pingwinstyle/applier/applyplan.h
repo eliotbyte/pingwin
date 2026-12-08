@@ -2,6 +2,8 @@
 
 #pragma once
 
+#include "appentries.h"
+
 #include <QJsonObject>
 #include <QList>
 #include <QString>
@@ -23,6 +25,7 @@ struct ApplyAction {
         WriteContainmentConfig, ///< write one setting of a containment, by its plugin name
         DBusCall, ///< call a D-Bus method on the session bus
         SaveLastApplied, ///< remember the style in pingwinrc
+        WriteApps, ///< write our .desktop overrides of programs' names and icons
     };
 
     Kind kind = Kind::Run;
@@ -48,6 +51,8 @@ struct ApplyAction {
     QString interface;
     QString method;
     QStringList dbusArguments; ///< string arguments, if the method takes any
+    // WriteApps: the programs this style names, with their name and icon
+    QVector<AppEntry> apps;
     // SaveLastApplied
     QString family;
     QString variant;
@@ -89,7 +94,7 @@ DisplayState currentDisplay();
 /// drops (the decoration's theme name); empty: those steps are not planned.
 ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode,
                          const QJsonObject &applySettings, const QJsonObject &lookandfeelSettings = {},
-                         const DisplayState &display = {});
+                         const DisplayState &display = {}, bool appNames = true);
 
 /// Font entry in the kdeglobals format ("Segoe UI,9,-1,5,400,0,...").
 QString fontEntry(const QString &family, double pointSize);

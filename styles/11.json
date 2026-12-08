@@ -132,6 +132,18 @@
                 "ElectricBorderCornerRatio": 0.25
             }
         },
+        "apps": {
+            "org.kde.dolphin": { "icon": "system-file-manager" },
+            "org.kde.konsole": { "icon": "utilities-terminal",
+                "name": { "ru": "Терминал", "en": "Terminal" } },
+            "org.kde.kate": { "icon": "accessories-text-editor" },
+            "org.kde.kcalc": { "icon": "accessories-calculator" },
+            "org.kde.plasma-systemmonitor": { "icon": "utilities-system-monitor" },
+            "systemsettings": { "icon": "systemsettings" },
+            "org.kde.spectacle": { "icon": "spectacle" },
+            "org.kde.gwenview": { "icon": "gwenview" },
+            "org.kde.okular": { "icon": "okular" }
+        },
         "icons": "breeze",
         "widgetStyle": "pingwin",
         "cursor": { "theme": "aero-drop", "size": 32 },

@@ -106,6 +106,7 @@ const QStringList knownApplyKeys = {
     u"tasks"_s,
     u"display"_s,
     u"desktop"_s,
+    u"apps"_s,
 };
 
 // "fonts" key -> kdeglobals group/key
@@ -149,6 +150,13 @@ QString ApplyAction::describe() const
     case Kind::DBusCall:
         return u"dbus %1 %2 %3.%4"_s.arg(service, path, interface, method)
             + (dbusArguments.isEmpty() ? QString() : u" "_s + dbusArguments.join(u' '));
+    case Kind::WriteApps: {
+        QStringList ids;
+        for (const AppEntry &entry : apps) {
+            ids << entry.id;
+        }
+        return u"apps %1"_s.arg(ids.join(u", "));
+    }
     case Kind::SaveLastApplied:
         return u"remember style %1 %2 %3"_s.arg(family, variant, mode);
     }
@@ -202,7 +210,8 @@ DisplayState currentDisplay()
 }
 
 ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QString &mode,
-                         const QJsonObject &apply, const QJsonObject &lookandfeel, const DisplayState &display)
+                         const QJsonObject &apply, const QJsonObject &lookandfeel, const DisplayState &display,
+                         bool appNames)
 {
     ApplyPlan plan;
     for (const QString &key : apply.keys()) {
@@ -269,6 +278,24 @@ ApplyPlan buildApplyPlan(const QString &family, const QString &variant, const QS
     const QJsonObject decoration = lookandfeel.value(u"kwinrc/org.kde.kdecoration2").toObject();
     for (auto key = decoration.constBegin(); key != decoration.constEnd(); ++key) {
         plan.actions << write(u"kwinrc"_s, u"org.kde.kdecoration2"_s, key.key(), key.value().toString());
+    }
+
+    // 2d. Program names and icons (T68). Our own .desktop files stand on top of
+    // the system ones, so the programs themselves are untouched: the names
+    // every style shares come from share/pingwin/apps.json, the style's
+    // apply.apps adds what differs (its theme's pictures, its own wording).
+    // Writing nothing here still removes what the previous style wrote.
+    const QJsonObject apps = mergeJson(commonApps(), apply.value(u"apps").toObject());
+    if (!apps.isEmpty()) {
+        QVector<AppEntry> entries = makeAppEntries(apps, QLocale::system(), &plan.warnings);
+        if (!appNames) {
+            // One setting turns the whole thing off: pingwinrc [Apps] Names.
+            entries.clear();
+        }
+        ApplyAction action;
+        action.kind = ApplyAction::Kind::WriteApps;
+        action.apps = entries;
+        plan.actions << action;
     }
 
     // 3. Sounds
@@ -943,6 +970,17 @@ ApplyResult executeApplyPlan(const ApplyPlan &plan, const ProgramRunner &runner)
             }
             if (!QDBusConnection::sessionBus().send(message)) {
                 result.messages << u"D-Bus call %1.%2 failed"_s.arg(action.interface, action.method);
+            }
+            break;
+        }
+        case ApplyAction::Kind::WriteApps: {
+            if (writeAppEntries(action.apps, &result.messages)) {
+                // Plasma's menus, the search and the task buttons read the
+                // programs through KService's cache: without this the old names
+                // and pictures stay until the next login.
+                if (runner(u"kbuildsycoca6"_s, {}) != 0) {
+                    result.messages << u"kbuildsycoca6: the new names show after the next login"_s;
+                }
             }
             break;
         }

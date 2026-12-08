@@ -119,6 +119,18 @@
                 }
             }
         },
+        "apps": {
+            "org.kde.dolphin": { "icon": "org.kde.dolphin" },
+            "org.kde.konsole": { "icon": "utilities-terminal" },
+            "org.kde.kate": { "icon": "accessories-text-editor" },
+            "org.kde.kcalc": { "icon": "accessories-calculator" },
+            "org.kde.plasma-systemmonitor": { "icon": "utilities-system-monitor" },
+            "systemsettings": { "icon": "systemsettings",
+                "name": { "ru": "Панель управления", "en": "Control Panel" } },
+            "org.kde.spectacle": { "icon": "spectacle" },
+            "org.kde.gwenview": { "icon": "gwenview" },
+            "org.kde.okular": { "icon": "okular" }
+        },
         "widgetStyle": "pingwin",
         "cursor": {
             "theme": "aero-drop",

@@ -127,6 +127,18 @@
                 "ElectricBorderMaximize": false
             }
         },
+        "apps": {
+            "org.kde.dolphin": { "icon": "org.kde.dolphin" },
+            "org.kde.konsole": { "icon": "org.kde.konsole" },
+            "org.kde.kate": { "icon": "accessories-text-editor" },
+            "org.kde.kcalc": { "icon": "org.kde.kcalc" },
+            "org.kde.plasma-systemmonitor": { "icon": "utilities-system-monitor" },
+            "systemsettings": { "icon": "systemsettings",
+                "name": { "ru": "Панель управления", "en": "Control Panel" } },
+            "org.kde.spectacle": { "icon": "spectacle" },
+            "org.kde.gwenview": { "icon": "gwenview" },
+            "org.kde.okular": { "icon": "okular" }
+        },
         "icons": "XPLuna",
         "widgetStyle": "pingwin",
         "fonts": {

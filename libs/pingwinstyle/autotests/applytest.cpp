@@ -1,6 +1,8 @@
 // SPDX-License-Identifier: LGPL-2.1-or-later
 
 #include <QDomDocument>
+#include <QDir>
+#include <QFileInfo>
 #include <QJsonArray>
 #include <QJsonDocument>
 #include <QMap>
@@ -118,6 +120,16 @@ private Q_SLOTS:
             KSharedConfig::openConfig(name, KConfig::NoGlobals)->reparseConfiguration();
         }
         KSharedConfig::openConfig(u"plasma-test-appletsrc"_s, KConfig::NoGlobals)->reparseConfiguration();
+        // Our .desktop overrides, should a test have stopped before removing
+        // them itself (T68).
+        const QString applications = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation) + u"/applications"_s;
+        for (const QFileInfo &info : QDir(applications).entryInfoList({u"*.desktop"_s}, QDir::Files)) {
+            QFile file(info.filePath());
+            if (file.open(QIODevice::ReadOnly) && QString::fromUtf8(file.readAll()).contains(u"X-Pingwin-App="_s)) {
+                file.close();
+                QFile::remove(info.filePath());
+            }
+        }
     }
 
     void merge()
@@ -653,7 +665,9 @@ private Q_SLOTS:
         const QJsonObject apply{{u"panel"_s, QJsonObject{{u"height"_s, u"tall"_s}}}};
         const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
         QCOMPARE(plan.warnings.size(), 1);
-        QCOMPARE(plan.actions.size(), 4); // no script with a made-up height
+        // look-and-feel, shortcuts, reconfigure, remember, and the programs'
+        // names (T68, from the installed share/pingwin/apps.json)
+        QCOMPARE(plan.actions.size(), 5); // no script with a made-up height
     }
 
     void planWarnings()
@@ -662,8 +676,9 @@ private Q_SLOTS:
         const ApplyPlan plan = buildApplyPlan(u"xp"_s, u"blue"_s, u"light"_s, apply);
         QCOMPARE(plan.warnings.size(), 2);
         QVERIFY(!findWrite(plan, u"kdeglobals"_s, u"General"_s, u"font"_s));
-        // minimal plan: look-and-feel, the shortcuts client, reconfigure, remember
-        QCOMPARE(plan.actions.size(), 4);
+        // minimal plan: look-and-feel, the shortcuts client, reconfigure,
+        // remember and the programs' names (T68)
+        QCOMPARE(plan.actions.size(), 5);
     }
 
     void planFontWeightMustBeBold()
@@ -840,6 +855,149 @@ private Q_SLOTS:
         QFile::remove(dir + u"/dolphinui.rc"_s);
     }
 
+    void appEntriesOfStyles()
+    {
+        // Every style names the programs' pictures itself (the owner asked for
+        // that): a theme overrides them, and the shared file only carries names.
+        const QJsonObject ten = m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s).value(u"apps"_s).toObject();
+        QVERIFY(!ten.isEmpty());
+        QCOMPARE(ten.value(u"org.kde.dolphin"_s).toObject().value(u"icon"_s).toString(), u"org.kde.dolphin"_s);
+        QCOMPARE(ten.value(u"systemsettings"_s).toObject().value(u"icon"_s).toString(), u"systemsettings"_s);
+        // 11 calls Konsole what Windows 11 calls it; XP and 7 say "Control Panel"
+        const QJsonObject eleven = m_repoCatalog.applySettings(u"11"_s, u"default"_s, u"light"_s).value(u"apps"_s).toObject();
+        QCOMPARE(eleven.value(u"org.kde.konsole"_s).toObject().value(u"name"_s).toObject().value(u"ru"_s).toString(),
+                 u"Терминал"_s);
+        const QJsonObject seven = m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"light"_s).value(u"apps"_s).toObject();
+        QCOMPARE(seven.value(u"systemsettings"_s).toObject().value(u"name"_s).toObject().value(u"ru"_s).toString(),
+                 u"Панель управления"_s);
+        // 7 names the icon its own theme has, not XP's
+        QCOMPARE(seven.value(u"org.kde.konsole"_s).toObject().value(u"icon"_s).toString(), u"utilities-terminal"_s);
+    }
+
+    void appEntriesNames()
+    {
+        const QJsonObject apps{
+            {u"org.kde.dolphin"_s,
+             QJsonObject{{u"name"_s, QJsonObject{{u"ru"_s, u"Проводник"_s}, {u"en"_s, u"File Explorer"_s}}},
+                         {u"icon"_s, u"org.kde.dolphin"_s},
+                         {u"keywords"_s, QJsonArray{u"dolphin"_s}}}},
+            {u"systemsettings"_s,
+             QJsonObject{{u"icon"_s, u"systemsettings"_s},
+                         {u"desktop"_s, QJsonArray{u"systemsettings.desktop"_s, u"kdesystemsettings.desktop"_s}}}},
+            {u"bad"_s, QJsonObject{{u"name"_s, QJsonObject{}}}},
+        };
+        const QVector<AppEntry> ru = makeAppEntries(apps, QLocale(u"ru_RU"_s));
+        // the entry with neither a name nor an icon is dropped
+        QCOMPARE(ru.size(), 2);
+        QCOMPARE(ru[0].id, u"org.kde.dolphin"_s);
+        QCOMPARE(ru[0].name, u"Проводник"_s);
+        QCOMPARE(ru[0].desktopFiles, QStringList{u"org.kde.dolphin.desktop"_s});
+        QVERIFY(ru[0].keywords.contains(u"dolphin"_s));
+        // both languages of the name stay findable, whatever the system speaks
+        QVERIFY(ru[0].keywords.contains(u"File Explorer"_s));
+        QCOMPARE(ru[1].desktopFiles, (QStringList{u"systemsettings.desktop"_s, u"kdesystemsettings.desktop"_s}));
+        QCOMPARE(makeAppEntries(apps, QLocale(u"en_US"_s)).value(0).name, u"File Explorer"_s);
+    }
+
+    void appEntriesWritten()
+    {
+        // A system file the applier finds, and our own QStandardPaths writable
+        // directory to write into (test mode).
+        QTemporaryDir system;
+        const QByteArray oldDirs = qgetenv("XDG_DATA_DIRS");
+        qputenv("XDG_DATA_DIRS", system.path().toUtf8());
+        QDir().mkpath(system.path() + u"/applications"_s);
+        QFile source(system.path() + u"/applications/org.example.thing.desktop"_s);
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        source.write("[Desktop Entry]\nType=Application\nName=Thing\nName[ru]=Штука\nComment=Do a thing\n"
+                     "Exec=thing %U\nIcon=thing\nKeywords=stuff;\nCategories=Utility;\n");
+        source.close();
+
+        const QString target = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+            + u"/applications/org.example.thing.desktop"_s;
+        QFile::remove(target);
+        const QJsonObject apps{
+            {u"org.example.thing"_s,
+             QJsonObject{{u"name"_s, QJsonObject{{u"ru"_s, u"Штука"_s}, {u"en"_s, u"Thing"_s}}},
+                         {u"icon"_s, u"kate"_s},
+                         {u"keywords"_s, QJsonArray{u"thing"_s}}}},
+        };
+        const QVector<AppEntry> entries = makeAppEntries(apps, QLocale(u"ru_RU"_s));
+        QStringList messages;
+        QVERIFY2(writeAppEntries(entries, &messages), qPrintable(messages.join(u'\n')));
+        QFile written(target);
+        QVERIFY(written.open(QIODevice::ReadOnly));
+        const QString text = QString::fromUtf8(written.readAll());
+        written.close();
+        QVERIFY(text.contains(u"Name=Штука"_s));
+        QVERIFY(text.contains(u"Name[ru]=Штука"_s));
+        QVERIFY(text.contains(u"Name[en]=Thing"_s));
+        QVERIFY(text.contains(u"Icon=kate"_s));
+        QVERIFY(text.contains(u"X-Pingwin-App=org.example.thing"_s));
+        // the program keeps working: its own keys are all still there
+        QVERIFY(text.contains(u"Exec=thing %U"_s));
+        QVERIFY(text.contains(u"Categories=Utility;"_s));
+        QVERIFY(text.contains(u"Comment=Do a thing"_s));
+        // the old name is a keyword, so the search still finds it
+        QVERIFY(text.contains(u"Thing"_s));
+        QVERIFY(text.contains(u"stuff"_s));
+        // and the name the system shows is spelled only once
+        QCOMPARE(text.count(u"Name=Штука"_s), 1);
+
+        // The next style does not name the program: its file is taken away
+        // rather than leaving the old icon on the taskbar.
+        QVERIFY(writeAppEntries({}, &messages));
+        QVERIFY(!QFileInfo::exists(target));
+
+        // A person's own file is never written over.
+        QVERIFY(source.open(QIODevice::WriteOnly));
+        source.write("[Desktop Entry]\nType=Application\nName=Thing\nExec=thing\n");
+        source.close();
+        const QString mine = QStandardPaths::writableLocation(QStandardPaths::GenericDataLocation)
+            + u"/applications/org.example.thing.desktop"_s;
+        QFile own(mine);
+        QVERIFY(own.open(QIODevice::WriteOnly));
+        own.write("[Desktop Entry]\nType=Application\nName=My own name\nExec=thing\n");
+        own.close();
+        QVERIFY(!writeAppEntries(entries, &messages));
+        QVERIFY(messages.join(u'\n').contains(u"your own file"_s));
+        QVERIFY(own.open(QIODevice::ReadOnly));
+        QVERIFY(QString::fromUtf8(own.readAll()).contains(u"Name=My own name"_s));
+        own.close();
+        QFile::remove(mine);
+
+        if (oldDirs.isEmpty()) {
+            qunsetenv("XDG_DATA_DIRS");
+        } else {
+            qputenv("XDG_DATA_DIRS", oldDirs);
+        }
+    }
+
+    void appEntriesSwitchOff()
+    {
+        // One setting turns the whole thing off: pingwinrc [Apps] Names=false
+        // gives a plan whose step writes nothing (and takes the old files away).
+        const QJsonObject apply = m_repoCatalog.applySettings(u"10"_s, u"default"_s, u"light"_s);
+        const ApplyPlan on = buildApplyPlan(u"10"_s, u"default"_s, u"light"_s, apply, {});
+        const ApplyPlan off = buildApplyPlan(u"10"_s, u"default"_s, u"light"_s, apply, {}, {}, false);
+        int onCount = 0;
+        int offCount = 0;
+        for (const ApplyAction &action : on.actions) {
+            if (action.kind == ApplyAction::Kind::WriteApps) {
+                ++onCount;
+                QVERIFY(!action.apps.isEmpty());
+            }
+        }
+        for (const ApplyAction &action : off.actions) {
+            if (action.kind == ApplyAction::Kind::WriteApps) {
+                ++offCount;
+                QVERIFY(action.apps.isEmpty());
+            }
+        }
+        QCOMPARE(onCount, 1);
+        QCOMPARE(offCount, 1);
+    }
+
     void execute()
     {
         const ApplyPlan plan = withoutDBus(buildApplyPlan(u"7"_s, u"aero"_s, u"light"_s, m_repoCatalog.applySettings(u"7"_s, u"aero"_s, u"light"_s)));
@@ -850,7 +1008,9 @@ private Q_SLOTS:
         });
         QVERIFY(result.ok);
         QCOMPARE(result.messages, QStringList{u"plasma-apply-cursortheme: not found"_s});
-        QCOMPARE(ran.size(), 4); // look-and-feel, the font signal, cursors, window rules
+        // look-and-feel, the font signal, cursors, window rules, and the
+        // programs' names being taken up by KService (T68)
+        QCOMPARE(ran.size(), 5);
         QCOMPARE(readEntry(u"kdeglobals"_s, u"KDE"_s, u"widgetStyle"_s), u"pingwin"_s);
 
         QCOMPARE(readEntry(u"kdeglobals"_s, u"General"_s, u"menuFont"_s), u"Segoe UI,9,-1,5,400,0,0,0,0,0,0,0,0,0,0,1"_s);

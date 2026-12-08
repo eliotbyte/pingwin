@@ -1,0 +1,42 @@
+{
+    "comment": "The Windows names of the programs every style shows (T68). The key is the program, as in styles/*.json apply.apps; a style adds only what differs (its own pictures, and the wording of its Windows). `desktop` lists the system files an entry stands for when they are not '<key>.desktop'. `keywords` are extra words the Start menu search still finds the program by; the program's own names are added by the applier.",
+    "apps": {
+        "org.kde.dolphin": {
+            "name": { "ru": "Проводник", "en": "File Explorer" },
+            "keywords": ["dolphin", "explorer", "файлы"]
+        },
+        "org.kde.konsole": {
+            "name": { "ru": "Командная строка", "en": "Command Prompt" },
+            "keywords": ["konsole", "terminal", "консоль", "терминал"]
+        },
+        "org.kde.kate": {
+            "name": { "ru": "Блокнот", "en": "Notepad" },
+            "keywords": ["kate", "editor", "редактор", "текст"]
+        },
+        "org.kde.kcalc": {
+            "name": { "ru": "Калькулятор", "en": "Calculator" },
+            "keywords": ["kcalc", "calculator"]
+        },
+        "org.kde.plasma-systemmonitor": {
+            "name": { "ru": "Диспетчер задач", "en": "Task Manager" },
+            "keywords": ["system monitor", "монитор", "процессы"]
+        },
+        "systemsettings": {
+            "name": { "ru": "Параметры", "en": "Settings" },
+            "desktop": ["systemsettings.desktop", "kdesystemsettings.desktop"],
+            "keywords": ["system settings", "настройки", "параметры системы"]
+        },
+        "org.kde.spectacle": {
+            "name": { "ru": "Ножницы", "en": "Snipping Tool" },
+            "keywords": ["spectacle", "screenshot", "снимок", "скриншот"]
+        },
+        "org.kde.gwenview": {
+            "name": { "ru": "Фотографии", "en": "Photos" },
+            "keywords": ["gwenview", "images", "изображения", "картинки"]
+        },
+        "org.kde.okular": {
+            "name": { "ru": "Просмотр PDF", "en": "PDF Viewer" },
+            "keywords": ["okular", "pdf", "документ"]
+        }
+    }
+}

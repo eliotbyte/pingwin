@@ -57,7 +57,8 @@ target_link_libraries(pingwinstyleqml PRIVATE Qt6::Qml PingwinStyle)
 ecm_finalize_qml_module(pingwinstyleqml)
 
 # pingwin-style: show, list and apply styles
-add_library(pingwinstyleapplier STATIC applier/stylecatalog.cpp applier/applyplan.cpp)
+add_library(pingwinstyleapplier STATIC applier/stylecatalog.cpp applier/applyplan.cpp
+    applier/appentries.cpp applier/appentries.h)
 target_include_directories(pingwinstyleapplier PUBLIC ${CMAKE_CURRENT_SOURCE_DIR}/applier)
 target_link_libraries(pingwinstyleapplier PUBLIC PingwinStyle Qt6::Core Qt6::DBus Qt6::Xml KF6::ConfigCore)
 set_target_properties(pingwinstyleapplier PROPERTIES POSITION_INDEPENDENT_CODE ON)
@@ -143,6 +144,9 @@ install(TARGETS pingwinstyleplugin LIBRARY DESTINATION ${KDE_INSTALL_QTPLUGINDIR
 # Style descriptions, read by pingwin-style
 install(DIRECTORY ${CMAKE_SOURCE_DIR}/styles/ DESTINATION ${KDE_INSTALL_DATADIR}/pingwin/styles
         FILES_MATCHING PATTERN "*.json")
+
+# The names of programs every style shares (T68); a style adds only differences.
+install(FILES ${CMAKE_SOURCE_DIR}/misc/apps.json DESTINATION ${KDE_INSTALL_DATADIR}/pingwin)
 
 if(BUILD_TESTING)
     add_subdirectory(autotests)
