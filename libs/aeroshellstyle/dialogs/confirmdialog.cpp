@@ -23,6 +23,10 @@ ConfirmDialog::ConfirmDialog(Kind kind, int count, QWidget *parent)
     setObjectName(u"aeroshell-confirm-dialog"_s);
     setWindowIcon(QIcon::fromTheme(u"user-trash"_s));
     setWindowFlag(Qt::WindowContextHelpButtonHint, false);
+    // Windows' question window carries only its close button: no "Свернуть",
+    // no "Развернуть" (the flags a QDialog gets by default).
+    setWindowFlag(Qt::WindowMinimizeButtonHint, false);
+    setWindowFlag(Qt::WindowMaximizeButtonHint, false);
     build();
 }
 
