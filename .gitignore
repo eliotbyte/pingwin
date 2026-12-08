@@ -38,3 +38,6 @@ tools/win-research/.vssym32.h.cache
 tools/win-research/.vsstyle.h.cache
 .claude/
 __pycache__/
+
+# Icons built by tools/icons/build_win10_theme.py from the (not committed) pack
+/icons-build/
