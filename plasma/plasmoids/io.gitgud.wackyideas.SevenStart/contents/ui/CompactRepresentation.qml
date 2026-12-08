@@ -212,7 +212,13 @@ Item {
     // whole applet down. On 6.6/6.7 OrbFallback draws the plain textured button.
     Loader {
         id: startButton
-        visible: !xpStart.active && !windowsStart && !root.hasCustomButton
+        // Not made at all in 10 and 11 (T63): a Loader's item is created even
+        // while the Loader is invisible, and the orb with floating on (Windows
+        // 7's "stick out", which a 30 px panel turns on) draws itself over the
+        // taskbar - the Windows 7 ball came back on top of 10's four squares as
+        // soon as "small buttons" made the panel 30 px.
+        active: !xpStart.active && !windowsStart && !root.hasCustomButton
+        visible: active
 
         anchors {
             left: parent.left
