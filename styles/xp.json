@@ -91,7 +91,8 @@
         "sounds": "XPLuna",
         "effects": {
             "enable": [
-                "aeroshell-windowanim"
+                "aeroshell-windowanim",
+                "aeroshell-xp-outline"
             ],
             "disable": [
                 "squash",

@@ -155,10 +155,10 @@
                 "fadingpopupsaero",
                 "squashaero",
                 "dimscreenaero",
-                "aeroshell-thumbnails"
+                "aeroshell-thumbnails",
+                "aeroshell-windowanim"
             ],
             "disable": [
-                "aeroshell-windowanim",
                 "blur",
                 "contrast",
                 "login",
@@ -172,8 +172,12 @@
                 "slidingnotifications",
                 "dialogparent",
                 "fadingpopups",
-                "windowaperture"
-            ]
+                "windowaperture",
+                "aeroshell-xp-outline"
+            ],
+            "config": {
+                "aeroshell-windowanim": { "Style": "7" }
+            }
         }
     },
     "tokens": {
