@@ -121,13 +121,8 @@ MenuItem {
     // the pointer, and takes down the one another row had opened. Moving the
     // pointer off the row and into the submenu leaves it open.
     onHoveredChanged: {
-        if (!item.hovered || !item.menuWindow) {
-            return;
-        }
-        if (item.submenuWindow) {
-            item.menuWindow.showSubmenuOf(item);
-        } else {
-            item.menuWindow.hideSubmenus();
+        if (item.menuWindow) {
+            item.menuWindow.rowHovered(item, item.hovered);
         }
     }
 
@@ -135,7 +130,7 @@ MenuItem {
     // submenus are walked by the menu of their own window.
     Keys.onRightPressed: event => {
         if (item.submenuWindow && item.menuWindow) {
-            item.menuWindow.showSubmenuOf(item);
+            item.menuWindow.showSubmenuOf(item, true);
         }
         if (item.submenuWindow) {
             event.accepted = true;
@@ -144,14 +139,14 @@ MenuItem {
 
     Keys.onReturnPressed: event => {
         if (item.submenuWindow && item.menuWindow) {
-            item.menuWindow.showSubmenuOf(item);
+            item.menuWindow.showSubmenuOf(item, true);
             event.accepted = true;
         }
     }
 
     Keys.onEnterPressed: event => {
         if (item.submenuWindow && item.menuWindow) {
-            item.menuWindow.showSubmenuOf(item);
+            item.menuWindow.showSubmenuOf(item, true);
             event.accepted = true;
         }
     }
@@ -166,10 +161,10 @@ MenuItem {
         z: 1
         visible: item.submenuWindow !== null
         acceptedButtons: Qt.LeftButton
-        hoverEnabled: true
+        // The hover stays the row's own: a MouseArea that takes it, or a write
+        // to `highlighted`, ends the row's lighting for the keyboard.
+        hoverEnabled: false
 
-        onContainsMouseChanged: item.highlighted = containsMouse
-        onEntered: if (item.menuWindow) item.menuWindow.showSubmenuOf(item)
         onPressed: if (item.menuWindow) item.menuWindow.showSubmenuOf(item)
     }
 }

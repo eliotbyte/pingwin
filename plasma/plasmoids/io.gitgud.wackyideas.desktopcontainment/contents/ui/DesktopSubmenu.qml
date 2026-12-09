@@ -77,8 +77,9 @@ PlasmaCore.Dialog {
 
     /// Opens the submenu of `row`, if it is not open already: at the row's top,
     /// against this menu's edge.
-    function showSubmenuOf(row) {
+    function showSubmenuOf(row, keyboard) {
         const sub = row.submenuWindow;
+        hoverDelay.stop();
         if (!sub || (window.openSubmenu === sub && sub.visible)) {
             return;
         }
@@ -86,6 +87,21 @@ PlasmaCore.Dialog {
         window.openSubmenu = sub;
         const p = row.mapToGlobal(0, 0);
         sub.openBeside(Qt.rect(window.x, window.y, window.width, window.height), Math.round(p.y));
+        if (keyboard) {
+            // From the keyboard the first row comes up lit, as in Windows.
+            sub.menu.currentIndex = 0;
+        }
+    }
+
+    /// The pointer came to a row or left it. Windows waits a moment before a
+    /// submenu comes or goes, so the pointer may cut a corner on its way in.
+    function rowHovered(row, hovered) {
+        if (hovered) {
+            hoverDelay.row = row;
+            hoverDelay.restart();
+        } else if (hoverDelay.row === row) { // the next row may have come first
+            hoverDelay.stop();
+        }
     }
 
     /// Takes the submenu this menu has open down; the menu itself stays.
@@ -303,6 +319,35 @@ PlasmaCore.Dialog {
         implicitHeight: menu.implicitHeight
 
         Timer {
+            id: hoverDelay
+
+            property var row: null
+
+            interval: 200
+            onTriggered: {
+                if (!row || !window.visible) {
+                    return;
+                }
+                if (row.submenuWindow) {
+                    window.showSubmenuOf(row, false);
+                } else if (window.openSubmenu) {
+                    window.hideSubmenus();
+                }
+            }
+        }
+
+        // Esc takes one level down, Left leaves a submenu.
+        Shortcut {
+            sequence: "Esc"
+            onActivated: window.owner ? window.owner.hideSubmenus() : window.close()
+        }
+        Shortcut {
+            sequence: "Left"
+            enabled: window.owner !== null
+            onActivated: window.owner.hideSubmenus()
+        }
+
+        Timer {
             id: deactivateCheck
 
             interval: 150
@@ -320,6 +365,7 @@ PlasmaCore.Dialog {
             id: menu
 
             padding: 2
+            closePolicy: Popup.NoAutoClose // Esc: the shortcut above
 
             // Esc, a click on another window and a row that was chosen close the
             // menu; the window it is drawn in goes with it, and the menu it came
