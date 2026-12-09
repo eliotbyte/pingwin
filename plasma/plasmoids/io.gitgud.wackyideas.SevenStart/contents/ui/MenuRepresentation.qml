@@ -545,18 +545,6 @@ PlasmaCore.Dialog {
 			topRightRadius: 8
 		}
 
-        // Windows 7's glass takes the accent colour, more the higher the
-        // "Color intensity" of the colour window (COL-005, T32): the colour
-        // itself comes from the style ("start.seven.glassTint"), the window
-        // only sets how much of it lies over the white glass.
-        Rectangle {
-            visible: Style.family === "7" && !Style.dark
-            anchors.fill: parent
-            anchors.margins: 2
-            color: Style.colours["start.seven.glassTint"]
-            opacity: Math.min(1.0, Style.intensity * 0.45)
-        }
-
         // "Enable transparency" off: Windows 7's glass stops being see-through
         // and is filled with the window's own light colour.
         Rectangle {
@@ -591,14 +579,6 @@ PlasmaCore.Dialog {
 				color: leftPanelBackgroundColor
 				visible: Style.family !== "7" || Style.dark
         	}
-
-            // The accent over the left panel's glass, as over the window (T32).
-            Rectangle {
-                visible: Style.family === "7" && !Style.dark
-                anchors.fill: parent
-                color: Style.colours["start.seven.glassTint"]
-                opacity: Math.min(1.0, Style.intensity * 0.45)
-            }
 
         	CrossFadeBehavior on width {
 				fadeDuration: 200

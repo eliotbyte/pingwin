@@ -22,7 +22,7 @@ target_include_directories(PingwinStyle
 )
 target_link_libraries(PingwinStyle
     PUBLIC Qt6::Core Qt6::Gui KF6::ConfigCore
-    PRIVATE KF6::CoreAddons
+    PRIVATE KF6::CoreAddons Qt6::DBus
 )
 set_target_properties(PingwinStyle PROPERTIES
     VERSION ${PINGWINSTYLE_VERSION}

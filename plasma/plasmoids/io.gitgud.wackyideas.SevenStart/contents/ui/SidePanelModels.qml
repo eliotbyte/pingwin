@@ -24,7 +24,7 @@ Item {
         {
             name: i18n("Home directory"),
             placeId: "",
-            itemText: Plasmoid.configuration.useFullName ? kuser.fullName : kuser.loginName,
+            itemText: (Plasmoid.configuration.useFullName && kuser.fullName) || kuser.loginName,
             description: i18n("Open your personal folder."),
             itemIcon: "user-home",
             itemIconFallback: "unknown",

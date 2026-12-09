@@ -45,6 +45,10 @@ PINGWINSTYLE_EXPORT ColourOverrides readColourChoice(KConfig *config);
 PINGWINSTYLE_EXPORT void writeColourChoice(const ColourOverrides &overrides);
 /// Drops the choice; the style's own inputs come back.
 PINGWINSTYLE_EXPORT void resetColourChoice();
+/// Windows 7's glass is coloured by KWin's aeroglassblur, which keeps the
+/// colour in kwinrc as hue, saturation, brightness and strength. Gives it the
+/// current style's accent and intensity; does nothing in the other styles.
+PINGWINSTYLE_EXPORT void syncGlassColour();
 
 /**
  * The colours a style draws with, worked out from a few inputs.

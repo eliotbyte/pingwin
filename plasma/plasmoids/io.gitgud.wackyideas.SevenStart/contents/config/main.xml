@@ -13,7 +13,7 @@
       <default>true</default>
     </entry>
     <entry name="useFullName" type="Bool">
-      <default>false</default>
+      <default>true</default>
     </entry>
     <entry name="useGenericIcons" type="Bool">
       <default>false</default>

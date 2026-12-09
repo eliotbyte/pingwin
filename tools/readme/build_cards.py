@@ -153,7 +153,7 @@ def rounded(card, size, outline):
 
 
 def hero(lang):
-    shot = Image.open(SHOTS / "hero-7.png").convert("RGB").crop((0, 230, 1600, 900))
+    shot = Image.open(SHOTS / "hero-7.png").convert("RGB")
     size = px(W, W * shot.height / shot.width)
     card = shot.resize(size, Image.LANCZOS)
     f1, f2 = font(15, "Bold"), font(12.5)

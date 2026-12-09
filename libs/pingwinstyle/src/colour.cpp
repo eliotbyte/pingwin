@@ -5,6 +5,8 @@
 #include <QJsonValue>
 #include <QRegularExpression>
 
+#include <QDBusConnection>
+#include <QDBusMessage>
 #include <KConfig>
 #include <KConfigGroup>
 
@@ -82,6 +84,29 @@ void resetColourChoice()
     const auto rc = KSharedConfig::openConfig(u"pingwinrc"_s, KConfig::NoGlobals);
     KConfigGroup(rc, u"Colour"_s).deleteGroup();
     rc->sync();
+}
+
+void syncGlassColour()
+{
+    const Style *style = Style::self();
+    if (style->family() != u"7"_s) {
+        return;
+    }
+    const QColor hsv = style->accent().toHsv();
+    const auto rc = KSharedConfig::openConfig(u"kwinrc"_s, KConfig::NoGlobals);
+    KConfigGroup group(rc, u"Effect-aeroglassblur"_s);
+    // The effect's strength runs from 26 to 217, as Windows' slider does.
+    group.writeEntry("AeroIntensity", qRound(26 + 191 * qBound(0.0, style->intensity(), 1.0)));
+    group.writeEntry("AeroHue", qMax(0, hsv.hsvHue()));
+    group.writeEntry("AeroSaturation", qRound(hsv.hsvSaturationF() * 100));
+    group.writeEntry("AeroBrightness", qRound(hsv.valueF() * 100));
+    group.writeEntry("EnableTransparency", style->transparency());
+    rc->sync();
+
+    QDBusMessage message = QDBusMessage::createMethodCall(u"org.kde.KWin"_s, u"/Effects"_s,
+                                                          u"org.kde.kwin.Effects"_s, u"reconfigureEffect"_s);
+    message << u"aeroglassblur"_s;
+    QDBusConnection::sessionBus().call(message, QDBus::Block, 2000);
 }
 
 bool ColourOverrides::isEmpty() const

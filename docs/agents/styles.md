@@ -143,11 +143,10 @@
   `accentOn*`) beside `colours`; the window shows those. A new engine property or QML module
   member needs a plasmashell **restart** before the running shell sees it: with the old plugin
   loaded, `Style.intensity` read undefined and a tint rectangle drew at full opacity.
-- 7's glass takes the accent as a pale rectangle (`start.seven.glassTint`, a formula; the
-  window sets its opacity from `Style.intensity`), drawn **above** the glass' black shading
-  gradient. Under it, the accent mixes with the shading and the dialog's dark glass and comes
-  out muddy brown; fill the menu first and it stops being transparent glass at all. The
-  left panel's `KSvg` glass has a tint rectangle of its own, inside `backgroundRect`.
+- 7's glass is coloured by KWin's `aeroglassblur` (kwinrc `[Effect-aeroglassblur]` AeroHue,
+  AeroSaturation, AeroBrightness, AeroIntensity). `syncGlassColour()` writes them from the
+  style's accent and intensity. Without those keys the effect's own default is a muddy brown:
+  do not cover it with tint rectangles in QML, the left panel of Start must stay white.
 - Windows 11 paints the accent only on the taskbar, the Start button and a selected row, so an
   open 11 Start menu at rest shows no accent; the taskbar is fixed (see above), so
   `colour-red` for 11 looks like the reference Windows and nothing more.
