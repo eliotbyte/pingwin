@@ -464,7 +464,8 @@ PlasmoidItem {
             model: globalFavorites
             delegate: Item {
                 required property var model
-                property string text: model.favoriteId
+                // With or without this prefix it is the same program.
+                property string text: (model.favoriteId ?? "").replace(/^applications:/, "")
             }
         }
 

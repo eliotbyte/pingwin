@@ -263,6 +263,7 @@ void ColourWindow::write()
     m_choice = choice;
     m_accentChosen = true;
     Style::self()->reload();
+    Pingwin::syncGlassColour();
     m_error = Style::self()->colourError();
     Q_EMIT changed();
 }
@@ -279,6 +280,7 @@ void ColourWindow::revert()
         Pingwin::writeColourChoice(m_opened);
     }
     Style::self()->reload();
+    Pingwin::syncGlassColour();
     m_choice = {};
     sync();
 }
@@ -290,5 +292,6 @@ void ColourWindow::resetToStyle()
     m_choice = {};
     m_accentChosen = false;
     Style::self()->reload();
+    Pingwin::syncGlassColour();
     sync();
 }

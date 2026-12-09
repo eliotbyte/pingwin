@@ -197,3 +197,6 @@
 - The offer's grid grows with the number of windows (1x1, 2x1, 2x2, 2x3), each cell as tall
   as the widest window's picture, and the grid sits in the middle of the half: a fixed 2x3
   grid left one thumbnail small in a corner.
+- KWin loads only effects built for its **exact** version ("was built for a different version of
+  KWin" in the journal): after an update 7's glass, glow and aeroglide are silently gone and Start
+  looks black. `setup-atp.sh ours` rebuilds them (`stale_effects`); then reboot the VM.

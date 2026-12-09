@@ -170,8 +170,24 @@ full_tree() {
     session_path
 }
 
+# KWin loads only the effects built for its exact version: after an update
+# Windows 7's glass, its glow and the rest are silently gone. Rebuild them.
+stale_effects() {
+    local kwin plugins=/usr/lib/x86_64-linux-gnu/qt6/plugins/kwin/effects/plugins
+    kwin=$(kwin_wayland --version | awk '{print $2}')
+    if [[ -f $plugins/aeroglassblur.so ]] && ! grep -aqF "EffectPluginFactory$kwin" $plugins/aeroglassblur.so; then
+        rm -rf aeroshell-kwin-components/build
+        build_repo aeroshell-kwin-components https://gitgud.io/aeroshell/aeroshell-kwin-components.git "$BRANCH" -DKWIN_BUILD_WAYLAND=ON
+    fi
+    if [[ -f $plugins/smodglow.so ]] && ! grep -aqF "EffectPluginFactory$kwin" $plugins/smodglow.so; then
+        rm -rf smod/build
+        build_repo smod https://gitgud.io/aeroshell/smod.git "$BRANCH"
+    fi
+}
+
 ours() {
     deps
+    stale_effects
     log "our parts from /mnt/repo"
     [[ -d /mnt/repo/libs ]] || { echo "/mnt/repo is not mounted" >&2; exit 1; }
     rsync -a --delete --exclude .git --exclude build --exclude research /mnt/repo/ "$WORK/ours-src/"

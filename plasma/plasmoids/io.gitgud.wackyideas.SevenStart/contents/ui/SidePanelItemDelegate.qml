@@ -131,7 +131,7 @@ Item {
         anchors.verticalCenterOffset: -1
         style: Text.Sunken
         styleColor: "transparent"
-        color: Style.colours["start.seven.text"]
+        color: Style.colours["start.seven.sideText"]
         text: itemText
     }
     PlasmaComponents.Label {
@@ -144,7 +144,7 @@ Item {
         anchors.verticalCenterOffset: -1
         style: Text.Sunken
         styleColor: "transparent"
-        color: Style.colours["start.seven.text"]
+        color: Style.colours["start.seven.sideText"]
         opacity: 0.66
         text: itemText
     }

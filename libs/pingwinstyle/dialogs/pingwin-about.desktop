@@ -1,0 +1,8 @@
+[Desktop Entry]
+Type=Application
+Name=About Pingwin
+Name[ru]=О программе Pingwin
+Keywords=winver;version;
+Exec=pingwin-about
+Icon=pingwin
+Categories=Qt;KDE;System;

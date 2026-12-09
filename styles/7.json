@@ -330,8 +330,8 @@
     },
     "colour": {
         "inputs": {
-            "accent": "#3c9ae8",
-            "intensity": 0.6,
+            "accent": "#74b8fc",
+            "intensity": 0.42,
             "transparency": true,
             "accentOn": {
                 "start": false,
@@ -415,11 +415,11 @@
             "start.seven.borderLine0": "dark ? #4a4a50 : #ccd9ea",
             "start.seven.borderLine1": "dark ? #2b2b30 : #f0f4fa",
             "start.seven.text": "dark ? #f0f0f0 : #000000",
+            "start.seven.sideText": "#ffffff",
             "start.seven.sectionHeading": "dark ? #9dc8f0 : #1d3287",
             "start.seven.sectionLine": "dark ? #3a3a40 : #e5e5e5",
             "start.seven.newHighlight": "dark ? #6b5518 : #ffe599",
             "start.seven.window": "dark ? #232325 : #eaf4fd",
-            "start.seven.glassTint": "dark ? mix(#1f1f1f, accent, 0.35) : mix(#ffffff, accent, 0.55)",
             "start.seven.itemHover": "dark ? alpha(#ffffff, 0.10) : alpha(#ffffff, 0.35)",
             "start.seven.itemSelected": "dark ? alpha(#ffffff, 0.16) : alpha(#ffffff, 0.55)",
             "start.seven.dragIndicator": "dark ? #7a7a7a : #ababab",

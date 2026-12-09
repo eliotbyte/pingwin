@@ -22,7 +22,7 @@ target_include_directories(PingwinStyle
 )
 target_link_libraries(PingwinStyle
     PUBLIC Qt6::Core Qt6::Gui KF6::ConfigCore
-    PRIVATE KF6::CoreAddons
+    PRIVATE KF6::CoreAddons Qt6::DBus
 )
 set_target_properties(PingwinStyle PROPERTIES
     VERSION ${PINGWINSTYLE_VERSION}
@@ -119,6 +119,18 @@ add_executable(pingwin-confirm dialogs/confirmmain.cpp dialogs/confirmdialog.cpp
 target_link_libraries(pingwin-confirm PRIVATE pingwindialogs Qt6::Widgets KF6::I18n)
 install(TARGETS pingwin-confirm ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
 install(FILES dialogs/locale/ru/LC_MESSAGES/pingwin-confirm.mo
+        DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
+
+# pingwin-about: "About Pingwin", Windows' winver.
+add_executable(pingwin-about dialogs/aboutmain.cpp)
+target_compile_definitions(pingwin-about PRIVATE PINGWIN_VERSION="${PINGWINSTYLE_VERSION}")
+target_link_libraries(pingwin-about PRIVATE pingwindialogs Qt6::Widgets KF6::I18n)
+install(TARGETS pingwin-about ${KDE_INSTALL_TARGETS_DEFAULT_ARGS})
+install(FILES dialogs/pingwin-about.desktop DESTINATION ${KDE_INSTALL_APPDIR})
+install(FILES ../../assets/banner-dark.png ../../assets/banner-light.png
+        DESTINATION ${KDE_INSTALL_DATADIR}/pingwin)
+install(FILES ../../assets/logo-256.png DESTINATION ${KDE_INSTALL_DATADIR}/icons/hicolor/256x256/apps RENAME pingwin.png)
+install(FILES dialogs/locale/ru/LC_MESSAGES/pingwin-about.mo
         DESTINATION ${KDE_INSTALL_LOCALEDIR}/ru/LC_MESSAGES)
 
 add_executable(pingwin-shutdown dialogs/shutdownmain.cpp dialogs/shutdowndialog.cpp dialogs/shutdowndialog.h)

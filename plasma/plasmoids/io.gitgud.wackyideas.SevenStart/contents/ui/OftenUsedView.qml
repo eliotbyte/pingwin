@@ -91,6 +91,11 @@ Item {
      * which invalidates the index list. In that case, we want a full update
      * instead of a partial update, so the filtering can update the index map.
      */
+    // The pinned programs may be known only after this list was filtered.
+    Connections {
+        target: favoritesIds
+        function onIdListChanged() { refreshTimer.restart(); }
+    }
     Timer {
         id: refreshTimer
         interval: 50
@@ -144,7 +149,7 @@ Item {
                 if (favoriteId && kicker.isProgramHidden(favoriteId)) {
                     return false;
                 }
-                var hasFavorite = favoritesIds.idList.indexOf(favoriteId) === -1
+                var hasFavorite = favoritesIds.idList.indexOf((favoriteId ?? "").replace(/^applications:/, "")) === -1
                 if(!hasFavorite) favoritesFound++;
                 var shouldAccept = hasFavorite && source_row < (Plasmoid.configuration.numberRows+favoritesFound);
                 if(shouldAccept) {

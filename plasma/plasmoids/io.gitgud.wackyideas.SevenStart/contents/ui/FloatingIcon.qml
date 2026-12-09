@@ -93,6 +93,14 @@ Item {
             mipmap: true
             visible: true
         }
+        // Somebody without a picture of their own: Windows has one for them too.
+        Kirigami.Icon {
+            anchors.fill: imgAuthor
+            opacity: imgAuthor.opacity
+            visible: kuser.faceIconUrl.toString() === ""
+            source: "user-identity"
+            fallback: "avatar-default"
+        }
         /*OpacityMask {
             anchors.fill: imgAuthor
             source: (kuser.faceIconUrl.toString() === "") ? imgAuthorIcon : imgAuthor;

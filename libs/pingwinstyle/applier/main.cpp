@@ -153,6 +153,8 @@ int cmdApply(const StyleCatalog &catalog, QString family, QString variant, QStri
     if (!result.ok) {
         return 1;
     }
+    Style::self()->reload();
+    syncGlassColour();
     out() << "Applied " << catalog.familyName(family) << ' ' << catalog.variantName(family, variant) << " (" << mode << ')' << Qt::endl;
     return 0;
 }
@@ -220,6 +222,7 @@ int cmdColour(const QString &accent, const QString &intensity, const QString &tr
     }
 
     Style::self()->reload();
+    syncGlassColour();
     const QString error = Style::self()->colourError();
     if (!error.isEmpty()) {
         err() << "error: " << error << Qt::endl;

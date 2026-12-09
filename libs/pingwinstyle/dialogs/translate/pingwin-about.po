@@ -1,0 +1,27 @@
+msgid ""
+msgstr ""
+"Project-Id-Version: pingwin-about\n"
+"Language: ru\n"
+"MIME-Version: 1.0\n"
+"Content-Type: text/plain; charset=UTF-8\n"
+"Content-Transfer-Encoding: 8bit\n"
+
+msgctxt "@title:window"
+msgid "About Pingwin"
+msgstr "О программе Pingwin"
+
+msgctxt "@info version, name of the current style"
+msgid "Version %1, style: %2"
+msgstr "Версия %1, стиль: %2"
+
+msgctxt "@info"
+msgid "Based on AeroThemePlasma by wackyideas and contributors. Free software under the GNU AGPL."
+msgstr "Основано на AeroThemePlasma (wackyideas и участники). Свободная программа под лицензией GNU AGPL."
+
+msgctxt "@info"
+msgid "Pingwin is not affiliated with Microsoft. Windows is a trademark of Microsoft Corporation."
+msgstr "Pingwin не связан с Microsoft. Windows — товарный знак Microsoft Corporation."
+
+msgctxt "@action:button"
+msgid "OK"
+msgstr "ОК"
