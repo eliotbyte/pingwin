@@ -57,6 +57,23 @@ Item {
         ? i18n("Search")
         : i18n("Type here to search")
 
+    // The Start menu the panel's search opens (T64): 10 types into this box,
+    // so the box shows what the menu's search holds while it is up. The panel
+    // tells that menu which host the search has (its own box, icon or label),
+    // and the menu then draws no field of its own in the "box" case.
+    property var startApplet: null
+    readonly property var startMenu: startApplet ? startApplet.startMenuWindow : null
+    readonly property string typed: (!eleven && startMenu
+                                     && ("visible" in startMenu) && startMenu.visible
+                                     && ("query" in startMenu)) ? startMenu.query : ""
+    Component.onCompleted: {
+        startApplet = panelRoot.findApplet("io.gitgud.wackyideas.SevenStart");
+        if (startApplet) {
+            startApplet.searchHost = mode;
+        }
+    }
+    onModeChanged: if (startApplet) startApplet.searchHost = mode
+
     readonly property int iconSize: 16
     // The pill's height in 11: 32 px of a 48 px bar, and less in the small
     // buttons' 40 px one.
@@ -194,7 +211,10 @@ Item {
                 anchors.verticalCenter: parent.verticalCenter
                 x: 40
                 width: Math.max(0, parent.width - x - 8)
-                text: pane.placeholder
+                // What was typed, while the Start menu of 10 is up: the same
+                // text as in the box of Windows 10's taskbar, which keeps it
+                // and puts no field of its own into Start (T64).
+                text: pane.typed !== "" ? pane.typed : pane.placeholder
                 color: pane.searchTextColour
                 elide: Text.ElideRight
                 font: Kirigami.Theme.defaultFont

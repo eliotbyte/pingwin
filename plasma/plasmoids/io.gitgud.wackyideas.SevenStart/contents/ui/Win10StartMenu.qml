@@ -74,6 +74,10 @@ PlasmaCore.Dialog {
     readonly property bool searching: query.length > 0
     property string query: ""
 
+    // The panel's own search takes the text unless it is only an icon or a
+    // label (T64); the applet is told which one it has by the panel.
+    readonly property bool ownSearchField: plasmoidItem.searchHost !== "box"
+
     // The two blocks over "Все программы", as the settings show them (ST-018).
     readonly property bool recentShown: plasmoidItem.startShowRecent && newApps.count > 0
     readonly property bool frequentShown: plasmoidItem.startShowRecent && recentLimit > 0
@@ -905,8 +909,14 @@ PlasmaCore.Dialog {
             height: body.height
             color: menu.searchColor
 
+            // Windows 10 has no search field of its own in the Start menu: the
+            // text is typed in the taskbar's box, which keeps it while the
+            // menu shows the results. The field is drawn only when the panel
+            // has none (its icon or label), so that a search always shows
+            // somewhere what was typed (T64).
             Rectangle {
                 id: searchBox
+                visible: menu.ownSearchField
                 x: 12
                 y: 12
                 width: parent.width - 24
@@ -925,7 +935,9 @@ PlasmaCore.Dialog {
             }
             ListView {
                 id: resultsList
-                anchors { top: searchBox.bottom; topMargin: 6; left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 4; rightMargin: 4; bottomMargin: 4 }
+                anchors.top: menu.ownSearchField ? searchBox.bottom : parent.top
+                anchors.topMargin: menu.ownSearchField ? 6 : 8
+                anchors { left: parent.left; right: parent.right; bottom: parent.bottom; leftMargin: 4; rightMargin: 4; bottomMargin: 4 }
                 clip: true
                 boundsBehavior: Flickable.StopAtBounds
                 model: menu.searching ? menu.searchRows : null

@@ -299,7 +299,7 @@ ContainmentItem {
             if (applet && applet.Plasmoid
                 && applet.Plasmoid.pluginName === "io.gitgud.wackyideas.SevenStart"
                 && typeof applet.showSearch === "function") {
-                applet.showSearch();
+                applet.showSearch(root.taskbarSearchMode);
                 return;
             }
         }

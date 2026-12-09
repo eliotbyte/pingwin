@@ -365,6 +365,11 @@ PlasmoidItem {
     // closes with it.
     property var startMenuWindow: null
     property var startMenuColors: null
+    // Which search the panel's own box is: "box", "icon" or "label", told by
+    // the panel when it starts (T64). In 10 the text of a search is typed in
+    // the panel's box, not in a field of the Start menu, and the menu asks
+    // this before drawing a field of its own.
+    property string searchHost: ""
 
     // `info` is what the row itself knows: {favoriteId, url, name, icon,
     // launch, frequent}. What else the menu may offer is read here, from the
@@ -656,7 +661,8 @@ PlasmoidItem {
 
     // Windows' search box on the taskbar (T42) opens the same menu at its
     // search; the panel containment calls this for its own box and icon.
-    function showSearch() {
+    function showSearch(host) {
+        searchHost = host || "";
         compactRepresentation.showSearch();
     }
 
