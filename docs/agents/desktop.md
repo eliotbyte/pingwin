@@ -53,11 +53,21 @@
   focus and Qt Quick Controls walks its rows: Up/Down, Enter, Right/Left, Esc (the submenu
   first, the menu after). Set `menu.currentIndex = -1` after opening, or the menu comes up
   with the last opening's row lit.
-- **A submenu is still a popup window, and the compositor cuts it**: Qt puts a cascading
-  submenu's top at its row's top and KWin slides it up only to the work area, so near the
-  bottom edge the rows below the edge are lost (the "New" menu of T62 round 2). `margins` and
-  a `y` set in `onAboutToShow` change nothing - `QQuickMenuPositioner::reposition()` sets the
-  position and the size is the compositor's.
+- **A submenu is a window of ours now (T77)**: Qt puts a cascading submenu's top at its row's
+  top, and a popup window's place and size are the compositor's, which cuts the rows that do not
+  fit above the work area (the "New" menu of T62 round 2; `margins` and a `y` in `onAboutToShow`
+  change nothing, `QQuickMenuPositioner::reposition()` sets both). `DesktopSubmenu.addSubmenu()`
+  makes another `DesktopSubmenu` - a window we place (`openBeside()`, and `fit()` lifts it whole
+  above the panel) - and the row opens it itself (`submenuWindow`), with a `MouseArea` on such a
+  row because Qt closes a whole menu whose triggered row has no `subMenu` of its own.
+- **A menu and its submenu are two windows (T77)**: a click moves the active window between them,
+  so `hideOnWindowDeactivate` is off and `checkDeactivated()` closes the menu only when neither
+  of the two is active. `Window.activeWindow` is null inside these dialogs - use `owner`,
+  `openSubmenu` and their `active`. The lift uses `Plasmoid.availableScreenRect`: Qt Quick's
+  `desktopAvailableHeight` is the whole screen on Wayland, which has no work area.
+- **Two menus at once (T77)**: the desktop's own menu and an icon's are separate windows, and a
+  right click on the icon does not deactivate the menu over the desktop - `showMenu()` closes the
+  desktop's menu and `FolderView.desktopMenuShown` closes the icon's.
 
 
 ## The desktop's own icons (T52)

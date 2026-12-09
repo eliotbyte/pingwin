@@ -193,6 +193,12 @@ Item {
         function onPressed() {
             desktopIcons.clearSelection();
         }
+
+        // One menu at a time: the desktop's own, opened in place of this one,
+        // takes the icons' menu down (T77).
+        function onDesktopMenuShown() {
+            contextMenu.close();
+        }
     }
 
     function clearSelection() {
@@ -349,8 +355,12 @@ Item {
     }
 
     /// The icon's menu at the click: the point is the icon's, the menu is a
-    /// window of its own and takes screen pixels (T62).
+    /// window of its own and takes screen pixels (T62). Windows has one menu at
+    /// a time: the desktop's own, open beside it, comes down first (T77).
     function showMenu(kind, anchorItem, position) {
+        if (desktopIcons.view && desktopIcons.view.closeDesktopMenu) {
+            desktopIcons.view.closeDesktopMenu();
+        }
         contextMenu.kind = kind;
         contextMenu.trashEmpty = desktopIcons.trashEmpty;
         contextMenu.build();

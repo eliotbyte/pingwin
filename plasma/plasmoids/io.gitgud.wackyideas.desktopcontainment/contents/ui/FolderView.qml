@@ -85,8 +85,19 @@ FocusScope {
     /// own menu writes the icon size and the sorting through it.
     property var viewPropertiesMenu: null
 
+    /// Windows has one menu at a time: a right click that opens another one
+    /// takes the desktop's own down first (T77).
+    signal desktopMenuShown()
+
     function showDesktopMenu(point) {
+        desktopMenuShown();
         desktopMenu.show(point);
+    }
+
+    /// Takes the desktop's own menu down: the icons' menu opens in its place
+    /// (T77).
+    function closeDesktopMenu() {
+        desktopMenu.close();
     }
 
     /// Windows opens its desktop menu when the button comes up, but its rows

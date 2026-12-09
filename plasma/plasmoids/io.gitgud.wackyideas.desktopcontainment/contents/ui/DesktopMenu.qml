@@ -100,6 +100,9 @@ DesktopSubmenu {
     function rowIn(parentMenu, text, options) {
         const row = rowComponent.createObject(null);
         row.text = text;
+        // The menu that holds the row: its hover opens and closes that menu's
+        // submenus (T77).
+        row.menuWindow = parentMenu;
 
         if (options) {
             if (options.marked !== undefined) {
@@ -114,6 +117,11 @@ DesktopSubmenu {
                 // "Personalize" alone, and only from 7 on.
                 row.iconName = options.icon;
             }
+            if (options.submenu) {
+                // A row that opens a submenu of ours: no Qt subMenu, whose
+                // window the compositor cuts at the screen's edge (T77).
+                row.submenuWindow = options.submenu;
+            }
             if (options.trigger) {
                 row.triggered.connect(options.trigger);
             }
@@ -126,6 +134,7 @@ DesktopSubmenu {
     function submenuIn(parentMenu, title) {
         const submenu = parentMenu.addSubmenu(title);
         menu.submenus.push(submenu);
+        rowIn(parentMenu, title, {submenu: submenu});
         return submenu;
     }
 

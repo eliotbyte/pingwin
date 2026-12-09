@@ -29,6 +29,13 @@ MenuItem {
     property string iconName: ""
     /// Windows' bold row: the action a double click performs (MENU-002).
     property bool boldText: false
+    /// The submenu this row opens, a DesktopSubmenu of ours (T77), or null.
+    /// It is not the row's Qt `subMenu`: that one's window is placed by the
+    /// compositor, which cuts a long submenu near the screen's bottom.
+    property var submenuWindow: null
+    /// The menu this row sits in, so that its hover can open and shut the
+    /// menu's submenus.
+    property var menuWindow: null
 
     implicitHeight: Math.round(Kirigami.Units.gridUnit * 1.2)
 
@@ -96,7 +103,8 @@ MenuItem {
                 verticalCenter: parent.verticalCenter
             }
 
-            visible: item.subMenu !== null && item.subMenu !== undefined
+            visible: (item.subMenu !== null && item.subMenu !== undefined)
+                     || item.submenuWindow !== null
             text: MenuStyle.submenuArrow(Style.family)
             font.pixelSize: Math.round(item.implicitHeight * 0.7)
             color: label.color
@@ -107,5 +115,61 @@ MenuItem {
         // The gutter and the arrow stay part of the selection, as in Windows:
         // the whole row lights up, edge to edge.
         color: item.highlighted ? MenuStyle.selected(Style.family, Style.dark) : "transparent"
+    }
+
+    // A row whose submenu is ours (T77): Windows opens it when the row under
+    // the pointer, and takes down the one another row had opened. Moving the
+    // pointer off the row and into the submenu leaves it open.
+    onHoveredChanged: {
+        if (!item.hovered || !item.menuWindow) {
+            return;
+        }
+        if (item.submenuWindow) {
+            item.menuWindow.showSubmenuOf(item);
+        } else {
+            item.menuWindow.hideSubmenus();
+        }
+    }
+
+    // Right and Enter open a submenu row from the keyboard; the rows of our
+    // submenus are walked by the menu of their own window.
+    Keys.onRightPressed: event => {
+        if (item.submenuWindow && item.menuWindow) {
+            item.menuWindow.showSubmenuOf(item);
+        }
+        if (item.submenuWindow) {
+            event.accepted = true;
+        }
+    }
+
+    Keys.onReturnPressed: event => {
+        if (item.submenuWindow && item.menuWindow) {
+            item.menuWindow.showSubmenuOf(item);
+            event.accepted = true;
+        }
+    }
+
+    Keys.onEnterPressed: event => {
+        if (item.submenuWindow && item.menuWindow) {
+            item.menuWindow.showSubmenuOf(item);
+            event.accepted = true;
+        }
+    }
+
+    // The row's own pointer for a submenu row: a click on it must open the
+    // submenu and leave the menu open, and Qt closes a whole menu whose row
+    // has no subMenu of its own when that row is triggered.
+    MouseArea {
+        id: pointer
+
+        anchors.fill: parent
+        z: 1
+        visible: item.submenuWindow !== null
+        acceptedButtons: Qt.LeftButton
+        hoverEnabled: true
+
+        onContainsMouseChanged: item.highlighted = containsMouse
+        onEntered: if (item.menuWindow) item.menuWindow.showSubmenuOf(item)
+        onPressed: if (item.menuWindow) item.menuWindow.showSubmenuOf(item)
     }
 }

@@ -8,6 +8,7 @@ import QtQuick
 import QtQuick.Controls
 
 import org.kde.plasma.core as PlasmaCore
+import org.kde.plasma.plasmoid
 import org.aeroshell.style
 
 import "code/DesktopMenuStyle.js" as MenuStyle
@@ -37,13 +38,63 @@ PlasmaCore.Dialog {
     function removeItem(item) { menu.removeItem(item) }
     function itemAt(index) { return menu.itemAt(index) }
 
+    /// The submenu this menu has open, if any: a window of its own.
+    property var openSubmenu: null
+
+    /// The menu this one was opened from as its submenu, or null for a menu of
+    /// the desktop itself. A submenu takes its menu down with it when one of
+    /// its rows is chosen.
+    property var owner: null
+
+    /// The menu this one stands beside, as a rectangle in screen pixels; empty
+    /// when it opened at a click. A submenu stands at its menu's edge and not
+    /// at a point.
+    property rect parentRect: Qt.rect(0, 0, 0, 0)
+
+    /// True while this submenu is taken down and its menu stays.
+    property bool dismissing: false
+
     /// A submenu of this menu: a menu of its own, and a window of its own -
     /// a menu drawn inside this window is cut off by it.
+    ///
+    /// A window of **ours**, since T77, and not one Qt opens: Qt puts a
+    /// cascading submenu's top at its row's top and a popup window's place is
+    /// the compositor's, which cuts the rows that do not fit above the work
+    /// area. Here `openBeside()` puts it at the row's top and lifts it whole
+    /// when its last row would go under the panel, as Windows does.
     function addSubmenu(title) {
-        const sub = submenuComponent.createObject(null);
+        if (!submenuWindowComponent) {
+            submenuWindowComponent = Qt.createComponent(Qt.resolvedUrl("DesktopSubmenu.qml"));
+        }
+        const sub = submenuWindowComponent.createObject(null);
+        sub.owner = window;
         sub.title = title;
-        menu.addMenu(sub);
         return sub;
+    }
+
+    /// The window a submenu is made from; made once and kept.
+    property Component submenuWindowComponent: null
+
+    /// Opens the submenu of `row`, if it is not open already: at the row's top,
+    /// against this menu's edge.
+    function showSubmenuOf(row) {
+        const sub = row.submenuWindow;
+        if (!sub || (window.openSubmenu === sub && sub.visible)) {
+            return;
+        }
+        window.hideSubmenus();
+        window.openSubmenu = sub;
+        const p = row.mapToGlobal(0, 0);
+        sub.openBeside(Qt.rect(window.x, window.y, window.width, window.height), Math.round(p.y));
+    }
+
+    /// Takes the submenu this menu has open down; the menu itself stays.
+    function hideSubmenus() {
+        const sub = window.openSubmenu;
+        window.openSubmenu = null;
+        if (sub) {
+            sub.dismiss();
+        }
     }
 
     /// The size the rows take: the widest of them and their heights, with the
@@ -70,6 +121,13 @@ PlasmaCore.Dialog {
     readonly property rect workArea: Qt.rect(Screen.virtualX, Screen.virtualY,
                                             Screen.width, Screen.height)
 
+    // The screen without the panel: what a submenu is lifted above, so that its
+    // last row is not under the taskbar. Qt Quick's `desktopAvailableHeight` is
+    // the screen on Wayland (which has no work area), so it is the applet's own
+    // available rectangle that says where the panel is (T77).
+    readonly property int workBottom: Plasmoid.availableScreenRect.y
+                                      + Plasmoid.availableScreenRect.height
+
     /// The point the menu was opened at, in screen pixels: the menu turns away
     /// from an edge around it.
     property point anchor: Qt.point(0, 0)
@@ -78,7 +136,8 @@ PlasmaCore.Dialog {
     /// the rows: a menu that would run off the right or the bottom edge turns
     /// back the other way, as Windows' does.
     function openAt(gx, gy) {
-        anchor = Qt.point(gx, gy);
+        window.parentRect = Qt.rect(0, 0, 0, 0);
+        window.anchor = Qt.point(gx, gy);
 
         // The size of the rows is only known once the menu has laid them out,
         // so the window comes up at the point with a first guess and is given
@@ -88,6 +147,27 @@ PlasmaCore.Dialog {
         window.x = gx;
         window.y = gy;
 
+        window.present();
+    }
+
+    /// Shows this menu as the submenu of `rect` (screen pixels), at the row
+    /// whose top is `rowTop`: at that menu's right edge, lifted whole above the
+    /// panel when its last row would go under it (T77).
+    function openBeside(rect, rowTop) {
+        window.parentRect = rect;
+        window.anchor = Qt.point(rect.x + rect.width, rowTop);
+
+        width = Math.ceil(menu.implicitWidth);
+        height = Math.ceil(menu.implicitHeight);
+        window.x = window.anchor.x;
+        window.y = rowTop;
+
+        window.present();
+    }
+
+    /// Brings the window up, gives it the keys and lights no row: the way a
+    /// menu comes up in Windows.
+    function present() {
         visible = true;
         raise();
         requestActivate();
@@ -114,29 +194,96 @@ PlasmaCore.Dialog {
         height = h;
 
         const area = window.workArea;
-        let x = anchor.x;
-        let y = anchor.y;
-        if (x + w > area.x + area.width) {
-            x = Math.max(area.x, anchor.x - w);
-        }
-        if (y + h > area.y + area.height) {
-            y = Math.max(area.y, anchor.y - h);
+        const parent = window.parentRect;
+        let x = window.anchor.x;
+        let y = window.anchor.y;
+
+        if (parent.width > 0) {
+            // A submenu: at its menu's right edge, or at its left one when it
+            // would run off that way, and lifted whole so that its last row is
+            // not under the panel - it may overlap the menu it came from, as
+            // in Windows.
+            if (x + w > area.x + area.width) {
+                x = parent.x - w;
+            }
+            if (y + h > window.workBottom) {
+                y = Math.max(area.y, window.workBottom - h);
+            }
+        } else {
+            if (x + w > area.x + area.width) {
+                x = Math.max(area.x, window.anchor.x - w);
+            }
+            if (y + h > area.y + area.height) {
+                y = Math.max(area.y, window.anchor.y - h);
+            }
         }
         window.x = x;
         window.y = y;
     }
 
+    /// Takes the submenu of this menu and, unless the menu itself is going
+    /// down, its own menu with it: a row of a submenu was chosen, so the whole
+    /// menu closes as it does in Windows.
     function close() {
+        if (!visible && !menu.visible) {
+            window.dismissing = false;
+            return;
+        }
+        const parent = window.owner;
+        window.hideSubmenus();
         menu.close();
         visible = false;
+        if (parent && !window.dismissing) {
+            parent.close();
+        }
+        window.dismissing = false;
     }
 
-    // A click on another window closes the menu, as Windows' does.
-    hideOnWindowDeactivate: true
+    /// Takes this menu down and leaves the menu it belongs to open: the
+    /// pointer has left it, or another row has taken its place.
+    function dismiss() {
+        window.dismissing = true;
+        close();
+        if (window.owner) {
+            window.owner.raise();
+            window.owner.requestActivate();
+            window.owner.menu.forceActiveFocus();
+        }
+    }
+
+    // A menu is a window of its own, and so is each submenu: a click moves the
+    // active window between them, which is not a click on something else. So
+    // the dialog does not hide itself on deactivation; `checkDeactivated()`
+    // tells the other window of the menu from everything else (T77).
+    hideOnWindowDeactivate: false
     flags: Qt.WindowStaysOnTopHint
     backgroundHints: PlasmaCore.Types.NoBackground
     location: PlasmaCore.Types.Floating
     title: "aeroshell-desktop-menu"
+
+    onActiveChanged: {
+        if (!active) {
+            deactivateCheck.restart();
+        }
+    }
+
+    // Wayland makes the other window of the menu active a moment after this one
+    // loses it, so the check waits (the Timer in the host item below) and then
+    // looks at both windows.
+
+    /// Nothing is active any more: close the menu, unless the other window of
+    /// this menu has the active window - the submenu this one has open, or the
+    /// menu a submenu came from. A click on anything else closes it.
+    function checkDeactivated() {
+        if (active) {
+            return;
+        }
+        const other = window.owner ? window.owner : window.openSubmenu;
+        if (other && other.active) {
+            return;
+        }
+        close();
+    }
 
     // The file's own children (the rows' components, the row data source) go
     // into a plain item: a dialog's default property is its mainItem, which is
@@ -155,6 +302,13 @@ PlasmaCore.Dialog {
         implicitWidth: menu.implicitWidth
         implicitHeight: menu.implicitHeight
 
+        Timer {
+            id: deactivateCheck
+
+            interval: 150
+            onTriggered: window.checkDeactivated()
+        }
+
         Connections {
             target: menu
             function onImplicitWidthChanged() { window.fit(); }
@@ -162,37 +316,19 @@ PlasmaCore.Dialog {
         }
 
 
-        Component {
-            id: submenuComponent
-
-            Menu {
-                padding: 2
-                // A window of the dialog's: Qt asks the compositor for a place at
-                // the row that opens it, and the compositor turns it back at the
-                // screen's edge (the desktop window could not be placed at all).
-                // Qt puts a submenu's top at its row's top and the compositor cuts
-                // it at the screen's work area, so near the bottom edge the "New"
-                // menu loses its last rows: a popup window's place and size are
-                // the compositor's (T62 round 2, see the report).
-                popupType: Popup.Window
-                delegate: DesktopMenuItem {}
-
-                background: Rectangle {
-                    color: MenuStyle.background(Style.family, Style.dark)
-                    border.width: 1
-                    border.color: MenuStyle.border(Style.family, Style.dark)
-                }
-            }
-        }
-
         Menu {
             id: menu
 
             padding: 2
 
             // Esc, a click on another window and a row that was chosen close the
-            // menu; the window it is drawn in goes with it.
-            onClosed: window.visible = false
+            // menu; the window it is drawn in goes with it, and the menu it came
+            // from when it was a submenu.
+            onClosed: {
+                if (window.visible) {
+                    window.close();
+                }
+            }
 
             // The menu is drawn *in* this window, not in a window of its own: a
             // menu popup that is a window takes the keys into that window, and
@@ -203,9 +339,9 @@ PlasmaCore.Dialog {
             popupType: Popup.Item
             focus: true
 
-            // A submenu is a Menu added inside its parent (Qt 6.8's MenuItem has
-            // a read-only subMenu), and Qt builds the row for it from this
-            // delegate - so it has to be the same row as every other one.
+            // A submenu is a window of its own since T77 (addSubmenu() below),
+            // whose rows are made the same way as this menu's, so the delegate
+            // is the same row as every other one.
             delegate: DesktopMenuItem {}
 
             background: Rectangle {
