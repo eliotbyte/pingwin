@@ -691,6 +691,18 @@ PlasmaCore.Dialog {
                 onTriggered: if (!menu.searching) menu.expanded = true
             }
 
+            // The whole strip opens on a hover, not only its rows: Windows
+            // opens it from the empty part of the 48 px rail too (T64). It
+            // stays open when the pointer goes away - Windows 10 unfolds it
+            // until the strip is clicked shut or the menu closes.
+            MouseArea {
+                anchors.fill: parent
+                acceptedButtons: Qt.NoButton
+                hoverEnabled: true
+                onEntered: expandTimer.restart()
+                onExited: expandTimer.stop()
+            }
+
             StripRow {
                 id: expandRow
                 y: 0
