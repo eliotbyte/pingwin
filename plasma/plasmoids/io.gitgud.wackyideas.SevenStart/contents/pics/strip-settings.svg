@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The strip of the Windows 10 Start menu: Windows 10's gear (eight teeth,
+     a hole in the middle), white line art (T64). 16x16, stroke 1.2. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <g fill="none" stroke="#ffffff" stroke-width="1.2" stroke-linejoin="round">
+    <path d="M7.0 1.6 h2.0 l0.3 1.8 1.2 0.5 1.5 -1.0 1.4 1.4 -1.0 1.5 0.5 1.2 1.8 0.3 v2.0
+             l-1.8 0.3 -0.5 1.2 1.0 1.5 -1.4 1.4 -1.5 -1.0 -1.2 0.5 -0.3 1.8 h-2.0
+             l-0.3 -1.8 -1.2 -0.5 -1.5 1.0 -1.4 -1.4 1.0 -1.5 -0.5 -1.2 -1.8 -0.3 v-2.0
+             l1.8 -0.3 0.5 -1.2 -1.0 -1.5 1.4 -1.4 1.5 1.0 1.2 -0.5 z"/>
+    <circle cx="8" cy="8" r="2.5"/>
+  </g>
+</svg>

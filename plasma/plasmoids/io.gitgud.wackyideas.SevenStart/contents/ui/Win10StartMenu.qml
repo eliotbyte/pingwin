@@ -106,6 +106,24 @@ PlasmaCore.Dialog {
     // The strip: only icons until it is opened by the "≡" button or a hover.
     property bool expanded: false
 
+    // The white line art of the strip (T64): the folder, the pictures, the
+    // gear and the power symbol are Windows 10's own drawing, ours in
+    // pics/strip-*.svg. A place with no drawing of ours keeps the theme's
+    // icon, as the strips of the places the person adds do.
+    function stripArt(icon) {
+        const art = {
+            "folder-documents": "folder",
+            "folder-pictures": "pictures",
+            "folder-music": "folder",
+            "folder-download": "folder",
+            "folder-network": "folder",
+            "preferences-system": "settings",
+            "system-shutdown": "power",
+            "user-identity": "user"
+        };
+        return art[icon] ? Qt.resolvedUrl("../pics/strip-" + art[icon] + ".svg") : "";
+    }
+
     // Which flyout of the strip is open: "", "power", "user".
     property string flyout: ""
     property int resultIndex: 0
@@ -1012,6 +1030,8 @@ PlasmaCore.Dialog {
             property string glyph: ""
             property bool image: false
             property string label: ""
+            // Our own white drawing of the place (T64), if it has one.
+            property string art: menu.stripArt(icon)
             // A place shown as a menu keeps the strip open: its cascade is put
             // beside the strip's full width, and closing it would put the
             // level over the list (T30).
@@ -1025,8 +1045,21 @@ PlasmaCore.Dialog {
                 anchors.fill: parent
                 color: stripMouse.containsMouse ? menu.stripHoverColor : "transparent"
             }
+            // White line art, as Windows 10 draws the strip whatever the
+            // colour scheme says (T64). The icon theme's pictures are in colour
+            // (T73) and its "-symbolic" files are colour pictures too, so the
+            // four places Windows draws itself are ours (pics/strip-*.svg).
+            Image {
+                visible: !stripRow.image && stripRow.glyph === "" && stripRow.art !== ""
+                anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: 12 }
+                width: menu.iconSize
+                height: menu.iconSize
+                sourceSize { width: menu.iconSize * 2; height: menu.iconSize * 2 }
+                fillMode: Image.PreserveAspectFit
+                source: stripRow.art
+            }
             Kirigami.Icon {
-                visible: !stripRow.image && stripRow.glyph === ""
+                visible: !stripRow.image && stripRow.glyph === "" && stripRow.art === ""
                 anchors { left: parent.left; verticalCenter: parent.verticalCenter; leftMargin: 12 }
                 width: menu.iconSize
                 height: menu.iconSize

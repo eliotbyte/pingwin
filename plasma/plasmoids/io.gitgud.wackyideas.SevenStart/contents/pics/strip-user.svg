@@ -1,0 +1,9 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!-- The strip of the Windows 10 Start menu: the person, a ring round the head
+     and the shoulders, as Windows 10 draws an account without a picture
+     (T64). 16x16, stroke 1.2. -->
+<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 16 16">
+  <circle cx="8" cy="8" r="6.4" fill="none" stroke="#ffffff" stroke-width="1.2"/>
+  <circle cx="8" cy="6.2" r="2.3" fill="#ffffff"/>
+  <path d="M4.1 12.3 a4.4 4.4 0 0 1 7.8 0 z" fill="#ffffff"/>
+</svg>
