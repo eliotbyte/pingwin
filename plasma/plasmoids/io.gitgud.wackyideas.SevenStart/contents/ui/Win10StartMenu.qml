@@ -74,6 +74,11 @@ PlasmaCore.Dialog {
     readonly property bool searching: query.length > 0
     property string query: ""
 
+    // The two blocks over "Все программы", as the settings show them (ST-018).
+    readonly property bool recentShown: plasmoidItem.startShowRecent && newApps.count > 0
+    readonly property bool frequentShown: plasmoidItem.startShowRecent && recentLimit > 0
+                                          && oftenUsedVisible.count > 0
+
     // The groups of the search results, Windows 10's own group names in Russian
     // in its order, and the runner ids that fill each of them. A runner that is
     // not installed or not enabled simply yields no rows; an unknown one is in
@@ -499,68 +504,20 @@ PlasmaCore.Dialog {
             width: menu.listWidth
             height: body.height
 
-            Column {
+            Item {
                 anchors { fill: parent; topMargin: 8; bottomMargin: 8 }
 
-                Text {
-                    x: 12
-                    width: parent.width - 24
-                    visible: menu.plasmoidItem.startShowRecent && newApps.count > 0
-                    text: i18n("Недавно добавленные")
-                    color: menu.mutedColor
-                    font.pixelSize: menu.headerFontSize
-                    elide: Text.ElideRight
-                }
-                ListView {
-                    width: parent.width
-                    height: visible ? Math.min(3, newApps.count) * menu.rowHeight : 0
-                    visible: menu.plasmoidItem.startShowRecent && newApps.count > 0
-                    interactive: false
-                    clip: true
-                    model: newApps
-                    delegate: AppRow { width: appList.width - 8; x: 4; triggerModel: newApps }
-                }
-
-                Item { width: 1; height: menu.plasmoidItem.startShowRecent && newApps.count > 0 ? 10 : 0 }
-
-                Text {
-                    x: 12
-                    width: parent.width - 24
-                    visible: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0
-                             && oftenUsedVisible.count > 0
-                    text: i18n("Часто используемые")
-                    color: menu.mutedColor
-                    font.pixelSize: menu.headerFontSize
-                    elide: Text.ElideRight
-                }
-                ListView {
-                    width: parent.width
-                    height: visible ? Math.min(menu.recentLimit, oftenUsedVisible.count) * menu.rowHeight : 0
-                    visible: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0
-                             && oftenUsedVisible.count > 0
-                    interactive: false
-                    clip: true
-                    model: oftenUsedVisible
-                    delegate: AppRow {
-                        width: appList.width - 8
-                        x: 4
-                        triggerModel: oftenUsedVisible
-                        frequent: true
-                    }
-                }
-
-                Item { width: 1; height: menu.plasmoidItem.startShowRecent && menu.recentLimit > 0 && oftenUsedVisible.count > 0 ? 10 : 0 }
-
-                // All programs, alphabetically, with a heading for each letter
-                // (Windows 10 keeps them in one flat alphabetical list).
+                // Windows 10's list is one scroller: "Недавно добавленные" and
+                // "Часто используемые" are its first rows and go up with "Все
+                // программы" when the person wheels the list, instead of
+                // standing still over a list that scrolls under them (T64).
                 ListView {
                     id: appsList
                     width: parent.width
-                    height: parent.height - y
-                    visible: menu.plasmoidItem.startShowAllApps
+                    height: parent.height
                     clip: true
                     boundsBehavior: Flickable.StopAtBounds
-                    model: allApps.modelForRow(0)
+                    model: menu.plasmoidItem.startShowAllApps ? allApps.modelForRow(0) : null
                     section.property: "display"
                     section.criteria: ViewSection.FirstCharacter
                     section.delegate: Item {
@@ -582,6 +539,69 @@ PlasmaCore.Dialog {
                         triggerModel: allApps.modelForRow(0)
                     }
                     PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+
+                    header: Item {
+                        // The header keeps its own height: a Column would take
+                        // its children's implicit heights, and a ListView has
+                        // none (T64, the trap of T05's dialog).
+                        readonly property int recentHeight: menu.recentShown
+                            ? 14 + Math.min(3, newApps.count) * menu.rowHeight : 0
+                        readonly property int frequentHeight: menu.frequentShown
+                            ? 14 + Math.min(menu.recentLimit, oftenUsedVisible.count) * menu.rowHeight : 0
+
+                        width: appsList.width
+                        height: (recentHeight > 0 ? recentHeight + 10 : 0)
+                                + (frequentHeight > 0 ? frequentHeight + 10 : 0)
+
+                        Text {
+                            x: 12
+                            y: 0
+                            width: parent.width - 24
+                            height: 14
+                            visible: menu.recentShown
+                            text: i18n("Недавно добавленные")
+                            color: menu.mutedColor
+                            font.pixelSize: menu.headerFontSize
+                            elide: Text.ElideRight
+                        }
+                        ListView {
+                            y: 14
+                            width: parent.width
+                            height: visible ? Math.min(3, newApps.count) * menu.rowHeight : 0
+                            visible: menu.recentShown
+                            interactive: false
+                            clip: true
+                            model: newApps
+                            delegate: AppRow { width: appsList.width - 8; x: 4; triggerModel: newApps }
+                        }
+
+                        Text {
+                            x: 12
+                            y: parent.recentHeight > 0 ? parent.recentHeight + 10 : 0
+                            width: parent.width - 24
+                            height: 14
+                            visible: menu.frequentShown
+                            text: i18n("Часто используемые")
+                            color: menu.mutedColor
+                            font.pixelSize: menu.headerFontSize
+                            elide: Text.ElideRight
+                        }
+                        ListView {
+                            y: (parent.recentHeight > 0 ? parent.recentHeight + 10 : 0) + 14
+                            width: parent.width
+                            height: visible ? Math.min(menu.recentLimit, oftenUsedVisible.count) * menu.rowHeight : 0
+                            visible: menu.frequentShown
+                            interactive: false
+                            clip: true
+                            model: oftenUsedVisible
+                            delegate: AppRow {
+                                width: appsList.width - 8
+                                x: 4
+                                triggerModel: oftenUsedVisible
+                                frequent: true
+                            }
+                        }
+                    }
                 }
             }
         }
