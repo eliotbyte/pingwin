@@ -215,6 +215,19 @@ PlasmaCore.Dialog {
         }
     }
 
+    // This menu goes away and the Start menu it came out of stays open: what
+    // "Закрепить на начальном экране" does in Windows 10, where the tile
+    // appears in the open menu (T64).
+    function closeMenuOnly() {
+        if (owner && ("hideOnWindowDeactivate" in owner)) {
+            owner.hideOnWindowDeactivate = true;
+        }
+        visible = false;
+        if (owner && typeof owner.requestActivate === "function") {
+            owner.requestActivate();
+        }
+    }
+
     // One item was chosen. The Start menu closes with it, as in Windows.
     function activate(row) {
         const app = info;
@@ -238,7 +251,10 @@ PlasmaCore.Dialog {
                     favoritesModel.addFavorite(app.favoriteId);
                 }
             }
-            break;
+            // The Start menu stays up: the tile (or its absence) is seen at
+            // once, as in Windows 10 (T64).
+            closeMenuOnly();
+            return;
         case "pinTask":
             if (host) {
                 host.setPinnedToTaskbar("applications:" + app.favoriteId, !app.pinnedToTaskbar);
