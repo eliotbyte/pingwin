@@ -209,6 +209,9 @@ PlasmaCore.Dialog {
             flyout = "";
             expanded = false;
             resultIndex = 0;
+            // Windows opens Start at its first row, never where the list was
+            // left the last time (T64).
+            appsList.positionViewAtBeginning();
             rebuildSearch();
             if (plasmoidItem) {
                 plasmoidItem.refreshUpdates();
