@@ -5,11 +5,9 @@ screenshot.
     tools/readme/build_cards.py SHOTS_DIR
 
 SHOTS_DIR holds hero-7.png (the 7 desktop with Start open) and
-desk-{xp,7,10,11}.png (empty desktops). Needs Pillow, ImageMagick and Noto Sans.
+desk-{xp,7,10,11}.png (empty desktops), logo-xp.png and logo-7.png. Needs Pillow and Noto Sans.
 The cards are drawn at four times their size on the page and saved at two.
 """
-import io
-import subprocess
 import sys
 from pathlib import Path
 
@@ -84,28 +82,10 @@ def layers_icon(d, x, y, s, colour, width):
         d.line([px(cx - w, yy), px(cx, yy + h), px(cx + w, yy)], fill=colour, width=round(width * K), joint="curve")
 
 
-START = REPO / "plasma/plasmoids/io.gitgud.wackyideas.SevenStart/contents/ui"
-
-
-def xp_flag():
-    svg = REPO / "plasma/icons/XPLuna/extra/start-here-color.svg"  # the waving flag, public domain
-    png = subprocess.run(["magick", "-background", "none", "-density", "384", svg, "png:-"],
-                         check=True, capture_output=True).stdout
-    flag = Image.open(io.BytesIO(png)).convert("RGBA")
-    return flag.resize(px(flag.width / flag.height * 22, 22), Image.LANCZOS)
-
-
-def seven_flag():
-    """Windows 7's: the same flag, lit from its middle."""
-    flag = xp_flag()
-    w, h = flag.size
-    light = Image.radial_gradient("L").resize((w, h)).point(lambda v: max(0, round(200 - v * 1.45)))
-    lit = Image.composite(Image.new("RGB", (w, h), "#fffbe0"), flag.convert("RGB"), light)
-    lit.putalpha(flag.getchannel("A"))
-    return lit
-
-
-LOGOS = {"xp": xp_flag, "7": seven_flag}
+def logo(name):
+    """SHOTS_DIR/logo-NAME.png at the height of the label's sign."""
+    img = Image.open(SHOTS / f"logo-{name}.png").convert("RGBA")
+    return img.resize(px(img.width / img.height * 24, 24), Image.LANCZOS)
 
 
 def finish(card, name):
@@ -151,8 +131,8 @@ def styles(lang):
         d.rounded_rectangle((*px(x, top), *px(x + tw, top + th)), round(9 * K), outline="#4f7fbf", width=K)
         f = font(14, "Bold")
         lw = d.textlength(label, font=f) / K
-        # XP and 7 carry their own pictures: the waving flag.
-        picture = LOGOS[colours]() if isinstance(colours, str) else None
+        # XP and 7 carry their own pictures.
+        picture = logo(colours) if isinstance(colours, str) else None
         mw = picture.width / K if picture else 16
         start = x + (tw - lw - mw - 8) / 2
         if picture:
