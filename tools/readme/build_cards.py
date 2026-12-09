@@ -95,12 +95,17 @@ def xp_flag():
     return flag.resize(px(flag.width / flag.height * 22, 22), Image.LANCZOS)
 
 
-def seven_orb():
-    orb = Image.open(START / "orbs/orb.png").convert("RGBA").crop((0, 0, 54, 54))  # at rest
-    return orb.crop(orb.getbbox()).resize(px(28, 28), Image.LANCZOS)
+def seven_flag():
+    """Windows 7's: the same flag, lit from its middle."""
+    flag = xp_flag()
+    w, h = flag.size
+    light = Image.radial_gradient("L").resize((w, h)).point(lambda v: max(0, round(200 - v * 1.45)))
+    lit = Image.composite(Image.new("RGB", (w, h), "#fffbe0"), flag.convert("RGB"), light)
+    lit.putalpha(flag.getchannel("A"))
+    return lit
 
 
-LOGOS = {"xp": xp_flag, "7": seven_orb}
+LOGOS = {"xp": xp_flag, "7": seven_flag}
 
 
 def finish(card, name):
@@ -146,7 +151,7 @@ def styles(lang):
         d.rounded_rectangle((*px(x, top), *px(x + tw, top + th)), round(9 * K), outline="#4f7fbf", width=K)
         f = font(14, "Bold")
         lw = d.textlength(label, font=f) / K
-        # XP and 7 carry their own pictures: the waving flag, the orb.
+        # XP and 7 carry their own pictures: the waving flag.
         picture = LOGOS[colours]() if isinstance(colours, str) else None
         mw = picture.width / K if picture else 16
         start = x + (tw - lw - mw - 8) / 2
