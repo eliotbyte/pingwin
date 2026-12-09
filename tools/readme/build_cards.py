@@ -5,9 +5,11 @@ screenshot.
     tools/readme/build_cards.py SHOTS_DIR
 
 SHOTS_DIR holds hero-7.png (the 7 desktop with Start open) and
-desk-{xp,7,10,11}.png (empty desktops). Needs Pillow and Noto Sans.
+desk-{xp,7,10,11}.png (empty desktops). Needs Pillow, ImageMagick and Noto Sans.
 The cards are drawn at four times their size on the page and saved at two.
 """
+import io
+import subprocess
 import sys
 from pathlib import Path
 
@@ -82,6 +84,25 @@ def layers_icon(d, x, y, s, colour, width):
         d.line([px(cx - w, yy), px(cx, yy + h), px(cx + w, yy)], fill=colour, width=round(width * K), joint="curve")
 
 
+START = REPO / "plasma/plasmoids/io.gitgud.wackyideas.SevenStart/contents/ui"
+
+
+def xp_flag():
+    svg = REPO / "plasma/icons/XPLuna/extra/start-here-color.svg"  # the waving flag, public domain
+    png = subprocess.run(["magick", "-background", "none", "-density", "384", svg, "png:-"],
+                         check=True, capture_output=True).stdout
+    flag = Image.open(io.BytesIO(png)).convert("RGBA")
+    return flag.resize(px(flag.width / flag.height * 22, 22), Image.LANCZOS)
+
+
+def seven_orb():
+    orb = Image.open(START / "orbs/orb.png").convert("RGBA").crop((0, 0, 54, 54))  # at rest
+    return orb.crop(orb.getbbox()).resize(px(28, 28), Image.LANCZOS)
+
+
+LOGOS = {"xp": xp_flag, "7": seven_orb}
+
+
 def finish(card, name):
     OUT.mkdir(parents=True, exist_ok=True)
     card = card.resize((W * 2, round(card.height * 2 / K)), Image.LANCZOS)
@@ -104,8 +125,8 @@ def styles(lang):
     d.text(px(83, 12), t["title"], font=font(21, "Bold"), fill="#ffffff")
     d.text(px(83, 42), t["sub"], font=font(14), fill="#b9c9e2")
 
-    tiles = [("xp", "Windows XP", ["#f25022", "#7fba00", "#2f7de1", "#ffb900"], True, (0.55, 0.5), 1.0),
-             ("7", "Windows 7", ["#f25022", "#7fba00", "#00a4ef", "#ffb900"], True, (0.5, 0.52), 1.15),
+    tiles = [("xp", "Windows XP", "xp", False, (0.55, 0.5), 1.0),
+             ("7", "Windows 7", "7", False, (0.5, 0.52), 1.15),
              ("10", "Windows 10", ["#29b0ff"] * 4, True, (0.72, 0.5), 1.15),
              ("11", "Windows 11", ["#4cc2ff"] * 4, False, (0.5, 0.45), 1.05)]
     gap, left, top, th = 12, 18, 78, 128
@@ -125,9 +146,15 @@ def styles(lang):
         d.rounded_rectangle((*px(x, top), *px(x + tw, top + th)), round(9 * K), outline="#4f7fbf", width=K)
         f = font(14, "Bold")
         lw = d.textlength(label, font=f) / K
-        start = x + (tw - lw - 24) / 2
-        window_mark(d, start, top + th - 25, 16, colours, skew)
-        d.text(px(start + 24, top + th - 17), label, font=f, fill="#ffffff", anchor="lm")
+        # XP and 7 carry their own pictures: the waving flag, the orb.
+        picture = LOGOS[colours]() if isinstance(colours, str) else None
+        mw = picture.width / K if picture else 16
+        start = x + (tw - lw - mw - 8) / 2
+        if picture:
+            card.paste(picture, px(start, top + th - 17 - picture.height / K / 2), picture)
+        else:
+            window_mark(d, start, top + th - 25, 16, colours, skew)
+        d.text(px(start + mw + 8, top + th - 17), label, font=f, fill="#ffffff", anchor="lm")
 
     # the fifth: a dashed frame
     x = left + 4 * (tw + gap)
