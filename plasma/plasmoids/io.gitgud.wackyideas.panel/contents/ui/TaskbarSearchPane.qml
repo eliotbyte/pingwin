@@ -75,10 +75,11 @@ Item {
     onModeChanged: if (startApplet) startApplet.searchHost = mode
 
     // Windows 10's magnifier is 15 px of line art (the reference stand draws a
-    // 15 px glyph), which a 20 px box of Breeze's icon gives; the icon-only
-    // button shows it at the taskbar's own 20 px, white like Start and Task
-    // View beside it, not in the box's text colour (T64).
-    readonly property int iconSize: eleven ? 16 : 20
+    // 15 px glyph). The theme's nearest icon is its 22 px one, which draws 16:
+    // the 16 px name draws 12, a third smaller than Windows (T64). The
+    // icon-only button shows the same size, white like Start and Task View
+    // beside it, not in the box's text colour.
+    readonly property int iconSize: eleven ? 16 : 22
     // The pill's height in 11: 32 px of a 48 px bar, and less in the small
     // buttons' 40 px one.
     readonly property int pillHeight: Math.min(32, height - 8)
