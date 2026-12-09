@@ -5,7 +5,7 @@ screenshot.
     tools/readme/build_cards.py SHOTS_DIR
 
 SHOTS_DIR holds hero-7.png (the 7 desktop with Start open) and
-desk-{xp,7,10,11}.png (empty desktops), logo-xp.png and logo-7.png. Needs Pillow and Noto Sans.
+desk-{xp,7,10,11}.png (empty desktops), logo-{xp,7,10}.png. Needs Pillow and Noto Sans.
 The cards are drawn at four times their size on the page and saved at two.
 """
 import sys
@@ -112,7 +112,7 @@ def styles(lang):
 
     tiles = [("xp", "Windows XP", "xp", False, (0.55, 0.5), 1.0),
              ("7", "Windows 7", "7", False, (0.5, 0.52), 1.15),
-             ("10", "Windows 10", ["#29b0ff"] * 4, True, (0.72, 0.5), 1.15),
+             ("10", "Windows 10", "10", False, (0.72, 0.5), 1.15),
              ("11", "Windows 11", ["#4cc2ff"] * 4, False, (0.5, 0.45), 1.05)]
     gap, left, top, th = 12, 18, 78, 128
     tw = (W - 2 * left - 4 * gap) / 5
@@ -131,7 +131,7 @@ def styles(lang):
         d.rounded_rectangle((*px(x, top), *px(x + tw, top + th)), round(9 * K), outline="#4f7fbf", width=K)
         f = font(14, "Bold")
         lw = d.textlength(label, font=f) / K
-        # XP and 7 carry their own pictures.
+        # XP, 7 and 10 carry their own pictures.
         picture = logo(colours) if isinstance(colours, str) else None
         mw = picture.width / K if picture else 19
         start = x + (tw - lw - mw - 8) / 2
