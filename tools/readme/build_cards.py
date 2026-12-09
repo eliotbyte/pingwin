@@ -85,7 +85,7 @@ def layers_icon(d, x, y, s, colour, width):
 def logo(name):
     """SHOTS_DIR/logo-NAME.png at the height of the label's sign."""
     img = Image.open(SHOTS / f"logo-{name}.png").convert("RGBA")
-    return img.resize(px(img.width / img.height * 24, 24), Image.LANCZOS)
+    return img.resize(px(img.width / img.height * 20, 20), Image.LANCZOS)
 
 
 def finish(card, name):
@@ -133,12 +133,12 @@ def styles(lang):
         lw = d.textlength(label, font=f) / K
         # XP and 7 carry their own pictures.
         picture = logo(colours) if isinstance(colours, str) else None
-        mw = picture.width / K if picture else 16
+        mw = picture.width / K if picture else 19
         start = x + (tw - lw - mw - 8) / 2
         if picture:
             card.paste(picture, px(start, top + th - 17 - picture.height / K / 2), picture)
         else:
-            window_mark(d, start, top + th - 25, 16, colours, skew)
+            window_mark(d, start, top + th - 26.5, 19, colours, skew)
         d.text(px(start + mw + 8, top + th - 17), label, font=f, fill="#ffffff", anchor="lm")
 
     # the fifth: a dashed frame
