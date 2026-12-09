@@ -5,7 +5,7 @@ screenshot.
     tools/readme/build_cards.py SHOTS_DIR
 
 SHOTS_DIR holds hero-7.png (the 7 desktop with Start open) and
-desk-{xp,7,10,11}.png (empty desktops), logo-{xp,7,10}.png. Needs Pillow and Noto Sans.
+desk-{xp,7,10,11}.png (empty desktops), logo-{xp,7,10,11}.png. Needs Pillow and Noto Sans.
 The cards are drawn at four times their size on the page and saved at two.
 """
 import sys
@@ -58,19 +58,6 @@ def cover(img, size, centre=(0.5, 0.5), zoom=1.0):
     return img.resize(size, Image.LANCZOS, box=(x, y, x + w, y + h))
 
 
-def window_mark(d, x, y, s, colours, skew):
-    """Four panes: the sign of a version. `skew` leans them in perspective."""
-    gap = 0.07
-    def point(u, v):
-        if skew:
-            v = 0.5 + (v - 0.5) * (0.76 + 0.24 * u)
-        return px(x + u * s, y + v * s)
-    for i, c in enumerate(colours):
-        u0, v0 = (i % 2) * (0.5 + gap / 2), (i // 2) * (0.5 + gap / 2)
-        u1, v1 = u0 + 0.5 - gap / 2, v0 + 0.5 - gap / 2
-        d.polygon([point(u0, v0), point(u1, v0), point(u1, v1), point(u0, v1)], fill=c)
-
-
 def layers_icon(d, x, y, s, colour, width):
     """A stack of three sheets."""
     cx, w, h = x + s / 2, s / 2, s * 0.24
@@ -110,13 +97,13 @@ def styles(lang):
     d.text(px(83, 12), t["title"], font=font(21, "Bold"), fill="#ffffff")
     d.text(px(83, 42), t["sub"], font=font(14), fill="#b9c9e2")
 
-    tiles = [("xp", "Windows XP", "xp", False, (0.55, 0.5), 1.0),
-             ("7", "Windows 7", "7", False, (0.5, 0.52), 1.15),
-             ("10", "Windows 10", "10", False, (0.72, 0.5), 1.15),
-             ("11", "Windows 11", ["#4cc2ff"] * 4, False, (0.5, 0.45), 1.05)]
+    tiles = [("xp", "Windows XP", (0.55, 0.5), 1.0),
+             ("7", "Windows 7", (0.5, 0.52), 1.15),
+             ("10", "Windows 10", (0.72, 0.5), 1.15),
+             ("11", "Windows 11", (0.5, 0.45), 1.05)]
     gap, left, top, th = 12, 18, 78, 128
     tw = (W - 2 * left - 4 * gap) / 5
-    for i, (key, label, colours, skew, centre, zoom) in enumerate(tiles):
+    for i, (key, label, centre, zoom) in enumerate(tiles):
         x = left + i * (tw + gap)
         box = px(tw, th)
         desk = Image.open(SHOTS / f"desk-{key}.png").convert("RGB")
@@ -131,14 +118,10 @@ def styles(lang):
         d.rounded_rectangle((*px(x, top), *px(x + tw, top + th)), round(9 * K), outline="#4f7fbf", width=K)
         f = font(14, "Bold")
         lw = d.textlength(label, font=f) / K
-        # XP, 7 and 10 carry their own pictures.
-        picture = logo(colours) if isinstance(colours, str) else None
-        mw = picture.width / K if picture else 19
+        sign = logo(key)
+        mw = sign.width / K
         start = x + (tw - lw - mw - 8) / 2
-        if picture:
-            card.paste(picture, px(start, top + th - 17 - picture.height / K / 2), picture)
-        else:
-            window_mark(d, start, top + th - 26.5, 19, colours, skew)
+        card.paste(sign, px(start, top + th - 17 - sign.height / K / 2), sign)
         d.text(px(start + mw + 8, top + th - 17), label, font=f, fill="#ffffff", anchor="lm")
 
     # the fifth: a dashed frame
