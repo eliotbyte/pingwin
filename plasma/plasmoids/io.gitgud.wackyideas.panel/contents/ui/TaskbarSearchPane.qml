@@ -74,7 +74,11 @@ Item {
     }
     onModeChanged: if (startApplet) startApplet.searchHost = mode
 
-    readonly property int iconSize: 16
+    // Windows 10's magnifier is 15 px of line art (the reference stand draws a
+    // 15 px glyph), which a 20 px box of Breeze's icon gives; the icon-only
+    // button shows it at the taskbar's own 20 px, white like Start and Task
+    // View beside it, not in the box's text colour (T64).
+    readonly property int iconSize: eleven ? 16 : 20
     // The pill's height in 11: 32 px of a 48 px bar, and less in the small
     // buttons' 40 px one.
     readonly property int pillHeight: Math.min(32, height - 8)
@@ -187,7 +191,7 @@ Item {
                 width: pane.iconSize
                 height: pane.iconSize
                 isMask: true
-                color: pane.searchTextColour
+                color: pane.mode === "box" ? pane.searchTextColour : pane.iconColour
                 source: "search-symbolic"
             }
             // 11 draws its own magnifier: it turns when the search opens (T49).
