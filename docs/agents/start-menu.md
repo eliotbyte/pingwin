@@ -209,3 +209,20 @@
 - The menu takes the keyboard (Down/Up walk the rows, Enter runs one, Right opens
   "Дополнительно", Esc closes): the stand has no hover, so this is also how the
   second column is photographed.
+
+## The Start menu of 10: the strip, the list, the search (T64)
+
+- The `Win10` icon theme's `*-symbolic` files are **colour** pictures (the B00merang pack
+  stores a `data:image/png` inside the SVG), so `Kirigami.Icon` with `isMask` turned every strip
+  icon into a solid white square. The four places Windows 10 draws itself are ours:
+  `contents/pics/strip-{user,folder,pictures,settings,power}.svg`, white line art, drawn with
+  an `Image`; places without one keep the theme's icon.
+- The frequent blocks sit in the **header of the apps ListView** so they scroll with the
+  letters. A `ListView` has no `implicitHeight`: a `Column` header came out 0 and the list
+  started at the top. Give the header an `Item` with a height summed from its parts.
+- 10 types a search into the **taskbar's box**: the panel sets `searchHost` on the Start applet
+  when its pane is made, `Win10StartMenu` draws no field of its own for `"box"`, and the pane
+  shows `plasmoidItem.startMenuWindow.query`. The menu still holds the keyboard focus and the
+  `query`; the field is only a mirror.
+- `PlasmaCore.Dialog` takes its size from `mainItem`'s: the window was 640 tall but the body
+  (`mainItem`) still 600, so the menu drawn was 600. Change both.
