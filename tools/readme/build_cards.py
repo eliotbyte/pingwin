@@ -1,6 +1,6 @@
 #!/usr/bin/env python3
 """Draws the cards of README.md (assets/cards/): the four styles and the big
-screenshot, in English and Russian.
+screenshot.
 
     tools/readme/build_cards.py SHOTS_DIR
 
@@ -25,10 +25,6 @@ TEXT = {
                sub="Bring back the look of your favourite Windows on KDE Plasma.",
                more="And more", lines=["Light and dark modes,", "your own colours"],
                badge="Windows 7 style"),
-    "ru": dict(title="Стиль любимой Windows на выбор",
-               sub="Верните вид, к которому привыкли, прямо в KDE Plasma.",
-               more="И это не всё", lines=["Светлые и тёмные,", "со своими цветами"],
-               badge="Стиль Windows 7"),
 }
 
 

@@ -7,8 +7,6 @@
 
 Pingwin is an open-source theme and configuration suite for KDE Plasma<br>that brings the familiar look and feel of Windows to Linux.
 
-**English** · [Русский](README.ru.md)
-
 </div>
 
 <img src="assets/cards/styles-en.webp" width="100%" alt="Windows XP, 7, 10 and 11 styles, in light and dark, with your own colours">
