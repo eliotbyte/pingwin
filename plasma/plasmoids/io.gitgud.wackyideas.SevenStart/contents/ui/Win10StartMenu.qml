@@ -116,8 +116,31 @@ PlasmaCore.Dialog {
     property var searchResults: []
     readonly property int maxRowsPerGroup: 5
 
-    // The strip: only icons until it is opened by the "≡" button or a hover.
+    // The strip: only icons until it is opened by a hover or pinned open by
+    // the "≡" button. A hover folds it back 300 ms after the pointer leaves
+    // the strip, wherever it goes (Windows 10's rail does the same); pinned,
+    // it stays until the button is pressed again, the menu is clicked away
+    // from, or Esc folds it (T64, reviewer's round 2).
     property bool expanded: false
+    property bool pinned: false
+    // Set when the strip was just folded by a click or by Esc while the
+    // pointer is still on it: a hover must not open it again until the
+    // pointer has left the strip (no flicker on the rail and its rows).
+    property bool hoverSuppressed: false
+    function foldStrip(suppress) {
+        pinned = false;
+        expanded = false;
+        expandTimer.stop();
+        collapseTimer.stop();
+        // Only a pointer still on the rail would open it again at once.
+        if (suppress && stripHover.hovered) hoverSuppressed = true;
+    }
+    function unfoldStrip(fromHover) {
+        expandTimer.stop();
+        collapseTimer.stop();
+        expanded = true;
+        if (!fromHover) pinned = true;
+    }
 
     // The white line art of the strip (T64): the folder, the pictures, the
     // gear and the power symbol are Windows 10's own drawing, ours in
@@ -208,6 +231,10 @@ PlasmaCore.Dialog {
             query = "";
             flyout = "";
             expanded = false;
+            pinned = false;
+            hoverSuppressed = false;
+            expandTimer.stop();
+            collapseTimer.stop();
             resultIndex = 0;
             // Windows opens Start at its first row, never where the list was
             // left the last time (T64).
@@ -223,6 +250,10 @@ PlasmaCore.Dialog {
             query = "";
             flyout = "";
             expanded = false;
+            pinned = false;
+            hoverSuppressed = false;
+            expandTimer.stop();
+            collapseTimer.stop();
             searchRows = [];
             searchResults = [];
         }
@@ -359,6 +390,10 @@ PlasmaCore.Dialog {
                 query = "";
             } else if (flyout !== "") {
                 flyout = "";
+            } else if (menu.pinned || menu.expanded) {
+                // Esc folds the strip, as the "≡" button does, and the menu
+                // stays open; another Esc closes it (T64).
+                menu.foldStrip(true);
             } else {
                 menu.visible = false;
             }
@@ -720,24 +755,36 @@ PlasmaCore.Dialog {
                 border { color: menu.stripBorderColor; width: 1 }
             }
 
-            // Hovering the strip opens it after half a second, as Windows does:
-            // every row restarts the timer on the way in.
+            // Hovering the strip opens it after half a second, as Windows does,
+            // and a hover ends 300 ms after the pointer leaves the whole strip
+            // (rows and empty rail alike): one HoverHandler for the strip sees
+            // the pointer over its rows too, so moving from a row to the next
+            // does not look like leaving (T64).
             Timer {
                 id: expandTimer
                 interval: 500
-                onTriggered: if (!menu.searching) menu.expanded = true
+                onTriggered: if (!menu.searching) menu.unfoldStrip(true)
+            }
+            Timer {
+                id: collapseTimer
+                interval: 300
+                onTriggered: if (!menu.pinned) menu.foldStrip(false)
             }
 
-            // The whole strip opens on a hover, not only its rows: Windows
-            // opens it from the empty part of the 48 px rail too (T64). It
-            // stays open when the pointer goes away - Windows 10 unfolds it
-            // until the strip is clicked shut or the menu closes.
-            MouseArea {
-                anchors.fill: parent
-                acceptedButtons: Qt.NoButton
-                hoverEnabled: true
-                onEntered: expandTimer.restart()
-                onExited: expandTimer.stop()
+            HoverHandler {
+                id: stripHover
+                onHoveredChanged: {
+                    if (hovered) {
+                        collapseTimer.stop();
+                        if (!menu.expanded && !menu.pinned && !menu.hoverSuppressed) {
+                            expandTimer.restart();
+                        }
+                    } else {
+                        expandTimer.stop();
+                        menu.hoverSuppressed = false;
+                        if (menu.expanded && !menu.pinned) collapseTimer.restart();
+                    }
+                }
             }
 
             StripRow {
@@ -745,7 +792,13 @@ PlasmaCore.Dialog {
                 y: 0
                 glyph: "≡"
                 label: ""
-                onClicked: menu.expanded = !menu.expanded
+                onClicked: {
+                    if (menu.pinned || menu.expanded) {
+                        menu.foldStrip(true);
+                    } else {
+                        menu.unfoldStrip(false);
+                    }
+                }
             }
 
             Column {
@@ -1152,12 +1205,12 @@ PlasmaCore.Dialog {
                 id: stripMouse
                 anchors.fill: parent
                 hoverEnabled: true
-                onEntered: expandTimer.restart()
-                onExited: expandTimer.stop()
                 onClicked: {
                     stripRow.clicked();
-                    // A click on a place closes the open strip, as in Windows.
-                    if (stripRow.glyph === "" && !stripRow.keepOpen) menu.expanded = false;
+                    // A click on a place folds the open strip, as in Windows;
+                    // the pointer is still on the rail, so a hover must not
+                    // open it again until it has left it.
+                    if (stripRow.glyph === "" && !stripRow.keepOpen) menu.foldStrip(true);
                 }
             }
         }
