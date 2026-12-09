@@ -68,8 +68,12 @@ PlasmaCore.Dialog {
     readonly property color stripHoverColor: Style.colours["start.stripHover"]
     readonly property color stripBorderColor: Style.colours["start.stripBorder"]
 
-    readonly property int listFontSize: 9
-    readonly property int headerFontSize: 9
+    // Windows 10's Segoe UI numbers: a row's name 12 px, a group's caption
+    // 11 px and a tile's label 10 px (the reference start.png; T64).
+    readonly property int listFontSize: 12
+    readonly property int headerFontSize: 11
+    readonly property int tileFontSize: 10
+    readonly property int sectionFontSize: 12
 
     readonly property bool searching: query.length > 0
     property string query: ""
@@ -148,8 +152,10 @@ PlasmaCore.Dialog {
     backgroundHints: PlasmaCore.Types.NoBackground
     title: "pingwin-win10-start"
 
+    // Windows 10's own window at 768: 648 x 640, flush over the taskbar
+    // (the reference start.png), so the list has a row more of height (T64).
     width: 648
-    height: 600
+    height: 640
 
     // Windows 10 opens the menu out of the panel, wherever the panel is
     // (TB-012): above it at the screen's left edge for a bottom panel, below it
@@ -393,7 +399,7 @@ PlasmaCore.Dialog {
         id: body
 
         width: 648
-        height: 600
+        height: 640
         focus: true
 
         Keys.onPressed: event => menu.handleKey(event)
@@ -529,12 +535,11 @@ PlasmaCore.Dialog {
                         width: appsList.width
                         height: 24
                         Text {
-                            x: 12
+                            x: 22
                             anchors.verticalCenter: parent.verticalCenter
                             text: section
                             color: menu.textColor
-                            font.pixelSize: 11
-                            font.bold: true
+                            font.pixelSize: menu.sectionFontSize
                         }
                     }
                     delegate: AppRow {
@@ -542,7 +547,12 @@ PlasmaCore.Dialog {
                         x: 4
                         triggerModel: allApps.modelForRow(0)
                     }
-                    PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {}
+                    // Windows 10's scrollbar is a faint line that shows while the
+                    // list moves; a standing one made the menu look plain (T64).
+                    PlasmaComponents.ScrollBar.vertical: PlasmaComponents.ScrollBar {
+                        opacity: appsList.moving ? 0.6 : 0
+                        Behavior on opacity { NumberAnimation { duration: 200 } }
+                    }
 
                     header: Item {
                         // The header keeps its own height: a Column would take
@@ -558,7 +568,7 @@ PlasmaCore.Dialog {
                                 + (frequentHeight > 0 ? frequentHeight + 10 : 0)
 
                         Text {
-                            x: 12
+                            x: 22
                             y: 0
                             width: parent.width - 24
                             height: 14
@@ -580,7 +590,7 @@ PlasmaCore.Dialog {
                         }
 
                         Text {
-                            x: 12
+                            x: 22
                             y: parent.recentHeight > 0 ? parent.recentHeight + 10 : 0
                             width: parent.width - 24
                             height: 14
@@ -621,7 +631,7 @@ PlasmaCore.Dialog {
             Text {
                 id: tilesHeader
                 x: 8
-                y: 8
+                y: 20
                 width: parent.width - 16
                 text: i18n("Начальный экран")
                 color: menu.mutedColor
@@ -630,7 +640,7 @@ PlasmaCore.Dialog {
             }
             GridView {
                 id: tilesGrid
-                anchors { top: tilesHeader.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; topMargin: 8; leftMargin: 8; rightMargin: 8; bottomMargin: 8 }
+                anchors { top: tilesHeader.bottom; left: parent.left; right: parent.right; bottom: parent.bottom; topMargin: 6; leftMargin: 4; rightMargin: 8; bottomMargin: 8 }
                 cellWidth: menu.tileSize + menu.tileGap
                 cellHeight: menu.tileSize + menu.tileGap
                 clip: true
@@ -659,7 +669,7 @@ PlasmaCore.Dialog {
                         anchors { left: parent.left; right: parent.right; bottom: parent.bottom; margins: 6 }
                         text: model.display
                         color: menu.textColor
-                        font.pixelSize: menu.listFontSize
+                        font.pixelSize: menu.tileFontSize
                         elide: Text.ElideRight
                     }
                     MouseArea {
@@ -784,6 +794,9 @@ PlasmaCore.Dialog {
                         }
                         Text {
                             anchors.centerIn: parent
+                            // Windows shows the arrow of the power row only
+                            // while the rail is open (T64).
+                            visible: menu.expanded
                             text: "›"
                             color: menu.textColor
                             font.pixelSize: 15
@@ -929,7 +942,7 @@ PlasmaCore.Dialog {
                     verticalAlignment: Text.AlignVCenter
                     text: menu.query
                     color: menu.textColor
-                    font.pixelSize: 12
+                    font.pixelSize: menu.listFontSize
                     elide: Text.ElideRight
                 }
             }
@@ -968,7 +981,7 @@ PlasmaCore.Dialog {
                     }
                     Kirigami.Icon {
                         visible: !resultRow.header
-                        x: 8
+                        x: 20
                         anchors.verticalCenter: parent.verticalCenter
                         width: menu.iconSize
                         height: menu.iconSize
@@ -976,10 +989,10 @@ PlasmaCore.Dialog {
                     }
                     Text {
                         visible: !resultRow.header
-                        anchors { left: parent.left; leftMargin: menu.iconBox + 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                        anchors { left: parent.left; leftMargin: menu.iconBox + 16; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                         text: resultRow.source ? resultRow.source.data(resultRow.source.index(resultRow.modelData.index, 0), Qt.DisplayRole) : ""
                         color: menu.textColor
-                        font.pixelSize: menu.listFontSize + 2
+                        font.pixelSize: menu.listFontSize
                         elide: Text.ElideRight
                     }
                     MouseArea {
@@ -1021,14 +1034,14 @@ PlasmaCore.Dialog {
                 color: appMouse.containsMouse ? menu.hoverColor : "transparent"
             }
             Kirigami.Icon {
-                x: 8
+                x: 20
                 anchors.verticalCenter: parent.verticalCenter
                 width: menu.iconSize
                 height: menu.iconSize
                 source: appRow.model ? appRow.model.decoration : ""
             }
             Text {
-                anchors { left: parent.left; leftMargin: menu.iconBox + 8; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
+                anchors { left: parent.left; leftMargin: menu.iconBox + 16; right: parent.right; rightMargin: 8; verticalCenter: parent.verticalCenter }
                 text: appRow.model ? appRow.model.display : ""
                 color: menu.textColor
                 font.pixelSize: menu.listFontSize
