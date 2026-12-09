@@ -768,7 +768,10 @@ PlasmaCore.Dialog {
             Timer {
                 id: collapseTimer
                 interval: 300
-                onTriggered: if (!menu.pinned) menu.foldStrip(false)
+                // A strip that holds an open flyout or a folder's cascade
+                // stays: those hang off the rail's full width (PlacesMenu.qml
+                // sets hideOnWindowDeactivate false while a level is open).
+                onTriggered: if (!menu.pinned && menu.flyout === "" && menu.hideOnWindowDeactivate) menu.foldStrip(false)
             }
 
             HoverHandler {
