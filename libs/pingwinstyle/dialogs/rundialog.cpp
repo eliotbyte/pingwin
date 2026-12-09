@@ -40,6 +40,7 @@ QString aliasFor(const QString &name)
         {u"control"_s, u"systemsettings"_s}, // Control Panel
         {u"explorer"_s, u"dolphin"_s}, // File Explorer
         {u"calc"_s, u"kcalc"_s}, // Calculator
+        {u"winver"_s, u"pingwin-about"_s}, // About
         {u"taskmgr"_s, u"plasma-systemmonitor"_s}, // Task Manager
     };
     QString key = name.toLower();
