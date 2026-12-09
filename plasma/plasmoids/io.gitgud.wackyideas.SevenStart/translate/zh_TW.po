@@ -379,10 +379,10 @@ msgstr ""
 msgid "Недавно добавленные"
 msgstr ""
 
-msgid "Часто используемые"
+msgid "Frequent"
 msgstr ""
 
-msgid "Начальный экран"
+msgid "Start screen"
 msgstr ""
 
 msgid "Спящий режим"

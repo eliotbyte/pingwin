@@ -90,9 +90,11 @@
   look broken before it started). Rebuild: take upstream's `CompactRepresentation.qml`, apply the
   XP patch, `diff -u` that to ours, labels `a/CompactRepresentation.qml` and
   `b/CompactRepresentation.qml`.
-- QMP delivers no hover: a strip that opens on hover cannot be checked on the stand, only the
-  "≡" click (the mouse moves leave `HoverHandler`/`hoverEnabled` alone). Windows' Start settings
-  (sections on and off) live in the applet's own General group
+- **QMP's usb-tablet moves do deliver hover** on the stands: checked on neon-6.8b (T64 round 2),
+  a `qmp.py` `move` onto the 10 strip opened it and a move off folded it. A hover is tested by
+  moving, then pausing longer than the item's timer; the older note here that moves leave
+  `HoverHandler`/`hoverEnabled` alone was wrong, and it kept hover off the stand for two rounds.
+  Windows' Start settings (sections on and off) live in the applet's own General group
   (`startShowFavorites`/`startShowRecent`/`startShowAllApps`).
 - The search results are grouped by **runner id**, as Windows 10 groups them: a
   `Kicker.RunnerModel { mergeResults: false; runners: ["krunner_services", ...] }` gives the
@@ -226,3 +228,9 @@
   `query`; the field is only a mirror.
 - `PlasmaCore.Dialog` takes its size from `mainItem`'s: the window was 640 tall but the body
   (`mainItem`) still 600, so the menu drawn was 600. Change both.
+- The strip folds itself: one `HoverHandler` on the whole rail (a `MouseArea` per row cannot see
+  the pointer crossing from one row to the next, and the rail flickered shut), 500 ms to open and
+  300 ms to fold, `pinned` for the "≡" button (also folded by Esc or a click on a place), and
+  `hoverSuppressed` so a strip folded under the pointer does not open again until it leaves.
+- Headings are `i18n()` with an **English** source (`Frequent`, `Start screen`); a Russian msgid
+  stays Russian on an English system, as the file's older strings did.

@@ -428,10 +428,10 @@ msgstr "Лучшее соответствие"
 msgid "Недавно добавленные"
 msgstr "Недавно добавленные"
 
-msgid "Часто используемые"
+msgid "Frequent"
 msgstr "Часто используемые"
 
-msgid "Начальный экран"
+msgid "Start screen"
 msgstr "Начальный экран"
 
 msgid "Спящий режим"

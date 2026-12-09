@@ -633,7 +633,7 @@ PlasmaCore.Dialog {
                             width: parent.width - 24
                             height: 14
                             visible: menu.frequentShown
-                            text: i18n("Часто используемые")
+                            text: i18n("Frequent")
                             color: menu.mutedColor
                             font.pixelSize: menu.headerFontSize
                             elide: Text.ElideRight
@@ -671,7 +671,7 @@ PlasmaCore.Dialog {
                 x: 8
                 y: 20
                 width: parent.width - 16
-                text: i18n("Начальный экран")
+                text: i18n("Start screen")
                 color: menu.mutedColor
                 font.pixelSize: menu.headerFontSize
                 elide: Text.ElideRight
